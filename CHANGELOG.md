@@ -2,6 +2,20 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 28.11.2026 · Redizajn 2a: nova Početna na mobitelu
+
+On development, not live yet (REDESIGN_PLAN.md, package 2, answers 24 and 29–32, DECISIONS 109).
+
+### Igrači
+- **Početna ima tri stanja.** Bez prijava (i za goste): kartica **Bela blok**, kratko **Lige i turniri** i **Sljedeća natjecanja**. Prijavljen: plava kartica za svako natjecanje, **listaju se vodoravno** (najbliže prvo, točkice ispod), pa Sljedeća natjecanja. Natjecanje traje (od prvog objavljenog kola): gore stol, Pauza, Sljedeći stol ili turnir danas, kao dosad.
+- **Kartica lige**: "Liga" i ime lige, tvoja ekipa, Lokacija i **Pozovi društvo** (Podijeli ligu, Kopiraj poveznicu). Datum otvara Raspored.
+- **Kartica turnira**: tvoja ekipa (Prijavljeni ili Lista čekanja), Lokacija i Pozovi društvo; cijela kartica otvara turnir.
+- **Sljedeća natjecanja**: do tri turnira s otvorenim prijavama i sljedeće večeri liga u kojima ne igraš, najbliže prvo; liga zasad otvara svoj poredak, a **Sva** otvara Natjecanja.
+
+### Changed
+- Na Početnoj više nema prekidača **Turniri · Liga**, pločica Raspored / Dnevni poredak / Ukupni poredak / Rejting, kartice Burze ni **sponzora** (sponzori ostaju na Dnevnom poretku na računalu). Nađi zamjenu više nije na kartici lige; ostaje na Rasporedu i Burzi.
+- Gost na mobitelu dobiva istu Početnu (stanje 1); računalo se ne mijenja.
+
 ## 28.11.2026 · Redizajn 1b: Natrag, naslov i Početna gore, glavni gumb dolje
 
 On development, not live yet (REDESIGN_PLAN.md, package 1b, answers 26–28).

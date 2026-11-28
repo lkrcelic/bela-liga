@@ -378,12 +378,13 @@ const handStep = (hand: "[resultId]" | "new", step: "trump-caller" | "announceme
 });
 
 export const PAGES: Row[] = [
-  // Početna (page.tsx): the guest's Turniri | Liga; a player's; on the phone an organizer opens on their Turniri and an
-  // admin on Večer lige (DECISIONS #59, #86); on the computer everyone logged in is welcomed by name
+  // Početna (page.tsx): the guest's phone has the player's Početna in status 1 (Bela blok first, REDESIGN_PLAN.md
+  // package 2), the guest's computer its Turniri | Liga; a player's; on the phone an organizer opens on their Turniri and
+  // an admin on Večer lige (DECISIONS #59, #86); on the computer everyone logged in is welcomed by name
   {
     route: "/",
     path: () => "/",
-    guest: shows({role: "tablist", name: "Početna"}),
+    guest: per(shows({role: "link", name: "Bela blok"}), shows({role: "tablist", name: "Početna"})),
     player: per(button("Moj profil"), h((ids) => `Dobrodošao, ${ids.firstName.player}`)),
     organizer: per(h("Turniri"), h((ids) => `Dobrodošao, ${ids.firstName.organizer}`)),
     admin: per(h("Večer lige"), h((ids) => `Dobrodošao, ${ids.firstName.admin}`)),

@@ -2335,3 +2335,36 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       keeps the Belatronika wordmark; they stay as they were), the scorepad's hand steps (they already end in Nazad · Dalje at the bottom, and a Home in the middle
       of a hand is risky), the admin's screens (out of scope) and a tournament's own page, whose actions live in its
       status cards until package 2 rebuilds those cards.
+
+109. **Redizajn, paket 2a: Početna na mobitelu u tri stanja** (REDESIGN_PLAN.md answers 3, 24, 29–32 of 28.11.).
+    - **The status** is one pure rule, `homeState` (`_lib/ui/homeStatus.ts`): 1 with nothing signed up (and for a
+      guest), 2 with a card per competition the player is in (league teams with a night ahead, tournaments registered
+      or waiting, not finished, not a past unstarted day), 3 while one of them is played: a tournament from its start,
+      a league night from its first published Kolo until the team's table of the place's last Kolo is closed. Two at
+      once: the one with the open table, else the tournament. An open table alone also makes it 3.
+    - **No sponsors on the phone** (answer 3): HomeSponsors leaves Početna, and nothing takes its place on the phone.
+      This replaces the 16.10. rule "only on the phone Početna"; the desktop Dnevni poredak keeps them and the admin
+      keeps Sponzori. SponsorDailyStat stops getting the phone's views.
+    - **The league's card** (answer 31): "Liga", the league's name and the team as on the canvas (the players' list
+      goes), Lokacija over the row, Pozovi društvo before the day instead of Nađi zamjenu. Its date chip still opens
+      Raspored (answer 29); the card itself isn't one link because it holds Tu smo and the share buttons.
+    - **The tournament's card** (answer 32) is today's NextTournamentCard with Pozovi društvo added when Početna asks
+      for it, before the tournament's date only (Turniri and Natjecanja show it without); the canvas's avatar beside the
+      team is left out, as the card already says Prijavljeni · team with its icon. The card is no longer one big
+      role="link": it is a region named by the tournament, a tap anywhere on it still opens the tournament, and its name
+      is the link ("Sljedeći turnir: …"), so the buttons inside it (Tu smo, Pozovi društvo) are buttons for screen
+      readers too. Everywhere the card is shown.
+    - **Status 3's boxes read the player's table through Početna**: one read per kind, the one its 30 s tick reads again
+      (#85), handed to the box; a box that read the table on its own stayed on "Vaš stol u Kolu 2 je odigran" when the
+      next Kolo was out (found by the new #85 test on Početna).
+    - **Status 3's blue box** is what Početna · Liga and · Turniri showed on top (the table, Pauza, Sljedeći stol,
+      Tu smo, the day's card, Poredak i rezultati, Odlazimo); package 2b adds the standings and Kola under it.
+    - **Sljedeća natjecanja** (answer 30): tournaments the player isn't in whose sign-ups are open now, a tournament
+      being played with Otvorene prijave included (DECISIONS #88), and the next night of each league the player isn't
+      in, one row per league (three rows in all; Natjecanja lists every night). Nearest first, three at most. The nights
+      are read once per league; a tournament row says how many places are left when the count is public. A guest's
+      league row opens Prijava first, as the league's pages do.
+    - **Pozovi društvo on a league's card** only before the day (`nightCardInvite`): on the day Potvrda dolaska or Kraj
+      večeri is there, as on the canvas. Without Nađi zamjenu on the card, Početna no longer offers it for a night whose
+      last Kolo is played, the Početna part of #75 (Trebam zamjenu still offers that night).
+    - **The computer** keeps DesktopHome, and a guest's computer GuestHome.

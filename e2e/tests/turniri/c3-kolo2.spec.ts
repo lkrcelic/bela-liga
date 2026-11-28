@@ -184,6 +184,39 @@ test("Turniri reads the player's table again with the tournaments every 30 s, so
   await healthy(page);
 });
 
+// #85 on the new Početna (REDESIGN_PLAN.md package 2): status 3 for the player's tournament reads the tournaments and
+// the player's table every 30 s, as Turniri does, so the box on top turns into the new Kolo's table
+test("Početna reads the player's table again every 30 s while their tournament is played, so a Kolo published meanwhile shows its table (#85)", async ({
+  as,
+  db,
+  admin,
+  tournaments,
+  healthy,
+}) => {
+  const teams = await pickTeams(db, 4, {phones: 4});
+  const t = await makeReady(tournaments.make, admin, teams, {name: "Kup na Početnoj", rounds: 2});
+  const kolo1 = await publishNextKolo(admin, db, t.id);
+  for (const table of kolo1.tables) await playTable(admin, table.id, BIG);
+  const me = byId(teams, kolo1.tables[0].team1_id);
+
+  const page = await as(me.phone!);
+  await page.clock.install();
+  const read = firstTableRead(page);
+  await page.goto("/");
+  await read;
+  // status 3: the tournament's box (between Kolos, the day's card and Poredak i rezultati), no cards to swipe
+  await expect(page.getByRole("link", {name: /^Poredak i rezultati/})).toBeVisible();
+  await expect(page.getByRole("region", {name: "Tvoja natjecanja"})).toHaveCount(0);
+  await expect(page.getByRole("button", {name: /Započni igru$/})).toHaveCount(0);
+
+  const kolo2 = await publishNextKolo(admin, db, t.id);
+  const mine = kolo2.tables.find((r) => r.team1_id === me.id || r.team2_id === me.id);
+  expect(mine, "Kolo 2 seats every team").toBeDefined();
+  await page.clock.fastForward(30_000);
+  await expect(page.getByRole("button", {name: new RegExp(`^STOL ${mine!.table_number} ${escape(me.name)} .*Započni igru$`)})).toBeVisible();
+  await healthy(page);
+});
+
 // #85: Poredak i rezultati reads the results every 30 s while the tournament is played, and the player's table with
 // them, so the new Kolo's own table offers Započni igru instead of only opening the table
 test("Poredak i rezultati reads the player's table again with the results every 30 s, so the new Kolo's own table offers Započni igru", async ({
