@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {Game, initialRating, PHI0, PlayerRating, ratePeriod} from "@/app/_lib/rating/glicko2";
+import {Game, initialRating, isProvisional, PHI0, PlayerRating, ratePeriod} from "@/app/_lib/rating/glicko2";
 import {changedRatings, historyChanges, RatedRound, replaySeason, roundGames} from "@/app/_lib/rating/season";
 
 const near = (actual: number, expected: number, tolerance: number, what: string) =>
@@ -173,4 +173,12 @@ test("floating point noise in RD or volatility isn't a change", () => {
   const h = {playerId: 1, night: "2026-01-08", rating: 1612, rd: r.rd, change: 12, rounds: 3};
   assert.deepEqual(historyChanges([{...h, rd: h.rd * (1 - 1e-15)}], [h]), {remove: [], write: []});
   assert.equal(historyChanges([{...h, rounds: 2}], [h]).write.length, 1);
+});
+
+test("a rating is Privremeno until the player has 12 rated rounds", () => {
+  assert.equal(isProvisional(0), true);
+  assert.equal(isProvisional(8), true);
+  assert.equal(isProvisional(11), true);
+  assert.equal(isProvisional(12), false);
+  assert.equal(isProvisional(51), false);
 });

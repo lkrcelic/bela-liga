@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 28.11.2026 · Privremeno do 12 kola
+
+Live on master (DECISIONS 102).
+
+### Changed
+- **Rejting**: oznaka **Privremeno** stoji uz igrača dok ne odigra **12 kola** (dosad 8). Isto na Moj profil, stranici igrača i ekipe. Legenda na Rejtingu sad piše "manje od 12 kola".
+
 ## 23.11.2026 · Pušački stolovi: više pušača prvo, turnir ima svoje
 
 On development, not live yet (DECISIONS 100, 101).

@@ -2148,3 +2148,15 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       Propušteno), db (`db/smoking.test.ts` test 1: C, with a missed night in this league, gets the second smoking
       table before E, whose missed night was in another league, red on #100's code, where E-F got it, and red when the
       league filter is taken out of the query; Pušački raspored keeps a team whose smoker left but has a record).
+
+102. **Privremeno do 12 kola** (the user's messages of 27.11.: "Zasto nema privremeno na bela rejtingu?" on a Rejting
+    where kmezinjo and Luka Lozušić had +305 after exactly 8 rounds, then "stavi da je oznaka privremeno do 12 kola i
+    dodaj to na belu i trešetu, možeš odmah na master to").
+    - **The rule** (`isProvisional` in `rating/glicko2.ts`): a rating is Privremeno while the player has fewer than
+      `PROVISIONAL_ROUNDS` = 12 rated rounds (was 8). Every place that shows Privremeno (Rejting, its detail, Moj profil,
+      Igrač, Ekipa) reads it from the Rejting row, so the one constant moves all of them.
+    - Why: after 8 rounds a new player's rating still moves by hundreds of points (Glicko-2 starts at RD 350), so 8 rounds
+      read as settled too early. Rejting's legend now says "manje od 12 kola" instead of "malo kola".
+    - The same commit goes onto Treseta's `master` (the user asked for both apps at once); it is the same change, so the
+      nightly Bela sync brings nothing new for it.
+    - **Checked**: unit (`rating.test.ts`: 11 rounds Privremeno, 12 not; red with the old limit of 8).
