@@ -4,14 +4,144 @@ What the commits changed for the people using the app, newest first. The reasons
 
 ## 28.11.2026 · Privremeno do 12 kola
 
-Live on master (DECISIONS 102).
+Live since 28.11. (0ead5a3, DECISIONS 107).
 
 ### Changed
 - **Rejting**: oznaka **Privremeno** stoji uz igrača dok ne odigra **12 kola** (dosad 8). Isto na Moj profil, stranici igrača i ekipe. Legenda na Rejtingu sad piše "manje od 12 kola".
 
+## 27.11.2026 · Igrači i Ekipe: pretraga od vrha
+
+On development, not live yet (#67).
+
+### Admin
+- **Igrači i Ekipe na mobitelu**: nova pretraga, brisanje pretrage i promjena poretka (A–Ž / Najnoviji) pokazuju rezultate od vrha popisa. Dosad je popis ostajao spušten gdje je bio, pa su prvi pogoci bili skriveni iznad. Back sa stranice igrača ili ekipe i dalje vraća popis gdje je bio.
+
+## 26.11.2026 · Nova liga bez večeri
+
+On development, not live yet (#65).
+
+### Admin
+- **Liga koja još nema večeri** (nova liga bez Dana igranja) na Večeri lige i u Datumima piše **Još nema večeri**, a ispod naslova Večeri lige "Dodaj večeri u Upravljanju ligom · Datumi". Dosad je pisala "Sezona je završila" i "Nema više večeri", što sad vrijedi samo za ligu kojoj su sve večeri prošle.
+
+## 26.11.2026 · Registracija: greška se vidi
+
+On development, not live yet (#62).
+
+### Igrači
+- **Registriraj se** s krivim ili zauzetim korisničkim imenom (ili bilo kojim krivim poljem) sad pomakne stranicu do prvog krivog polja, s porukom ispod njega, i stavi kursor u njega. Dosad je na manjim mobitelima poruka ostajala iznad ekrana, pa je izgledalo da gumb ne radi.
+
+## 24.11.2026 · Burza: napomena o broju mobitela
+
+On development, not live yet (#58).
+
+### Igrači
+- **Obrasci Burze i "Oglas je objavljen"** sad pišu "Oglas vide svi, i bez prijave. Broj mobitela vide samo prijavljeni igrači." Dosad su pisali da se broj vidi i bez prijave, što od DECISIONS #90 nije istina.
+
+## 24.11.2026 · Slobodna runda je stol
+
+On development, not live yet (DECISIONS 106, umjesto #54, koji nije bio živ).
+
+### Admin
+- **Slobodna runda ima svoj stol** i svugdje se broji kao stol: 25 ekipa su **13 stolova** na Novom kolu, u Skici, Dnevnom poretku, Večeri lige i u kolima turnira. U Skici ima broj stola, a u Dnevnom poretku piše **Stol 13** umjesto "Bez stola".
+- Kolo s neparnim brojem ekipa počinje s jednim završenim stolom (**1 / 13**): slobodna runda je riješena od početka.
+
+### Changed
+- Dosad je liga slobodnu rundu brojala bez stola ("12 stolova", "–" u Skici), a turnir mješovito ("2 stola + slobodna runda").
+
+## 24.11.2026 · Noć do 08:00; večer, turnir i liga završavaju sa zadnjim kolom
+
+On development, not live yet (DECISIONS 104, #90).
+
+### Igrači
+- **Noć lige traje do 08:00** (dosad 06:00): do tada je to još večerašnja večer, za Večeras, Dnevni poredak, Raspored, Burzu, Tu smo i Odlazimo te dan turnira.
+- **Liga ostaje U tijeku cijelu zadnju večer**, i nakon ponoći. Završeno piše čim je zadnja večer odigrala svoj Broj kola, a najkasnije u 08:00. Dosad je od ponoći pisalo Završeno dok se još igralo.
+- **Medalje u Dnevnom poretku** dolaze kad je odigrano zadnje kolo večeri, ne već između dva kola.
+- **Turnir koji je stao prije zadnjeg kola** završava u 08:00 sljedećeg jutra: nestaje iz Uživo i pokazuje Pobjednike i Vaš rezultat s odigranim kolima.
+
+### Changed
+- Kolo preko Broja kola (npr. 4. od tri) drži večer otvorenom dok se ne odigra, i za Tu smo i Odlazimo.
+- Stol koji je u 08:00 još otvoren ostaje neodigran i ne broji se.
+- Kolo koje admin objavi i nakon dana turnira uvijek vraća turnir u igru; tada je zadnja provjera 08:00 jutro nakon večeri tog kola.
+
+## 24.11.2026 · Javi organizatoru nakon Ne, nisu došli
+
+On development, not live yet (DECISIONS 105, #60).
+
+### Igrači
+- Nakon **Potvrđujem, nisu došli** iskoči **Javi organizatoru**: nedolazak je upisan, javi organizatoru turnira da druga ekipa nije došla. Na listu je **broj mobitela organizatora**, dodir ga zove.
+- Nedolazak i dalje vrijedi odmah: 1001 : 700, druga ekipa ispada iz turnira. Ako je greška, organizator vraća stol.
+
+## 24.11.2026 · Nakon prijave samo na stranice aplikacije
+
+On development, not live yet.
+
+### Changed
+- **Prijava** i **Registracija** nakon prijave vode samo na stranice aplikacije. Poveznica na Prijavu u kojoj je stranica za povratak podmetnuta tako da preglednik ode na drugu web stranicu (npr. tabulatorom ili novim redom u adresi) sad nakon prijave otvara **Početnu**.
+
+## 24.11.2026 · Meč stola samo za njegove igrače
+
+On development, not live yet (#88).
+
+### Igrači
+- Igrač koji ne igra za stolom na **meču tog stola** i na svakom koraku **Upiši igru** odmah vidi **"Ne igraš u ovoj rundi."**, kao u **Tko igra**. Igrači stola, admin i organizator za stolovima svog turnira i dalje ga otvaraju kao dosad.
+
+### Changed
+- Dosad je takav igrač, otvorivši meč po adresi, vidio ploču s igrama i prošao sve korake Upiši igru, a odbio ga je tek Spremi.
+
+## 24.11.2026 · Nova slika odmah i u Mojim ekipama
+
+On development, not live yet (#80).
+
+### Igrači
+- Na **Mom profilu** nova slika (ili maknuta slika) odmah se vidi i na tvom igraču u **Mojim ekipama**, kao i na slici iznad.
+
+### Changed
+- Dosad su Moje ekipe do ponovnog otvaranja stranice pokazivale staru sliku (ili inicijale).
+
+## 24.11.2026 · Stol novog kola bez ponovnog otvaranja stranice
+
+On development, not live yet (#85).
+
+### Igrači
+- Na otvorenoj **stranici turnira** tvoj **stol novog kola** (STOL n … **Započni igru**) pojavi se sam, najkasnije za 20 sekundi, zajedno s ostatkom stranice. Isto na **Turnirima** i u **Poretku i rezultatima**, svakih 30 sekundi.
+- Nakon **Ne, nisu došli** stranica odmah pokazuje **Pobjeda bez igre**.
+- Kad se vratiš u aplikaciju iz druge, tvoj stol se odmah provjeri (i na Početnoj i u Dnevnom poretku).
+
+### Changed
+- Dosad se stol novog kola pojavio tek kad se stranica ponovo otvori, a do tada je kartica pisala "Vaš stol u Kolu 2 je odigran" za stol koji tek čeka. Nakon Ne, nisu došli ostajao je Započni igru za stol koji je već zatvoren.
+
+## 23.11.2026 · Prijava s Burze vodi na obrazac
+
+On development, not live yet (#79).
+
+### Changed
+- Gost koji na **Burzi** dodirne **Objavi** (npr. **Dostupan sam**) i odmah se prijavi sad dolazi na obrazac. Dosad je, ako se prijavio u prvih 30 sekundi, ostajao na **Prijavi** s gumbom **Prijavi se** koji se vrti (#79).
+- Nakon prijave korisničkim imenom stranica na koju se vraćaš učita se iznova, kao i nakon prijave Googleom, a **Natrag** i dalje vodi putem kojim si došao.
+
+## 23.11.2026 · U kolo samo ekipe s potvrđenim dolaskom
+
+On development, not live yet (DECISIONS 103).
+
+### Admin i organizator
+- **Složi Kolo 1** radi kad god hoćeš: s otvorenim ili zatvorenim prijavama, prije ili poslije Okupljanja i Početka, u oba formata prijava.
+- U kolo ulaze **samo ekipe s potvrđenim dolaskom** (Tu smo ili Označi dolazak). Ekipa koja potvrdi nakon što je skica složena traži **Složi ponovo**.
+- **Objavi kolo** za Kolo 1 prije Početka napravi ono što bi napravio Početak: nepotvrđene ekipe postaju **Neaktivne**, a potvrđene s liste čekanja ulaze dok ima mjesta.
+- Nakon početka prekidač **Aktivna** i **Ubaci** ujedno označe dolazak ekipe.
+
+### Changed
+- Kolo 1 složeno prije Početka više ne uvrštava ekipu koja nije potvrdila dolazak. Dosad je takva ekipa igrala i sva kola nakon njega.
+
+## 23.11.2026 · Otključaj partiju s Vremenom partije turnira
+
+On development, not live yet (DECISIONS 102).
+
+### Admin i organizator
+- **Otključaj partiju** više ne pita koliko partija traje: otključana partija uvijek dobiva **Vrijeme partije turnira** od trenutka otključavanja, a list to i piše ("traje još 35 min od sada").
+- Stol više nema svoje vrijeme: i **sljedeća partija za tim stolom** igra se s vremenom turnira, pa i za stolom koji je ranije otključan s drugim vremenom.
+
 ## 23.11.2026 · Pušački stolovi: više pušača prvo, turnir ima svoje
 
-On development, not live yet (DECISIONS 100, 101).
+Live since 23.11. (e397c64, DECISIONS 100, 101).
 
 ### Admin
 - **Pušački stolovi** u svakom kolu idu mečevima s **najviše pušača za stolom**; ekipa s više pušača ima prednost i pred ekipom koja je propuštala večeri.

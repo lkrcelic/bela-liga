@@ -22,6 +22,8 @@ export type LeagueOption = {
   endDate?: string | null;
   // the last scheduled night (YYYY-MM-DD): with endDate, whether the league is over (leagueEnded)
   lastNight?: string | null;
+  // the server's word when the list was read: the league's last night is over (it played its Broj kola, or 08:00 passed)
+  ended?: boolean;
   playDay?: number | null; // 0 = Monday ... 6 = Sunday
   startTime?: string | null; // "HH:MM", when its nights start (Početak) unless a night has its own
   gatheringTime?: string | null; // "HH:MM", when its nights start gathering (Okupljanje) unless a night has its own
@@ -57,6 +59,7 @@ function toOption(l: LeagueSummary): LeagueOption {
     startDate: l.start_date,
     endDate: l.end_date,
     lastNight: l.last_night,
+    ended: l.ended,
     playDay: l.play_day,
     startTime: l.start_time,
     gatheringTime: l.gathering_time,

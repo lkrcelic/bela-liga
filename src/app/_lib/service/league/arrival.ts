@@ -2,7 +2,7 @@ import {Prisma} from "@prisma/client";
 import {prisma} from "@/app/_lib/prisma";
 import {leagueClock, leagueNightString} from "@/app/_lib/dates";
 import {effectiveTime, placeRounds} from "@/app/_lib/nights";
-import {arrivalEffect, asksAdmin, isHere, LeagueArrivalAction, lastRoundOut, leagueArrivalPhase, leagueArrivalWindow, LeagueArrivalWindow, nightPlayedOut} from "@/app/_lib/leagueArrival";
+import {arrivalEffect, asksAdmin, isHere, LeagueArrivalAction, lastRoundOut, leagueArrivalPhase, leagueArrivalWindow, LeagueArrivalWindow, nightPlayedOut, placeKolos} from "@/app/_lib/leagueArrival";
 import {isSlot, Slot} from "@/app/_lib/locations";
 import {LeagueArrivals, LeagueArrivalTimes, LeagueArrivalView, MyLeagueArrival} from "@/app/_interfaces/leagueArrival";
 import {displayName} from "@/app/_lib/players/names";
@@ -12,7 +12,7 @@ import {NotFoundError} from "@/app/_lib/service/admin/tables";
 import {assertMayPlay, teamPlayBans} from "@/app/_lib/service/bans/bans";
 
 // Potvrda dolaska in the league (DECISIONS #73): Tu smo on a night of the league that has a start time, from half an
-// hour before it until 06:00; Ipak otkazujemo before the start and Odlazimo after it; and the admin's switches in Novo
+// hour before it until 08:00; Ipak otkazujemo before the start and Odlazimo after it; and the admin's switches in Novo
 // kolo, which mark a team here or not. A banned team can't come. On a night played at two places (DECISIONS #98) only a
 // team that Podjela put at one of them can come, and each place counts its own Kola.
 
@@ -84,17 +84,25 @@ async function nightRounds(places: {league_id: number; slot: Slot | null}[], nig
   for (const p of places) {
     const league = byLeague.get(p.league_id);
     if (!league || out.has(placeKey(p.league_id, p.slot))) continue;
-    // the place's published round numbers and whether a table of each is still open
-    const byNumber = new Map<number | null, boolean>();
-    for (const t of tables) {
-      if (t.league_id !== p.league_id || (p.slot != null && t.round.location_slot !== p.slot)) continue;
-      byNumber.set(t.round.round_number, (byNumber.get(t.round.round_number) ?? false) || t.round.open);
-    }
+    // the place's Kolos published and finished (the same count Dnevni poredak's tonightOver reads)
+    const {published, finished} = placeKolos(tables.filter((t) => t.league_id === p.league_id).map((t) => t.round), p.slot);
     const planned = placeRounds(league.nights[0], league.rounds_per_night, p.slot);
-    const finished = Array.from(byNumber.values()).filter((open) => !open).length;
-    out.set(placeKey(p.league_id, p.slot), {lastRound: lastRoundOut(byNumber.size, planned), over: nightPlayedOut(finished, planned)});
+    out.set(placeKey(p.league_id, p.slot), {lastRound: lastRoundOut(published, planned), over: nightPlayedOut(finished, planned, published)});
   }
   return out;
+}
+
+// The leagues whose night has played its Broj kola at every place (DECISIONS 104): a one-place night counts every table
+// of the league that night, a two-place night needs both places (each with its own Broj kola). A league's season ends
+// with it when that night is its last (service/league/ended.ts).
+export async function nightsPlayedOut(leagueIds: number[], night: string, db: Db = prisma): Promise<Set<number>> {
+  if (leagueIds.length === 0) return new Set();
+  const rows = await db.leagueNight.findMany({where: {league_id: {in: leagueIds}, night: nightValue(night)}, select: {league_id: true, second_location_id: true}});
+  const two = new Set(rows.filter((r) => r.second_location_id != null).map((r) => r.league_id));
+  const placesOf = (id: number): {league_id: number; slot: Slot | null}[] =>
+    two.has(id) ? [{league_id: id, slot: 1}, {league_id: id, slot: 2}] : [{league_id: id, slot: null}];
+  const rounds = await nightRounds(leagueIds.flatMap(placesOf), night, db);
+  return new Set(leagueIds.filter((id) => placesOf(id).every((p) => rounds.get(placeKey(p.league_id, p.slot))?.over === true)));
 }
 
 // Tu smo refused: the night has two places and the team isn't at either yet
@@ -124,7 +132,7 @@ function view(r: ArrivalRow): LeagueArrivalView {
 
 // Početna · Večeras for the player's teams whose league plays tonight with Potvrda dolaska (start and gathering: the
 // night's Početak and Okupljanje, "HH:MM"): the window, the team's arrival, the ban that keeps it from playing and, on
-// a two-place night, its place. Keyed "league_id|team_id"; a night that is over (06:00, or the Broj kola of the team's
+// a two-place night, its place. Keyed "league_id|team_id"; a night that is over (08:00, or the Broj kola of the team's
 // place finished) isn't in it.
 export async function myTonight(
   viewerId: number,
@@ -188,7 +196,7 @@ export async function teamArrivalAction(leagueId: number, teamId: number, viewer
     const places = await tonightPlaces([{league_id: leagueId, team_id: teamId}], tonight.night, tx);
     const slot = places.slots.get(teamKey(leagueId, teamId)) ?? null;
     const rounds = (await nightRounds([{league_id: leagueId, slot}], tonight.night, tx)).get(placeKey(leagueId, slot));
-    // a place whose Broj kola are all finished is over, as at 06:00
+    // a place whose Broj kola are all finished is over, as at 08:00
     const phase = rounds?.over ? "over" : leagueArrivalPhase(tonight.window, now);
     const effect = arrivalEffect(phase, action, isHere(row), action === "confirm" && (rounds?.lastRound ?? false), asksAdmin(places.two.has(leagueId), slot));
     if (effect === "no_place") {

@@ -117,11 +117,12 @@ const ROWS: Row[] = [
     (i) => ({roundId: i.playerTable.round}),
     (t) => ({roundId: t.table})
   ),
-  ...scorepad(
-    {method: "PATCH", route: "/api/admin/tables/[roundId]/unlock", body: INVALID, guard: MANAGE, allowed: status(400)},
-    (i) => ({roundId: i.playerTable.round}),
-    (t) => ({roundId: t.table})
-  ),
+  // Otključaj partiju reads no body (DECISIONS 102), so on a tournament's played table (locked: played out) it would go
+  // through for whoever owns it: the admin is SKIP there, and the owners' way through is shown by a league table
+  // (refused, unlocking is a tournament's) and a table that isn't there
+  {method: "PATCH", route: "/api/admin/tables/[roundId]/unlock", note: "a league table", params: (i) => ({roundId: i.playerTable.round}), guard: MANAGE, allowed: refused(400, "Otključavanje je za turnirske stolove."), as: {organizer: DENIED}},
+  {method: "PATCH", route: "/api/admin/tables/[roundId]/unlock", note: "the admin's tournament", params: (i) => ({roundId: i.adminTournament.table}), guard: MANAGE, allowed: status(200), as: {organizer: NOT_MINE, admin: SKIP}},
+  {method: "PATCH", route: "/api/admin/tables/[roundId]/unlock", note: "a table that isn't there", params: () => ({roundId: NONE}), guard: MANAGE, allowed: refused(404, "Stol ne postoji.")},
 
   // ---------- Upravljanje ligom: the admin's ----------
   {method: "GET", route: "/api/admin/leagues/[leagueId]/rounds", params: (i) => ({leagueId: i.league}), guard: "admin", allowed: status(200)},
@@ -223,7 +224,9 @@ const ROWS: Row[] = [
   // go through (Završi meč, a hand saved, a match started), so the admin is SKIP there
   {method: "POST", route: "/api/ongoing-matches", body: INVALID, guard: "user", allowed: status(400)},
   {method: "POST", route: "/api/ongoing-matches", note: "someone else's table", body: (i: Ids) => ({round_id: i.otherTable.round, score_threshold: 1001}), guard: "user", allowed: NOT_MY_ROUND, as: {admin: SKIP}},
-  {method: "GET", route: "/api/ongoing-matches/[id]", params: (i) => ({id: i.playerTable.match}), guard: "user", allowed: status(200)},
+  // a match and its hands only to who may play its table, as Tko igra above: its two teams' players and the admin (#88)
+  {method: "GET", route: "/api/ongoing-matches/[id]", note: "the player's table", params: (i) => ({id: i.playerTable.match}), guard: "user", allowed: status(200), as: {organizer: NOT_MY_ROUND}},
+  {method: "GET", route: "/api/ongoing-matches/[id]", note: "someone else's table", params: (i) => ({id: i.otherTable.match}), guard: "user", allowed: status(200), as: {player: NOT_MY_ROUND, organizer: NOT_MY_ROUND}},
   {method: "POST", route: "/api/ongoing-bela-result", body: INVALID, guard: "user", allowed: status(400)},
   {method: "POST", route: "/api/ongoing-bela-result", note: "someone else's table", body: (i: Ids) => hand(i.otherTable.match), guard: "user", allowed: NOT_MY_ROUND, as: {admin: SKIP}},
   {method: "GET", route: "/api/ongoing-bela-result/[id]", params: (i) => ({id: i.playerTable.hand}), guard: "user", allowed: status(200)},

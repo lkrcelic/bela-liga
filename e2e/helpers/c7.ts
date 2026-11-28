@@ -1,7 +1,8 @@
 // C7's own setup: the organizer (accounts.organizer) on tournaments of their own. The seeded ones (tournaments.organizer,
 // tournaments.finishedNoDeclarations) are put back by each test; a tournament of today, for the day's flows (arrival,
 // Kolo 1, a skipped table), is made by the test itself through the organizer's own routes (Novi turnir, Dodaj ekipu,
-// Prijave, Složi Kolo, Objavi) and removed afterwards, so --repeat-each always starts from the same point.
+// Označi dolazak, Prijave, Složi Kolo, Objavi) and removed afterwards, so --repeat-each always starts from the same point.
+import {NIGHT_ENDS_AT_HOUR} from "@/app/_lib/dates";
 import {expect, type APIRequestContext} from "@playwright/test";
 import {CRON_HEADERS, type Db} from "./db";
 import {test as base} from "./fixtures";
@@ -24,7 +25,8 @@ export type OwnOptions = {
   arrival?: boolean;
   teams?: number;
   rounds?: number;
-  // Prijave zatvorene, Složi Kolo 1 and Objavi kolo, as the organizer
+  // Označi dolazak for every team, Složi Kolo 1 and Objavi kolo, as the organizer (only a confirmed team is drawn,
+  // DECISIONS 103)
   kolo1?: boolean;
 };
 
@@ -47,7 +49,7 @@ export const test = base.extend<C7>({
     await removeOwnTournaments(db);
     await use((options) => {
       // the tournament is today's and starts at 23:59 (Potvrda dolaska from 23:58, or all day with arrival), and from
-      // then until 06:00 its clock makes every team not marked here inactive: too late to begin a test on one
+      // then until 08:00 its clock makes every team not marked here inactive: too late to begin a test on one
       const now = new Intl.DateTimeFormat("en-GB", {timeZone: "Europe/Zagreb", hour: "2-digit", minute: "2-digit", hourCycle: "h23"}).format(new Date());
       base.info().skip(now >= "23:50", "after 23:50 a tournament of today reaches its start while the test runs");
       return makeOwnTournament(organizer, db, options);
@@ -63,9 +65,9 @@ export function todayInZagreb(now = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", {timeZone: "Europe/Zagreb", year: "numeric", month: "2-digit", day: "2-digit"}).format(now);
 }
 
-// The league night (before 06:00 still the evening before), as a league round's round_date
+// The league night (before 08:00 still the evening before), as a league round's round_date
 function tonightInZagreb(now = new Date()): string {
-  return todayInZagreb(new Date(now.getTime() - 6 * 60 * 60_000));
+  return todayInZagreb(new Date(now.getTime() - NIGHT_ENDS_AT_HOUR * 60 * 60_000));
 }
 
 const day = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
@@ -110,8 +112,8 @@ export async function freeTeams(db: Db, n: number, {tournamentId, skip = []}: {t
   return out;
 }
 
-// Novi turnir as the organizer sends it, then Dodaj ekipu for each team, then (kolo1) Prijave zatvorene, Složi Kolo 1
-// and Objavi kolo
+// Novi turnir as the organizer sends it, then Dodaj ekipu for each team, then (kolo1) Označi dolazak for each, Složi
+// Kolo 1 and Objavi kolo
 export async function makeOwnTournament(organizer: APIRequestContext, db: Db, {arrival = false, teams = 4, rounds = 2, kolo1 = false}: OwnOptions = {}): Promise<Own> {
   const name = `${OWN_PREFIX}Organizatorov dan`;
   const created = await organizer.post("/api/admin/tournaments", {
@@ -144,14 +146,22 @@ export async function makeOwnTournament(organizer: APIRequestContext, db: Db, {a
     const added = await organizer.post(`/api/admin/tournaments/${id}/teams`, {data: {team_id: team.id}});
     expect(added.status(), `Dodaj ekipu ${team.name}: ${await added.text()}`).toBe(201);
   }
-  if (kolo1) await publishKolo1(organizer, id);
+  if (kolo1) await publishKolo1(organizer, id, sides);
   return {id, name, teams: sides};
 }
 
-// Prijave zatvorene, Složi Kolo 1, Objavi kolo: the organizer's three taps that start their tournament
-export async function publishKolo1(organizer: APIRequestContext, id: number) {
-  const closed = await organizer.patch(`/api/admin/tournaments/${id}/registrations`, {data: {open: false}});
-  expect(closed.ok(), `Prijave zatvorene: ${await closed.text()}`).toBeTruthy();
+// Označi dolazak (the organizer's, as for a team without a phone): only a team that confirmed is drawn into a Kolo
+export async function markArrived(organizer: APIRequestContext, id: number, teams: Side[]) {
+  for (const team of teams) {
+    const marked = await organizer.patch(`/api/admin/tournaments/${id}/teams/${team.id}`, {data: {arrived: true}});
+    expect(marked.ok(), `Označi dolazak ${team.name}: ${await marked.text()}`).toBeTruthy();
+  }
+}
+
+// Označi dolazak for every team, Složi Kolo 1, Objavi kolo: the organizer's taps that start their tournament (Objavi
+// closes the sign-ups)
+export async function publishKolo1(organizer: APIRequestContext, id: number, teams: Side[]) {
+  await markArrived(organizer, id, teams);
   const made = await organizer.post(`/api/admin/tournaments/${id}/kola`, {data: {}});
   expect(made.status(), `Složi Kolo 1: ${await made.text()}`).toBe(201);
   const published = await organizer.post(`/api/admin/tournaments/${id}/kola/1/publish`);

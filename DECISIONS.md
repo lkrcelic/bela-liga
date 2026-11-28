@@ -173,9 +173,11 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     - Team names aren't declined or given a verb: "Ekipa Slavonci traži zamjenu", "Taj dan igraš za ekipu
       Dalmatinci", since names like "Barcelona" or "Mujo i Haso" can't follow the design's "Slavonci trebaju
       zamjenu" / "za Dalmatince".
-    - Početna's card counts other teams' substitute ads ("1 ekipa traži igrača"), not the player's own. Burza ·
-      Zamjene's date filter counts the same way (#49): other teams only, each team once however many nights it asks
-      for, for "Svi datumi" and for the picked night (it used to count every ad, the player's own included).
+    - Početna's card counts the substitute ads ("1 ekipa traži igrača") except the ones the player wrote. Burza ·
+      Zamjene's date filter counts the same way (#49): each team once however many nights it asks for, for "Svi
+      datumi" and for the picked night (it used to count every ad, the player's own included). A teammate's ad counts
+      for the rest of the team too, so they are asked to step in or find someone: the user's call on 23.11.2026,
+      closing #63, which wanted the whole team left out.
     - Croatian addresses, as the links get shared: `/burza`, `/burza/12`, `/burza/novi/zamjena|partner|dostupan`,
       `/raspored`. The design's `front_hand` and `event_upcoming` icons aren't in `@mui/icons-material`; BackHand
       and Event stand in.
@@ -2148,8 +2150,150 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       Propušteno), db (`db/smoking.test.ts` test 1: C, with a missed night in this league, gets the second smoking
       table before E, whose missed night was in another league, red on #100's code, where E-F got it, and red when the
       league filter is taken out of the query; Pušački raspored keeps a team whose smoker left but has a record).
+102. **Otključaj partiju uvijek daje Vrijeme partije turnira** (the user's messages of 23.11., asked from Treseta: "just
+    simple each unlock puts default time no matter what"; and before it, "the time I set for that match is an exception
+    for that match only, the second match on the table gets regular time"). Replaces #89's custom Vrijeme partije at the
+    unlock.
+    - **No time to pick**: the sheet has no minutes (no 10–45, no Drugo). A match played on gets the tournament's
+      Vrijeme partije counted from the unlock, and the sheet says how much ("… i traje još 35 min od sada (Vrijeme
+      partije turnira)."). A Nedolazak or Preskočen table starts its match at Započni igru with the same time.
+    - **A table has no time of its own any more**: the unlock no longer writes `Round.game_minutes`, it clears it, and
+      `gameMinutesOf` no longer reads it, so a table an unlock gave its own minutes before this goes back to the
+      tournament's (or the league's) for every match from now. The table's second match gets the regular time. The
+      Kolo's Vrijeme isteklo note ("završena nakon 35 min") quotes the tournament's time too, so nothing reads the
+      column any more; an old table whose match ran on its own minutes now reads the tournament's there, accepted.
+      Alternative: a time per match, picked at the unlock; not chosen: the user wanted it simple.
+    - The route ignores a body (an older page still sends `{minutes}`). `b-dozvole` can't send it an invalid body any
+      more, so the admin is SKIP on a tournament's played table and the owners' way through is a league table (400) and
+      a table that isn't there (404).
+    - **Checked**: unit (`tableLock.test.ts`: the sheet's line with the minutes), db (`db/unlock.test.ts`: every unlock
+      gives the tournament's 35 and leaves `game_minutes` empty; a table with its own 20 minutes from an older unlock
+      reads 35 and its Kolo note says 35, both red on the code before, and its match played on ends 35 minutes from the
+      unlock) and Playwright (`c5-otkljucaj`: the sheet without minutes, saying the tournament's minutes on a table given
+      its own 20 first, the match ending the tournament's minutes from now; `b-dozvole`'s unlock rows).
+103. **U kolo ulaze samo ekipe s potvrđenim dolaskom; kolo se slaže kad god admin hoće** (the user's message of 23.11.:
+    "u kola ulaze samo ekipe s potvrđenim dolaskom, uvijek i zauvijek … ja kolo mogu kreirati kad god želim … U oba
+    formata"). The bug: a Kolo 1 made before Početak drew every team in, also one that hadn't confirmed. The draft took
+    the teams in, Aktivna and not excluded, and only Početak's switch makes an unconfirmed team inactive; publishing
+    Kolo 1 earlier skipped that switch for good, so such a team kept being paired in every Kolo after it too.
+    - **Only a confirmed team is paired, in every Kolo.** `koloTeams` (`_lib/tournamentDay.ts`) is the one rule, read
+      by Složi kolo, the stale-draft check at Objavi and the admin's `next_kolo`: in, Aktivna, not excluded and arrived
+      (Tu smo or Označi dolazak). Before Početak's switch has run, Kolo 1 is made from the teams the switch would leave
+      playing: the confirmed teams in, and the confirmed waiting teams while there is room. A team that confirms (or
+      loses its confirmation) after the draft makes it stale, so Objavi asks for Složi ponovo. With fewer than two:
+      "Za kolo trebaju barem dvije aktivne ekipe s potvrđenim dolaskom."
+    - **Kolo 1 whenever the admin wants**, in both formats: "Prvo zatvori prijave, zatim složi Kolo 1." is gone, so
+      sign-ups open or closed, before Okupljanje, between it and Početak, or after. Opening sign-ups again no longer
+      drops a Kolo 1 draft (the stale check guards it). The card says "Kolo 1 se slaže nasumično, od ekipa koje su
+      potvrdile dolazak." instead of "Prijave su zatvorene: …".
+    - **Objavi Kolo 1 before Početak runs Početak's switch then**: the unconfirmed teams become Neaktivna (still signed
+      up; Tu smo · Želimo uskočiti or Označi dolazak brings one in from the next Kolo), the confirmed waiting teams come
+      in up to the limit, and sign-ups close (not with Otvorene prijave). Before, publishing only wrote
+      `arrival_closed_at`, and the switch never ran.
+    - **After the start, the admin putting a team into play marks its arrival**: the Aktivna switch turned on, and Ubaci
+      u turnir once the switch has run, write Označi dolazak for a team that has none. Without it the computer's
+      Aktivna switch, its only way to bring in a team that came late, would make a team active that no Kolo pairs.
+    - **A tournament without Početak** (only ones made before 16.11., DECISIONS 99) has no Potvrda dolaska, so nobody
+      can confirm: its active teams are paired as before. Alternative: require confirmation there too; not chosen,
+      since nothing on the screen could then make a Kolo for it.
+    - **Checked**: unit (`tournamentDay.test.ts`: who `koloTeams` pairs before and after the switch, and without
+      Početak) and db (`db/tournamentEntries.test.ts`: Kolo 1 before Početak with sign-ups open, in both formats, the
+      draft stale after a late confirmation, the switch at Objavi, Aktivna marking arrival so the team is in Kolo 2;
+      Ubaci and Aktivna on a waiting team marking arrival after the switch and Ubaci not before it; reopening sign-ups
+      keeping the draft), all four red on the code before. Playwright `c7-dan-turnira` replaces "the organizer closes
+      sign-ups, makes Kolo 1": with nobody confirmed the card says why and Složi Kolo 1 is off; with sign-ups open the
+      unconfirmed team is in no table of the Skica, a late confirmation makes it stale (Objavi off) and taking it back
+      clears that, and after Objavi the team is Neaktivna. C7's `publishKolo1` and the Pušački stolovi test mark the
+      teams' arrival first; C3's helpers already did.
 
-102. **Privremeno do 12 kola** (the user's messages of 27.11.: "Zasto nema privremeno na bela rejtingu?" on a Rejting
+104. **Noć traje do 08:00; večer, turnir i liga završavaju kad je odigrano zadnje kolo, a najkasnije u 08:00** (the
+    user's messages of 24.11. about #90: "after there is no live matches on the tournament or league night after the
+    last kolo … end the tournament league night … only when the last kolo is played or if the tournament noted 6
+    rounds and we created 7 or more this also works", "fallback up to 8 am not 6", "let's remove the 30 min buffer",
+    "I want to change up all from 06:00 to 08:00", "Treseta too"). #90: a league's last night ran past midnight and the
+    team page and Ukupni poredak said "Završeno" from 00:00, since `leagueEnded` compared the end date with the calendar
+    date.
+    - **The night lasts until 08:00** (was 06:00) everywhere it is the league night: `NIGHT_ENDS_AT_HOUR`
+      (`_lib/dates.ts`), so new rounds after midnight, Večeras, Dnevni poredak, Raspored, Burza's nights and ad expiry,
+      Tu smo and Odlazimo, and a tournament's day and clock. The places that said 06:00 (#19, #73, #94 and the
+      tournaments' day) now read 08:00. Treseta takes it with the nightly sync: its `dates.ts` is shared.
+    - **A league night is over** when every place has played its Broj kola (every table of those Kolos closed; Kolos
+      beyond Broj kola count too), or at 08:00 at the latest: `nightPlayedOut` and the arrival window, as Tu smo
+      already had it, now also for Dnevni poredak's medals (before: whenever every table was closed, so also between
+      Kolos).
+    - **A tournament is finished** when its last Kolo is played (`tournamentPhase`, as before: the last published Kolo
+      at or past its rounds and every table closed, so a 7th Kolo of six works), or once it has started at 08:00 the
+      morning after its last day (`tournamentLastDay`: its date, or the night its latest Kolo was published on, below).
+      Before, a tournament stopped after Kolo 4 of 6 stayed "U tijeku" for good.
+    - **A league is over** ("Završeno") when its last night is over by the rule above: the end date's night, or for a
+      league without an end date its last night. The server sends it with the league, so every screen reads the same.
+    - **No buffer**: the user first asked for 30 minutes without a live table after the last Kolo, then dropped it.
+      Nothing is stored: everything is read from the tables, so until the last 08:00 check a match the admin reopens
+      or a Kolo published after the end makes the night, tournament or league live again; after it only a new Kolo,
+      and only for a tournament (a night after its 08:00 and a league after its last night stay over). **Publishing a Kolo always reopens a tournament**, also after its day (the user, 24.11.: "opening a kolo
+      always reopens a tournament but the 8:00 stay as the last line of check"), as #77 had it: its last day is its
+      date or the league night its latest published Kolo was published on, whichever is later (`tournamentLastDay`,
+      `lastPublishedAt`; a draft doesn't count), and 08:00 after that is the last check. A Kolo after the tournament's
+      day has no Jesu li … za stolom? and no skip at 10 minutes (they read the tournament's own day); Vrijeme partije,
+      the next Kolo's draft and Automatska kola work as on the day, and an Automatska kola Kolo moves the last day
+      again. Tables still open at 08:00 stay unplayed and don't count, as unplayed tables never did.
+    - **Checked**: unit (`createRoundDraft`, `leagueArrival` and `tournamentDay`: the night, Tu smo's window and a
+      tournament's day until 08:00; `tournaments.test.ts`: finished at 08:00 the morning after, a 7th Kolo of six;
+      `leagueArrival.test.ts`: `tonightOver` between Kolos, after the last, a Kolo beyond Broj kola, two places;
+      `profiles.test.ts`: #90 at 03:45 and after the last night played out) and db (`db/leagueEnded.test.ts`: a league
+      whose last night is tonight ends after its last Kolo, not between Kolos, a 3rd Kolo of two keeps it, two places
+      need both, an earlier night played out doesn't end it, on a fixed night and clock: 03:45 after the last night,
+      the #90 moment, whenever the test runs), red on the code before; the db test also red with `leaguesEnded` reading
+      the calendar day instead of the league night. `leagueIsOver` (a list read the evening before, past 08:00) and
+      `nightMedalsUp` (no medals tonight while the nights load) are unit tested. A Kolo published after the day
+      (`tournaments.test.ts`: active until 08:00 after its night, a later draft doesn't count, the night rule of the
+      last day at 01:30 and 08:00) is red on the code with the date only. The 7th-Kolo test of six pins what
+      `tournamentPhase` already did (green before). The tests that took a date and "today" (directory, profiles,
+      standingsMovement) now take `ended` worked out by the same rule from the same dates, with the same asserts.
+
+105. **Ne, nisu došli ostaje odmah, a zatim Javi organizatoru** (#60; the user's messages of 24.11.: "after the nisu došli
+    is selected a new modal needs to pop up for the players 'javi organizatoru'", "not the other way round", "comes only
+    with the mobile phone and text"). #60 asked whether one player's Ne, nisu došli should stay final at once, or wait
+    for the other team or the organizer. It stays as it is: the first answer counts, 1001 : 700, the other team out
+    (in Kolo 1 with a month's ban).
+    - **Javi organizatoru**: right after Potvrđujem, nisu došli, the phone that answered shows a sheet over the
+      tournament's page: "Nedolazak je upisan: X ispadaju iz turnira. Javi organizatoru turnira da X nisu došli za Stol
+      n.", the organizer's mobile as a number to call (tel:), and Zatvori. No Nazovi or WhatsApp buttons, no message
+      written for them. A mistake is the organizer's to undo with Vrati stol (#97).
+    - **Only for the team whose answer it was**: the answer's response for a no-show now says `mine` (the table went to
+      the viewer's team). A team the other team declared absent first gets NO_SHOW back for its own Ne, nisu došli too,
+      and without `mine` it would have been told to report the other team.
+    - **Without an organizer's phone, no sheet**: a new tournament can't be made without one, but one made before it was
+      asked for has none, and a sheet with nobody to call says nothing.
+    - **Alternatives the user turned down**: a claim that waits for the other team's Tu smo or the organizer's decision
+      (with the 10-minute skip held back for it), and a sheet for the team declared absent ("Greška? Javite se
+      organizatoru").
+    - **Checked**: Playwright `c3-nedolazak` (the sheet's text and the tel: link after the confirm, then Zatvori; the
+      #85 test closes it; no sheet for an older tournament without the phone; no sheet for a team declared absent
+      first), the first two red on the code before; `c3-popravci` expects `mine: true` with a no-show's answer.
+
+106. **Slobodna runda je stol, uvijek i svugdje** (the user's messages of 24.11. about #54: "i want league and tournament
+    to handle this the same way. I am ok with 1/13 logic", "I want the bye round to always and everywhere show as a
+    table"). #54 (e91dae95) had made the bye no table in the league: "12 stolova" for 25 teams, no number in the Skica
+    ("–"), and Večer lige counting from "0 / 12". A tournament mixed both ("2 stola + slobodna runda", "Gotovo 1 od 3"),
+    and the tournament's Skica took #54's "–" from the shared component. Now one rule, the other way round:
+    - **The bye's table is a table**: it keeps its number everywhere (Skica on the phone and the computer, Dnevni
+      poredak's card "Stol 13" instead of decision 60's "Bez stola", a tournament's Kolo), and every
+      "N stolova" counts it: 25 teams make **13 stolova** on Novo kolo, the Skica, Dnevni poredak, Večer lige and a
+      tournament's Kola alike. `tableCount` (`_lib/ui/tables.ts`) is the one rule; `tablesFor` gives Novo kolo's count
+      before the Skica exists, `koloProgress` a tournament Kolo's "x od N gotovo".
+    - **Done from the start**: the bye is settled 2:0, so a round starts at "1 / 13 stolova završeno". It still reads
+      "nije počelo" until a real table has started.
+    - **What stays**: the bye's table opens no scorepad (nothing to play or unlock), and Pušački stolovi in Novo kolo are
+      still picked among the real tables (one per two teams), since the bye's team plays nobody there.
+    - **#54** closes as not planned: its mismatch (Novo kolo 12, Skica 13) is gone the other way, as both say 13.
+    - **Checked**: unit (`ui.test.ts`: 25 teams make 13 stolova in the Skica and on Novo kolo, a published round with its
+      bye counts it and its table is done; `adminTonight.test.ts`: the bye counted and done, the round not started),
+      both changed from #54's expectations and red on the code before; Playwright `c1-novo-kolo` (seven teams: "Kreiraj
+      1 kolo · 4 stola", red before) and `c3-kolo2` (the bye numbered 3 in Skica Kola 2, red before, and "Stol 3" in
+      Poredak i rezultati, which read "Bez stola"). #54's CHANGELOG entry is gone: it never went live.
+
+107. **Privremeno do 12 kola** (the user's messages of 27.11.: "Zasto nema privremeno na bela rejtingu?" on a Rejting
     where kmezinjo and Luka Lozušić had +305 after exactly 8 rounds, then "stavi da je oznaka privremeno do 12 kola i
     dodaj to na belu i trešetu, možeš odmah na master to").
     - **The rule** (`isProvisional` in `rating/glicko2.ts`): a rating is Privremeno while the player has fewer than

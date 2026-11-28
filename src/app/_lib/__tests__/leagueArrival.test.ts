@@ -1,21 +1,25 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import {arrivalEffect, asksAdmin, isHere, lastRoundOut, leagueArrivalPhase, leagueArrivalWindow, nightPlayedOut} from "@/app/_lib/leagueArrival";
+import {arrivalEffect, asksAdmin, isHere, lastRoundOut, leagueArrivalPhase, leagueArrivalWindow, nightPlayedOut, placeKolos, tonightOver} from "@/app/_lib/leagueArrival";
 import {playBanChip, playBanRefusal, playBanText} from "@/app/_lib/bans";
+import {nightMedalsUp} from "@/app/_lib/ui/standings";
 
 // Potvrda dolaska in the league: the window, what each button does, and how a ban that keeps a team from playing reads
 
-test("Tu smo opens half an hour before the night's start and holds until 06:00 the next morning", () => {
+test("Tu smo opens half an hour before the night's start and holds until 08:00 the next morning (DECISIONS #104)", () => {
   const w = leagueArrivalWindow("2026-11-04", "20:00")!;
   assert.equal(w.opens.toISOString(), "2026-11-04T18:30:00.000Z");
   assert.equal(w.start.toISOString(), "2026-11-04T19:00:00.000Z");
-  assert.equal(w.closes.toISOString(), "2026-11-05T05:00:00.000Z");
+  assert.equal(w.closes.toISOString(), "2026-11-05T07:00:00.000Z");
   assert.equal(leagueArrivalPhase(w, new Date("2026-11-04T18:00:00Z")), "before");
   assert.equal(leagueArrivalPhase(w, new Date("2026-11-04T18:30:00Z")), "open");
   assert.equal(leagueArrivalPhase(w, new Date("2026-11-04T19:00:00Z")), "started");
   // past midnight the night is still on
   assert.equal(leagueArrivalPhase(w, new Date("2026-11-05T01:30:00Z")), "started");
-  assert.equal(leagueArrivalPhase(w, new Date("2026-11-05T05:00:00Z")), "over");
+  // 06:30 and 07:59 in Zagreb (winter time, UTC+1) still the night; 08:00 it is over
+  assert.equal(leagueArrivalPhase(w, new Date("2026-11-05T05:30:00Z")), "started");
+  assert.equal(leagueArrivalPhase(w, new Date("2026-11-05T06:59:00Z")), "started");
+  assert.equal(leagueArrivalPhase(w, new Date("2026-11-05T07:00:00Z")), "over");
   // the screens get the times as ISO strings
   assert.equal(leagueArrivalPhase({opens: w.opens.toISOString(), start: w.start.toISOString(), closes: w.closes.toISOString()}, new Date("2026-11-04T18:45:00Z")), "open");
   // summer time: 19:30 in Zagreb is 17:30 UTC
@@ -108,4 +112,66 @@ test("on a night at two places only a team Podjela placed presses Tu smo; the ot
   // a team that came and was taken out of the Podjela since keeps its way out
   assert.equal(arrivalEffect("started", "leave", true, false, true), "leave");
   assert.equal(arrivalEffect("over", "confirm", false, false, true), "over");
+});
+
+// Tonight's night is over (DECISIONS 104): Dnevni poredak's medals and Potvrda dolaska end when the place has played its
+// Broj kola, not merely when every table is closed between two Kolos
+const table = (round_number: number, open: boolean, location_slot: number | null = null) => ({round_number, open, location_slot});
+const oneplace = {planned_rounds: 3, second_rounds_per_night: null, two_places: false};
+
+test("a night with every table closed after Kolo 2 of 3 isn't over; after Kolo 3 it is", () => {
+  const two = [table(1, false), table(1, false), table(2, false), table(2, false)];
+  assert.deepEqual(placeKolos(two, null), {published: 2, finished: 2});
+  assert.equal(tonightOver(two, oneplace, null), false);
+  assert.equal(tonightOver([...two, table(3, false), table(3, true)], oneplace, null), false);
+  assert.equal(tonightOver([...two, table(3, false), table(3, false)], oneplace, null), true);
+  // no table yet: not over
+  assert.equal(tonightOver([], oneplace, null), false);
+});
+
+test("a Kolo beyond the night's Broj kola keeps it going until it is played", () => {
+  const three = [1, 2, 3].map((n) => table(n, false));
+  assert.equal(tonightOver([...three, table(4, true)], oneplace, null), false);
+  assert.equal(tonightOver([...three, table(4, false)], oneplace, null), true);
+  // Potvrda dolaska reads the same: 3 of 3 finished but a 4th published and open is not the end
+  assert.equal(nightPlayedOut(3, 3, 4), false);
+  assert.equal(nightPlayedOut(4, 3, 4), true);
+});
+
+test("on a two-place night each place ends with its own Broj kola, and Sve once both have", () => {
+  // Kartaš (1) plays 3, Lanterna (2) its own 2
+  const night = {planned_rounds: 3, second_rounds_per_night: 2, two_places: true};
+  const tables = [table(1, false, 1), table(2, false, 1), table(1, false, 2), table(2, false, 2)];
+  assert.equal(tonightOver(tables, night, 2), true);
+  assert.equal(tonightOver(tables, night, 1), false);
+  assert.equal(tonightOver(tables, night, null), false);
+  assert.equal(tonightOver([...tables, table(3, false, 1)], night, null), true);
+  // the second place without its own Broj kola plays the first place's
+  assert.equal(tonightOver(tables, {...night, second_rounds_per_night: null}, 2), false);
+});
+
+test("a night with tables but no night row ends when every table is closed, as before", () => {
+  assert.equal(tonightOver([table(1, false), table(1, false)], null, null), true);
+  assert.equal(tonightOver([table(1, false), table(1, true)], null, null), false);
+  // a table read without open counts as open
+  assert.equal(tonightOver([{round_number: 1}], null, null), false);
+});
+
+test("Dnevni poredak's medals: an earlier night has them; tonight's come after its last Kolo, and not while the nights load", () => {
+  const between = [table(1, false), table(2, false)];
+  const done = [...between, table(3, false)];
+  const nights = [{date: "2026-11-18", planned_rounds: 3, second_rounds_per_night: null, second_location: null}];
+  const ask = (tables: typeof done, n: typeof nights | null, tonight = true) => nightMedalsUp({tonight, tables, nights: n, date: "2026-11-18", place: null});
+  assert.equal(ask(between, nights, false), true);
+  assert.equal(ask(between, nights), false);
+  assert.equal(ask(done, nights), true);
+  // the nights not loaded (yet, or the request failed): no medals tonight, not "every table closed"
+  assert.equal(ask(between, null), false);
+  assert.equal(ask(done, null), false);
+  // a night with tables but no row of its own: every table closed, as before
+  assert.equal(ask(between, []), true);
+  // Sve on a two-place night: both places
+  const two = [{...nights[0], second_rounds_per_night: 1, second_location: {name: "Lanterna"}}];
+  assert.equal(nightMedalsUp({tonight: true, tables: [table(1, false, 1), table(1, false, 2)], nights: two, date: "2026-11-18", place: null}), false);
+  assert.equal(nightMedalsUp({tonight: true, tables: [table(1, false, 1), table(1, false, 2)], nights: two, date: "2026-11-18", place: 2}), true);
 });

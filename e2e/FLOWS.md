@@ -15,7 +15,8 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Gost dobije obrazac za prijavu; baza odgovara manifestu | gost | `smoke/baza.spec.ts` › a guest gets the login form; › the database holds the world of the manifest |
 | Svaka stranica kao gost: javne se otvore, ostale vode na Prijavu s ?next= | gost | `smoke/a-stranice.spec.ts`, `a-stranice.racunalo.spec.ts` › guest · <stranica> … |
 | Svaka stranica kao igrač: svoje stranice, svoja igra, Početna ili odbijanje za tuđe i adminove | igrač | `smoke/a-stranice*.spec.ts` › player · <stranica> … |
-| Svaka stranica kao organizator: svoj turnir, Ekipe i Igrači, "Ovo nije tvoj turnir." na tuđem, ništa od lige | organizator | `smoke/a-stranice*.spec.ts` › organizer · <stranica> … (bug: /league/new i /turniri/novi na računalu #87, tuđi stol na mobitelu #86, tuđi semafor #88) |
+| Svaka stranica kao organizator: svoj turnir, Ekipe i Igrači, "Ovo nije tvoj turnir." na tuđem, "Ne igraš u ovoj rundi." na tuđem semaforu (#88), ništa od lige | organizator | `smoke/a-stranice*.spec.ts` › organizer · <stranica> … (bug: /league/new i /turniri/novi na računalu #87, tuđi stol na mobitelu #86) |
+| Tuđi semafor po adresi: Upiši igru se ne vidi ni dok aplikacija pita (#88) | organizator | `dozvole/b-tudji-semafor.spec.ts` › a player who doesn't play at a table never sees Upiši igru's steps… |
 | Svaka stranica kao admin: adminovi ekrani na mobitelu i računalu, stol vodi na Tko igra | admin | `smoke/a-stranice*.spec.ts` › admin · <stranica> … |
 | Zdravlje stranice: 5xx, konzola, vodoravni scroll, undefined/NaN, ekran greške, dio koji se nije učitao | sve | `helpers/health.ts` (svaki `healthy(page)`) |
 | Vrijeme do stranice, 10 najsporijih (samo podatak) | sve | `smoke/a-stranice*.spec.ts` › afterAll (`results/a-slowest-<projekt>.txt`) |
@@ -39,11 +40,13 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Kriva lozinka / nepostojeće ime | gost | `prijava/c6-prijava.spec.ts` › a wrong password or an unknown username is refused with the same words… |
 | Google gumb (samo vidljiv) | gost | `prijava/c6-prijava.spec.ts` › Prijava and Registracija offer Google first… |
 | Deaktiviran račun (DECISIONS #40) | igrač | `prijava/c6-prijava.spec.ts` › a deactivated account can't log in… |
+| Prijava s turnira kao gost: natrag na turnir, Natrag i dalje vodi istim putem (#79) | gost | `prijava/c6-prijava.spec.ts` › a guest who logs in from a tournament's Prijavi se is back on it… (#79) |
 | Odjava na mobitelu | igrač | `prijava/c6-prijava.spec.ts` › Odjava on Moj profil ends the session… |
 | Prijava i odjava na računalu | igrač | `prijava/c6-prijava.racunalo.spec.ts` › on the computer, logging in opens Početna… |
 | Zaključavanje nakon 5 pokušaja (po adresi) | igrač | `prijava/c6-zakljucavanje.spec.ts` › five wrong passwords lock the account on that phone… |
 | Zaključavanje računa (20 u 15 min) | igrač | `prijava/c6-zakljucavanje.spec.ts` › after 20 failed logins in 15 minutes… |
 | Registracija: provjere polja, zauzeto ime i email | gost | `prijava/c6-registracija.spec.ts` › Registracija checks every field in Croatian… |
+| Registracija: odbijen Registriraj se pokaže i fokusira prvo krivo polje (#62) | gost | `prijava/c6-registracija.spec.ts` › a refused Registriraj se brings the first wrong field into view… (#62) |
 | Registracija: novi račun s dugim hrvatskim imenima | gost | `prijava/c6-registracija.spec.ts` › a new account with long Croatian names… |
 | Onboarding: Datum rođenja i Pušiš li? | igrač | `prijava/c6-registracija.spec.ts` › novi.igrac logs in to Datum rođenja and then Pušiš li?… |
 | Onboarding: Kasnije i Preskoči (DECISIONS #38) | igrač | `prijava/c6-registracija.spec.ts` › Kasnije puts Datum rođenja off… |
@@ -100,10 +103,18 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Složi i objavi Kolo 1 | admin | `turniri/c3-nedolazak.spec.ts` › the admin makes Kolo 1 of a ready tournament with Složi Kolo 1… |
 | Nedolazak za stol 4 / 6 (1001 : 700, zabrana) | igrač | `turniri/c3-nedolazak.spec.ts` › Nedolazak za stol: no question before 4 minutes… |
 | Nedolazak za stol 10 (preskok) | sustav, igrač | `turniri/c3-nedolazak.spec.ts` › a table with neither a game nor an answer is skipped at 10 minutes… |
-| Stranica turnira nakon Ne, nisu došli | igrač | `turniri/c3-nedolazak.spec.ts` › after Ne, nisu došli on the tournament's page… (bug #85) |
+| Stranica turnira nakon Ne, nisu došli (#85) | igrač | `turniri/c3-nedolazak.spec.ts` › after Ne, nisu došli on the tournament's page… |
+| Javi organizatoru nakon Ne, nisu došli (#60) | igrač | `turniri/c3-nedolazak.spec.ts` › Nedolazak za stol: no question before 4 minutes… |
+| Bez Javi organizatoru: turnir bez telefona organizatora (#60) | igrač | `turniri/c3-nedolazak.spec.ts` › a tournament without an organizer's phone… |
+| Bez Javi organizatoru: ekipa koju su prvi prijavili da nije došla (#60) | igrač | `turniri/c3-nedolazak.spec.ts` › a team declared absent first… |
 | Vrati stol | admin | `turniri/c3-popravci.spec.ts` › Vrati stol brings a no-show table back into play… |
 | Uredi ishod | admin | `turniri/c3-popravci.spec.ts` › Uredi ishod gives a skipped table to one team… |
 | Kolo 2 (švicarski), poredak i kraj turnira | admin, igrač | `turniri/c3-kolo2.spec.ts` › Kolo 2 pairs the neighbours of the standings… |
+| Otvorena stranica turnira dobije stol novog kola bez ponovnog učitavanja (#85) | igrač | `turniri/c3-kolo2.spec.ts` › with the tournament's page open, the player's table of a Kolo just published… |
+| Povratak u aplikaciju odmah pokaže stol novog kola (#85) | igrač | `turniri/c3-kolo2.spec.ts` › a player who comes back to the app sees the table of a Kolo published meanwhile… |
+| Turniri: stol novog kola na osvježavanju od 30 s (#85) | igrač | `turniri/c3-kolo2.spec.ts` › Turniri reads the player's table again with the tournaments every 30 s… |
+| Poredak i rezultati: Započni igru na stolu novog kola (#85) | igrač | `turniri/c3-kolo2.spec.ts` › Poredak i rezultati reads the player's table again with the results every 30 s… |
+| Gost na Turnirima ne traži stol (#85) | gost | `turniri/c3-kolo2.spec.ts` › a guest on Turniri never asks for a table to play… |
 | Završen turnir kao gost | gost | `turniri/c3-kolo2.spec.ts` › a finished tournament (tournaments.finished) as a guest sees it… |
 
 ## Turniri: organizator
@@ -122,7 +133,7 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Obriši turnir samo admin | organizator | `turniri/c7-svoj-turnir.spec.ts` › the server refuses the organizer's Obriši turnir…; › Podaci gives the organizer neither Otkaži turnir nor Obriši turnir… |
 | Dodaj kolo / Obriši kolo na završenom turniru | organizator | `turniri/c7-svoj-turnir.spec.ts` › on their finished tournament the organizer adds a Kolo… |
 | Potvrda dolaska: Označi dolazak, Aktivna | organizator | `turniri/c7-dan-turnira.spec.ts` › on the day the organizer marks the teams that came… |
-| Prijave zatvorene → Složi Kolo 1 → Objavi | organizator | `turniri/c7-dan-turnira.spec.ts` › the organizer closes sign-ups, makes Kolo 1… |
+| Složi Kolo 1 prije Početka s otvorenim prijavama: samo potvrđene ekipe, kasna potvrda čini Skicu zastarjelom → Objavi (nepotvrđena postaje Neaktivna) | organizator | `turniri/c7-dan-turnira.spec.ts` › before Početak, with sign-ups still open, Složi Kolo 1 draws only the teams that confirmed arrival… |
 | Složi Kolo 1 s Pušačkim stolovima: ekipa s najviše pušača za pušačkim stolom, oznaka u Skici i Kolu 1 | organizator | `turniri/c7-dan-turnira.spec.ts` › with Pušački stolovi, Složi Kolo 1 seats the team with the most smokers… |
 | Isključi ekipu / Vrati | organizator | `turniri/c7-dan-turnira.spec.ts` › once their tournament has started the organizer takes a team out… |
 | Uredi ishod preskočenog stola | organizator | `turniri/c7-dan-turnira.spec.ts` › a table skipped at 10 minutes gets the organizer's Uredi ishod… |
@@ -153,6 +164,7 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Zatvori oglas u Mojim oglasima | igrač | `burza/c8-moji.spec.ts` › Zatvori oglas on Moji oglasi closes without asking… |
 | Kartice Burze i datumi Zamjena, istekli oglasi | igrač | `burza/c8-moji.spec.ts` › Burza's tabs list the open ads of their kind… |
 | Javna Burza za gosta, objava traži prijavu | gost | `burza/c8-gost.spec.ts` › a guest reads every open ad of the public Burza… |
+| Gost s Objavi na Prijavu i natrag na obrazac (#79) | gost | `burza/c8-gost.spec.ts` › a guest sent to Prijava from Objavi comes back to the form once logged in (#79) |
 | Gost bez broja, prijava s oglasa vraća broj (#11) | gost | `burza/c8-gost.spec.ts` › a guest gets no phone number, and logging in from an ad brings its number back… (#11) |
 
 ## Profil
@@ -160,8 +172,8 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Tok | Uloga | Test |
 | --- | --- | --- |
 | Dodaj sliku, izrez (zum) i Spremi; slika na Moj profil, u Moje ekipe i na stranici ekipe | igrač | `profil/c9-slika.spec.ts` › Dodaj sliku: the picked photo goes through the crop and Spremi… |
-| Odustani u izrezu; igrač sam miče sliku | igrač | `profil/c9-slika.spec.ts` › Odustani in Pomakni i zumiraj keeps the photo… |
-| Nova slika u Moje ekipe odmah | igrač | `profil/c9-slika.spec.ts` › a new photo shows in Moje ekipe at once… (bug #80) |
+| Odustani u izrezu; igrač sam miče sliku (i iz Mojih ekipa odmah, #80) | igrač | `profil/c9-slika.spec.ts` › Odustani in Pomakni i zumiraj keeps the photo… |
+| Nova slika u Moje ekipe odmah (#80) | igrač | `profil/c9-slika.spec.ts` › a new photo shows in Moje ekipe at once… |
 | Tko vidi sliku · Svi / Ja i suigrači / Samo ja | igrač, suigrač, drugi igrač, gost | `profil/c9-privatnost.spec.ts` › Tko vidi sliku · Svi…; › · Ja i suigrači…; › · Samo ja… |
 | Moj profil: Mobitel | igrač | `profil/c9-podaci.spec.ts` › Mobitel: a number too short can't be saved… |
 | Moj profil: Datum rođenja | igrač | `profil/c9-podaci.spec.ts` › Datum rođenja: a day in the future or before 1900 can't be saved… |
@@ -171,6 +183,7 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Odjava s profila | igrač | `profil/c9-podaci.spec.ts` › Odjava: the phone is logged out… |
 | Admin: Makni sliku igrača | admin | `profil/c9-admin-slika.spec.ts` › Makni sliku: asked first… |
 | Admin: Zabrani novu sliku | admin, igrač | `profil/c9-admin-slika.spec.ts` › Zabrani novu sliku: the photo stays… |
+| Admin (mobitel): Igrači i Ekipe, nova pretraga i novi poredak od vrha popisa (#67); Back s igrača vraća popis gdje je bio | admin | `profil/c9-imenik.spec.ts` › Igrači: a new search, a cleared search and a new order…; › Ekipe: a new search…; › Igrači: Back from a player's page… |
 | Admin: Makni sliku sa Zabrani i novu sliku | admin, igrač | `profil/c9-admin-slika.spec.ts` › Makni sliku with Zabrani i novu sliku… |
 
 ## Nema testa

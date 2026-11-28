@@ -1,4 +1,5 @@
 import type {MyLeague, MySchedule} from "@/app/_interfaces/burza";
+import {leagueNightString} from "@/app/_lib/dates";
 import {nextNightIndex} from "@/app/_lib/nights";
 
 // The league being played now is the one with the most recent round night, so a new season's league takes over
@@ -13,12 +14,24 @@ export function pickActiveLeague<T extends {league_id: number; last_played: stri
   return best?.league_id ?? null;
 }
 
-// Whether a league's season is over ("Završeno"; otherwise "U tijeku"): its end date has passed or, for a league
-// without an end date (the older ones), its last night has. A league with neither is still running. Dates are
-// YYYY-MM-DD; today is the league date (leagueDateString), so the end date itself and tonight still count as running.
-export function leagueEnded(end: string | null, lastNight: string | null, today: string): boolean {
-  if (end != null) return end < today;
-  return lastNight != null && lastNight < today;
+// Whether a league's season is over ("Završeno"; otherwise "U tijeku") (DECISIONS 104, #90): its last night is over.
+// The last night is the end date's, or for a league without an end date (the older ones) its last scheduled night; a
+// league with neither is still running. That night is over once the league night has moved past it (08:00 the morning
+// after), or while it is tonight once it has played its Broj kola at every place (lastNightOver, which only the server
+// can tell: service/league/ended.ts). night: the league night now (leagueNightString), not the calendar day, so a last
+// night past midnight still runs. Dates are YYYY-MM-DD.
+export function leagueEnded(end: string | null, lastNight: string | null, night: string, lastNightOver = false): boolean {
+  const last = end ?? lastNight;
+  if (last == null) return false;
+  return last < night || (last === night && lastNightOver);
+}
+
+// A league read from the league list is over ("Završeno") (DECISIONS 104, #90) when the server said so as the list was
+// read (ended: its last night played its Broj kola), or its last night is now behind the league night (08:00 the
+// morning after), which a list read the evening before can't know: the screens keep the list for the session.
+// night: the league night now (leagueNightString).
+export function leagueIsOver(l: {ended?: boolean; endDate?: string | null; lastNight?: string | null}, night: string = leagueNightString()): boolean {
+  return l.ended === true || leagueEnded(l.endDate ?? null, l.lastNight ?? null, night);
 }
 
 export type LeaguePage = "daily-standings" | "standings" | "manage";

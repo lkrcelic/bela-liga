@@ -17,14 +17,14 @@ import {
 } from "@/app/_fetchers/tournament";
 import useNavStack from "@/app/_hooks/useNavStack";
 import {useAdminTournament} from "@/app/_hooks/useTournaments";
-import {AdminTournament, TournamentEntryView} from "@/app/_interfaces/tournament";
+import {AdminTournament, KOLO_1_TEXT, TournamentEntryView} from "@/app/_interfaces/tournament";
 import {isByeTeam} from "@/app/_lib/bye";
 import {leagueDateString} from "@/app/_lib/dates";
 import {KoloPair} from "@/app/_lib/matching/tournamentPairing";
 import {nightLabel} from "@/app/_lib/nights";
 import {koloRemovalWarns, koloSteps, removesResults, standingsOrderLabel} from "@/app/_lib/tournaments";
 import {standingsTeamHref, toStandingsRows} from "@/app/_lib/ui/standings";
-import {TableRow} from "@/app/_lib/ui/tables";
+import {koloProgress, TableRow} from "@/app/_lib/ui/tables";
 import {count, NOUN} from "@/app/_lib/ui/text";
 import {replaceAddress, useTransitionRouter} from "@/app/_lib/viewTransitions";
 import {color, font, shadow, tint} from "@/app/_styles/tokens";
@@ -107,11 +107,8 @@ const TABS: {key: ManageView; label: string}[] = [
   {key: "podaci", label: "Podaci"},
 ];
 
-// a Kolo's tables but the bye's, and how many of them are done
-function progress(rows: TableRow[]) {
-  const tables = rows.filter((r) => !r.bye);
-  return {tables: tables.length, done: tables.filter((r) => r.done).length};
-}
+// a Kolo's tables, the bye's too (DECISIONS 106), and how many of them are done
+const progress = (rows: TableRow[]) => koloProgress(rows);
 
 export default function ManageTournamentPhone({id}: {id: number}) {
   const params = useSearchParams();
@@ -596,7 +593,7 @@ function KolaTab({t, onOpen, onChanged}: {t: AdminTournament; onOpen: (kolo: num
   const [asking, setAsking] = useState<number | null>(null);
   const steps = koloSteps(t.rounds, t.results.kolos.map((k) => ({number: k.number, published: k.published, tables: k.tables.length, done: k.tables.filter((x) => !x.open).length, live: 0})));
   const next = t.next_kolo;
-  // the Kolo to make by hand: Kolo 1 (once sign-ups are closed; until then why not), or a later one the app didn't
+  // the Kolo to make by hand: Kolo 1 (whenever, from the confirmed teams; with fewer than two, why not), or a later one the app didn't
   // make by itself when its Kolo before was played
   const toMake = next != null && !t.results.kolos.some((k) => k.number === next.number) && (next.number === 1 || next.ready) ? next : null;
   // Obriši kolo: any Kolo, its results too after the warning; Dodaj kolo: one more, up to 20
@@ -636,7 +633,7 @@ function KolaTab({t, onOpen, onChanged}: {t: AdminTournament; onOpen: (kolo: num
       {toMake && t.phase !== "finished" && t.phase !== "cancelled" && (
         <Box sx={{...adminCardSx, gap: "10px"}}>
           <Box component="span" sx={{fontSize: 15, lineHeight: 1.45}}>
-            {toMake.reason ?? (toMake.number === 1 ? "Prijave su zatvorene: Kolo 1 se slaže nasumično." : `Kolo ${toMake.number - 1} je odigrano.`)}
+            {toMake.reason ?? (toMake.number === 1 ? KOLO_1_TEXT : `Kolo ${toMake.number - 1} je odigrano.`)}
           </Box>
           <PrimaryButton icon={<AutoAwesomeRoundedIcon />} loading={busy === "make"} disabled={!toMake.ready || busy != null} onClick={make} height={56}>
             Složi Kolo {toMake.number}
@@ -836,7 +833,6 @@ function KoloPhone({t, kolo, onBack, onChanged, reload}: {t: AdminTournament; ko
         {!draft && <KoloTimerChip kolo={view} />}
         <Box component="span" sx={{flex: 1, minWidth: 0, textAlign: "right", fontSize: 14, color: color.ink2, whiteSpace: "nowrap", ...ellipsis}}>
           {count(p.tables, NOUN.stol)}
-          {rows.some((r) => r.bye) ? " + slobodna" : ""}
         </Box>
       </Box>
 
