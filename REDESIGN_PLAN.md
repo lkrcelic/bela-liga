@@ -1,0 +1,243 @@
+# Redizajn igračevih ekrana na mobitelu: plan (28.11.2026)
+
+The user announced on 23.11. a big redesign of Bela for the **player on the phone** ("mainly design"); admin screens
+are out of scope. On 28.11. they asked for this plan, "following the Belatronika – navigacija asset".
+
+**Design source**: the canvas [Belatronika — navigacija](https://claude.ai/artifact/HNjuMWyphubu4SKtXkzuqH)
+(Claude Design, 46 phone frames at 390 × 844 on four pages: Bela blok, Početna, Natjecanja, Zajednica). Frame names
+below are the canvas file names without `.dc.html`. Some links inside the frames point at old file names
+(`Main`, `PocUzivo`, `NatjecanjaPregled`, `ZajednicaPregled`, `BlokIzrekaDodaj`, `ZajRejting`); they mean the frames
+listed here (Početna = `PocS*`, Natjecanja = `N1*`, Zajednica = `ZajE`, Nova izreka = `BlokIzrekaBojaA`, Rejting = the
+app's Rejting).
+
+**Same look, new structure.** The canvas uses the palette and fonts the app already has (`_styles/tokens.ts`: paper
+`#F5F2EA`, navy `#3C4A67`, green `#386641`, red `#BC4749`, cream `#EDE0BF`; Bricolage Grotesque + Instrument Sans,
+loaded in `layout.tsx`). So the redesign is mostly **information architecture**: a bottom tab bar, a new Početna, one
+Natjecanja list for leagues and tournaments, a Zajednica hub. **Bela blok** is new: a scorepad for casual games, with its
+own tables.
+
+## Decisions of 28.11. (the user's answers)
+
+1. **Blok is the last package.** Navigation, Početna, Natjecanja and Zajednica go first, on today's data; Blok after
+   them (schema, API, screens, tests).
+2. **Izreka dana: an admin approves first.** A sent saying waits in an admin list (Odobri / Odbij); only approved
+   sayings become the saying of the day.
+3. **No sponsors on the phone.** The new Početna has no sponsor band, and the band isn't moved anywhere else on the
+   phone. Sponsors stay on the desktop Dnevni poredak (Kolo tab) and in admin. This replaces the 16.10. rule
+   ("only on the phone Početna"). New DECISIONS entry when package 2 lands. The phone stops writing SponsorDailyStat
+   views; the admin's counts keep the history.
+4. **The canvas is complete.** Every screen is drawn; where a frame links to a missing file name, the frame of the same
+   job is meant (see above). The two places it doesn't draw are covered by existing screens: Natjecanja's **Tvoje** tab
+   is the same list as Sljedeće filtered to the player's own sign-ups, and Rejting, Igrači and Ekipe reached from
+   Zajednica are today's screens (`/ratings`, `/players`, `/teams`).
+
+Where a frame drifts from an existing league pattern, the league pattern wins and the deviation goes into DECISIONS.md
+(the 26.10. rule, `design-league-patterns`).
+
+## Guard rails while it is built
+
+- **The fixer leaves these screens alone** (bfe5892 on development): layout, spacing, colour and copy issues on the
+  screens below get the label `redizajn` and are fixed inside this redesign; bugs in data or behaviour are still fixed,
+  in logic rather than markup. Labelled so far: #106, #35, #33.
+- **Issues folded in** (fix them while the screen is rebuilt, close with `fixes #N`): #106 (league name cut on Dnevni
+  poredak), #35 (copy assumes a male player), #33 (Prijavi se / Odjava mean two things), #37 and #20 (Rejting names cut)
+  when the Rejting rows are touched, #73 (Pomakni i zumiraj error note) if the photo editor is reached from the new
+  profile entry. #75 (Večeras still offers Nađi zamjenu after the last kolo) is behaviour: fix it in logic before
+  package 2, or in package 2 with its test.
+- **Playwright** (42 specs) selects by role and accessible name. Every package keeps the names it can and updates the
+  specs it breaks in the same commit. Specs that start on Početna: `liga/c1-stol`, `liga/c5-vraca-u-igru`,
+  `turniri/c3-kolo2`, `turniri/c7-svoj-turnir`, `prijava/c6-prijava`, `prijava/c6-registracija`, `burza/c8-*`, and
+  the helpers `e2e/helpers/a.ts`, `c1.ts`, `c5.ts`, `c8.ts`. The seed scenario `sponsors.ts` loses its phone check
+  (decision 3).
+- **Phone portrait only** (CLAUDE.md). The computer keeps today's desktop shell (`_ui/sp/DesktopShell.tsx`); the
+  tab bar is phone-only.
+- **Admin on the phone** keeps `AdminTabBar`; "Prikaz igrača" shows the new player tabs with the Admin button in the
+  header, as today.
+- Each package lands on `development` on its own, with CHANGELOG bullets (players / changed) and its tests; deploys
+  stay the user's call.
+
+## Package 1: the shell (bottom tab bar and header)
+
+Frames: the `nav aria-label="Glavna"` of every top-level frame; header of `BlokDvoboji`, `PocS1a`, `ZajE`, `N1*`.
+
+- **Tab bar**: Početna · Natjecanja · Blok · Zajednica, icons as drawn, the active tab with a cream pill
+  (`aria-current="page"`), at least 52 px high, fixed at the bottom with the safe-area inset. A red count on Zajednica
+  (players available on the Burza this week; `aria-label` "Zajednica, 3 igrača na Burzi"). Shown only on the four
+  top-level screens; sub-screens (Nova partija, Povijest, Karta, a tournament, a scorepad) have a Natrag button and no
+  tab bar, as drawn.
+- **Header**: screen title left (Belatronika on Početna, else the tab's name), right the rating chip (bar icon +
+  rating, opens Rejting) and Moj profil (photo or initials). A guest gets Prijava instead of both (`ps0`).
+- **Routes**: Početna `/`, Natjecanja `/natjecanja` (new), Blok `/blok` (new; until package 5 the tab can open the
+  empty state without saving, or stay hidden: decide at package 1), Zajednica `/zajednica` (new). The old entry points
+  (Turniri · Liga switch, the 2×2 tiles of `PhoneHome`) go.
+- **Reuse**: `AdminTabBar` (structure, sizes), `Screen`, `IconCircleButton`, `InitialsAvatar`, the photo of
+  `useAuthStore`, `useMyRating`. View transitions (`_lib/viewTransitions`) between tabs.
+- **Tests**: a Playwright spec for the tab bar (four tabs, current tab, badge count from the seed, guest header);
+  update the home helpers.
+
+## Package 2: Početna
+
+Frames: `PocS1a`, `PocS2`, `PocS2b`, `s01-kartice-sve-A` (every state of the blue card, league and tournament),
+`PocS3bF`, `PocS3bKoloA2`, `PocS3cU`, `PocS3cK7`, `PocS3cAnim`, `PocS3cAnimV3`, `OdlModalA`, `OdlModalB`.
+
+Three statuses, picked from the player's schedule:
+
+1. **No sign-ups, or no account** (`PocS1a`): the Bela blok card (Otvori Blok), "Lige i turniri" with one line, then up
+   to three competitions with open sign-ups (Prijavi; a guest goes to Prijava / Registracija), Sva → Natjecanja.
+2. **Signed up** (`PocS2` several, `PocS2b` one): one blue card per competition, nearest first, swiped sideways with
+   the next card's edge showing and dots under it (one card: full width, no dots). Card = Sljedeća večer / Sljedeći
+   turnir with date, team, Lokacija (time · place, Okupljanje od, Otvori u kartama), Pozovi društvo (share, copy link).
+   Under the cards: the 30-day rating graph (note `ps2`), then up to three next competitions.
+3. **Competition in progress** (`PocS3*`): the blue box on top (the card states of `s01`: Potvrđujemo dolazak,
+   Krećemo uskoro, Započni igru, Nastavi igru, Sljedeći stol, Ovo kolo pauzirate, Uskačete sljedeće kolo, Na listi
+   čekanja, Isključeni, Javi se adminu, Otišli ste…), and under it **Poredak i kola** in place: pills
+   Ukupni poredak · Dnevni poredak · Kolo 1…n for a league (`PocS3cU`, `PocS3cK7`), Poredak · Kolo 1…n for a tournament
+   (`PocS3bF`, `PocS3bKoloA2`). Top three with trophies; "Vaše mjesto" floats as a card above the list. A Kolo pill
+   shows a card per table (team photo, score, UŽIVO / Gotovo, "Vaš stol" first). Odlazimo / Odlazimo nakon ovog kola
+   open the confirmations `OdlModalA` / `OdlModalB`.
+
+- **The blue card is one component for league and tournament** (`s01`: only the name and the title differ). Most
+  states exist today in `_ui/home/TonightCards.tsx`, `StartCard.tsx`, `LeagueArrival.tsx`, `_lib/homeCard.ts`,
+  `_lib/leagueArrival.ts` and the tournament's `_ui/tournaments/DayParts.tsx` / `PlayerFrame.tsx`; they are merged, not
+  rewritten. New in `s01`: Liga 5b (Potvrđujemo dolazak → Krećemo uskoro animation), Liga 8a/8b (Želimo uskočiti
+  pressed → refreshed), Turnir 9c (Krećemo uskoro as the standard before the first kolo), Turnir 11/12 (lista čekanja and
+  isključeni in the Sljedeći stol shape).
+- **Standings in place** reuse the daily standings and Skica parts (`league/[leagueId]/daily-standings/ui/RoundTables.tsx`,
+  the standings rows with avatars, the tournament's Poredak) and the polling rules of #85 (`useEvery`, 20 s / 30 s).
+- **Animations**: `PocS3cAnim` (the whole page scrolls Ukupni → Dnevni → Kolo 7) and `PocS3cAnimV3` (blue box and pills
+  fixed, only the list scrolls, Vaše mjesto scrolls up with it) are two takes on the pill swipe; build V3 unless the
+  user says otherwise (open question 1).
+- **Goes**: the Turniri · Liga switch (`readHomeTab` / `saveHomeTab`), the 2×2 tiles, the Burza card (moves to
+  Zajednica), `HomeSponsors` on the phone (decision 3). `GuestHome` becomes status 1.
+- **Tests**: unit tests for the status pick and the card state (extend `homeCard` tests); Playwright for statuses 1–3
+  with the seed's tonight scenario, the pills, both Odlazimo confirmations; update the specs listed above.
+
+## Package 3: Natjecanja
+
+Frames: `N1IkoneC3` (Sljedeće, the state icons), `N1Uzivo`, `N1Zavrseno`.
+
+- One list of **leagues and tournaments together**, tabs Tvoje · Sljedeće · Uživo · Završeno, grouped by month, one row
+  per tournament or league night: date tile, name, time · teams/places · location, and a state icon with a word, all
+  outlined with a white middle: Igraš (blue), Prijavi (green), Čekanje (ochre, full with a waiting list), the date
+  sign-ups open (grey). Uživo: Stol 7 when you play, Prati for others. Završeno: your place (Vaše mjesto 3.; for a league
+  night "Vaše mjesto večeras"), Rezultati, Otkazano.
+- **Tvoje** = Sljedeće filtered to the player's sign-ups (decision 4). Competitions in progress are only in Uživo
+  (note `nt6`).
+- **Reuse**: `_ui/tournaments/ListPages.tsx` and `TournamentsOverview.tsx` (`/turniri/uzivo|nadolazeci|zavrseni`),
+  `useTournaments`, `useMySchedule`, `useLeagues`; a row opens today's tournament page or league night. The old
+  `/turniri*` list routes redirect to the matching tab.
+- **Data**: a league night as a list row needs the night's date, place and the team's place that night; Završeno needs
+  "your place tonight" per night. Check whether `useMySchedule` and the standings API give these, else one read endpoint
+  for the list (no new tables).
+- **Tests**: unit test for the merge, sort and grouping (and the icon state); Playwright for the four tabs on the seed.
+
+## Package 4: Zajednica
+
+Frames: `ZajE` (the hub), `ZajKarta` (map).
+
+- **Hub**: Burza igrača as the main card (this week: available players with their avatars, teams asking for a
+  substitute, Tražimo partnera, Otvori Burzu, Objavi oglas), then tiles Igrači (count), Ekipe (count), Rejting
+  ("Ti si 34. · 1543"), Karta ("Gdje se igraju lige i turniri").
+- **Burza** pages (`/burza/*`) stay; they become sub-screens of Zajednica. "2 nova javljanja na tvoj oglas" has no data
+  today: Burza ads are answered by phone or WhatsApp, and nothing records an answer (open question 2).
+- **Karta** (new): a map of the locations with a filter Sve · Lige · Turniri, a search, and a location card (name,
+  address, its next competitions with the same state icons as Natjecanja, Otvori u Kartama). `Location` has no
+  coordinates (name, address, Google Maps `url`), so this needs `lat`/`lng` (additive migration) filled from the Maps
+  link or by the admin, and a map library (Leaflet + OpenStreetMap tiles is the default: no key, no cost). The admin's
+  `/lokacije` stays the admin's.
+- **Tests**: Playwright for the hub counts on the seed and the Karta filter; unit test for reading coordinates from a
+  Maps link if that's how they're filled; db test for the migration.
+
+## Package 5: Bela blok
+
+Frames: `BlokPrazno`, `BlokDvoboji`, `BlokA2Izreka`, `BlokPovijest`, `BlokNova`, `BlokMiVi`, `BlokEkipe0`,
+`BlokEkipe`, `BlokEkipe2`, `BlokEkipe3`, `BlokEkipePostavke`, `BlokEkipePostavkeBez`, `BlokZvanjaBijelaCrna`, `BlokBez1`,
+`BlokPoziv`, `BlokSpMiVi`, `BlokSpMiViKraj`, `BlokSpEkipe`, `BlokSpEkipeKraj`, `BlokKraj`, `BlokKrajCrveni`,
+`BlokKrajUkupno`, `BlokUpisIgre`, `BlokDijeli`, `BlokDijeliUkupno`, `BlokIzrekaBojaA`, `BlokIzrekaPoslano`,
+`BlokIzrekaPotpis`.
+
+**Words** (note `rijeci`): Partija = to 1001 (or 701, 501). Igra = one hand. **Serija** = all partije of the same two
+sides until Restart (Mi · Vi, Dalmatinci · Zagorci, Ivan i Marko · Tata i Ante). Each partija adds a win to one side
+(7 : 5). Restart deletes nothing: the old tally goes to the archive (it can get a name, e.g. Ljeto 2026) and counting
+starts at 0 : 0. Partije iz Bloka ne ulaze u rejting (one small line per screen).
+
+Screens:
+- **Blok home**: first time (`BlokPrazno`): two big choices, Mi · Vi and S ekipama iz aplikacije. Later
+  (`BlokDvoboji`): an unfinished partija as the navy card (score, igra count, Nastavi) on top, Nova partija, the
+  Serije list (sides, date · target · zvanja, the tally, the running score). No unfinished partija (`BlokA2Izreka`):
+  Izreka dana in place of the navy card.
+- **Nova partija** (`BlokNova`): a screen, not a sheet. Nastavi seriju on top (search by team name), below the two
+  kinds.
+- **Mi · Vi** (`BlokMiVi`): sides always Mi and Vi, Igra se do 501 · 701 · 1001, Sa zvanjima · Samo Bela, the Zvanja po
+  jačini sheet. Always a new serija from 0 : 0. Nothing goes to Povijest or statistics.
+- **Ekipe iz aplikacije**, one page step by step (`BlokEkipe0`–`3`, `BlokEkipePostavke*`): your team (several: pick
+  with search; one: starts at the opponent; none: Kreiraj ekipu or play Mi · Vi), the opponent (search, "3 : 4 u Bloku"
+  for past series, Protivnika nema u aplikaciji? Dodaj ga), then target and zvanja (default 1001, Sa zvanjima; Bela
+  vrijedi sheet for Samo Bela), then **Tko igra ovu partiju?** (`BlokPoziv`): the league's Tko igra ovu rundu? with two
+  players per team, suggested from the serija's last partija, Promijeni for the others, Neka bolji pobijedi, Započni
+  igru.
+- **Scorepad** (`BlokSpMiVi`, `BlokSpEkipe`): the league's scorepad (boards, hand list, Upiši igru). Mi · Vi has
+  Restart top right instead of the clock (clears the partija, no question). Ekipe show the serija's tally (3 : 4) and the
+  player's board in cream with an outline. **Upis igre** (`BlokUpisIgre`) is one screen, no steps: team buttons choose
+  whose igra it is, Tko je zvao, Zvanja 20 · 50 · 100 · 150 · 200 with counts and Obriši zvanja, Igra keypad with
+  Štiglja, Nazad · Spremi.
+- **End of partija** (`BlokSpEkipeKraj`, `BlokKraj*`, `BlokSpMiViKraj`): Kraj partije with Završi partiju in the
+  winner's colour (like Završi meč), then the win screen (gold cup, Pobjeda, Dalmatinci!), Ova partija · Ukupno (the
+  tally and points, grey on a draw), the stats Zvanja · Padovi · Rušenja · Zvao adut · Štiglje, Nova partija (same
+  serija) · Nova serija 0 : 0 · Podijeli · Gotovo.
+- **Podijeli** (`BlokDijeli`, `BlokDijeliUkupno`): an image for WhatsApp or an Instagram story with the app's name
+  (Svijetla · Plava · Krem), Spremi sliku · Pošalji · Poveznica.
+- **Povijest** (`BlokPovijest`): only team partije; search by opponent, chips for your teams, by month, each with its
+  score, settings and the tally after it; Nova serija is a divider.
+- **Izreka dana** (`BlokA2Izreka`, `BlokIzrekaBojaA`, `BlokIzrekaPoslano`, `BlokIzrekaPotpis`): logged-in players only,
+  one per day, no scrolling. Plus opens Nova izreka (up to 120 characters, card suit Herc · Karo · Pik · Tref,
+  Prikaži moj username on by default, preview, "Neprimjerene izreke neće se pojaviti na Bloku"), Pošalji → Hvala; an
+  approved saying later becomes the saying of the day with `@username` if kept (decision 2).
+
+Data (all additive; names to settle in the package):
+- `BlokSeries`: kind (MI_VI | TEAMS), owner player (Mi · Vi) or the two teams, target, zvanja mode, created, archived
+  at and archive name (Restart).
+- `BlokGame` (partija): serija, the four players (teams), winner side, final points, finished at.
+- `BlokHand` (igra): partija, order, side that called, points and zvanja per side, štiglja, pad — the same columns and
+  rules as `BelaResult`, so `ongoing-match/ui/handFlow.ts` and the scoring helpers are shared, not copied.
+- `Saying`: text (≤120), suit, author, show username, status (PENDING | APPROVED | REJECTED), shown on (a date, unique).
+- Mi · Vi: on the server for a logged-in player, on the device (localStorage) for a guest (open question 4).
+
+Reuse: `ongoing-match/ui/BoardParts.tsx` (`ScorePanel`, `HandList`), `HandEntryPanel.tsx` (keypad, Štiglja), 
+`RoundResultCards.tsx` (win screen, stats), the round lineup page (`round/lineup/[roundId]`) for Tko igra ovu partiju?,
+`_lib/service/team/create.ts` for Kreiraj ekipu.
+
+Tests: unit tests for the serija tally, Restart/archive, hand scoring through the shared helpers, the saying-of-the-day
+pick; db tests for the new tables (cascade, archive); Playwright for Mi · Vi start → 1001 → Restart, Ekipe through
+Tko igra → Završi partiju → Povijest, Izreka send → admin approve → shown.
+
+Admin pieces Blok needs (admin is otherwise out of scope, so these follow the admin's existing patterns, no new
+design): the Izreka list (Odobri / Odbij), and nothing else.
+
+## Open questions (ask when the package starts; each has a default)
+
+1. **Početna animation**: build `PocS3cAnimV3` (only the standings list scrolls, the blue box and pills stay)?
+   Default V3. Note `ps6` (three tiles under the league's blue box) is replaced by the 3c pills.
+2. **"Nova javljanja na tvoj oglas"** on the Burza card: Burza has no answers today. Default: leave the line out until
+   Burza records answers (a separate feature).
+3. **Kreiraj ekipu / Dodaj protivnika in Blok**: today only an admin or organizer creates a team (`api/teams` POST).
+   Should a player create their own team, and an opponent team with no players ("nema u aplikaciji")? Default: a
+   player may create a team they are in; an opponent outside the app is a Blok-only name, not a Team.
+4. **Mi · Vi storage**: server for logged-in players, device for guests? Default yes.
+5. **Podijeli → Poveznica**: a link needs a public page for one result. Default: v1 shares the image only
+   (Spremi sliku, Pošalji via the Web Share API) and leaves Poveznica out.
+6. **Blok tab before package 5**: hide it, or show `BlokPrazno` as a teaser? Default hidden.
+7. **Karta coordinates**: from the Google Maps link where it has them, else the admin places the pin? Default yes,
+   Leaflet + OpenStreetMap.
+
+## Order and size
+
+| # | Package | Size | DB |
+|---|---|---|---|
+| 1 | Shell: tab bar, header, routes | small | none |
+| 2 | Početna (statuses 1–3, blue card, standings in place, Odlazimo) | high | none |
+| 3 | Natjecanja (one list, four tabs) | medium | none (maybe one read endpoint) |
+| 4 | Zajednica (hub, Karta) | medium | `Location.lat/lng` (additive) |
+| 5 | Bela blok (+ Izreka dana and its admin list) | high | four new tables (additive) |
+
+1 → 2 → 3 → 4 → 5. 2 and 3 share the state icons and the blue card, so 3 starts after 2's card component exists.
