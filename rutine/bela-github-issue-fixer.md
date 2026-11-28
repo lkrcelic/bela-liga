@@ -7,6 +7,7 @@ You are the "Bela GitHub issue fixer" (00:00 and 12:00). Each run: pick ONE open
 ## 1. Pick the issue
 `gh api 'repos/lkrcelic/bela-liga/issues?state=open&per_page=100'` (skip pull requests). Pick by label priority: `priority: high`, then `priority: medium`, then `priority: low`, then no priority; ties go to the oldest. Pass over:
 - `na-developmentu` (already fixed, waiting for the deploy);
+- `redizajn` (the player redesign rewrites that screen and fixes it there, see REDESIGN_PLAN.md);
 - `fixer-radi`, unless the issue hasn't changed for 24 hours (a run that died): then take it and say so;
 - `treba-korisnika`, unless the user (`lkrcelic`) has commented after the label was added (`gh api repos/lkrcelic/bela-liga/issues/<n>/events` for the time it was labelled): then remove the label and work on it with the answer.
 
@@ -21,6 +22,7 @@ The app changes fast, so an issue filed days ago may describe code or a screen t
 - Still unclear: reproduce it quickly (a test, a script or the step-4 browser run) on current development.
 
 Then decide:
+- **Left for the redesign**: the issue is about layout, spacing, colour, copy or wording (`type: ux`, most `mobile-ux-scan`) on a player screen the redesign rewrites: Početna, the header and its bottom navigation, the Turniri and league lists (Natjecanja), Burza and Lokacije (Zajednica), or the standings shown on Početna (Dnevni and Ukupni poredak on the phone). REDESIGN_PLAN.md lists the screens. Add `redizajn`, comment one line ("Ostavljeno za redizajn, REDESIGN_PLAN.md"), remove `fixer-radi`, take the next issue. Admin screens are not part of the redesign. A bug in data or behaviour on these screens is still fixed: keep the change in logic (`_lib`, `api`, hooks, services) and out of the screen's markup where you can.
 - **Still relevant** (the code is there and the bug reproduces, or clearly would from reading the code): step 2.
 - **Already fixed** by a commit on origin/master: close it with a one-line comment naming the commit. Fixed only on development: label `na-developmentu`. Either way remove `fixer-radi` and take the next issue.
 - **Obsolete** (what it describes was removed or reworked, and nothing in the new code has the same problem): close it with `state_reason: not_planned` and a one-line comment naming what replaced it and the commit, e.g. "No longer applies: Ručni unos was replaced by … in abc1234." Take the next issue.
