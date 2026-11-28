@@ -11,35 +11,35 @@ Live since 28.11. (0ead5a3, DECISIONS 107).
 
 ## 27.11.2026 · Igrači i Ekipe: pretraga od vrha
 
-On development, not live yet (#67).
+Live since 28.11. (01747ca, #67).
 
 ### Admin
 - **Igrači i Ekipe na mobitelu**: nova pretraga, brisanje pretrage i promjena poretka (A–Ž / Najnoviji) pokazuju rezultate od vrha popisa. Dosad je popis ostajao spušten gdje je bio, pa su prvi pogoci bili skriveni iznad. Back sa stranice igrača ili ekipe i dalje vraća popis gdje je bio.
 
 ## 26.11.2026 · Nova liga bez večeri
 
-On development, not live yet (#65).
+Live since 28.11. (01747ca, #65).
 
 ### Admin
 - **Liga koja još nema večeri** (nova liga bez Dana igranja) na Večeri lige i u Datumima piše **Još nema večeri**, a ispod naslova Večeri lige "Dodaj večeri u Upravljanju ligom · Datumi". Dosad je pisala "Sezona je završila" i "Nema više večeri", što sad vrijedi samo za ligu kojoj su sve večeri prošle.
 
 ## 26.11.2026 · Registracija: greška se vidi
 
-On development, not live yet (#62).
+Live since 28.11. (01747ca, #62).
 
 ### Igrači
 - **Registriraj se** s krivim ili zauzetim korisničkim imenom (ili bilo kojim krivim poljem) sad pomakne stranicu do prvog krivog polja, s porukom ispod njega, i stavi kursor u njega. Dosad je na manjim mobitelima poruka ostajala iznad ekrana, pa je izgledalo da gumb ne radi.
 
 ## 24.11.2026 · Burza: napomena o broju mobitela
 
-On development, not live yet (#58).
+Live since 28.11. (01747ca, #58).
 
 ### Igrači
 - **Obrasci Burze i "Oglas je objavljen"** sad pišu "Oglas vide svi, i bez prijave. Broj mobitela vide samo prijavljeni igrači." Dosad su pisali da se broj vidi i bez prijave, što od DECISIONS #90 nije istina.
 
 ## 24.11.2026 · Slobodna runda je stol
 
-On development, not live yet (DECISIONS 106, umjesto #54, koji nije bio živ).
+Live since 28.11. (01747ca, DECISIONS 106, umjesto #54, koji nije bio živ).
 
 ### Admin
 - **Slobodna runda ima svoj stol** i svugdje se broji kao stol: 25 ekipa su **13 stolova** na Novom kolu, u Skici, Dnevnom poretku, Večeri lige i u kolima turnira. U Skici ima broj stola, a u Dnevnom poretku piše **Stol 13** umjesto "Bez stola".
@@ -50,7 +50,7 @@ On development, not live yet (DECISIONS 106, umjesto #54, koji nije bio živ).
 
 ## 24.11.2026 · Noć do 08:00; večer, turnir i liga završavaju sa zadnjim kolom
 
-On development, not live yet (DECISIONS 104, #90).
+Live since 28.11. (01747ca, DECISIONS 104, #90).
 
 ### Igrači
 - **Noć lige traje do 08:00** (dosad 06:00): do tada je to još večerašnja večer, za Večeras, Dnevni poredak, Raspored, Burzu, Tu smo i Odlazimo te dan turnira.
@@ -65,7 +65,7 @@ On development, not live yet (DECISIONS 104, #90).
 
 ## 24.11.2026 · Javi organizatoru nakon Ne, nisu došli
 
-On development, not live yet (DECISIONS 105, #60).
+Live since 28.11. (01747ca, DECISIONS 105, #60).
 
 ### Igrači
 - Nakon **Potvrđujem, nisu došli** iskoči **Javi organizatoru**: nedolazak je upisan, javi organizatoru turnira da druga ekipa nije došla. Na listu je **broj mobitela organizatora**, dodir ga zove.
@@ -73,14 +73,14 @@ On development, not live yet (DECISIONS 105, #60).
 
 ## 24.11.2026 · Nakon prijave samo na stranice aplikacije
 
-On development, not live yet.
+Live since 28.11. (01747ca).
 
 ### Changed
 - **Prijava** i **Registracija** nakon prijave vode samo na stranice aplikacije. Poveznica na Prijavu u kojoj je stranica za povratak podmetnuta tako da preglednik ode na drugu web stranicu (npr. tabulatorom ili novim redom u adresi) sad nakon prijave otvara **Početnu**.
 
 ## 24.11.2026 · Meč stola samo za njegove igrače
 
-On development, not live yet (#88).
+Live since 28.11. (01747ca, #88).
 
 ### Igrači
 - Igrač koji ne igra za stolom na **meču tog stola** i na svakom koraku **Upiši igru** odmah vidi **"Ne igraš u ovoj rundi."**, kao u **Tko igra**. Igrači stola, admin i organizator za stolovima svog turnira i dalje ga otvaraju kao dosad.
@@ -90,7 +90,7 @@ On development, not live yet (#88).
 
 ## 24.11.2026 · Nova slika odmah i u Mojim ekipama
 
-On development, not live yet (#80).
+Live since 28.11. (01747ca, #80).
 
 ### Igrači
 - Na **Mom profilu** nova slika (ili maknuta slika) odmah se vidi i na tvom igraču u **Mojim ekipama**, kao i na slici iznad.
@@ -100,7 +100,7 @@ On development, not live yet (#80).
 
 ## 24.11.2026 · Stol novog kola bez ponovnog otvaranja stranice
 
-On development, not live yet (#85).
+Live since 28.11. (01747ca, #85).
 
 ### Igrači
 - Na otvorenoj **stranici turnira** tvoj **stol novog kola** (STOL n … **Započni igru**) pojavi se sam, najkasnije za 20 sekundi, zajedno s ostatkom stranice. Isto na **Turnirima** i u **Poretku i rezultatima**, svakih 30 sekundi.
@@ -112,7 +112,7 @@ On development, not live yet (#85).
 
 ## 23.11.2026 · Prijava s Burze vodi na obrazac
 
-On development, not live yet (#79).
+Live since 28.11. (01747ca, #79).
 
 ### Changed
 - Gost koji na **Burzi** dodirne **Objavi** (npr. **Dostupan sam**) i odmah se prijavi sad dolazi na obrazac. Dosad je, ako se prijavio u prvih 30 sekundi, ostajao na **Prijavi** s gumbom **Prijavi se** koji se vrti (#79).
@@ -120,7 +120,7 @@ On development, not live yet (#79).
 
 ## 23.11.2026 · U kolo samo ekipe s potvrđenim dolaskom
 
-On development, not live yet (DECISIONS 103).
+Live since 28.11. (01747ca, DECISIONS 103).
 
 ### Admin i organizator
 - **Složi Kolo 1** radi kad god hoćeš: s otvorenim ili zatvorenim prijavama, prije ili poslije Okupljanja i Početka, u oba formata prijava.
@@ -133,7 +133,7 @@ On development, not live yet (DECISIONS 103).
 
 ## 23.11.2026 · Otključaj partiju s Vremenom partije turnira
 
-On development, not live yet (DECISIONS 102).
+Live since 28.11. (01747ca, DECISIONS 102).
 
 ### Admin i organizator
 - **Otključaj partiju** više ne pita koliko partija traje: otključana partija uvijek dobiva **Vrijeme partije turnira** od trenutka otključavanja, a list to i piše ("traje još 35 min od sada").
