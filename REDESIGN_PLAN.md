@@ -56,6 +56,27 @@ Second round, the same day:
 15. **Phone only.** The computer keeps exactly what it has today; Blok, Zajednica and the new Natjecanja exist only on
     the phone. The one exception is the public Blok result page (answer 9), which opens anywhere a link is opened.
 
+Third round, the same day:
+
+16. **More players on a player's team**: anyone who is in the team adds a player (with an account).
+17. **No rating graph on Početna** (note `ps2` mentions one, `PocS2` doesn't draw it).
+18. **Izreka dana order**: approved sayings are shown one per day in the order they were approved; when all have been
+    shown, they start again from the first. Smart and simple, nothing more.
+19. **Old routes stay as they are**: no redirects of `/turniri*` or `/burza` into the new tabs.
+20. **Padovi and Rušenja**: a hand where the calling team doesn't pass is 0 : X, with the 0 for the team that called
+    (the app's "pad"). It counts as a **Pad** for the team that called and as a **Rušenje** for the other team ("we
+    knocked them down"), so one side's Rušenja equal the other's Padovi.
+21. **No league sign-ups yet** (the league sign-up flow isn't designed). No Prijavi on a league anywhere; tapping a
+    league (in Natjecanja or on Početna) opens the league's standings, for now. The code says so in a comment, so it
+    is easy to find when the sign-up flow comes.
+22. **Natjecanja · Sljedeće lists every coming league night that has its time and location set**, each as its own
+    row; tapping one opens the league standings for now (answer 21).
+23. **Blok rights: any player of either team can do anything** in a team serija: continue, score, Restart.
+24. **Status 3 starts with the first published kolo.** Until then the day's card (Potvrdite dolazak, Krećemo uskoro)
+    stays among the status 2 cards; Poredak i kola appear once there is something to show.
+25. **A player creates a team in Blok and in the tournament sign-up** (the sign-up sheet offers Nova ekipa when the
+    player has no team for it, or wants a new one). Not on Moj profil or the Ekipe directory for now.
+
 Where a frame drifts from an existing league pattern, the league pattern wins and the deviation goes into DECISIONS.md
 (the 26.10. rule, `design-league-patterns`).
 
@@ -112,12 +133,14 @@ Frames: `PocS1a`, `PocS2`, `PocS2b`, `s01-kartice-sve-A` (every state of the blu
 Three statuses, picked from the player's schedule:
 
 1. **No sign-ups, or no account** (`PocS1a`): the Bela blok card (Otvori Blok), "Lige i turniri" with one line, then up
-   to three competitions with open sign-ups (Prijavi; a guest goes to Prijava / Registracija), Sva → Natjecanja.
+   to three competitions with open sign-ups (a tournament's Prijavi; a guest goes to Prijava / Registracija), Sva →
+   Natjecanja. A league here has no Prijavi and opens its standings (answer 21; the frame's "Liga Ponedjeljak ·
+   nova sezona · Prijavi" waits for the league sign-up flow).
 2. **Signed up** (`PocS2` several, `PocS2b` one): one blue card per competition, nearest first, swiped sideways with
    the next card's edge showing and dots under it (one card: full width, no dots). Card = Sljedeća večer / Sljedeći
    turnir with date, team, Lokacija (time · place, Okupljanje od, Otvori u kartama), Pozovi društvo (share, copy link).
    Under the cards: the 30-day rating graph (note `ps2`), then up to three next competitions.
-3. **Competition in progress** (`PocS3*`): the blue box on top (the card states of `s01`: Potvrđujemo dolazak,
+3. **Competition in progress** (`PocS3*`), from the first published kolo (answer 24): the blue box on top (the card states of `s01`: Potvrđujemo dolazak,
    Krećemo uskoro, Započni igru, Nastavi igru, Sljedeći stol, Ovo kolo pauzirate, Uskačete sljedeće kolo, Na listi
    čekanja, Isključeni, Javi se adminu, Otišli ste…), and under it **Poredak i kola** in place: pills
    Ukupni poredak · Dnevni poredak · Kolo 1…n for a league (`PocS3cU`, `PocS3cK7`), Poredak · Kolo 1…n for a tournament
@@ -145,15 +168,17 @@ Three statuses, picked from the player's schedule:
 Frames: `N1IkoneC3` (Sljedeće, the state icons), `N1Uzivo`, `N1Zavrseno`.
 
 - One list of **leagues and tournaments together**, tabs Tvoje · Sljedeće · Uživo · Završeno, grouped by month, one row
-  per tournament or league night: date tile, name, time · teams/places · location, and a state icon with a word, all
-  outlined with a white middle: Igraš (blue), Prijavi (green), Čekanje (ochre, full with a waiting list), the date
-  sign-ups open (grey). Uživo: Stol 7 when you play, Prati for others. Završeno: your place (Vaše mjesto 3.; for a league
+  per tournament or league night (every coming night with its time and location set, answer 22): date tile, name,
+  time · teams/places · location, and a state icon with a word, all outlined with a white middle: Igraš (blue),
+  Prijavi (green, tournaments only: no league sign-ups yet, answer 21), Čekanje (ochre, full with a waiting list), the
+  date sign-ups open (grey). Uživo: Stol 7 when you play, Prati for others. Završeno: your place (Vaše mjesto 3.; for a league
   night "Vaše mjesto večeras"), Rezultati, Otkazano.
 - **Tvoje** = Sljedeće filtered to the player's sign-ups (decision 4). Competitions in progress are only in Uživo
   (note `nt6`).
 - **Reuse**: `_ui/tournaments/ListPages.tsx` and `TournamentsOverview.tsx` (`/turniri/uzivo|nadolazeci|zavrseni`),
-  `useTournaments`, `useMySchedule`, `useLeagues`; a row opens today's tournament page or league night. The old
-  `/turniri*` list routes open the matching tab on the phone (open question D); the computer keeps them as they are.
+  `useTournaments`, `useMySchedule`, `useLeagues`; a tournament row opens the tournament's page, a league row opens
+  the league's standings for now (answer 21, with a "temporary" comment in the code). The old `/turniri*` list routes
+  stay as they are (answer 19).
 - **Data**: a league night as a list row needs the night's date, place and the team's place that night; Završeno needs
   "your place tonight" per night. Check whether `useMySchedule` and the standings API give these, else one read endpoint
   for the list (no new tables).
@@ -232,18 +257,22 @@ Data (all additive; names to settle in the package):
 - `BlokGame` (partija): serija, the four players (teams), winner side, final points, finished at.
 - `BlokHand` (igra): partija, order, side that called, points and zvanja per side, štiglja, pad — the same columns and
   rules as `BelaResult`, so `ongoing-match/ui/handFlow.ts` and the scoring helpers are shared, not copied.
-- `Saying`: text (≤120), suit, author, show username, status (PENDING | APPROVED | REJECTED), shown on (a date, unique).
+- `Saying`: text (≤120), suit, author, show username, status (PENDING | APPROVED | REJECTED), approved at. The saying
+  of the day is picked, not stored: approved sayings in approval order, day number modulo their count (answer 18).
 - Mi · Vi: on the server for a logged-in player, on the device (localStorage) for a guest (answer 8).
-- The stats of the win screen: Zvanja (sum), Padovi (the side called and fell), Rušenja (the side made the caller
-  fall, so one side's Rušenja are the other's Padovi, as on the frames), Zvao adut, Štiglje. None exist in the app
-  today; they are counted from the hands.
+- The stats of the win screen: Zvanja (sum), Padovi (hands this side called and didn't pass: 0 for them), Rušenja
+  (hands the other side called and didn't pass: this side knocked them down), Zvao adut, Štiglje (answer 20). None
+  exist in the app today; they are counted from the hands with the scorepad's own pad rule (`_lib/bela/scoring.ts`).
+- Rights in a team serija: any player of either team continues it, enters hands and presses Restart (answer 23).
+  Two phones on the same partija: the hand list reloads like the league's table pad; how the league handles two
+  phones on one match is checked at package 5 and reused.
 
-**Teams created by players** (answer 7), needed by Blok's Kreiraj ekipu (`BlokEkipe`, `BlokEkipe0`) and also open to
-Moj profil: any logged-in player creates a team they are in, picking the partner (a player with an account) at
+**Teams created by players** (answer 7), needed by Blok's Kreiraj ekipu (`BlokEkipe`, `BlokEkipe0`) and by the
+tournament sign-up sheet (`_ui/tournaments/SignUpSheet.tsx`, answer 25): any logged-in player creates a team they are in, picking the partner (a player with an account) at
 creation; `api/teams` POST and `_lib/service/team/create.ts` today allow only admin and organizer. Blok's "Protivnika
 nema u aplikaciji? Dodaj ga" (`BlokEkipe2`) shares an invite link instead (answer 14): Web Share with a link to
-Registracija and a short text; the opponents register and create their own team. Who adds a third or later player to
-a player's team: open question A.
+Registracija and a short text; the opponents register and create their own team. Anyone in a team adds a further
+player with an account (answer 16).
 
 Reuse: `ongoing-match/ui/BoardParts.tsx` (`ScorePanel`, `HandList`), `HandEntryPanel.tsx` (keypad, Štiglja), 
 `RoundResultCards.tsx` (win screen, stats), the round lineup page (`round/lineup/[roundId]`) for Tko igra ovu partiju?,
@@ -256,17 +285,9 @@ Tko igra → Završi partiju → Povijest, Izreka send → admin approve → sho
 Admin pieces Blok needs (admin is otherwise out of scope, so these follow the admin's existing patterns, no new
 design): the Izreka list (Odobri / Odbij), and nothing else.
 
-## Open questions (ask when the package starts; each has a default)
+## Open questions
 
-A. **More players on a player's team**: a team starts with two; who adds the third and later ones (league teams have
-   up to five)? Default: any player of the team adds a player with an account; a player leaves on their own; admin
-   and organizer as today.
-B. **Rating graph on Početna**: note `ps2` puts a 30-day rating graph under the cards in status 2, but `PocS2` doesn't
-   draw it. Default: leave it out, as drawn.
-C. **Izreka dana before players send any**: default: start with a set of sayings the user approves in the admin list;
-   approved sayings come in the order they were approved, and when they run out the oldest come again.
-D. **Old routes on the phone**: `/turniri`, `/turniri/uzivo|nadolazeci|zavrseni` and `/burza` open inside the new
-   tabs (Natjecanja, Zajednica) so old links keep working. Default yes.
+None open on 28.11. New ones are asked as each package starts.
 
 ## Order and size
 
