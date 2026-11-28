@@ -2,6 +2,16 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 29.11.2026 · Čitljiva greška na Pomakni i zumiraj
+
+On development, not live yet (#73).
+
+### Igrači
+- Na crnom ekranu **Pomakni i zumiraj** (profilna slika, slika ekipe) razlog zašto se slika ne može koristiti ("Slika mora biti PNG, JPG ili WebP.", "Slika se nije spremila.") sad je bijeli tekst na crvenoj podlozi; dosad se gotovo nije vidio.
+
+### Admin
+- Isto za logo sponzora na mobitelu ("Logo mora biti PNG, JPG ili WebP.", "Logo može imati najviše 1 MB.").
+
 ## 28.11.2026 · Redizajn 2b: poredak i kola na Početnoj
 
 On development, not live yet (REDESIGN_PLAN.md, package 2, DECISIONS 110).
