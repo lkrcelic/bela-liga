@@ -77,6 +77,24 @@ Third round, the same day:
 25. **A player creates a team in Blok and in the tournament sign-up** (the sign-up sheet offers Nova ekipa when the
     player has no team for it, or wants a new one). Not on Moj profil or the Ekipe directory for now.
 
+Asked while package 1 was built (28.11., the user: "for all pages to get this flow, action button on the bottom, and for
+the header title and back buttons"):
+
+26. **Every player page on the phone gets the sub-page pattern** of the canvas (Nova partija, Mi · Vi, Ekipe 4): one top
+    row with a round Back button and the page's title, and the page's main action button pinned at the bottom. Admin
+    screens stay as they are.
+27. **The top row is Back, title and Home** (Home on the right), so a deep page is one tap from Početna.
+28. **The title is short** ("Ekipa", "Turnir", "Igrač"); on a page about one team, player or tournament the big name with
+    its photo stays under the top row as today.
+
+Asked as package 2 started (28.11.):
+
+29. **The league's blue card opens Raspored** when tapped (as a tournament's card opens its tournament), now that
+    Početna's tiles are gone. Natjecanja's league rows and Zajednica's Rejting stay as they are.
+30. **"Sljedeća natjecanja" lists tournaments with open sign-ups and coming league nights** the player isn't in, nearest
+    first, up to three. A tournament has Prijavi; a league night has no Prijavi and opens the league's standings (answer
+    21).
+
 Where a frame drifts from an existing league pattern, the league pattern wins and the deviation goes into DECISIONS.md
 (the 26.10. rule, `design-league-patterns`).
 
@@ -124,6 +142,29 @@ Frames: the `nav aria-label="Glavna"` of every top-level frame; header of `BlokD
   `useAuthStore`, `useMyRating`. View transitions (`_lib/viewTransitions`) between tabs.
 - **Tests**: a Playwright spec for the tab bar (four tabs, current tab, guest header, the computer unchanged);
   update the home helpers.
+
+## Package 1b: Back, title and Home on top, the main action at the bottom (answers 26–28)
+
+Every player page on the phone below the four tabs: Burza and its forms, Moji oglasi, a tournament's pages, standings,
+Dnevni poredak and a table, Raspored, Rejting and a player's rating, a team and a player, Moj profil, Tko igra, the match
+and Kraj kola. The four tabs keep their header (package 1). Admin screens and the computer don't change, and neither do
+Prijava and Registracija (the user, 28.11.: entry pages, not under the tabs) or the scorepad's hand steps.
+
+- **One top row** (`_ui/sp`, replacing what `StackTopBar` / `TopBar` draw on the phone): a 44 px round Back button
+  (white, as `BlokEkipePostavke`), the short title next to it (Bricolage, 24 px), and Home on the right. Back follows
+  the page stack (`useNavStack`); a page opened from outside (a shared link) has no page to go back to, so Back goes to
+  its parent page or Početna. The eyebrow and the big Display title of today's pages go; a hero (a team's or player's
+  photo and name, a tournament's card) stays under the row.
+- **One bottom action bar**: the page's main action (Spremi, Objavi, Prijavi se, Započni igru, Dalje…) pinned at the
+  bottom above the safe area, full width, 58 px, navy (as the canvas's Dalje / Kreni), with a short note above it when
+  the canvas has one. The page's content scrolls above it, and a spacer keeps its end clear. A page with two actions
+  puts the main one in the bar and the other as a quiet button or link above it; a page with none has no bar.
+- **Keep the accessible names** of Back, Home and every action, or update the Playwright specs that use them in the
+  same commit.
+- **Tests**: Playwright `navigacija/nav-tabovi` sweeps every page under the tabs for its top row (Natrag, title, Početna,
+  no bar), checks where Natrag goes (the tab, the parent, Početna) and that Burza's Objavi is at the bottom; the match
+  board's Natrag in `c1-stol` and `c2-dva-telefona`; the specs of each flow keep passing. Where Back goes is
+  `useNavStack`'s, unchanged and covered by `navStack.test.ts`.
 
 ## Package 2: Početna
 
@@ -293,7 +334,8 @@ None open on 28.11. New ones are asked as each package starts.
 
 | # | Package | Size | DB |
 |---|---|---|---|
-| 1 | Shell: tab bar, header, routes | small | none |
+| 1 | Shell: tab bar, header, routes (done 28.11., 8a6a8ce) | small | none |
+| 1b | Back, title and Home on top, the main action at the bottom, on every player page (every page but Prijava, Registracija and the hand steps on 28.11., DECISIONS 108) | medium | none |
 | 2 | Početna (statuses 1–3, blue card, standings in place, Odlazimo) | high | none |
 | 3 | Natjecanja (one list, four tabs) | medium | none (maybe one read endpoint) |
 | 4 | Zajednica (hub, Karta) | medium | `Location.lat/lng` (additive) |

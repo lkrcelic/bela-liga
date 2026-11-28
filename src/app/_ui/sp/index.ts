@@ -20,3 +20,4 @@ export * from "./Surface";
 export * from "./Text";
 export * from "./TopBar";
 export * from "./TabBar";
+export * from "./PageBar";

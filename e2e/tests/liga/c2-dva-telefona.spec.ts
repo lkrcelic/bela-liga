@@ -99,6 +99,10 @@ test("the same hand from both phones: the second is asked Je li ovo nova igra?, 
   await expectTotal(first, team2, afterNext[1]);
   await healthy(first);
   await healthy(second);
+
+  // the board's Natrag goes to Početna, not back into the steps of the hand the sheet dropped (DECISIONS 108)
+  await second.getByRole("button", {name: "Natrag"}).click();
+  await expect(second).toHaveURL(/\/$/);
 });
 
 test("both phones tap Spremi at the same moment: the hand is saved once and the other phone is asked (#57)", async ({twoPhones, db, healthy}) => {

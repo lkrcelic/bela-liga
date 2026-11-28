@@ -25,7 +25,10 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 
 | Tok | Uloga | Test |
 | --- | --- | --- |
-| Donja traka Početna · Natjecanja · Blok · Zajednica, otvorena kartica označena, zaglavlje kartica; Blok najava, Zajednica vodi na Burzu i Rejting | igrač | `navigacija/nav-tabovi.spec.ts` › a player goes through the four tabs… |
+| Donja traka Početna · Natjecanja · Blok · Zajednica, otvorena kartica označena, zaglavlje kartica; Blok najava, Zajednica vodi na Burzu i Rejting; stranica ispod kartice: gornji red, Natrag na karticu, Objavi na dnu Burze | igrač | `navigacija/nav-tabovi.spec.ts` › a player goes through the four tabs… |
+| Stranica otvorena poveznicom: Natrag, naslov i Početna; Natrag na nadređenu stranicu ili Početnu, Početna kući | igrač | `navigacija/nav-tabovi.spec.ts` › a page opened from a link has Back, its title and Home… |
+| Svaka stranica ispod kartica ima gornji red Natrag · naslov · Početna i nema donje trake | igrač | `navigacija/nav-tabovi.spec.ts` › every page under the tabs has Natrag, its title and Početna… |
+| Natrag na meču vodi na Početnu, i nakon spremljenih igara i nakon "Je li ovo nova igra?" (DECISIONS 108) | igrač | `liga/c1-stol.spec.ts` › Tko igra starts the table…; `liga/c2-dva-telefona.spec.ts` › the same hand from both phones… |
 | Ista traka za gosta, Prijava u zaglavlju, kartice bez prijave | gost | `navigacija/nav-tabovi.spec.ts` › a guest has the same bar… |
 | Adminova traka na mobitelu; Prikaz igrača ima traku igrača, Admin vraća s bilo koje kartice | admin | `navigacija/nav-tabovi.spec.ts` › an admin's phone keeps its own bar… |
 | Računalo nema traku igrača; adrese kartica vode na Turnire, Početnu i Burzu | igrač, gost | `navigacija/nav-tabovi.racunalo.spec.ts` › the computer has no player's bottom bar… |
@@ -202,5 +205,5 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Istek zaključavanja nakon 5 pokušaja (5 min) | rok živi u memoriji servera, nema sata za pomaknuti; pokriva ga `loginLimiting.test.ts` |
 | Profilna slika na računalu (PhotoDialog, ispusti datoteku) i Koristi Google sliku | C9 je samo mobitel; Google traži pravi račun |
 | Završi meč na organizatorovu stolu | završen meč mijenja rejting, a čišćenje fixturea ga ne vraća; 403 na tuđem stolu je pokriven |
-| Moj profil s iOS tipkovnicom (smanji se samo visual viewport; Početni zaslon i Odjava se sklone) | headless Chromium ne smanjuje samo visual viewport; Android način pokriva `profil/c9-podaci.spec.ts` (#36) |
+| Moj profil s iOS tipkovnicom (smanji se samo visual viewport; Odjava na dnu se skloni) | headless Chromium ne smanjuje samo visual viewport; Android način pokriva `profil/c9-podaci.spec.ts` (#36) |
 | /api/auth/[...nextauth] (GET/POST) | pod `next start` bez AUTH_TRUST_HOST odgovara 500 UntrustedHost |

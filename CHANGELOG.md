@@ -2,6 +2,19 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 28.11.2026 · Redizajn 1b: Natrag, naslov i Početna gore, glavni gumb dolje
+
+On development, not live yet (REDESIGN_PLAN.md, package 1b, answers 26–28).
+
+### Igrači
+- **Gornji red na svakoj stranici ispod kartica**: okrugli **Natrag**, kratki naslov stranice i **Početna** desno. Vrijedi za Burzu i njene obrasce, Moje oglase, oglas, Raspored, Rejting, Ukupni i Dnevni poredak, stol, turnire i njihove stranice, ekipu, igrača, Moj profil, Tko igra, meč i Kraj kola. Stranica o jednoj ekipi, igraču ili turniru gore piše samo "Ekipa", "Igrač", "Turnir", a veliko ime sa slikom ostaje ispod.
+- **Natrag** na stranici otvorenoj poveznicom (bez stranice iza nje) vodi na njenu nadređenu stranicu ili na Početnu.
+- **Glavni gumb je dolje**, preko cijele širine, a popis se pomiče iznad njega: **Objavi** na Burzi (dosad okrugli gumb koji je plutao preko oglasa), **Novi oglas**, **Objavi oglas**, **Javi nekome**, **Nađi zamjenu** na Rasporedu (dosad na dnu popisa), **Potvrdi i počni** na Tko igra, **Upiši igru** i **Završi meč** na meču, **Odjava** na Mojem profilu.
+
+### Changed
+- **Početni zaslon** na dnu Rejtinga, Ukupnog i Dnevnog poretka i Mojeg profila više ne postoji: Početna je gore desno. Kraj kola ga zadržava kao gumb kojim se završava kolo.
+- **Meč** gore ima Natrag, Meč 1 od 2, sat i Početnu (dosad samo Početnu i sat).
+
 ## 28.11.2026 · Redizajn 1: donja traka na mobitelu
 
 On development, not live yet (REDESIGN_PLAN.md, package 1).

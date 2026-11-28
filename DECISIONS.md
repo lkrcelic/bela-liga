@@ -2304,3 +2304,34 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     - The same commit goes onto Treseta's `master` (the user asked for both apps at once); it is the same change, so the
       nightly Bela sync brings nothing new for it.
     - **Checked**: unit (`rating.test.ts`: 11 rounds Privremeno, 12 not; red with the old limit of 8).
+
+108. **Redizajn, paketi 1 i 1b: gdje se platno "Belatronika — navigacija" i aplikacija razilaze** (REDESIGN_PLAN.md, the
+    user's answers 1–28 of 28.11.; the 26.10. rule: the league's components win where a frame drifts, and the drift is
+    written here).
+    - **Bottom bar**: one `TabBar` (`_ui/sp/TabBar.tsx`) for the admin's bar and the player's, with the admin bar's sizes
+      (58 px, 12 px labels, the cream pill of 56 × 30) rather than the canvas's 52 px and 11 px. The icons are MUI's
+      outlined and rounded pairs (Početna, Natjecanja's cup, Zajednica's group) as in the admin bar; Blok's score sheet
+      is the canvas's own drawing, since MUI has none.
+    - **The tabs' header**: the title at 32 px like the Belatronika wordmark Početna already had (the canvas has 30), the
+      rating chip and Moj profil (photo or the account icon) as they were on Početna; a guest's Prijava is the button
+      the guest's Početna had.
+    - **The top row of a page under the tabs** (answers 26–28): the canvas has Back and the title; the user added Home on
+      the right. Back, the title (Bricolage 24) and Home are 44 px, as StackTopBar's were, 14 px from the edges. The
+      title is the page's h1 unless the page is about one team, player, tournament or table: then the row says the kind
+      ("Ekipa", "Turnir", "Stol") and the big name under it stays the h1, so the Playwright specs and the page crawl find
+      the same headings.
+    - **The bottom action**: the app's `PrimaryButton` (60 px, radius 18, navy) in a new `ActionBar`, not the canvas's
+      58 px pill. ActionBar sticks to the bottom of a page that scrolls as a whole and closes the column of a page that
+      fills the screen; on the computer it is the plain end of the column.
+    - **Početni zaslon** at the bottom of Rejting, Ukupni and Dnevni poredak and Moj profil is gone (the top row's Home
+      does it). Kraj kola keeps it as the button that ends the round, as the canvas's win screens end with Gotovo.
+    - **Where Back goes**: the page stack (`useNavStack`), and with no page behind (a shared link) the page's parent or
+      Početna. Two pages go to Početna on purpose: Kraj kola (its match is over, and opening the match again lands on
+      Kraj kola) and the match board, whose history behind it is a hand's steps (a saved hand goes back past them, but
+      the "same hand from another phone" sheet replaces its way back, so the stack would lead into the steps).
+    - **Burza's Objavi** keeps its name (the computer's button and the specs use it) and moves from the round floating
+      button into the ActionBar.
+    - **Not in 1b**: Prijava and Registracija (the user's call of 28.11.: entry pages, not under the tabs, and Prijava
+      keeps the Belatronika wordmark; they stay as they were), the scorepad's hand steps (they already end in Nazad · Dalje at the bottom, and a Home in the middle
+      of a hand is risky), the admin's screens (out of scope) and a tournament's own page, whose actions live in its
+      status cards until package 2 rebuilds those cards.
