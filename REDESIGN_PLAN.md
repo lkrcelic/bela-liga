@@ -66,7 +66,9 @@ Frames: the `nav aria-label="Glavna"` of every top-level frame; header of `BlokD
   top-level screens; sub-screens (Nova partija, Povijest, Karta, a tournament, a scorepad) have a Natrag button and no
   tab bar, as drawn.
 - **Header**: screen title left (Belatronika on Početna, else the tab's name), right the rating chip (bar icon +
-  rating, opens Rejting) and Moj profil (photo or initials). A guest gets Prijava instead of both (`ps0`).
+  rating, opens Rejting) and Moj profil (photo or initials). A guest gets the Prijava button instead of both, the
+  one the guest's Početna has today (`GuestHome.tsx`: navy pill, 40 px, login icon, Prijava → `/login`); frame
+  `PocS1aGost` (added 28.11. at the user's comment), note `ps0`.
 - **Routes**: Početna `/`, Natjecanja `/natjecanja` (new), Blok `/blok` (new; until package 5 the tab can open the
   empty state without saving, or stay hidden: decide at package 1), Zajednica `/zajednica` (new). The old entry points
   (Turniri · Liga switch, the 2×2 tiles of `PhoneHome`) go.
