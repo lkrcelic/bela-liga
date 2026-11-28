@@ -12,11 +12,18 @@ export function isPublicTournamentPath(path: string): boolean {
   return /^\/turniri(\/uzivo|\/nadolazeci|\/zavrseni|\/\d+(\/poredak|\/ekipe)?)?\/?$/.test(path);
 }
 
+// The player's tabs on the phone besides Početna (REDESIGN_PLAN.md, package 1): Natjecanja, Blok and Zajednica, each
+// on its own (/natjecanja, /blok, /zajednica). A guest has the same bottom bar ("1a-gost"), so they open without a login;
+// what a page under them needs (a league, publishing an ad) still asks for one
+export function isPublicTabPath(path: string): boolean {
+  return /^\/(natjecanja|blok|zajednica)\/?$/.test(path);
+}
+
 // Pages that work without logging in (the client's session check doesn't send these to /login): Početna (a guest's,
-// "Gost i poziv" G1, G2), Prijava, Registracija, Burza's list and ads, and the tournaments. The league's pages, Rejting
-// and the rest show locked to a guest and need a login.
+// "Gost i poziv" G1, G2), Prijava, Registracija, the player's tabs, Burza's list and ads, and the tournaments. The
+// league's pages, Rejting and the rest show locked to a guest and need a login.
 export function isPublicPagePath(path: string): boolean {
-  return path === "/" || path.startsWith("/login") || path.startsWith("/signup") || isPublicBurzaPath(path) || isPublicTournamentPath(path);
+  return path === "/" || path.startsWith("/login") || path.startsWith("/signup") || isPublicTabPath(path) || isPublicBurzaPath(path) || isPublicTournamentPath(path);
 }
 
 // Prijava or Registracija that comes back to next after logging in ("/login?next=%2Fratings"); "/" needs no next

@@ -21,6 +21,15 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Zdravlje stranice: 5xx, konzola, vodoravni scroll, undefined/NaN, ekran greške, dio koji se nije učitao | sve | `helpers/health.ts` (svaki `healthy(page)`) |
 | Vrijeme do stranice, 10 najsporijih (samo podatak) | sve | `smoke/a-stranice*.spec.ts` › afterAll (`results/a-slowest-<projekt>.txt`) |
 
+## Navigacija (redizajn, REDESIGN_PLAN.md)
+
+| Tok | Uloga | Test |
+| --- | --- | --- |
+| Donja traka Početna · Natjecanja · Blok · Zajednica, otvorena kartica označena, zaglavlje kartica; Blok najava, Zajednica vodi na Burzu i Rejting | igrač | `navigacija/nav-tabovi.spec.ts` › a player goes through the four tabs… |
+| Ista traka za gosta, Prijava u zaglavlju, kartice bez prijave | gost | `navigacija/nav-tabovi.spec.ts` › a guest has the same bar… |
+| Adminova traka na mobitelu; Prikaz igrača ima traku igrača, Admin vraća s bilo koje kartice | admin | `navigacija/nav-tabovi.spec.ts` › an admin's phone keeps its own bar… |
+| Računalo nema traku igrača; adrese kartica vode na Turnire, Početnu i Burzu | igrač, gost | `navigacija/nav-tabovi.racunalo.spec.ts` › the computer has no player's bottom bar… |
+
 ## Dozvole (API)
 
 | Tok | Uloga | Test |

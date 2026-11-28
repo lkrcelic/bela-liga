@@ -10,11 +10,12 @@ import {nightTimeLabel, seasonGlance} from "@/app/_lib/nights";
 import {TransitionLink} from "@/app/_lib/viewTransitions";
 import useGuestSheet from "@/app/_store/guestSheetStore";
 import {color, font, shadow, tint} from "@/app/_styles/tokens";
-import {Brand} from "@/app/_ui/auth/AuthFrame";
 import {BurzaHomeCard} from "@/app/_ui/home/HomeCards";
 import {HomeTab, readHomeTab, saveHomeTab} from "@/app/_ui/home/PhoneHome";
 import InstallSheet from "@/app/_ui/install/InstallSheet";
 import {buttonBase, Segmented, tabPanelProps} from "@/app/_ui/sp";
+import {PlayerHeader} from "@/app/_ui/shell/PlayerHeader";
+import {PlayerTabBar} from "@/app/_ui/shell/PlayerTabBar";
 import PlayerFrame from "@/app/_ui/tournaments/PlayerFrame";
 import TournamentsOverview from "@/app/_ui/tournaments/TournamentsOverview";
 import useIsDesktop from "@/app/_hooks/useIsDesktop";
@@ -23,7 +24,6 @@ import EmojiEventsRoundedIcon from "@mui/icons-material/EmojiEventsRounded";
 import EventRoundedIcon from "@mui/icons-material/EventRounded";
 import LeaderboardRoundedIcon from "@mui/icons-material/LeaderboardRounded";
 import LockRoundedIcon from "@mui/icons-material/LockRounded";
-import LoginRoundedIcon from "@mui/icons-material/LoginRounded";
 import MilitaryTechRoundedIcon from "@mui/icons-material/MilitaryTechRounded";
 import {Box} from "@mui/material";
 import React, {useEffect, useState} from "react";
@@ -32,7 +32,8 @@ import React, {useEffect, useState} from "react";
 // switch Turniri · Liga (Turniri first, the pick remembered as a player's), the tournaments and Burza igrača as they
 // are, and the league locked: its next night with "Ligu prate i igraju samo igrači s računom", Prijavi se and under it
 // Registriraj se (as in "Sjedni za stol.", the login first), and the tiles shown dimmed with a lock, opening "Sjedni za
-// stol." On the computer, the same in the phone-wide column.
+// stol." On the phone the player's bottom bar is under it (REDESIGN_PLAN.md package 1). On the computer, the same in
+// the phone-wide column, with the desktop menu instead of the bar.
 export default function GuestHome() {
   const isDesktop = useIsDesktop();
   const [tab, setTab] = useState<HomeTab>(() => readHomeTab() ?? "turniri");
@@ -43,21 +44,7 @@ export default function GuestHome() {
 
   return (
     <PlayerFrame active="home" eyebrow="Početna">
-      {!isDesktop && (
-        <Box component="header" sx={{display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", px: "4px", pb: "4px"}}>
-          <Box component="h1" sx={{m: 0, fontWeight: "inherit", minWidth: 0}}>
-            <Brand variant="home" />
-          </Box>
-          <Box
-            component={TransitionLink}
-            href="/login"
-            sx={{...buttonBase, flex: "none", height: 40, display: "flex", alignItems: "center", gap: "6px", p: "0 16px 0 12px", borderRadius: "20px", background: color.navy, color: color.white, fontSize: 14.5, fontWeight: 700, textDecoration: "none", "& svg": {fontSize: 20}}}
-          >
-            <LoginRoundedIcon aria-hidden />
-            Prijava
-          </Box>
-        </Box>
-      )}
+      {!isDesktop && <PlayerHeader />}
 
       <Segmented<HomeTab>
         items={[
@@ -77,6 +64,7 @@ export default function GuestHome() {
       </Box>
 
       {!isDesktop && <InstallSheet />}
+      <PlayerTabBar active="pocetna" />
     </PlayerFrame>
   );
 }

@@ -2,6 +2,23 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 28.11.2026 · Redizajn 1: donja traka na mobitelu
+
+On development, not live yet (REDESIGN_PLAN.md, package 1).
+
+### Igrači
+- **Donja traka na mobitelu**: Početna · Natjecanja · Blok · Zajednica, i za goste. Otvorena kartica ima krem pozadinu ikone. Stranice ispod kartica (turnir, Burza, Rejting…) i dalje imaju Natrag, bez trake.
+- **Natjecanja** zasad pokazuju turnire kao Početna · Turniri; jedan popis liga i turnira dolazi s paketom 3.
+- **Blok** je zasad najava ("Stiže uskoro"): oba načina igre se vide, ali se još ne mogu pokrenuti.
+- **Zajednica** vodi na Burzu igrača (Otvori Burzu, Objavi oglas) i na Rejting, bez ikakvih brojeva.
+- **Zaglavlje** je isto na svim karticama: naslov, rejting i Moj profil; gost umjesto njih ima Prijava.
+
+### Admin
+- **Prikaz igrača** ima traku igrača, a gumb **Admin** s bilo koje kartice vraća na Večer lige (ili Turnire organizatora). Adminova traka na mobitelu ostaje kakva je.
+
+### Changed
+- **Računalo** se ne mijenja: nema donje trake, a adrese /natjecanja, /blok i /zajednica vode na Turnire, Početnu i Burzu igrača.
+
 ## 28.11.2026 · Privremeno do 12 kola
 
 Live since 28.11. (0ead5a3, DECISIONS 107).
