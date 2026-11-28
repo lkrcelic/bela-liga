@@ -2292,3 +2292,15 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       both changed from #54's expectations and red on the code before; Playwright `c1-novo-kolo` (seven teams: "Kreiraj
       1 kolo · 4 stola", red before) and `c3-kolo2` (the bye numbered 3 in Skica Kola 2, red before, and "Stol 3" in
       Poredak i rezultati, which read "Bez stola"). #54's CHANGELOG entry is gone: it never went live.
+
+107. **Privremeno do 12 kola** (the user's messages of 27.11.: "Zasto nema privremeno na bela rejtingu?" on a Rejting
+    where kmezinjo and Luka Lozušić had +305 after exactly 8 rounds, then "stavi da je oznaka privremeno do 12 kola i
+    dodaj to na belu i trešetu, možeš odmah na master to").
+    - **The rule** (`isProvisional` in `rating/glicko2.ts`): a rating is Privremeno while the player has fewer than
+      `PROVISIONAL_ROUNDS` = 12 rated rounds (was 8). Every place that shows Privremeno (Rejting, its detail, Moj profil,
+      Igrač, Ekipa) reads it from the Rejting row, so the one constant moves all of them.
+    - Why: after 8 rounds a new player's rating still moves by hundreds of points (Glicko-2 starts at RD 350), so 8 rounds
+      read as settled too early. Rejting's legend now says "manje od 12 kola" instead of "malo kola".
+    - The same commit goes onto Treseta's `master` (the user asked for both apps at once); it is the same change, so the
+      nightly Bela sync brings nothing new for it.
+    - **Checked**: unit (`rating.test.ts`: 11 rounds Privremeno, 12 not; red with the old limit of 8).
