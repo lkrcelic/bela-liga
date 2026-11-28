@@ -98,6 +98,9 @@ Asked as package 2 started (28.11.):
     Nađi zamjenu (finding a substitute stays on Raspored and Burza).
 32. **The tournament's blue card follows the canvas**: the player's team with Prijavljeni / Lista čekanja, the location
     row and Pozovi društvo (Podijeli turnir, Kopiraj poveznicu); the whole card opens the tournament.
+33. **Sljedeća natjecanja lists every coming league night that has its date, time and place set** (the user, 28.11.):
+    each such night of a league the player isn't in is a row (not only each league's next night); a night without a
+    time or a place isn't shown. Still the three nearest rows on Početna, the rest under Sva.
 
 Where a frame drifts from an existing league pattern, the league pattern wins and the deviation goes into DECISIONS.md
 (the 26.10. rule, `design-league-patterns`).
@@ -340,7 +343,7 @@ None open on 28.11. New ones are asked as each package starts.
 |---|---|---|---|
 | 1 | Shell: tab bar, header, routes (done 28.11., 8a6a8ce) | small | none |
 | 1b | Back, title and Home on top, the main action at the bottom, on every player page (every page but Prijava, Registracija and the hand steps on 28.11., DECISIONS 108) | medium | none |
-| 2 | Početna (statuses 1–3, blue card, standings in place, Odlazimo); 2a (statuses and cards) on 28.11., DECISIONS 109; 2b the standings and Kola under status 3's box | high | none |
+| 2 | Početna (statuses 1–3, blue card, standings in place, Odlazimo); 2a (statuses and cards) and 2b (the standings and Kola under status 3's box) on 28.11., DECISIONS 109–110 | high | none |
 | 3 | Natjecanja (one list, four tabs) | medium | none (maybe one read endpoint) |
 | 4 | Zajednica (hub, Karta) | medium | `Location.lat/lng` (additive) |
 | 5 | Bela blok (+ Izreka dana and its admin list) | high | four new tables (additive) |

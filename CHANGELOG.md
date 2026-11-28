@@ -2,6 +2,14 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 28.11.2026 · Redizajn 2b: poredak i kola na Početnoj
+
+On development, not live yet (REDESIGN_PLAN.md, package 2, DECISIONS 110).
+
+### Igrači
+- **Dok natjecanje traje**, ispod plavog okvira na Početnoj su **Poredak i kola**: za ligu **Ukupni poredak · Dnevni poredak · Kolo 1 …**, za turnir **Poredak · Kolo 1 …**. Otvara se na kolu koje se igra (crvena točka), s tvojim stolom prvim i Započni ili Nastavi igru na njemu.
+- Na poretku su prva tri s peharima, a **Vaše mjesto** (tvoj red) ostaje gore dok listaš popis.
+
 ## 28.11.2026 · Redizajn 2a: nova Početna na mobitelu
 
 On development, not live yet (REDESIGN_PLAN.md, package 2, answers 24 and 29–32, DECISIONS 109).
@@ -10,7 +18,7 @@ On development, not live yet (REDESIGN_PLAN.md, package 2, answers 24 and 29–3
 - **Početna ima tri stanja.** Bez prijava (i za goste): kartica **Bela blok**, kratko **Lige i turniri** i **Sljedeća natjecanja**. Prijavljen: plava kartica za svako natjecanje, **listaju se vodoravno** (najbliže prvo, točkice ispod), pa Sljedeća natjecanja. Natjecanje traje (od prvog objavljenog kola): gore stol, Pauza, Sljedeći stol ili turnir danas, kao dosad.
 - **Kartica lige**: "Liga" i ime lige, tvoja ekipa, Lokacija i **Pozovi društvo** (Podijeli ligu, Kopiraj poveznicu). Datum otvara Raspored.
 - **Kartica turnira**: tvoja ekipa (Prijavljeni ili Lista čekanja), Lokacija i Pozovi društvo; cijela kartica otvara turnir.
-- **Sljedeća natjecanja**: do tri turnira s otvorenim prijavama i sljedeće večeri liga u kojima ne igraš, najbliže prvo; liga zasad otvara svoj poredak, a **Sva** otvara Natjecanja.
+- **Sljedeća natjecanja**: tri najbliža od turnira s otvorenim prijavama i svih sljedećih večeri liga u kojima ne igraš, a koje imaju vrijeme i lokaciju (večer bez vremena ili lokacije se ne prikazuje); liga zasad otvara svoj poredak, a **Sva** otvara Natjecanja.
 
 ### Changed
 - Na Početnoj više nema prekidača **Turniri · Liga**, pločica Raspored / Dnevni poredak / Ukupni poredak / Rejting, kartice Burze ni **sponzora** (sponzori ostaju na Dnevnom poretku na računalu). Nađi zamjenu više nije na kartici lige; ostaje na Rasporedu i Burzi.

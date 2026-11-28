@@ -2359,12 +2359,27 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       next Kolo was out (found by the new #85 test on Početna).
     - **Status 3's blue box** is what Početna · Liga and · Turniri showed on top (the table, Pauza, Sljedeći stol,
       Tu smo, the day's card, Poredak i rezultati, Odlazimo); package 2b adds the standings and Kola under it.
-    - **Sljedeća natjecanja** (answer 30): tournaments the player isn't in whose sign-ups are open now, a tournament
-      being played with Otvorene prijave included (DECISIONS #88), and the next night of each league the player isn't
-      in, one row per league (three rows in all; Natjecanja lists every night). Nearest first, three at most. The nights
+    - **Sljedeća natjecanja** (answers 30 and 33): tournaments the player isn't in whose sign-ups are open now, a
+      tournament being played with Otvorene prijave included (DECISIONS #88), and every coming night of the leagues the
+      player isn't in that has its time and its place set, each night a row (a night without either isn't shown).
+      Nearest first, three at most (the rest under Sva). The nights
       are read once per league; a tournament row says how many places are left when the count is public. A guest's
       league row opens Prijava first, as the league's pages do.
     - **Pozovi društvo on a league's card** only before the day (`nightCardInvite`): on the day Potvrda dolaska or Kraj
       večeri is there, as on the canvas. Without Nađi zamjenu on the card, Početna no longer offers it for a night whose
       last Kolo is played, the Početna part of #75 (Trebam zamjenu still offers that night).
     - **The computer** keeps DesktopHome, and a guest's computer GuestHome.
+
+110. **Redizajn, paket 2b: Poredak i kola ispod okvira stanja 3** (REDESIGN_PLAN.md package 2; canvas PocS3cU, PocS3cK7,
+    PocS3bF, PocS3bKoloA2; answer 5).
+    - **The parts are the league's**: PillTabs, StandingsRows with the podium, and Dnevni poredak's PhoneRoundTables for
+      a Kolo (the canvas's table cards with team photos are those cards). The data is Dnevni poredak's (`useDailyData`
+      of the team's place, every 30 s), Ukupni poredak's (`useLeagueStandings`) and Poredak i rezultati's
+      (`useTournamentResults`, every 30 s while played).
+    - **Where it opens**: the Kolo being played (the latest with a live table), else the latest Kolo, else Ukupni
+      poredak / Poredak; a tap on a pill switches, nothing scrolls by itself (answer 5).
+    - **Vaše mjesto** is the player's row in its own card, sticky over the list while the page scrolls (the canvas's
+      floating card); a team not in the list has none.
+    - **The player's own table** in a Kolo offers Započni / Nastavi igru from Početna's single read of the table (#85),
+      as the box on top does; every other table opens its Pregled stola.
+
