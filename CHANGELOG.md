@@ -2,6 +2,18 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 29.11.2026 · Redizajn 4: Zajednica i Karta
+
+On development, not live yet (REDESIGN_PLAN.md package 4, DECISIONS 113).
+
+### Igrači
+- **Zajednica** na mobitelu: Burza igrača, Rejting i nova **Karta** ("Gdje se igraju lige i turniri").
+- **Karta**: mjesta gdje se igra na karti, **Sve · Lige · Turniri**, traženje lokacije, a dodir na mjesto otvara njegovu karticu s natjecanjima koja dolaze i **Otvori u Kartama**.
+
+### Admin
+- Lokacija dobiva mjesto na Karti iz svoje poveznice na Google Maps kad se spremi; Lokacije pišu **Nije na Karti** kad poveznica nema koordinate.
+- Igrači i Ekipe su u Zajednici za one koji ih već vide (admin, organizator).
+
 ## 29.11.2026 · Redizajn 3: Natjecanja
 
 On development, not live yet (REDESIGN_PLAN.md package 3, DECISIONS 112).

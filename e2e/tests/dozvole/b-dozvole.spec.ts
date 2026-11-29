@@ -132,6 +132,8 @@ const ROWS: Row[] = [
   // the admin's
   {method: "GET", route: "/api/locations", guard: {can: "location.create"}, allowed: status(200)},
   {method: "POST", route: "/api/locations", body: INVALID, guard: {can: "location.create"}, allowed: status(400)},
+  // Karta (Zajednica): the places with coordinates, for anyone
+  {method: "GET", route: "/api/locations/map", guard: "public", allowed: status(200)},
   {method: "PATCH", route: "/api/locations/[id]", note: "nije id mjesta", params: () => ({id: "not-an-id"}), body: INVALID, guard: {can: "location.manage"}, allowed: status(404)},
   {method: "DELETE", route: "/api/locations/[id]", note: "nije id mjesta", params: () => ({id: "not-an-id"}), guard: {can: "location.manage"}, allowed: status(404)},
   {method: "GET", route: "/api/leagues", guard: "public", allowed: status(200)},

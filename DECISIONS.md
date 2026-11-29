@@ -2451,3 +2451,41 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       list waits for all of them, and says which read failed with Pokušaj ponovno. Uživo reads everything again every
       30 s, so a Kolo published meanwhile brings its league in.
     - The old `/turniri*` lists stay (answer 19); the computer keeps its Turniri.
+
+113. **Redizajn, paket 4: Zajednica i Karta** (REDESIGN_PLAN.md package 4; canvas ZajE, ZajKarta; answers 11, 12; built the
+    night of 28./29.11. without the user, questions left for the morning).
+    - **The hub** keeps the Burza card as drawn without counts (answer 12), and lists Igrači, Ekipe, Rejting and Karta.
+      **Igrači and Ekipe are shown only to whoever may open them** (what their pages check: `player.directory` and
+      `team.edit`, an admin and an organizer today): `/players` and `/teams` send a player to Početna, and opening the
+      directories to every player is a permission change for the user to make (morning question). Rejting is a
+      signed-in player's, Karta everyone's (a public page, `isPublicTabPath`).
+    - **Coordinates** (`Location.lat/lng`, nullable, migration `20261129120000_location_coords`): read from the place's
+      Google Maps link when an admin or organizer saves it (`coordsForLink`): the pin (`!3d…!4d…`) before the map's
+      centre (`@…`), or a point in the address (`?q=`, `ll=`, `/search/`); a short share link (maps.app.goo.gl) is
+      followed on the server, only to Google's own https addresses (a closed list of its country domains), five hops of
+      four seconds at most, reading no page. A link without
+      them, or none, leaves the place off Karta, and Lokacije says so ("Nije na Karti: …"). A save without the link
+      keeps them; a new link replaces them. **The places saved before** get them from `npm run locations:coords`
+      (a dry run; `-- --write` saves), not run against any shared database: the development and production databases
+      are the user's call (morning question), until then Karta there shows only places saved again, and Lokacije
+      marks every older place "Nije na Karti". Saving the same link again changes nothing (the form sends only what
+      changed), so a lookup that failed is retried by the script, or by saving another link and back. Not checked
+      (no network here): whether a link shared from the Maps phone app resolves to coordinates from the server; the
+      script's dry run on a copy of the data would show it.
+    - **Karta** (`/zajednica/karta`, public, phone only; the computer goes to Burza): no map library (a dependency would
+      have gone into the shared node_modules): OpenStreetMap's tiles under the pins, Web Mercator in
+      `_lib/ui/karta.ts` (fit, tiles, drag, pinch by whole zoom steps), with OpenStreetMap's credit linked to its
+      copyright page. The pins are fitted between the controls on top and the card (both measured). Pins navy for a
+      place with a league night coming, green for a tournament only, grey with nothing coming; a pin's name says it
+      ("Caffe bar Pitanik, liga"), and a pin off the screen isn't drawn (nor tabbed to). Sve · Lige · Turniri (a radio
+      group, arrows move it), Traži lokaciju (name or address, with or without č ć š ž đ), and the place's card: name,
+      address, what is coming there (Natjecanja's Sljedeće rows and states; a league night at two places is at both
+      unless the viewer's team is placed at one, `nightPlaceIds`), Otvori u Kartama. The card opens on the picked place,
+      else the first with something coming. The rules are `kartaView`, unit-tested. Natjecanja and Karta share their
+      reads (`useNatjecanjaData`).
+    - **A new public read**, `GET /api/locations/map`: the places **in use** (a league, a night or a tournament) with
+      coordinates (name, address, link, lat, lng), as those places are public on the nights and tournament pages; a
+      place nothing uses stays the admin's. Its row is in the dozvole table. The older db test that saves a short link
+      (`locations.test.ts`) now asks maps.app.goo.gl over the network when it runs (it gets nothing offline, after up
+      to four seconds).
+

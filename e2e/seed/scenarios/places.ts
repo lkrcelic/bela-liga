@@ -3,12 +3,16 @@
 import type {TournamentRequest} from "@/app/_interfaces/tournament";
 import type {Ctx} from "../context";
 
-export type Place = {name: string; address: string; url: string};
+// lat, lng: where it is on Karta (Zajednica), as saving the place reads them from its link; the seed's short link
+// leads nowhere, so they are written here
+export type Place = {name: string; address: string; url: string; lat: number; lng: number};
 
 export const PITANIK: Place = {
   name: "Caffe bar Pitanik",
   address: "Ilica 1, Zagreb",
   url: "https://maps.app.goo.gl/e2eTestPitanik",
+  lat: 45.8131,
+  lng: 15.9752,
 };
 
 export async function placeId(ctx: Ctx, place: Place = PITANIK): Promise<number> {
