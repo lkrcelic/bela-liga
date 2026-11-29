@@ -2579,9 +2579,21 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       (a button, Proširi / Smanji karticu, only when the card is taller than half; a card whose rows shrank it to half
       or less is half again); Escape (wherever the focus is) and a hidden Zatvori karticu close it for the keyboard
       and screen readers.
-    - **What the card lists**: every tournament there and, of each league, only its next night (Liga Srijeda has 481
-      nights at one place; Sljedeće in Natjecanja still lists every night, answer 22). A Natjecanja row carries its
-      `leagueId` for this.
+    - **Only the competitions scroll** (the user, 29.11.: "otvori u kartama mora biti fiksno, scroll je samo za
+      natjecanja"): the grip (handle, name, address) and the tabs stay on top and Otvori u Kartama at the card's foot,
+      at half and at full; the list between them scrolls.
+    - **What the card lists is Natjecanja for that place** (the user, 29.11.: "kod lokacije prikaz treba biti isto kao
+      za natjecanja … svako okupljanje ima svoj datum … dodaj i otkazana i završena natjecanja"): the same tabs Tvoje ·
+      Sljedeće · Uživo · Završeno (Sljedeće first, the Uživo dot when something is played there now, Uživo read again
+      every 30 s) and the same card of month sections and rows (`NatGroupsCard`, `NatEmpty`, shared with Natjecanja),
+      with the tab's rows at that place (`placeRows`; under Lige and Turniri only that kind). Every league night is its
+      own row with its date, as in Sljedeće (a first build of 116 showed only a league's next night; the user turned it
+      down); Završeno has the finished and cancelled tournaments (Otkazano) and the played league nights with the
+      team's place, as Natjecanja · Završeno. The tab stays as picked when another place is tapped, and a new tab
+      starts at its top. Tvoje on a place says "Ovdje nisi prijavljen…" when the player has nothing there. A pin's
+      colour and Lige · Turniri now count what is played now (Uživo) as well as what is coming, so a place playing
+      tonight isn't grey. Under Lige or Turniri, a place whose only match there ends while its card is open on Uživo
+      leaves the map with its card at the next 30 s read (nothing reads again then, so it doesn't come back by itself).
     - **Tests**: the e2e fixtures answer OpenFreeMap's style with a plain background and refuse everything else from it,
       so no test reaches another site and the pins are drawn the same. Headless Chromium draws the map (SwiftShader).
     - **Development data** for it (the user: "kreiraj još turnira s nekim datumom u budućnosti … dodajem lokacije"):

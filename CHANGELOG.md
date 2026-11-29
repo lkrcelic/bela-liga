@@ -9,7 +9,8 @@ On development, not live yet (DECISIONS 116).
 ### Igrači
 - **Karta**: nova, mirnija karta u bojama aplikacije (bez kućnih brojeva i gužve oznaka), glatko zumiranje prstima.
 - **Karta** se otvara na svim lokacijama, bez odabranog mjesta i bez kartice; kartica se otvara tek dodirom na pin, a dodir na prazan dio karte je zatvara.
-- **Kartica mjesta** ima sivu ručicu: povuci je gore da vidiš sve, dolje da je zatvoriš. Za svaku ligu piše samo sljedeća večer, a turniri svi.
+- **Kartica mjesta** ima sivu ručicu: povuci je gore da vidiš sve, dolje da je zatvoriš. **Otvori u Kartama** uvijek stoji dolje, a pomiče se samo popis natjecanja.
+- **Kartica mjesta** prikazuje natjecanja tog mjesta isto kao Natjecanja: kartice Tvoje · Sljedeće · Uživo · Završeno i popis po mjesecima, svaka večer lige sa svojim datumom, a pod Završeno i završeni i otkazani turniri.
 
 ## 29.11.2026 · Večer lige izlazi iz Uživo kad odigra svoja kola
 
