@@ -2434,7 +2434,8 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     - **The states** (outlined, white middle): Igraš (the team is in); Čekanje (on the waiting list, or full so a
       sign-up waits); Prijavi (open); **Zatvoreno** where the canvas has the date sign-ups open: a tournament has no such
       date, so closed sign-ups say "Prijave zatvorene", the app's words, and the line under the name says "prijave
-      zatvorene" instead of "prijave još nisu otvorene" (morning question). Uživo: Stol N where the player sits now
+      zatvorene" instead of "prijave još nisu otvorene" (answered 29.11., the user: "Keep Zatvoreno": a tournament
+      gets no date its sign-ups open, so the canvas's clock chip stays out). Uživo: Stol N where the player sits now
       (also right after Odlazimo nakon ovog kola: the table is still to play), Igraš between tables for a team that
       plays, Prati for the rest (a team that left, is out or waits). The open league table names no league, so with two
       of the player's leagues played at once both say Igraš. A team the league made inactive still says Igraš, as its
@@ -2523,8 +2524,8 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       Production gets the columns with the next deploy; its links, checked read-only: three resolve, Buffet HAŠK's
       (shared from the iPhone Maps app) leads only to the name and address (`?q=…&ftid=…`), so it needs another link or
       a lookup by address. Run `npm run locations:coords -- --write` on production after the deploy.
-    - Still open: the sign-ups date on a tournament (112's "Zatvoreno") and when a league night leaves Uživo (answered
-      the same day: 115). Correction
+    - Still open then: the sign-ups date on a tournament (112's "Zatvoreno"; answered the same day, "Keep Zatvoreno":
+      no such date) and when a league night leaves Uživo (answered the same day: 115). Correction
       to 112: the server does know when tonight's night is played out (`tonightOver`, DECISIONS 104: every place has
       played its Broj kola); only the nights read doesn't send it, so Uživo can follow it once that read carries it.
 115. **Večer lige izlazi iz Uživo čim odigra svoj Broj kola** (the user, 29.11.: "Should a league night leave Uživo as soon as
