@@ -45,7 +45,7 @@ async function expectSecondMatch(page: import("@playwright/test").Page, db: Db, 
   return second;
 }
 
-test("the time runs out with the board open: the match closes with the score entered, the team ahead wins, and the board moves on to Meč 2; Meč 2 out of time ends the table", async ({
+test("vrijeme istekne dok je ploča otvorena: meč se zatvara s upisanim rezultatom, pobjeđuje ekipa u vodstvu, a ploča prelazi na Meč 2; Meč 2 bez vremena završava stol", async ({
   as,
   api,
   db,
@@ -106,7 +106,7 @@ test("the time runs out with the board open: the match closes with the score ent
   expect(moved(standingsBefore.away, after.away)).toEqual([1, 1, 1, -diff]);
 });
 
-test("a hand saved after the time is up isn't counted: Spremi says Meč je već završen, and Na meč leads to Meč 2 (e721909)", async ({as, api, db, table: t, healthy}) => {
+test("igra spremljena nakon isteka vremena se ne broji: Spremi kaže Meč je već završen, a Na meč vodi na Meč 2 (e721909)", async ({as, api, db, table: t, healthy}) => {
   await addHands(await api(t.phone), t.matchId, homeAhead(t));
   const page = await as(t.phone);
   await page.goto(`/ongoing-match/${t.matchId}`);
@@ -131,7 +131,7 @@ test("a hand saved after the time is up isn't counted: Spremi says Meč je već 
   await healthy(page);
 });
 
-test("a correction saved after the time is up isn't counted either: Spremi says Meč je već završen, and the match closes with the hand as it was (#45)", async ({
+test("ni ispravak spremljen nakon isteka vremena se ne broji: Spremi kaže Meč je već završen, a meč se zatvara s igrom kakva je bila (#45)", async ({
   as,
   api,
   db,
@@ -165,7 +165,7 @@ test("a correction saved after the time is up isn't counted either: Spremi says 
   await healthy(page);
 });
 
-test("with nobody at the scorepad, /api/cron/tick closes the match out of time and leaves the matches still in time; the board opened later is on Meč 2", async ({
+test("kad nitko nije na semaforu, /api/cron/tick zatvara meč kojem je isteklo vrijeme i ostavlja mečeve koji su još u vremenu; ploča otvorena kasnije je na Meču 2", async ({
   as,
   api,
   db,
@@ -208,7 +208,7 @@ test("with nobody at the scorepad, /api/cron/tick closes the match out of time a
   await expectHealthy(page, health);
 });
 
-test("a level score when the time is up plays one more hand, and that hand ends the match", async ({as, api, db, table: t, healthy}) => {
+test("neriješen rezultat kad istekne vrijeme igra još jednu igru, i ta igra završava meč", async ({as, api, db, table: t, healthy}) => {
   // 100 : 62, then away's 100 : 62 → 162 : 162
   await addHands(await api(t.phone), t.matchId, [t.hand("home", 100), t.hand("away", 100)]);
   await moveDeadline(db, t.matchId, -60);

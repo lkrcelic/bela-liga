@@ -66,7 +66,7 @@ const test = base.extend<{seeded: Seeded}>({
   },
 });
 
-test("Obriši igru on the deciding hand of tonight's last match puts it back in play with the time it had left, and the table leaves the standings and ratings until the players close it again", async ({
+test("Obriši igru na odlučujućoj igri večerašnjeg zadnjeg meča vraća ga u igru s vremenom koje je imao, a stol izlazi iz poretka i rejtinga dok ga igrači ponovno ne zatvore", async ({
   as,
   db,
   world,
@@ -215,7 +215,7 @@ const own = base.extend<{own: Own}>({
   },
 });
 
-own("Ispravi korak po korak on Meč 1 right after Završi meč puts Meč 1 back in play with the time it had left: the empty Meč 2 is gone and the players' board follows", async ({
+own("Ispravi korak po korak na Meču 1 odmah nakon Završi meč vraća Meč 1 u igru s vremenom koje je imao: prazni Meč 2 nestaje, a ploča igrača slijedi", async ({
   as,
   db,
   own: {leagueId, roundId, table, matchTwo, phone},

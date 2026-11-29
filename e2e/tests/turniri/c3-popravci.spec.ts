@@ -32,7 +32,7 @@ async function liveKolo1(make: Parameters<typeof makeReady>[0], admin: Admin, db
 
 const bansOf = (db: Db, tournamentId: number, teamId: number) => db.signupBan.findMany({where: {tournament_id: tournamentId, team_id: teamId}, include: {playerBans: true}});
 
-test("Vrati stol brings a no-show table back into play: the 1001 : 700 is gone, the team is back and its ban lifted", async ({as, api, db, admin, tournaments, world, healthy}) => {
+test("Vrati stol vraća stol s nedolaskom u igru: 1001 : 700 nestaje, ekipa se vraća i zabrana joj se skida", async ({as, api, db, admin, tournaments, world, healthy}) => {
   const {t, teams, noShow, skipped} = await liveKolo1(tournaments.make, admin, db, api);
   const [here, absent] = [byId(teams, noShow.team1_id), byId(teams, noShow.team2_id)];
   const answeredAt = (await db.round.findUniqueOrThrow({where: {id: noShow.id}})).attendance_at!;
@@ -86,7 +86,7 @@ test("Vrati stol brings a no-show table back into play: the 1001 : 700 is gone, 
   }
 });
 
-test("Uredi ishod gives a skipped table to one team: 1001 : 700, that team back in without a ban, the other still out and banned", async ({
+test("Uredi ishod daje preskočeni stol jednoj ekipi: 1001 : 700, ta ekipa se vraća bez zabrane, druga i dalje ispada sa zabranom", async ({
   as,
   api,
   db,

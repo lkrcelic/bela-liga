@@ -72,10 +72,10 @@ export type Row = {
 
 // The guard as the test's name says it: who may get through
 export function guardLabel(guard: Guard): string {
-  if (guard === "public") return "anyone";
-  if (guard === "user") return "logged in";
-  if (guard === "admin") return "admin only";
-  if (guard === "cron") return "the scheduler only";
+  if (guard === "public") return "svatko";
+  if (guard === "user") return "prijavljeni";
+  if (guard === "admin") return "samo admin";
+  if (guard === "cron") return "samo cron";
   return guard.can;
 }
 

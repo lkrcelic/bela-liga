@@ -9,7 +9,7 @@ import {expect, statusFor, test} from "../../helpers/c9";
 // the field's hint for a number that is too short (src/app/_lib/phone.ts; the example doesn't break: no-break spaces)
 const PHONE_ERROR = "Upiši cijeli broj, npr. 091 234 5678.";
 
-test("Mobitel: a number too short can't be saved, 091 234 5678 is saved as +385 91 234 5678, and an empty field removes it", async ({
+test("Mobitel: prekratak broj se ne može spremiti, 091 234 5678 sprema se kao +385 91 234 5678, a prazno polje ga briše", async ({
   as,
   api,
   db,
@@ -66,7 +66,7 @@ test("Mobitel: a number too short can't be saved, 091 234 5678 is saved as +385 
   await expect(podaci.getByRole("definition").filter({hasText: /^\+385/})).toHaveCount(0);
 });
 
-test("Datum rođenja: a day in the future or before 1900 can't be saved, a real one is saved and shown as dd.mm.yyyy.", async ({as, api, db, me, healthy}) => {
+test("Datum rođenja: dan u budućnosti ili prije 1900. se ne može spremiti, pravi se sprema i pokazuje kao dd.mm.gggg.", async ({as, api, db, me, healthy}) => {
   const seeded = (await db.player.findUniqueOrThrow({where: {id: me.id}})).birth_date!.toISOString().slice(0, 10);
   const shown = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}.`;
   const page = await as(me.username);
@@ -104,7 +104,7 @@ test("Datum rođenja: a day in the future or before 1900 can't be saved, a real 
   expect((await db.player.findUniqueOrThrow({where: {id: me.id}})).birth_date?.toISOString().slice(0, 10)).toBe("1990-05-17");
 });
 
-test("Mobitel, Korisničko ime, Datum rođenja: with the keyboard open the field and Spremi stay on screen, and the number is saved (#36)", async ({
+test("Mobitel, Korisničko ime, Datum rođenja: s otvorenom tipkovnicom polje i Spremi ostaju na zaslonu, a broj se sprema (#36)", async ({
   as,
   db,
   me,
@@ -145,7 +145,7 @@ test("Mobitel, Korisničko ime, Datum rođenja: with the keyboard open the field
   await healthy(page);
 });
 
-test("Pušač: the switch is saved as soon as it is flipped, as the answer to Pušiš li?, and back", async ({as, db, me, healthy}) => {
+test("Pušač: prekidač se sprema čim se prebaci, kao odgovor na Pušiš li?, i natrag", async ({as, db, me, healthy}) => {
   const page = await as(me.username);
   await page.goto("/profile");
   const pusac = page.getByRole("region", {name: "Podaci"}).getByRole("switch", {name: "Pušač"});
@@ -168,7 +168,7 @@ test("Pušač: the switch is saved as soon as it is flipped, as the answer to Pu
   await healthy(page);
 });
 
-test("Moje ekipe: the player's teams with their players, each opening the team's page; a player in no team is told so", async ({as, db, me, world, healthy}) => {
+test("Moje ekipe: igračeve ekipe s igračima, svaka otvara stranicu ekipe; igraču bez ekipe to piše", async ({as, db, me, world, healthy}) => {
   const teams = await db.team.findMany({
     where: {teamPlayers: {some: {player_id: me.id}}},
     include: {teamPlayers: {include: {player: true}}},
@@ -200,7 +200,7 @@ test("Moje ekipe: the player's teams with their players, each opening the team's
   await healthy(loner);
 });
 
-test("Odjava: the phone is logged out, the profile asks for Prijava, and the old login no longer works on the server", async ({as, me}) => {
+test("Odjava: mobitel je odjavljen, profil traži Prijavu, a stara prijava više ne radi na poslužitelju", async ({as, me}) => {
   const page = await as(me.username);
   await page.goto("/profile");
   await expect(page.getByRole("region", {name: me.username})).toBeVisible();

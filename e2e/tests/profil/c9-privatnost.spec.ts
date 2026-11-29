@@ -66,7 +66,7 @@ async function expectSeen(page: Page, me: Me, url: string, tournament: number, s
 }
 
 for (const {choice, from, partner, other} of CASES) {
-  test(`Tko vidi sliku · ${choice.label}: the teammate ${partner ? "sees" : "doesn't see"} the photo, other players ${other ? "see" : "don't see"} it, a guest never does`, async ({
+  test(`Tko vidi sliku · ${choice.label}: suigrač ${partner ? "vidi" : "ne vidi"} sliku, ostali igrači ${other ? "je vide" : "je ne vide"}, gost nikad`, async ({
     as,
     db,
     me,

@@ -18,7 +18,7 @@ const SMALL = Array<number>(9).fill(120);
 // can only come up through a later read
 const firstTableRead = (page: Page) => page.waitForResponse((r) => new URL(r.url()).pathname === "/api/rounds/open");
 
-test("Kolo 2 pairs the neighbours of the standings with the bye for the lowest team, and after it the tournament is over", async ({
+test("Kolo 2 spaja susjede na poretku, slobodna runda ide najnižoj ekipi, a nakon njega turnir je gotov", async ({
   as,
   api,
   db,
@@ -100,7 +100,7 @@ test("Kolo 2 pairs the neighbours of the standings with the bye for the lowest t
 // #85: the tournament's page reads the player's table again on the tick it reads the tournament on (every 20 s while
 // it is played), so a Kolo published while the page is open shows the player's new table without a reload. Nobody
 // touches the page: its clock is a fake one the test moves
-test("with the tournament's page open, the player's table of a Kolo just published comes up on the next refresh, without a reload", async ({
+test("dok je stranica turnira otvorena, igračev stol upravo objavljenog kola dođe na sljedećem osvježavanju, bez ponovnog učitavanja", async ({
   as,
   db,
   admin,
@@ -133,7 +133,7 @@ test("with the tournament's page open, the player's table of a Kolo just publish
 
 // #85: coming back to the app reads the player's table at once. The check runs within seconds of the page opening,
 // long before its 20 s refresh, so only the return to the app can bring the table
-test("a player who comes back to the app sees the table of a Kolo published meanwhile at once", async ({as, db, admin, tournaments, healthy}) => {
+test("igrač koji se vrati u aplikaciju odmah vidi stol kola objavljenog u međuvremenu", async ({as, db, admin, tournaments, healthy}) => {
   const teams = await pickTeams(db, 4, {phones: 4});
   const t = await makeReady(tournaments.make, admin, teams, {name: "Kup povratka u aplikaciju", rounds: 2});
   const kolo1 = await publishNextKolo(admin, db, t.id);
@@ -156,7 +156,7 @@ test("a player who comes back to the app sees the table of a Kolo published mean
 });
 
 // #85: Početna · Turniri reads the tournaments every 30 s, and the player's table with them on the same tick
-test("Turniri reads the player's table again with the tournaments every 30 s, so a Kolo published meanwhile shows its table", async ({
+test("Turniri ponovno čitaju igračev stol s turnirima svakih 30 s, pa kolo objavljeno u međuvremenu pokaže svoj stol", async ({
   as,
   db,
   admin,
@@ -186,7 +186,7 @@ test("Turniri reads the player's table again with the tournaments every 30 s, so
 
 // #85 on the new Početna (REDESIGN_PLAN.md package 2): status 3 for the player's tournament reads the tournaments and
 // the player's table every 30 s, as Turniri does, so the box on top turns into the new Kolo's table
-test("Početna reads the player's table again every 30 s while their tournament is played (#85), and Poredak i kola under it opens on the new Kolo with the team's table first, its Započni igru and Poredak with Vaše mjesto", async ({
+test("Početna ponovno čita igračev stol svakih 30 s dok se njegov turnir igra (#85), a Poredak i kola ispod otvaraju se na novom kolu sa stolom ekipe prvim, njegovim Započni igru i Poretkom s Vašim mjestom", async ({
   as,
   db,
   admin,
@@ -255,7 +255,7 @@ test("Početna reads the player's table again every 30 s while their tournament 
 
 // DECISIONS 111: between its tables a tournament's team leaves from Početna too (Odlazimo under the day's card, as the
 // league's has): it asks first, the team becomes Neaktivna, the button goes, and the next Kolo doesn't seat it
-test("Odlazimo on Početna between a tournament's Kolos asks first, makes the team Neaktivna, and the next Kolo doesn't seat it", async ({as, db, admin, tournaments, healthy}) => {
+test("Odlazimo na Početnoj između kola turnira pita prije, ekipa postaje Neaktivna, a sljedeće kolo je ne smješta", async ({as, db, admin, tournaments, healthy}) => {
   const teams = await pickTeams(db, 4, {phones: 4});
   const t = await makeReady(tournaments.make, admin, teams, {name: "Odlazak s Početne", rounds: 3});
   const kolo1 = await publishNextKolo(admin, db, t.id);
@@ -287,7 +287,7 @@ test("Odlazimo on Početna between a tournament's Kolos asks first, makes the te
 
 // #85: Poredak i rezultati reads the results every 30 s while the tournament is played, and the player's table with
 // them, so the new Kolo's own table offers Započni igru instead of only opening the table
-test("Poredak i rezultati reads the player's table again with the results every 30 s, so the new Kolo's own table offers Započni igru", async ({
+test("Poredak i rezultati ponovno čitaju igračev stol s rezultatima svakih 30 s, pa vlastiti stol novog kola nudi Započni igru", async ({
   as,
   db,
   admin,
@@ -318,7 +318,7 @@ test("Poredak i rezultati reads the player's table again with the results every 
 
 // #85: a guest has no table, so Turniri never asks for one: not when it opens, not on its 30 s refresh (each such
 // request would only answer 401 and start the session check)
-test("a guest on Turniri never asks for a table to play, also on the 30 s refresh", async ({as}) => {
+test("gost na Turnirima nikad ne traži stol za igru, ni na osvježavanju od 30 s", async ({as}) => {
   const page = await as("guest");
   const asked: string[] = [];
   page.on("request", (r) => {
@@ -335,7 +335,7 @@ test("a guest on Turniri never asks for a table to play, also on the 30 s refres
   expect(asked).toEqual([]);
 });
 
-test("a finished tournament (tournaments.finished) as a guest sees it: Pobjednici, Konačni poredak of every team and its five Kolos", async ({
+test("završeni turnir (tournaments.finished) kako ga vidi gost: Pobjednici, Konačni poredak svih ekipa i njegovih pet kola", async ({
   as,
   db,
   world,

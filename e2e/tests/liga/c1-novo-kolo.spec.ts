@@ -5,7 +5,7 @@ import {expect, test} from "../../helpers/c1";
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-test("the admin creates tonight's Kolo with Novo kolo, approves and publishes it, and Dnevni poredak shows it", async ({as, db, night, healthy}) => {
+test("admin s Novo kolo slaže večerašnje kolo, odobrava ga i objavljuje, a Dnevni poredak ga pokazuje", async ({as, db, night, healthy}) => {
   const leagueId = night.league.id;
   const teams = await db.team.findMany({where: {leagueTeams: {some: {league_id: leagueId}}}, orderBy: {team_name: "asc"}});
   expect(teams).toHaveLength(8);

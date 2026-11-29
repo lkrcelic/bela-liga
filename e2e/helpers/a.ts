@@ -28,6 +28,8 @@ import {expect, test} from "./fixtures";
 import {loadWorld, type App, type World} from "./world";
 
 export const ROLES = ["guest", "player", "organizer", "admin"] as const;
+// how a test's name says the role
+const ROLE_NAME: Record<(typeof ROLES)[number], string> = {guest: "gost", player: "igrač", organizer: "organizator", admin: "admin"};
 export type Role = (typeof ROLES)[number];
 export type Device = "phone" | "desktop";
 
@@ -176,23 +178,24 @@ const REFUSALS = [NO_RIGHT, NOT_YOURS, NOT_YOUR_ROUND, DESKTOP_ONLY];
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-// the page opens and shows this heading or button
-export const h = (name: Seen, title = "opens"): Outcome => ({title, look: {role: "heading", name}});
-export const button = (name: Seen, title = "opens"): Outcome => ({title, look: {role: "button", name}});
-export const shows = (look: Look): Outcome => ({title: "opens", look});
+// the page opens and shows this heading or button (a test's name says "otvara se")
+const OPENS = "otvara se";
+export const h = (name: Seen, title = OPENS): Outcome => ({title, look: {role: "heading", name}});
+export const button = (name: Seen, title = OPENS): Outcome => ({title, look: {role: "button", name}});
+export const shows = (look: Look): Outcome => ({title: OPENS, look});
 export const per = (phone: One, desktop: One): Expect => ({phone, desktop});
 // forwarded to another address: `to` names it for the test's name
 export const at = (to: string, where: (ids: Ids) => RegExp, outcome: Outcome): Outcome => ({
   ...outcome,
-  title: outcome.title === "opens" ? `→ ${to}` : `→ ${to}, ${outcome.title}`,
+  title: outcome.title === OPENS ? `→ ${to}` : `→ ${to}, ${outcome.title}`,
   at: (ids) => where(ids),
 });
 // refused on the page itself, in these words
-export const says = (text: string): Outcome => ({title: `says "${text}"`, look: {text}});
-export const desktopOnly: Outcome = h(DESKTOP_ONLY, `says "${DESKTOP_ONLY}"`);
-export const notFound: Outcome = h("Stranica ne postoji", 'says "Stranica ne postoji"');
+export const says = (text: string): Outcome => ({title: `kaže "${text}"`, look: {text}});
+export const desktopOnly: Outcome = h(DESKTOP_ONLY, `kaže "${DESKTOP_ONLY}"`);
+export const notFound: Outcome = h("Stranica ne postoji", 'kaže "Stranica ne postoji"');
 // redirects or says so, the way the brief puts it, where DECISIONS doesn't say which
-export const REFUSED: Outcome = {title: "is refused (sent elsewhere or told why)", refused: true};
+export const REFUSED: Outcome = {title: "odbija (šalje drugamo ili kaže zašto)", refused: true};
 export const bug = (line: string, outcome: Outcome): Outcome => ({...outcome, bug: line});
 // Prijava's heading, under the install sheet on the phone
 const PRIJAVA: Look = {role: "heading", name: "Prijava", hidden: true};
@@ -216,7 +219,7 @@ export function definePages(rows: Row[], device: Device) {
   for (const row of rows) {
     for (const role of ROLES) {
       const outcome = resolve(oneOf(expectOf(row, role), device), oneOf(expectOf(home, role), device));
-      test(`${role} · ${row.route} ${outcome.title}`, async ({as, app, db, healthy}, testInfo) => {
+      test(`${ROLE_NAME[role]} · ${row.route} ${outcome.title}`, async ({as, app, db, healthy}, testInfo) => {
         // BUG: the line is in the table, next to the outcome
         test.fail(!!outcome.bug, outcome.bug);
         const ids = await idsOf(app, db);
@@ -339,7 +342,7 @@ function slowestOf(testInfo: TestInfo): string | null {
 // nothing of the table is offered: no Pokušaj ponovno (a refusal isn't a failed read), no board, no step
 const NOT_AT_TABLE: Outcome = {
   ...says(NOT_YOUR_ROUND),
-  title: `says "${NOT_YOUR_ROUND}" and shows nothing of the table`,
+  title: `kaže "${NOT_YOUR_ROUND}" i ne pokazuje ništa od stola`,
   absent: [
     {role: "button", name: "Pokušaj ponovno"},
     {role: "button", name: /^Igra 1: /},
@@ -417,16 +420,16 @@ export const PAGES: Row[] = [
   {
     route: "/league/[leagueId]/daily-standings/table/[roundId]",
     path: (ids) => `/league/${ids.league}/daily-standings/table/${ids.table.roundId}`,
-    player: at("their game", (ids) => new RegExp(`^/ongoing-match/${ids.table.matchId}$`), BOARD),
+    player: at("njihova igra", (ids) => new RegExp(`^/ongoing-match/${ids.table.matchId}$`), BOARD),
     organizer: h((ids) => `Stol ${ids.table.number}`),
     admin: at("Tko igra", (ids) => new RegExp(`^/round/lineup/${ids.table.roundId}\\?league=${ids.league}$`), h("Tko igra ovu rundu?")),
   },
   // /league/current/<page> forwards to that page of the league being played now (_lib/league.ts)
-  {route: "/league/current/[[...page]]", path: () => "/league/current", all: at("the league played now", (ids) => new RegExp(`^/league/${playedNow(ids)}/standings$`), h("Ukupni poredak"))},
+  {route: "/league/current/[[...page]]", path: () => "/league/current", all: at("liga koja se sada igra", (ids) => new RegExp(`^/league/${playedNow(ids)}/standings$`), h("Ukupni poredak"))},
   {
     route: "/league/current/[[...page]] · daily-standings",
     path: () => "/league/current/daily-standings",
-    all: at("the league played now", (ids) => new RegExp(`^/league/${playedNow(ids)}/daily-standings$`), h((ids) => ids.night)),
+    all: at("liga koja se sada igra", (ids) => new RegExp(`^/league/${playedNow(ids)}/daily-standings$`), h((ids) => ids.night)),
   },
   {route: "/league/current/[[...page]] · nepostojeća", path: () => "/league/current/nepostoji", all: notFound},
   // the league's admin screens: the admin's on both; anyone else's phone says it is edited on the computer, and the
@@ -464,9 +467,9 @@ export const PAGES: Row[] = [
 
   // players and teams: a player's own pages for everyone logged in; the directories (Igrači, Ekipe) for whoever may
   // see them (an organizer too, DECISIONS #86), on the computer opened on the first in the list; players to Početna (#46)
-  {route: "/players", path: () => "/players", player: "home", all: per(h("Igrači"), at("the first player", () => /^\/players\/\d+$/, h("Igrači")))},
+  {route: "/players", path: () => "/players", player: "home", all: per(h("Igrači"), at("prvi igrač", () => /^\/players\/\d+$/, h("Igrači")))},
   {route: "/players/[playerId]", path: (ids) => `/players/${ids.player.id}`, all: h((ids) => ids.player.name)},
-  {route: "/teams", path: () => "/teams", player: "home", all: per(h("Ekipe"), at("the first team", () => /^\/teams\/\d+$/, h("Ekipe")))},
+  {route: "/teams", path: () => "/teams", player: "home", all: per(h("Ekipe"), at("prva ekipa", () => /^\/teams\/\d+$/, h("Ekipe")))},
   {route: "/teams/[teamId]", path: (ids) => `/teams/${ids.team.id}`, all: h((ids) => ids.team.name)},
   {route: "/profile", path: () => "/profile", player: h("player"), organizer: h("organizer"), admin: h("admin")},
   {route: "/raspored", path: () => "/raspored", all: h("Raspored")},

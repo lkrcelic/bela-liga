@@ -45,7 +45,7 @@ const test = base.extend<{locked: Locked}>({
   },
 });
 
-test("Kolo 1's table when Kolo 2 is out: the warning says why the match can't go back in play, the table stays locked, and Otključaj partiju puts it back in play with the tournament's Vrijeme partije", async ({
+test("stol Kola 1 kad je Kolo 2 objavljeno: upozorenje kaže zašto se meč ne može vratiti u igru, stol ostaje zaključan, a Otključaj partiju vraća ga u igru s Vremenom partije turnira", async ({
   as,
   db,
   locked: {tournamentId, roundId, names, match},

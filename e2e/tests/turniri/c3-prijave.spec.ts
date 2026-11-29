@@ -5,7 +5,7 @@
 // The tests that change sign-ups make their own tournament like the seeded one; the read-only ones use the seeded one.
 import {addTeams, day, escape, expect, pickTeams, test} from "../../helpers/c3";
 
-test("a player signs his team up for an open tournament and signs it off again", async ({as, db, admin, tournaments, healthy}) => {
+test("igrač prijavljuje svoju ekipu na otvoreni turnir i ponovno je odjavljuje", async ({as, db, admin, tournaments, healthy}) => {
   // like tournaments.open: Martinje kup in five days, Okupljanje 17:30, Početak 18:00, room left
   const [mine, ...others] = await pickTeams(db, 4, {phones: 1});
   const t = await tournaments.make({name: "Martinje kup", date: day(5), gathering_time: "17:30", start_time: "18:00", max_teams: 16});
@@ -51,7 +51,7 @@ test("a player signs his team up for an open tournament and signs it off again",
   await healthy(page);
 });
 
-test("a full tournament puts a sign-up on the waiting list in its turn, and a team signing off lets the first waiting team in", async ({
+test("pun turnir stavlja prijavu na listu čekanja redom, a ekipa koja se odjavi pušta prvu ekipu s liste", async ({
   as,
   db,
   admin,
@@ -113,7 +113,7 @@ test("a full tournament puts a sign-up on the waiting list in its turn, and a te
   await healthy(page);
 });
 
-test("sign-ups closed and a cancelled tournament refuse a team, each with its own text", async ({as, api, db, world, healthy}) => {
+test("zatvorene prijave i otkazan turnir odbijaju ekipu, svaki svojim tekstom", async ({as, api, db, world, healthy}) => {
   const {closed, cancelled} = world.tournaments;
   const [mine] = await pickTeams(db, 1, {phones: 1, notIn: [closed.id, cancelled.id]});
   const page = await as(mine.phone!);
@@ -141,7 +141,7 @@ test("sign-ups closed and a cancelled tournament refuse a team, each with its ow
   expect(await db.tournamentTeam.count({where: {team_id: mine.id, tournament_id: {in: [closed.id, cancelled.id]}}})).toBe(0);
 });
 
-test("Sakrij broj prijava: whoever runs the tournament sees how many teams signed up and which; a guest, a player, the team signed up and an organizer who doesn't run it see neither", async ({
+test("Sakrij broj prijava: tko vodi turnir vidi koliko se ekipa prijavilo i koje; gost, igrač, prijavljena ekipa i organizator koji ga ne vodi ne vide ni jedno ni drugo", async ({
   as,
   api,
   db,
@@ -195,7 +195,7 @@ test("Sakrij broj prijava: whoever runs the tournament sees how many teams signe
   await healthy(page);
 });
 
-test("Sakrij broj prijava on the organizer's own tournament: he sees its teams, a player doesn't", async ({as, api, db, admin, tournaments, world, healthy}) => {
+test("Sakrij broj prijava na organizatorovu turniru: on vidi njegove ekipe, igrač ne", async ({as, api, db, admin, tournaments, world, healthy}) => {
   const teams = await pickTeams(db, 4, {phones: 1});
   const [outsider, ...entered] = teams;
   const t = await tournaments.make({name: "Organizatorov tajni kup", date: day(9), hide_entries: true, max_teams: 12}, await api("organizer"));

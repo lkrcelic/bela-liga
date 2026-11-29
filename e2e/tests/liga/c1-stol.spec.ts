@@ -31,7 +31,7 @@ function sides(table: Table, home: Side) {
   };
 }
 
-test("Tko igra starts the table, and the hands entered on the scorepad are listed with their totals", async ({as, db, night, healthy}) => {
+test("Tko igra pokreće stol, a igre upisane na semaforu nabrojane su sa zbrojevima", async ({as, db, night, healthy}) => {
   const {home, away, phone} = await pickTeams(db, night.league.id);
   const table = await publishTable(night.admin, db, night.league.id, night.night, [home.id, away.id]);
   const {byTeam, homeSide} = sides(table, home);
@@ -93,7 +93,7 @@ test("Tko igra starts the table, and the hands entered on the scorepad are liste
   await expect(page.getByRole("navigation", {name: "Glavna"})).toBeVisible();
 });
 
-test("a saved hand corrected on the phone is still one hand, with the new points in the list, the score and the database (1bb39ea)", async ({
+test("spremljena igra ispravljena na mobitelu ostaje jedna igra, s novim bodovima u popisu, rezultatu i bazi (1bb39ea)", async ({
   as,
   api,
   db,
@@ -153,7 +153,7 @@ async function playToTheLastHand(page: Page, matchId: number, home: Side, hands:
   await expect(page.getByRole("button", {name: "Završi meč"})).toBeVisible();
 }
 
-test("Završi meč tapped twice opens Meč 2 and no new hand (#74); Meč 2 ends the Kolo, and the standings and ratings follow", async ({
+test("Završi meč dodirnut dvaput otvara Meč 2 bez nove igre (#74); Meč 2 završava kolo, a poreci i rejting slijede", async ({
   as,
   api,
   db,

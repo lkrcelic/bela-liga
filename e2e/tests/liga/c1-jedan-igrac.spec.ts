@@ -6,7 +6,7 @@ import {publishTable} from "../../helpers/scorepad";
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-test("a team with one active player is marked in Ekipe and Novo kolo, and Tko igra warns above Potvrdi", async ({as, db, night, healthy}) => {
+test("ekipa s jednim aktivnim igračem označena je u Ekipama i Novom kolu, a Tko igra upozorava iznad Potvrdi", async ({as, db, night, healthy}) => {
   const leagueId = night.league.id;
   const {home, away} = await pickTeams(db, leagueId);
   const [stays, gone] = away.players;
@@ -51,7 +51,7 @@ test("a team with one active player is marked in Ekipe and Novo kolo, and Tko ig
   }
 });
 
-test("Tko igra has no warning when both teams have two players", async ({as, db, night, healthy}) => {
+test("Tko igra nema upozorenja kad obje ekipe imaju po dva igrača", async ({as, db, night, healthy}) => {
   const leagueId = night.league.id;
   const {home, away} = await pickTeams(db, leagueId);
   const table = await publishTable(night.admin, db, leagueId, night.night, [home.id, away.id]);

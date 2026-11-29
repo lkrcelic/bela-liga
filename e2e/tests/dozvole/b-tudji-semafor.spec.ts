@@ -5,7 +5,7 @@
 import {idsOf} from "../../helpers/a";
 import {expect, test} from "../../helpers/fixtures";
 
-test("a player who doesn't play at a table never sees Upiši igru's steps opened by their address, not even while the app asks", async ({as, app, db, healthy}) => {
+test("igrač koji ne igra za stolom nikad ne vidi korake Upiši igru otvorene adresom, ni dok aplikacija pita", async ({as, app, db, healthy}) => {
   const ids = await idsOf(app, db);
   const page = await as("organizer");
   let release!: () => void;

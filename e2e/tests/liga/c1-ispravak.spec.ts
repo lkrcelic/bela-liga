@@ -38,7 +38,7 @@ const test = base.extend<{correction: Correction}>({
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const sum = (hands: Correction["hands"], side: "total1" | "total2") => hands.reduce((s, h) => s + h[side], 0);
 
-test("a player corrects hand 2 through its three steps: the list, the score and the database show one corrected hand", async ({
+test("igrač ispravlja igru 2 kroz njena tri koraka: popis, rezultat i baza pokazuju jednu ispravljenu igru", async ({
   as,
   db,
   world,
@@ -77,7 +77,7 @@ test("a player corrects hand 2 through its three steps: the list, the score and 
   await healthy(page);
 });
 
-test("the admin corrects hand 2 on the phone scorepad with Ispravi korak po korak", async ({as, db, correction, healthy}) => {
+test("admin ispravlja igru 2 na semaforu na mobitelu s Ispravi korak po korak", async ({as, db, correction, healthy}) => {
   const {team1, team2, hands, matchId, roundId} = correction;
   const page = await as("admin");
   // Večer lige's "Još igraju" opens the table: Tko igra first, then its board (team1 on the left)

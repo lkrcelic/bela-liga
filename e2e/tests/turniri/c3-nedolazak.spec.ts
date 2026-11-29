@@ -10,7 +10,7 @@ type Table = Awaited<ReturnType<typeof koloTables>>[number];
 
 const byId = (teams: Entry[], id: number) => teams.find((t) => t.id === id)!;
 
-test("the admin makes Kolo 1 of a ready tournament with Složi Kolo 1, publishes it, and every team has its table", async ({as, api, db, admin, tournaments, healthy}) => {
+test("admin sa Složi Kolo 1 slaže Kolo 1 spremnog turnira, objavljuje ga i svaka ekipa ima svoj stol", async ({as, api, db, admin, tournaments, healthy}) => {
   const teams = await pickTeams(db, 6, {phones: 1});
   const t = await makeReady(tournaments.make, admin, teams);
 
@@ -56,7 +56,7 @@ test("the admin makes Kolo 1 of a ready tournament with Složi Kolo 1, publishes
   await healthy(player);
 });
 
-test("Nedolazak za stol: no question before 4 minutes, the question at 4 with Ne, nisu došli locked until 6, then 1001 : 700, the other team out and banned for a month", async ({
+test("Nedolazak za stol: bez pitanja prije 4 minute, pitanje u 4. minuti s Ne, nisu došli zaključanim do 6., onda 1001 : 700, druga ekipa ispada sa zabranom na mjesec dana", async ({
   as,
   api,
   db,
@@ -152,7 +152,7 @@ test("Nedolazak za stol: no question before 4 minutes, the question at 4 with Ne
   await healthy(theirs);
 });
 
-test("a table with neither a game nor an answer is skipped at 10 minutes, not before: both teams out and banned, and its players are told once", async ({
+test("stol bez igre i bez odgovora preskače se u 10. minuti, ne prije: obje ekipe ispadaju sa zabranom, a njihovi igrači to saznaju jednom", async ({
   as,
   api,
   db,
@@ -223,7 +223,7 @@ test("a table with neither a game nor an answer is skipped at 10 minutes, not be
 
 // #85: the answer is given on the tournament's own page, so nothing opens the page again; the answer itself makes the
 // page read the player's table and the tournament again, so the table just closed doesn't keep its Započni igru
-test("after Ne, nisu došli on the tournament's page, the page shows Pobjeda bez igre instead of the closed table's Započni igru", async ({
+test("nakon Ne, nisu došli na stranici turnira stranica pokazuje Pobjeda bez igre umjesto Započni igru zatvorenog stola", async ({
   as,
   db,
   admin,
@@ -248,7 +248,7 @@ test("after Ne, nisu došli on the tournament's page, the page shows Pobjeda bez
 // Javi organizatoru shows the organizer's mobile. A new tournament can't be made without one, but a tournament made
 // before it was asked for has none: nobody to call, so no sheet comes after Ne, nisu došli and the page shows Pobjeda
 // bez igre at once
-test("a tournament without an organizer's phone shows no Javi organizatoru after Ne, nisu došli", async ({as, db, admin, tournaments}) => {
+test("turnir bez organizatorova mobitela ne pokazuje Javi organizatoru nakon Ne, nisu došli", async ({as, db, admin, tournaments}) => {
   const teams = await pickTeams(db, 6, {phones: 6});
   const t = await makeReady(tournaments.make, admin, teams, {name: "Turnir bez telefona organizatora"});
   await db.tournament.update({where: {tournament_id: t.id}, data: {organizer_phone: null}});
@@ -266,7 +266,7 @@ test("a tournament without an organizer's phone shows no Javi organizatoru after
 // Javi organizatoru is only for the team whose Ne, nisu došli decided the table. The first answer counts: a team the
 // other team has already declared absent gets NO_SHOW back for its own Ne, nisu došli, but not as its own, so it is
 // told nothing to report and sees that it is out
-test("a team declared absent first that taps Ne, nisu došli too gets no Javi organizatoru", async ({as, api, db, admin, tournaments}) => {
+test("ekipa koja je prva proglašena odsutnom pa i sama dodirne Ne, nisu došli ne dobiva Javi organizatoru", async ({as, api, db, admin, tournaments}) => {
   const teams = await pickTeams(db, 6, {phones: 6});
   const t = await makeReady(tournaments.make, admin, teams, {name: "Turnir dvaju nedolazaka"});
   const {tables} = await publishNextKolo(admin, db, t.id);

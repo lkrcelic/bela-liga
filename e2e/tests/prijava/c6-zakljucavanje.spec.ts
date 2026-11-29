@@ -9,7 +9,7 @@ import {minutesAgo} from "../../helpers/db";
 import {PASSWORD} from "../../helpers/fixtures";
 import {expect, LOCKED_NOTE, logIn, note, openLogin, test, whoIsLoggedIn, WRONG_NOTE, WRONG_PASSWORD} from "../../helpers/c6";
 
-test("five wrong passwords lock the account on that phone: the right password is refused there, while another phone logs in", async ({
+test("pet krivih lozinki zaključava račun na tom mobitelu: tamo se odbija i točna lozinka, a drugi mobitel se prijavljuje", async ({
   as,
   db,
   lockFree,
@@ -52,7 +52,7 @@ test("five wrong passwords lock the account on that phone: the right password is
   expect(await whoIsLoggedIn(phone)).toBeNull();
 });
 
-test("after 20 failed logins in 15 minutes the account is locked from any phone, until the 15 minutes are over; 19 don't lock it", async ({
+test("nakon 20 neuspjelih prijava u 15 minuta račun je zaključan s bilo kojeg mobitela dok ne prođe 15 minuta; 19 ga ne zaključava", async ({
   as,
   db,
   lockFree,

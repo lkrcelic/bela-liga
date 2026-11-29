@@ -13,7 +13,7 @@ const hours = (n: number) => new Date(Date.now() - n * 3_600_000);
 const listed = (page: Page, tab: string) => page.getByRole("tabpanel", {name: tab}).getByRole("link");
 const hrefs = (ids: number[]) => ids.map((id) => `/burza/${id}`).sort();
 
-test("Moji oglasi shows each of the player's ads under Aktivni or Prošli with its status, when it closes and what can be done with it", async ({
+test("Moji oglasi pokazuju svaki igračev oglas pod Aktivni ili Prošli sa stanjem, kad se zatvara i što se s njim može", async ({
   as,
   db,
   me,
@@ -92,7 +92,7 @@ test("Moji oglasi shows each of the player's ads under Aktivni or Prošli with i
   await healthy(page);
 });
 
-test("Zatvori oglas on Moji oglasi closes without asking: the card moves to Prošli as Zatvoren upravo", async ({as, db, me}) => {
+test("Zatvori oglas na Mojim oglasima zatvara bez pitanja: kartica prelazi u Prošli kao Zatvoren upravo", async ({as, db, me}) => {
   const first = await insertAd(db, me.id, {kind: "PARTNER", league_id: me.league.id, phone: "+385 91 234 5678", created_at: hours(1)});
   const second = await insertAd(db, me.id, {kind: "AVAILABLE", as_partner: true, phone: "+385 91 234 5678", created_at: hours(2)});
   const page = await as("player");
@@ -115,7 +115,7 @@ test("Zatvori oglas on Moji oglasi closes without asking: the card moves to Pro�
   expect(ads.map((a) => a.closed_at !== null)).toEqual([true, false]);
 });
 
-test("Burza's tabs list the open ads of their kind, never an expired or closed one, and Zamjene steps through the nights", async ({
+test("kartice Burze nabrajaju otvorene oglase svoje vrste, nikad istekli ni zatvoreni, a Zamjene idu kroz večeri", async ({
   as,
   db,
   me,

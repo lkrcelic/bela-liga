@@ -12,7 +12,7 @@ import {enterHand, handRow} from "../../helpers/scorepad";
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-test("on the day the organizer marks the teams that came with Označi dolazak and switches off one that didn't", async ({as, own, db, healthy}) => {
+test("na dan turnira organizator s Označi dolazak označava ekipe koje su došle i isključuje onu koja nije", async ({as, own, db, healthy}) => {
   // Okupljanje 00:00, Početak 23:59: Potvrda dolaska is open
   const t = await own({arrival: true, teams: 4});
   const [here1, here2, here3, away] = t.teams;
@@ -53,7 +53,7 @@ test("on the day the organizer marks the teams that came with Označi dolazak an
   await healthy(page);
 });
 
-test("before Početak, with sign-ups still open, Složi Kolo 1 draws only the teams that confirmed arrival, a late confirmation makes the Skica stale, and Objavi kolo makes the unconfirmed team Neaktivna", async ({as, own, organizer, db, healthy}) => {
+test("prije Početka, dok su prijave još otvorene, Složi Kolo 1 izvlači samo ekipe koje su potvrdile dolazak, kasna potvrda čini Skicu zastarjelom, a Objavi kolo čini nepotvrđenu ekipu Neaktivnom", async ({as, own, organizer, db, healthy}) => {
   // DECISIONS 103: a Kolo is made whenever the organizer wants (sign-ups open, Početak at 23:59 still to come), and only
   // a team that confirmed arrival is in it; before, the draft took every team in, the unconfirmed one too
   const t = await own({arrival: true, teams: 5});
@@ -113,7 +113,7 @@ test("before Početak, with sign-ups still open, Složi Kolo 1 draws only the te
   await healthy(page);
 });
 
-test("with Pušački stolovi, Složi Kolo 1 seats the team with the most smokers at the smoking table, marked in Skica and in Kolo 1", async ({as, own, organizer, db, healthy}) => {
+test("s Pušačkim stolovima Složi Kolo 1 smješta ekipu s najviše pušača za pušački stol, označen u Skici i u Kolu 1", async ({as, own, organizer, db, healthy}) => {
   // DECISIONS 100: before, a tournament had no smoking tables, so its tables went in the draw's order whoever smoked
   const t = await own({teams: 4});
   const [smokers] = t.teams;
@@ -156,7 +156,7 @@ test("with Pušački stolovi, Složi Kolo 1 seats the team with the most smokers
   }
 });
 
-test("once their tournament has started the organizer takes a team out with Isključi ekipu and brings it back with Vrati", async ({as, own, db, healthy}) => {
+test("kad je njegov turnir počeo, organizator s Isključi ekipu vadi ekipu, a s Vrati je vraća", async ({as, own, db, healthy}) => {
   const t = await own({teams: 4, kolo1: true});
   const [team] = t.teams;
   const page = await as("organizer");
@@ -181,7 +181,7 @@ test("once their tournament has started the organizer takes a team out with Iskl
   await healthy(page);
 });
 
-test("a table skipped at 10 minutes gets the organizer's Uredi ishod: one team's win, the other out", async ({as, own, organizer, db, world, healthy}) => {
+test("stol preskočen u 10. minuti dobiva organizatorov Uredi ishod: pobjeda jedne ekipe, druga ispada", async ({as, own, organizer, db, world, healthy}) => {
   const t = await own({teams: 4, kolo1: true});
   const [table] = await koloTables(db, t.id, 1);
   // nobody started a game and nobody answered: at 10 minutes the table is skipped, both teams out and banned
@@ -222,7 +222,7 @@ test("a table skipped at 10 minutes gets the organizer's Uredi ishod: one team's
   await healthy(page);
 });
 
-test("Vrati stol puts the organizer's skipped table back in play, with both teams in and their bans lifted", async ({as, own, organizer, db, world, healthy}) => {
+test("Vrati stol vraća organizatorov preskočeni stol u igru, s obje ekipe unutra i skinutim zabranama", async ({as, own, organizer, db, world, healthy}) => {
   const t = await own({teams: 4, kolo1: true});
   const [table] = await koloTables(db, t.id, 1);
   await tableOutFor(db, organizer, table.id, 11);
@@ -254,7 +254,7 @@ test("Vrati stol puts the organizer's skipped table back in play, with both team
   await healthy(page);
 });
 
-test("the organizer opens a table of their Kolo 1, confirms Tko igra and enters a hand on the scorepad", async ({as, own, db, healthy}) => {
+test("organizator otvara stol svog Kola 1, potvrđuje Tko igra i upisuje igru na semaforu", async ({as, own, db, healthy}) => {
   // #83 (fixed by f0a8b44): the scorepad sends everyone to Tko igra first, and Tko igra let only the table's players and
   // an admin in. The organizer runs their own tournament's tables as the admin does (DECISIONS #86, #99).
   const t = await own({teams: 4, kolo1: true});
@@ -277,7 +277,7 @@ test("the organizer opens a table of their Kolo 1, confirms Tko igra and enters 
   await healthy(page);
 });
 
-test("the scorepad's routes take the organizer's hands on a table of their own tournament: Upiši igru and Ispravi", async ({own, organizer, db}) => {
+test("rute semafora primaju organizatorove igre za stolom njegova turnira: Upiši igru i Ispravi", async ({own, organizer, db}) => {
   const t = await own({teams: 4, kolo1: true});
   const [table] = await koloTables(db, t.id, 1);
   // Upiši igru (Ručni unos): the first hand starts the table's match

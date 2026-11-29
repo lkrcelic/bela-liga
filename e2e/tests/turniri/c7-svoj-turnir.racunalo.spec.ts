@@ -14,7 +14,7 @@ async function pickFinished(page: Page, name: string) {
   await page.getByRole("region", {name: "Popis turnira"}).getByRole("button", {name: new RegExp(`^${escape(name)}`)}).click();
 }
 
-test("Podaci on the computer gives the organizer neither Otkaži nor Obriši turnir, and the admin both", async ({as, world}) => {
+test("Podaci na računalu organizatoru ne daju ni Otkaži ni Obriši turnir, a adminu oboje", async ({as, world}) => {
   const id = world.tournaments.organizer.id;
   const organizer = await as("organizer");
   await organizer.goto(`/turniri/${id}/upravljanje?view=podaci`);
@@ -28,7 +28,7 @@ test("Podaci on the computer gives the organizer neither Otkaži nor Obriši tur
   await expect(admin.getByRole("button", {name: "Obriši turnir"})).toBeVisible();
 });
 
-test("a tournament the admin cancelled shows the organizer on the computer no Vrati turnir, and the admin one", async ({as, admin: api, db, world, healthy}) => {
+test("turnir koji je admin otkazao organizatoru na računalu ne pokazuje Vrati turnir, a adminu da", async ({as, admin: api, db, world, healthy}) => {
   const {id, name} = world.tournaments.organizer;
   const cancelled = await api.post(`/api/admin/tournaments/${id}/cancel`);
   expect(cancelled.ok(), `Otkaži turnir: ${await cancelled.text()}`).toBeTruthy();

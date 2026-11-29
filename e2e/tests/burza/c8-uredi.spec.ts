@@ -7,7 +7,7 @@
 import {expect, test} from "../../helpers/c8";
 import {addDays, closeAd, dayMonth, escape, insertAd, myAds, nightLabel, phoneField, publishAd, publishButton, zagrebDay} from "../../helpers/c8";
 
-test("editing Dostupan sam: the form opens filled in from the open ad, and publishing it changes that ad instead of adding one", async ({
+test("uređivanje Dostupan sam: obrazac se otvara popunjen iz otvorenog oglasa, a objava mijenja taj oglas umjesto da doda novi", async ({
   as,
   db,
   me,
@@ -45,7 +45,7 @@ test("editing Dostupan sam: the form opens filled in from the open ad, and publi
   await healthy(page);
 });
 
-test("Tražim partnera for the same league again changes the open ad's text and number instead of adding one", async ({as, db, me}) => {
+test("Tražim partnera ponovno za istu ligu mijenja tekst i broj otvorenog oglasa umjesto da doda novi", async ({as, db, me}) => {
   const id = await publishAd(me.api, {kind: "PARTNER", league_id: me.league.id, phone: "091 234 5678", note: "Tražim partnera za nedjelje."});
   const page = await as("player");
   await page.goto("/burza/novi/partner");
@@ -64,7 +64,7 @@ test("Tražim partnera for the same league again changes the open ad's text and 
   await expect(page.getByRole("tab", {name: "Aktivni · 1"})).toHaveAttribute("aria-selected", "true");
 });
 
-test("Trebam zamjenu for the same night and teammate again changes the open ad's number and note; another night is another ad", async ({as, db, me}) => {
+test("Trebam zamjenu ponovno za istu večer i suigrača mijenja broj i bilješku otvorenog oglasa; druga večer je drugi oglas", async ({as, db, me}) => {
   const night = me.league.nights[1];
   const id = await publishAd(me.api, {
     kind: "SUBSTITUTE",
@@ -107,7 +107,7 @@ test("Trebam zamjenu for the same night and teammate again changes the open ad's
   await expect(page.getByRole("tab", {name: "Aktivni · 2"})).toHaveAttribute("aria-selected", "true");
 });
 
-test("Zatvori oglas on the ad's page: it says it is closed, leaves Burza and is in Moji oglasi' Prošli", async ({as, db, me, healthy}) => {
+test("Zatvori oglas na stranici oglasa: piše da je zatvoren, nestaje s Burze i u Mojim oglasima je pod Prošli", async ({as, db, me, healthy}) => {
   const id = await publishAd(me.api, {kind: "PARTNER", league_id: me.league.id, phone: "091 234 5678", note: "Tražim partnera za nedjelje."});
   const page = await as("player");
   await page.goto("/burza?tab=partneri");
@@ -143,7 +143,7 @@ test("Zatvori oglas on the ad's page: it says it is closed, leaves Burza and is 
   await healthy(page);
 });
 
-test("Objavi ponovno puts a closed ad back up in place: it moves to Aktivni as Objavljeno ponovno and Burza lists it as new", async ({
+test("Objavi ponovno vraća zatvoreni oglas na mjesto: prelazi u Aktivni kao Objavljeno ponovno, a Burza ga nabraja kao nov", async ({
   as,
   db,
   me,
@@ -181,7 +181,7 @@ test("Objavi ponovno puts a closed ad back up in place: it moves to Aktivni as O
   );
 });
 
-test("Objavi ponovno when the same ad is already up brings up the open one with Već imaš ovakav oglas, and makes no copy", async ({as, db, me}) => {
+test("Objavi ponovno kad je isti oglas već objavljen otvara taj oglas s Već imaš ovakav oglas i ne radi kopiju", async ({as, db, me}) => {
   const closed = await publishAd(me.api, {kind: "PARTNER", league_id: me.league.id, phone: "091 234 5678", note: "Prvi oglas."});
   await closeAd(me.api, closed);
   // with the first one closed, a partner ad for the same league is a new one
@@ -206,7 +206,7 @@ test("Objavi ponovno when the same ad is already up brings up the open one with 
   ]);
 });
 
-test("Objavi ponovno on a substitute ad whose night has passed opens Trebam zamjenu filled in from it, and the new night's ad leaves the old one in Prošli", async ({
+test("Objavi ponovno na oglasu za zamjenu čija je večer prošla otvara Trebam zamjenu popunjen iz njega, a oglas za novu večer ostavlja stari pod Prošli", async ({
   as,
   db,
   me,

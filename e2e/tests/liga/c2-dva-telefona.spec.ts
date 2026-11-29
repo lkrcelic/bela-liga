@@ -40,7 +40,7 @@ async function saveAndExpectQuestion(page: Page) {
   return question;
 }
 
-test("the same hand from both phones: the second is asked Je li ovo nova igra?, Odustani keeps it once, and that board shows the first phone's hand and goes on (#57)", async ({
+test("ista igra s oba mobitela: drugi dobiva pitanje Je li ovo nova igra?, Odustani je čuva jednom, a ta ploča pokazuje igru prvog mobitela i ide dalje (#57)", async ({
   twoPhones,
   db,
   healthy,
@@ -105,7 +105,7 @@ test("the same hand from both phones: the second is asked Je li ovo nova igra?, 
   await expect(second).toHaveURL(/\/$/);
 });
 
-test("both phones tap Spremi at the same moment: the hand is saved once and the other phone is asked (#57)", async ({twoPhones, db, healthy}) => {
+test("oba mobitela dodirnu Spremi u istom trenutku: igra se sprema jednom, a drugi mobitel dobiva pitanje (#57)", async ({twoPhones, db, healthy}) => {
   const {matchId, team1, phones} = twoPhones;
   const start = seededScore(twoPhones);
 
@@ -156,7 +156,7 @@ test("both phones tap Spremi at the same moment: the hand is saved once and the 
   for (const phone of phones) await healthy(phone);
 });
 
-test("closing the question with ✕ drops the copy like Odustani (#57)", async ({twoPhones, db, healthy}) => {
+test("zatvaranje pitanja s ✕ odbacuje kopiju kao Odustani (#57)", async ({twoPhones, db, healthy}) => {
   const {matchId, team2, phones} = twoPhones;
   const [first, second] = phones;
   const start = seededScore(twoPhones);
@@ -183,7 +183,7 @@ test("closing the question with ✕ drops the copy like Odustani (#57)", async (
   await healthy(first);
 });
 
-test("Upiši i ovu saves the same hand again on purpose: two identical hands in a row (#57)", async ({twoPhones, db, healthy}) => {
+test("Upiši i ovu namjerno ponovno sprema istu igru: dvije iste igre zaredom (#57)", async ({twoPhones, db, healthy}) => {
   const {matchId, team2, phones} = twoPhones;
   const [first, second] = phones;
   const start = seededScore(twoPhones);
@@ -216,7 +216,7 @@ test("Upiši i ovu saves the same hand again on purpose: two identical hands in 
   await healthy(first);
 });
 
-test("a correction saved on one phone while the other is entering a new hand: the new hand saves without a question", async ({
+test("ispravak spremljen na jednom mobitelu dok drugi upisuje novu igru: nova igra se sprema bez pitanja", async ({
   twoPhones,
   db,
   healthy,
@@ -252,7 +252,7 @@ test("a correction saved on one phone while the other is entering a new hand: th
   await healthy(second);
 });
 
-test("a new hand saved on one phone while the other is correcting a hand: the correction saves in place, and its board shows both", async ({
+test("nova igra spremljena na jednom mobitelu dok drugi ispravlja igru: ispravak se sprema na mjestu, a njegova ploča pokazuje obje", async ({
   twoPhones,
   db,
   healthy,

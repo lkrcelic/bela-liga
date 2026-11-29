@@ -44,12 +44,12 @@ async function tonightOfCurrent(db: Db, world: Catalog) {
 const CASES: {why: string; table: string; find: (db: Db, world: Catalog) => Promise<Found>; playedMinutes?: number}[] = [
   {
     why: "Za stolom je već odigran sljedeći meč",
-    table: "Meč 1 of tonight's played table",
+    table: "Meč 1 večerašnjeg odigranog stola",
     find: async (_db, world) => ({leagueId: world.leagues.scorepad.id, roundId: world.tables.adminEdit.roundId, mec: 1}),
   },
   {
     why: "Za stolom se već igra sljedeći meč",
-    table: "Meč 1 of a table playing its Meč 2",
+    table: "Meč 1 stola koji igra svoj Meč 2",
     find: async (db, world) => {
       const table = (await tonightOfCurrent(db, world)).find((r) => r.status === "PUBLISHED" && r.matches.length === 1 && r.ongoingMatches.some((m) => m._count.belaResults > 0));
       if (!table) throw new Error("the current league has no table tonight with Meč 1 played and Meč 2 under way");
@@ -58,7 +58,7 @@ const CASES: {why: string; table: string; find: (db: Db, world: Catalog) => Prom
   },
   {
     why: "Sljedeće kolo je već složeno",
-    table: "Meč 2 of a played table of the last Kolo out, with only the Skica after it",
+    table: "Meč 2 odigranog stola zadnjeg objavljenog kola, iza kojeg je samo Skica",
     find: async (db, world) => {
       const rounds = await tonightOfCurrent(db, world);
       const published = rounds.filter((r) => r.status === "PUBLISHED");
@@ -71,7 +71,7 @@ const CASES: {why: string; table: string; find: (db: Db, world: Catalog) => Prom
   },
   {
     why: "Stol nije od večeras",
-    table: "Meč 2 of a table played last week",
+    table: "Meč 2 stola odigranog prošli tjedan",
     find: async (db, world) => {
       const {id, tonight} = world.leagues.scorepad;
       const table = await db.round.findFirst({
@@ -85,7 +85,7 @@ const CASES: {why: string; table: string; find: (db: Db, world: Catalog) => Prom
   },
   {
     why: "Meču je vrijeme već isteklo",
-    table: "Meč 2 of tonight's played table, played for 40 minutes of its 35",
+    table: "Meč 2 večerašnjeg odigranog stola, igran 40 od svojih 35 minuta",
     find: async (_db, world) => ({leagueId: world.leagues.scorepad.id, roundId: world.tables.adminEdit.roundId, mec: 2}),
     playedMinutes: 40,
   },
@@ -114,7 +114,7 @@ async function openMatch(page: Page, db: Db, {leagueId, roundId, mec}: Found) {
 }
 
 for (const c of CASES) {
-  test(`${c.table}: the warning says "${c.why}" and the score it would have, and Odustani changes nothing`, async ({as, db, world, undo, healthy}) => {
+  test(`${c.table}: upozorenje kaže "${c.why}" i rezultat koji bi imao, a Odustani ništa ne mijenja`, async ({as, db, world, undo, healthy}) => {
     const found = await c.find(db, world);
     if (c.playedMinutes) {
       const match = (await finishedMatches(db, found.roundId))[found.mec - 1];
@@ -175,7 +175,7 @@ const played = base.extend<{played: Played}>({
   },
 });
 
-played("Obriši svejedno leaves Meč 1 without a winner: the table counts Meč 2 only, the standings recount its points, the ratings stay, and there is no Otključaj partiju", async ({
+played("Obriši svejedno ostavlja Meč 1 bez pobjednika: stol broji samo Meč 2, poredak ponovno zbraja njegove bodove, rejting ostaje, a Otključaj partiju nema", async ({
   as,
   db,
   played: {leagueId, roundId, names, teamIds},

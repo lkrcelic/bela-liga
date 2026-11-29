@@ -4,7 +4,7 @@
 // them to Početna. The routes behind them answer 403 (c7-admin-stranice.spec.ts).
 import {expect, test} from "../../helpers/c7";
 
-test("the organizer's menu on the computer holds Turniri, Ekipe and Igrači of the admin's items", async ({as, healthy}) => {
+test("organizatorov izbornik na računalu od adminovih stavki ima Turnire, Ekipe i Igrače", async ({as, healthy}) => {
   const page = await as("organizer");
   await page.goto("/");
   await page.getByRole("button", {name: "Izbornik"}).click();
@@ -16,14 +16,14 @@ test("the organizer's menu on the computer holds Turniri, Ekipe and Igrači of t
   await healthy(page);
 });
 
-test("Sponzori by its address sends the organizer to Početna", async ({as}) => {
+test("Sponzori otvoreni adresom šalju organizatora na Početnu", async ({as}) => {
   const page = await as("organizer");
   await page.goto("/sponzori");
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("heading", {name: /^Dobrodošao, /, level: 1})).toBeVisible();
 });
 
-test("Upravljanje ligom by its address refuses the organizer on the computer", async ({as, world}) => {
+test("Upravljanje ligom otvoreno adresom odbija organizatora na računalu", async ({as, world}) => {
   // BUG #87: on the computer /league/<id>/manage renders the league's management for an organizer (tabs Novo kolo, Ekipe,
   // Kola, Datumi with Dodaj večer and Obriši večer, Podaci with Spremi promjene, Sponzori); only the reads fail with
   // "Nemaš ovlasti za ovu radnju." The phone shows "Ovo se uređuje na računalu.", Sponzori sends them to Početna
@@ -35,7 +35,7 @@ test("Upravljanje ligom by its address refuses the organizer on the computer", a
   await expect(page.getByRole("tablist", {name: "Prikaz"})).toHaveCount(0);
 });
 
-test("Nova liga by its address refuses the organizer on the computer", async ({as}) => {
+test("Nova liga otvorena adresom odbija organizatora na računalu", async ({as}) => {
   // BUG #87: on the computer /league/new renders the whole Nova liga form for an organizer, with Kreiraj ligu (the route
   // answers 403 once it is sent)
   test.fail();
