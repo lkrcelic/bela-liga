@@ -2416,3 +2416,38 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       round, "Završeno") stay Dnevni poredak's, as the same cards show there; the canvas's "Gotovo" and plain points are
       its mock of a one-match round.
 
+
+112. **Redizajn, paket 3: Natjecanja** (REDESIGN_PLAN.md package 3; canvas N1IkoneC3, N1Uzivo, N1Zavrseno; answers 4,
+    19, 21, 22; built the night of 28./29.11. without the user, questions left for the morning).
+    - **One list, four tabs** (`_lib/ui/natjecanja.ts`, pure and unit-tested; `_ui/natjecanja/NatjecanjaList.tsx`):
+      Tvoje · Sljedeće · Uživo · Završeno, Sljedeće first. The tab is in the address (`?prikaz=tvoje|uzivo|zavrseno`),
+      so Natrag from a row comes back to it. Rows by month (Studeni, Prosinac; with the year when it isn't this one,
+      `monthLabel`); Uživo by day (Danas, or Jučer for a tournament that went on, `liveDayLabel`). Sljedeće and Tvoje
+      nearest first, Uživo and Završeno newest first.
+    - **Which tab**: a tournament is in Sljedeće until it starts (its day today or later, the day lasting until 08:00
+      as `tournamentDays` has it), in Uživo while played, in Završeno when finished or cancelled; one whose day passed
+      without starting is in none. A league night is in Uživo tonight once a Kolo is out, in Završeno once past with a
+      Kolo, in Sljedeće while to come with its time and its place (answer 22; tonight before its first Kolo too). Tvoje
+      is Sljedeće with only the player's own (decision 4). **Exception to 104**: a league night stays in Uživo until
+      08:00 even when every place has played its last Kolo, as the nights read has no "played out" field; it needs one
+      (a server field) to leave earlier.
+    - **The states** (outlined, white middle): Igraš (the team is in); Čekanje (on the waiting list, or full so a
+      sign-up waits); Prijavi (open); **Zatvoreno** where the canvas has the date sign-ups open: a tournament has no such
+      date, so closed sign-ups say "Prijave zatvorene", the app's words, and the line under the name says "prijave
+      zatvorene" instead of "prijave još nisu otvorene" (morning question). Uživo: Stol N where the player sits now
+      (also right after Odlazimo nakon ovog kola: the table is still to play), Igraš between tables for a team that
+      plays, Prati for the rest (a team that left, is out or waits). The open league table names no league, so with two
+      of the player's leagues played at once both say Igraš. A team the league made inactive still says Igraš, as its
+      card on Početna stays. Završeno: the team's place (gold for a win), Rezultati, Otkazano. The grey states read in
+      muted (faint is too light for words) and the ochre is darkened to #93590F, both for 4.5:1 on white.
+    - **League nights**: no Prijavi on a league (answer 21); a coming night opens the league's standings (TEMPORARY,
+      marked in the code), tonight's and a past one their Dnevni poredak. A past night says which gathering of the
+      league it was ("7. okupljanje": the nights the league gathered so far, a night without a Kolo not counted; morning
+      question). **Its place in Završeno says Rezultati, not "Vaše mjesto večeras: 5."**: the
+      team's place on each past night would need one Dnevni poredak read a night (or a new read endpoint); left for the
+      morning. The line under a league says time and place (the canvas's "14/16" has no league meaning yet).
+    - **Data**: what the app already reads (`useTournaments`, the league list and every league's nights, `useMySchedule`
+      for the player's leagues and their place on two-place nights, `nightPlace`, the open tables); no new endpoint. The
+      list waits for all of them, and says which read failed with Pokušaj ponovno. Uživo reads everything again every
+      30 s, so a Kolo published meanwhile brings its league in.
+    - The old `/turniri*` lists stay (answer 19); the computer keeps its Turniri.

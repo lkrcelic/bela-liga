@@ -2,6 +2,20 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 29.11.2026 · Redizajn 3: Natjecanja
+
+On development, not live yet (REDESIGN_PLAN.md package 3, DECISIONS 112).
+
+### Igrači
+- Kartica **Natjecanja** na mobitelu je jedan popis liga i turnira: **Tvoje · Sljedeće · Uživo · Završeno**, po mjesecima.
+- **Sljedeće**: turniri koji dolaze i svaka sljedeća večer lige koja ima vrijeme i mjesto. Desno piše stanje: **Igraš**, **Prijavi**, **Čekanje** (lista čekanja), **Zatvoreno** (prijave zatvorene). Liga zasad otvara svoj poredak.
+- **Uživo**: što se igra danas; gdje igraš piše **Stol N**, ostalo **Prati**, a kartica Uživo ima crvenu točku.
+- **Završeno**: najnovije prvo, s mjestom tvoje ekipe, **Rezultati** ili **Otkazano**; večer lige kaže koje je okupljanje i otvara svoj Dnevni poredak.
+- **Tvoje**: samo natjecanja u kojima igraš.
+
+### Changed
+- Turniri na mobitelu više nisu u kartici Natjecanja (stranica /turniri ostaje); računalo se ne mijenja.
+
 ## 29.11.2026 · Redizajn: Početna dok natjecanje traje, točno po dizajnu
 
 On development, not live yet (DECISIONS 111).

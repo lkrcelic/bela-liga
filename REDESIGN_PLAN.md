@@ -344,7 +344,7 @@ None open on 28.11. New ones are asked as each package starts.
 | 1 | Shell: tab bar, header, routes (done 28.11., 8a6a8ce) | small | none |
 | 1b | Back, title and Home on top, the main action at the bottom, on every player page (every page but Prijava, Registracija and the hand steps on 28.11., DECISIONS 108) | medium | none |
 | 2 | Početna (statuses 1–3, blue card, standings in place, Odlazimo); 2a (statuses and cards) and 2b (the standings and Kola under status 3's box) on 28.11., DECISIONS 109–110 | high | none |
-| 3 | Natjecanja (one list, four tabs) | medium | none (maybe one read endpoint) |
+| 3 | Natjecanja (one list, four tabs); built the night of 28./29.11., DECISIONS 112 | medium | none |
 | 4 | Zajednica (hub, Karta) | medium | `Location.lat/lng` (additive) |
 | 5 | Bela blok (+ Izreka dana and its admin list) | high | four new tables (additive) |
 
