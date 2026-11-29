@@ -2550,3 +2550,41 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     - Development data (the user, 29.11.: "add location and time of start so it's relevant"): Liga Srijeda (league 3)
       plays at 19:00 (Okupljanje 18:30) at Caffe bar Žabac, set in its Podaci lige through the app, so its coming nights
       show in Sljedeće and on Karta.
+116. **Karta: jednostavnija karta, otvara se bez odabranog mjesta, kartica mjesta se povlači** (the user, 29.11.: "Karta je
+    prekompleksna, hoću neku jednostavniju kartu"; "kad otvorim kartu, prvo mi mora pokazati cijelu kartu … ne želim da
+    bude aktivan"; the card "da ima onaj mali sivi pil na vrhu … da se to može spustiti i dizati"). Changes 113's Karta.
+    - **The map** is MapLibre GL (`maplibre-gl` 5.24.1, loaded only when Karta opens) over OpenFreeMap's Positron
+      style: free, no key, OpenStreetMap's data, vector tiles. OpenStreetMap's own tiles (house numbers, every label)
+      were the busy map; CARTO's light tiles now answer "API key required"; v6 of MapLibre was left out because its
+      worker is fetched next to the module, which Next 14's bundle doesn't keep. The style is repainted in the
+      canvas's warm paper (`tokens.mapPaint`: beige land, white streets, soft parks, grey-blue water, muted names) and
+      road shields, footpath names and rail dashes are hidden; a layer the style lacks is skipped. Pinch and drag as
+      any map app, no rotation or tilt. MapLibre's compact credit (OpenFreeMap, OpenMapTiles, OpenStreetMap) sits
+      bottom right, above the card when it stands at half. A phone that can't draw it (no WebGL) says "Karta se na
+      ovom uređaju ne može prikazati." The map is its own stacking context, so pins and MapLibre's controls stay under
+      the search, the filter, the notes and the card; a pin is one button with the place's name (MapLibre's holder
+      around it loses the "Map marker" button it makes); MapLibre's own words are Croatian (the map "Karta", the
+      credit's button "Izvor karte").The hand-made Web Mercator of 113 (`fitView`, `tilesFor`, pinch by whole steps) is
+      gone.
+    - **Opening**: every shown place fitted below the controls, no pin picked and no card (113 opened the card on the
+      first place with something coming). Changing Sve · Lige · Turniri or the search lets the picked place go and
+      fits the map again; with nothing shown a small note says so ("Zasad nijedna lokacija nije na karti.", "Nijedna
+      lokacija ne odgovara traženju.").
+    - **A tapped pin** opens the place's card from the bottom, the pin grows, and the map moves the pin above the card
+      when the card would cover it. A tap on the map away from the pins closes it.
+    - **The card is a bottom sheet** with a grey handle on top. It opens at most half the screen (as tall as its
+      content when shorter); the handle and the place's name pull it up to just under the controls (its list then
+      scrolls) or down, and below 70 % of its half it closes and lets the place go; between half and full it settles on
+      the nearer (`sheetHeights`, `sheetAfterDrag`, unit-tested). A tap on the handle moves it between half and full
+      (a button, Proširi / Smanji karticu, only when the card is taller than half; a card whose rows shrank it to half
+      or less is half again); Escape (wherever the focus is) and a hidden Zatvori karticu close it for the keyboard
+      and screen readers.
+    - **What the card lists**: every tournament there and, of each league, only its next night (Liga Srijeda has 481
+      nights at one place; Sljedeće in Natjecanja still lists every night, answer 22). A Natjecanja row carries its
+      `leagueId` for this.
+    - **Tests**: the e2e fixtures answer OpenFreeMap's style with a plain background and refuse everything else from it,
+      so no test reaches another site and the pins are drawn the same. Headless Chromium draws the map (SwiftShader).
+    - **Development data** for it (the user: "kreiraj još turnira s nekim datumom u budućnosti … dodajem lokacije"):
+      places 5–8 with coordinates (Kafić Trešnjevka, Caffe bar Maksimir, Bistro Novi Zagreb, Caffe Zvono, all "(test)")
+      and tournaments 31–35 from 5.12.2026 to 9.1.2027, one at Žabac with Liga Srijeda, one full with a waiting list,
+      one with sign-ups closed. The test account's team 52 can't sign up before 7.12. (a player's sign-up ban).

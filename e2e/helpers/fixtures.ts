@@ -65,8 +65,13 @@ export const test = base.extend<Fixtures>({
       const context = await browser.newContext({...screen, baseURL: app.baseURL});
       contexts.push(context);
       await context.route(`${app.baseURL}/api/**`, (route) => route.continue({headers: {...route.request().headers(), ...address}}));
-      // Karta's map tiles come from OpenStreetMap: no test depends on another site (their absence draws a blank map)
-      await context.route("https://tile.openstreetmap.org/**", (route) => route.abort());
+      // Karta's map comes from OpenFreeMap: no test depends on another site, so its style is a plain background here
+      // (the pins are drawn the same) and nothing else is fetched from it
+      await context.route("https://tiles.openfreemap.org/**", (route) =>
+        new URL(route.request().url()).pathname.startsWith("/styles/")
+          ? route.fulfill({contentType: "application/json", body: JSON.stringify({version: 8, sources: {}, layers: [{id: "background", type: "background", paint: {"background-color": "#ECE7DC"}}]})})
+          : route.abort()
+      );
       // the install sheet would slide over Početna on every phone visit (src/app/_lib/installSnooze.ts)
       await context.addInitScript(() => window.localStorage.setItem("bela.installDismissed", String(Date.now())));
       if (who !== "guest") await login(context.request, world, who, address);
