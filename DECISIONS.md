@@ -2390,4 +2390,29 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       floating card); a team not in the list has none.
     - **The player's own table** in a Kolo offers Započni / Nastavi igru from Početna's single read of the table (#85),
       as the box on top does; every other table opens its Pregled stola.
+    - Its look was brought to the canvas the next day (111): small pills, one-line standings, Vaš stol.
+
+111. **Stanje 3 Početne točno po platnu** (user's call 29.11.: "remove Poredak i rezultati, exactly match the screens
+    from design"; canvas PocS3bF, PocS3bKoloA2, PocS3cU, PocS3cK7, OdlModalA/B). Phone only; the computer keeps its cards.
+    - **No Poredak i rezultati on Početna**: the pills under the box have the standings and every Kolo. Turniri and the
+      tournament's page keep the button.
+    - **The table's card**: the small STOL chip and the Kolo next to it, now for a tournament too (its Kolo of the
+      tournament's Kola, "Kolo 2/2"); each team with its initials in a cream circle with a white ring instead of the
+      coloured dots; the white play circle; a 30 px Započni / Nastavi igru.
+    - **Odlazimo** under every box of status 3 is the outlined button with a red ✕. At a table it reads "Odlazimo nakon
+      ovog kola" and asks "Odlazite nakon ovog kola?" ("Ovaj meč igrate do kraja, a u iduće kolo ne ulazite. Odigrana kola
+      ostaju u poretku."); between tables "Odlazimo" and "Odlazite?" (the league "…iduća kola večeras", the tournament
+      "…iduća kola turnira"). A tournament's team now has it between its tables too, as the league's had. The canvas's
+      words replace the league's "Kola koja su već objavljena ostaju kakva jesu"; Turniri's Odlazimo at a table uses
+      them as well.
+    - **Poredak i kola**: 36 px pills with the live dot before the name (screen readers still hear "Kolo 3 uživo"); no
+      Kolo heading or live count over the tables (the pill names the Kolo); the player's own table says Vaš stol, its
+      button still named Započni / Nastavi igru. The standings are one line a team: the place (the top three in medal
+      colours, trophies on Ukupni poredak), the team's photo or initials, the name, the difference and the points, with
+      no column labels and no wins, draws and losses; Vaše mjesto is that line in cream with the navy bar, floating.
+    - **A swipe across the panel** opens the next or the previous pill (`swipeTo`, answer 5's "or a swipe"). The canvas
+      shows the next panel peeking at the right edge; that carousel isn't built (every Kolo's tables would be drawn).
+    - **Not changed**: the numbers on the table cards (live points in brackets, a closed table's difference over the
+      round, "Završeno") stay Dnevni poredak's, as the same cards show there; the canvas's "Gotovo" and plain points are
+      its mock of a one-match round.
 

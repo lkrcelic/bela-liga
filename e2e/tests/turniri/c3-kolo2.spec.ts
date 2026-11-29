@@ -205,8 +205,11 @@ test("Početna reads the player's table again every 30 s while their tournament 
   const read = firstTableRead(page);
   await page.goto("/");
   await read;
-  // status 3: the tournament's box (between Kolos, the day's card and Poredak i rezultati), no cards to swipe
-  await expect(page.getByRole("link", {name: /^Poredak i rezultati/})).toBeVisible();
+  // status 3: the tournament's box (between Kolos, the day's card and Odlazimo), no cards to swipe, and no Poredak i
+  // rezultati: the pills under the box have the standings and Kola (PocS3bF)
+  await expect(page.getByRole("link", {name: /^Turnir danas/})).toBeVisible();
+  await expect(page.getByRole("button", {name: "Odlazimo", exact: true})).toBeVisible();
+  await expect(page.getByRole("link", {name: /^Poredak i rezultati/})).toHaveCount(0);
   await expect(page.getByRole("region", {name: "Tvoja natjecanja"})).toHaveCount(0);
   await expect(page.getByRole("button", {name: /Započni igru$/})).toHaveCount(0);
 
@@ -214,7 +217,10 @@ test("Početna reads the player's table again every 30 s while their tournament 
   const mine = kolo2.tables.find((r) => r.team1_id === me.id || r.team2_id === me.id);
   expect(mine, "Kolo 2 seats every team").toBeDefined();
   await page.clock.fastForward(30_000);
-  await expect(page.getByRole("button", {name: new RegExp(`^STOL ${mine!.table_number} ${escape(me.name)} .*Započni igru$`)})).toBeVisible();
+  // the table says its Kolo of the tournament's two, and Odlazimo under it becomes Odlazimo nakon ovog kola
+  await expect(page.getByRole("button", {name: new RegExp(`^STOL ${mine!.table_number} Kolo 2/2 ${escape(me.name)} .*Započni igru$`)})).toBeVisible();
+  await expect(page.getByRole("button", {name: "Odlazimo nakon ovog kola"})).toBeVisible();
+  await expect(page.getByRole("link", {name: /^Poredak i rezultati/})).toHaveCount(0);
   await healthy(page);
 
   // under it the tournament's Poredak i kola (package 2b): Kolo 2 open, the team's table first; Poredak with Vaše mjesto
@@ -225,6 +231,7 @@ test("Početna reads the player's table again every 30 s while their tournament 
   const first = kolo.getByRole("listitem").first();
   await expect(first).toContainText(`Stol ${mine!.table_number}`);
   await expect(first).toContainText(me.name);
+  await expect(first).toContainText("Vaš stol");
   // every other table opens its Pregled stola
   const other = kolo2.tables.find((r) => r.id !== mine!.id)!;
   await expect(kolo.getByRole("link", {name: new RegExp(`^Stol ${other.table_number}(, pušački)?: .*Otvori stol$`)})).toHaveAttribute("href", `/turniri/${t.id}/stol/${other.id}`);
@@ -244,6 +251,38 @@ test("Početna reads the player's table again every 30 s while their tournament 
   const card = (await go.boundingBox())!;
   await go.click({position: {x: card.width - 40, y: 20}});
   await expect(tap).toHaveURL(new RegExp(`/round/lineup/${mine!.id}$`));
+});
+
+// DECISIONS 111: between its tables a tournament's team leaves from Početna too (Odlazimo under the day's card, as the
+// league's has): it asks first, the team becomes Neaktivna, the button goes, and the next Kolo doesn't seat it
+test("Odlazimo on Početna between a tournament's Kolos asks first, makes the team Neaktivna, and the next Kolo doesn't seat it", async ({as, db, admin, tournaments, healthy}) => {
+  const teams = await pickTeams(db, 4, {phones: 4});
+  const t = await makeReady(tournaments.make, admin, teams, {name: "Odlazak s Početne", rounds: 3});
+  const kolo1 = await publishNextKolo(admin, db, t.id);
+  for (const table of kolo1.tables) await playTable(admin, table.id, BIG);
+  const me = byId(teams, kolo1.tables[0].team2_id);
+
+  const page = await as(me.phone!);
+  await page.goto("/");
+  await expect(page.getByRole("link", {name: /^Turnir danas/})).toBeVisible();
+  await page.getByRole("button", {name: "Odlazimo", exact: true}).click();
+  const sheet = page.getByRole("dialog", {name: "Odlazite?"});
+  await expect(sheet).toContainText("Ekipa ne ulazi u iduća kola turnira. Odigrana kola ostaju u poretku.");
+  await sheet.getByRole("button", {name: "Odlazimo"}).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(page.getByRole("button", {name: "Odlazimo", exact: true})).toHaveCount(0);
+  const entry = await db.tournamentTeam.findUniqueOrThrow({where: {tournament_id_team_id: {tournament_id: t.id, team_id: me.id}}});
+  expect(entry.active, "the team is Neaktivna").toBe(false);
+  await healthy(page);
+
+  // Kolo 2's draft was made before the team left, so it is made again (Složi ponovo), as the admin is told to
+  const made = await admin.post(`/api/admin/tournaments/${t.id}/kola`, {data: {redo: true}});
+  expect(made.ok(), `Složi kolo: ${await made.text()}`).toBeTruthy();
+  const {number} = ((await made.json()) as {made: {number: number}}).made;
+  const published = await admin.post(`/api/admin/tournaments/${t.id}/kola/${number}/publish`);
+  expect(published.ok(), `Objavi kolo: ${await published.text()}`).toBeTruthy();
+  const kolo2 = await koloTables(db, t.id, number);
+  expect(kolo2.some((r) => r.team1_id === me.id || r.team2_id === me.id), "Kolo 2 doesn't seat the team that left").toBe(false);
 });
 
 // #85: Poredak i rezultati reads the results every 30 s while the tournament is played, and the player's table with

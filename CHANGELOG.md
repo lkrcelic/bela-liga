@@ -2,6 +2,16 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 29.11.2026 · Redizajn: Početna dok natjecanje traje, točno po dizajnu
+
+On development, not live yet (DECISIONS 111).
+
+### Igrači
+- Na Početnoj dok igraš više nema **Poredak i rezultati**: poredak i sva kola su u pilovima ispod plave kartice.
+- **Plava kartica stola**: inicijali ekipa umjesto točkica, bijeli gumb za igru, i za turnir piše koje je kolo ("Kolo 2/2").
+- **Odlazimo** je obrubljen gumb s crvenim ✕: za stolom **Odlazimo nakon ovog kola** ("Ovaj meč igrate do kraja, a u iduće kolo ne ulazite."), između stolova **Odlazimo**, sada i na turniru.
+- **Poredak i kola**: manji pilovi, tvoj stol piše **Vaš stol**, poredak je jedan red po ekipi (mjesto, ekipa, razlika, bodovi; pehari za prva tri na Ukupnom poretku), a pilovi se mijenjaju i povlačenjem prsta po ploči lijevo ili desno.
+
 ## 29.11.2026 · Redizajn: popravci paketa 1 i 2
 
 On development, not live yet (DECISIONS 108–110).
