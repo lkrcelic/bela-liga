@@ -2445,7 +2445,7 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       league it was ("7. okupljanje": the nights the league gathered so far, a night without a Kolo not counted; morning
       question). **Its place in Završeno says Rezultati, not "Vaše mjesto večeras: 5."**: the
       team's place on each past night would need one Dnevni poredak read a night (or a new read endpoint); left for the
-      morning. The line under a league says time and place (the canvas's "14/16" has no league meaning yet).
+      morning. Answered 29.11.: built, see 114. The line under a league says time and place (the canvas's "14/16" has no league meaning yet).
     - **Data**: what the app already reads (`useTournaments`, the league list and every league's nights, `useMySchedule`
       for the player's leagues and their place on two-place nights, `nightPlace`, the open tables); no new endpoint. The
       list waits for all of them, and says which read failed with Pokušaj ponovno. Uživo reads everything again every
@@ -2457,7 +2457,8 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     - **The hub** keeps the Burza card as drawn without counts (answer 12), and lists Igrači, Ekipe, Rejting and Karta.
       **Igrači and Ekipe are shown only to whoever may open them** (what their pages check: `player.directory` and
       `team.edit`, an admin and an organizer today): `/players` and `/teams` send a player to Početna, and opening the
-      directories to every player is a permission change for the user to make (morning question). Rejting is a
+      directories to every player is a permission change for the user to make (morning question; answered 29.11.: a
+      player's phone reads them, see 114). Rejting is a
       signed-in player's, Karta everyone's (a public page, `isPublicTabPath`).
     - **Coordinates** (`Location.lat/lng`, nullable, migration `20261129120000_location_coords`): read from the place's
       Google Maps link when an admin or organizer saves it (`coordsForLink`): the pin (`!3d…!4d…`) before the map's
@@ -2489,3 +2490,39 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       (`locations.test.ts`) now asks maps.app.goo.gl over the network when it runs (it gets nothing offline, after up
       to four seconds).
 
+114. **Odgovori korisnika 29.11. na jutarnja pitanja paketa 3 i 4** (DECISIONS 112, 113).
+    - **Igrači i Ekipe za igrače, samo za čitanje** ("Give them those pages no editing"): a signed-in player's phone
+      opens `/players` and `/teams` as a list to read (`PlayersListPhone`, `TeamsListPhone`: `DirectoryPhone` with
+      `player`, the top row Natrag · title · Početna, no admin bottom bar, no Pozovi igrača, no order switch, no
+      Admin/Neaktivan tags, no Nova ekipa); a row opens the player's or team's page as before. Zajednica shows both rows
+      to a signed-in player. An admin or organizer whose phone is in Prikaz igrača gets the same list (before: the
+      "on the computer" note); in the admin's view, their own lists as before. The capabilities don't change (`player.directory`, `team.edit` stay the admin's and the
+      organizer's, so the computer still sends a player to Početna, and the admin's `/api/admin/players` with phones
+      stays theirs): Igrači reads a new `GET /api/players` (signed in): the active players only, name, the public
+      username (#88), rating, teams, and the photo the viewer may see; no phone, role or account date. Ekipe reads
+      `GET /api/teams`, already open to a signed-in player.
+    - **The place on a past league night** (answer to 112's question): `GET /api/schedule/places` (signed in) gives the
+      player's place on each past night they played, as that night's Dnevni poredak ranks their team (the whole night:
+      both places of a night played at two places, as Dnevni poredak opens by default; one who picked a place there
+      sees that place's table, so the two can differ on such a night). Who played is the table's lineup (RoundPlayer),
+      else the team's roster, as Zadnje večeri and the rating count it (`ratedPlayerIds`; finished tables only, no bye
+      table, as there: those never get a lineup, so today's roster would stand in for them): a substitute gets the team
+      they sat in for, one who joined a team later not its earlier nights, one who left it the nights they played; on
+      a night with two teams, the one with more of their tables. A night the team didn't play a Kolo of has none, and
+      tonight is Uživo's. All the nights' tables come in one read (`getLeagueStandingsOfNights`: the standings function
+      for every night in one query, one read of who came, the night's tables only for a tie). Završeno asks for it the
+      first time it opens while Natjecanja is open and again when the night moves on at 08:00, and keeps it for the
+      session. The pill says "5. mjesto" (the user's
+      "# mjesto"); places 1 to 3 carry a medal in gold, silver or bronze (1st in ochre as before), from the 4th none; a
+      night not played says Rezultati. A tournament's pill is the same ("2. mjesto").
+    - **Okupljanje** counts the nights played (answer: yes, as built in 112).
+    - **Coordinates of the older places** (answer: yes, on development and production). Development: done 29.11. by
+      saving each place with its own link through the app as the admin (the same lookup the script makes):
+      Caffe bar Žabac (a maps.app.goo.gl link, which resolved from Vercel's server) is on Karta; Pitanik's link is a
+      text search (`?q=Pitanik`) without coordinates, so it stays off until a share link of the place is saved.
+      Production gets the columns with the next deploy; its links, checked read-only: three resolve, Buffet HAŠK's
+      (shared from the iPhone Maps app) leads only to the name and address (`?q=…&ftid=…`), so it needs another link or
+      a lookup by address. Run `npm run locations:coords -- --write` on production after the deploy.
+    - Still open: the sign-ups date on a tournament (112's "Zatvoreno") and when a league night leaves Uživo. Correction
+      to 112: the server does know when tonight's night is played out (`tonightOver`, DECISIONS 104: every place has
+      played its Broj kola); only the nights read doesn't send it, so Uživo can follow it once that read carries it.

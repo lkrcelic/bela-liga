@@ -2,6 +2,17 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 29.11.2026 · Odgovori na jutarnja pitanja
+
+On development, not live yet (DECISIONS 114).
+
+### Igrači
+- **Igrači** i **Ekipe** u Zajednici sad otvara svaki prijavljeni igrač na mobitelu: popis za čitanje s traženjem, bez uređivanja.
+- **Natjecanja · Završeno**: večer lige koju je tvoja ekipa igrala kaže tvoje mjesto te večeri (**5. mjesto**), prva tri s medaljom; večer koju nisi igrao **Rezultati**.
+
+### Changed
+- Mjesto na turniru u Završeno piše **2. mjesto**, a medalja je samo za prva tri mjesta.
+
 ## 29.11.2026 · Redizajn 4: Zajednica i Karta
 
 On development, not live yet (REDESIGN_PLAN.md package 4, DECISIONS 113).
