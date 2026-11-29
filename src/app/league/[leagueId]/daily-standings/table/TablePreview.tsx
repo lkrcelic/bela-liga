@@ -9,7 +9,7 @@ import useStartGame from "@/app/_hooks/useStartGame";
 import {nightLabel} from "@/app/_lib/nights";
 import {currentMatchNumber, matchSlots, matchTabSub, roundWins, tableState, TableState} from "@/app/_lib/tableOverview";
 import {color, tint} from "@/app/_styles/tokens";
-import {Display, LiveDot, MessageState, PageBar, Screen, tabular} from "@/app/_ui/sp";
+import {Display, LiveDot, MessageState, Screen, tabular, PlayerPageTop} from "@/app/_ui/sp";
 import {SmokingMark} from "@/app/_ui/smoking/SmokingParts";
 import {HandList, MatchTabs, ScorePanel} from "@/app/ongoing-match/ui/BoardParts";
 import ChevronLeftRoundedIcon from "@mui/icons-material/ChevronLeftRounded";
@@ -93,7 +93,7 @@ export default function TablePreview() {
   if (failed && !table) {
     return (
       <Screen fill>
-        <PageBar title="Stol" heading={false} nav={nav} />
+        <PlayerPageTop kind="Stol" nav={nav} />
         {failed === "missing" ? (
           <MessageState
             icon={<TableRestaurantRoundedIcon />}
@@ -118,7 +118,7 @@ export default function TablePreview() {
   if (!table || !state || own) {
     return (
       <Screen fill>
-        <PageBar title="Stol" heading={false} nav={nav} />
+        <PlayerPageTop kind="Stol" nav={nav} />
         <PreviewSkeleton />
       </Screen>
     );
@@ -135,7 +135,7 @@ export default function TablePreview() {
 
   return (
     <Screen fill gap={12}>
-      <PageBar title="Stol" heading={false} nav={nav} />
+      <PlayerPageTop kind="Stol" nav={nav} />
       <Box component="header" sx={{flex: "none", display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: "12px", px: "4px"}}>
         <Box sx={{minWidth: 0, display: "flex", flexDirection: "column", gap: "2px"}}>
           <Box sx={{fontSize: 13, fontWeight: 600, color: color.muted}}>

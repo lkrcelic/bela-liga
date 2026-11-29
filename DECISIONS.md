@@ -2324,7 +2324,9 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       58 px pill. ActionBar sticks to the bottom of a page that scrolls as a whole and closes the column of a page that
       fills the screen; on the computer it is the plain end of the column.
     - **Početni zaslon** at the bottom of Rejting, Ukupni and Dnevni poredak and Moj profil is gone (the top row's Home
-      does it). Kraj kola keeps it as the button that ends the round, as the canvas's win screens end with Gotovo.
+      does it). Kraj kola keeps a button at its bottom that ends the round: on the phone **Gotovo**, as the canvas's win
+      screens end (changed 29.11.: "Početni zaslon" under the top row's Početna said the same thing twice); the computer,
+      without the top row, keeps Početni zaslon.
     - **Where Back goes**: the page stack (`useNavStack`), and with no page behind (a shared link) the page's parent or
       Početna. Two pages go to Početna on purpose: Kraj kola (its match is over, and opening the match again lands on
       Kraj kola) and the match board, whose history behind it is a hand's steps (a saved hand goes back past them, but
@@ -2354,6 +2356,9 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       role="link": it is a region named by the tournament, a tap anywhere on it still opens the tournament, and its name
       is the link ("Sljedeći turnir: …"), so the buttons inside it (Tu smo, Pozovi društvo) are buttons for screen
       readers too. Everywhere the card is shown.
+    - **The league night, not the calendar day**: league cards, status 3 and Sljedeća natjecanja compare a league's
+      nights with the league night (the schedule's `today`, until 08:00, DECISIONS #104), tournaments with the calendar
+      day; read by the calendar day, a night played after midnight looked over (found on a run at 00:35, 29.11.).
     - **Status 3's boxes read the player's table through Početna**: one read per kind, the one its 30 s tick reads again
       (#85), handed to the box; a box that read the table on its own stayed on "Vaš stol u Kolu 2 je odigran" when the
       next Kolo was out (found by the new #85 test on Početna).
@@ -2378,6 +2383,9 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       (`useTournamentResults`, every 30 s while played).
     - **Where it opens**: the Kolo being played (the latest with a live table), else the latest Kolo, else Ukupni
       poredak / Poredak; a tap on a pill switches, nothing scrolls by itself (answer 5).
+    - **The open pill scrolls only its strip**, sideways: PillTabs used scrollIntoView, which also scrolled the page down
+      to the strip when it sat below the screen's edge (Početna on a short screen), and back up to it when the next
+      Kolo opened by itself while the player read the tables (found by the #85 test on Početna, 29.11.).
     - **Vaše mjesto** is the player's row in its own card, sticky over the list while the page scrolls (the canvas's
       floating card); a team not in the list has none.
     - **The player's own table** in a Kolo offers Započni / Nastavi igru from Početna's single read of the table (#85),

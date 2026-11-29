@@ -2,6 +2,21 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 29.11.2026 · Redizajn: popravci paketa 1 i 2
+
+On development, not live yet (DECISIONS 108–110).
+
+### Igrači
+- **Kraj kola** na mobitelu završava gumbom **Gotovo** (Početna je već gore desno); računalo zadržava Početni zaslon.
+- **Sljedeća natjecanja** sada pokazuju i večeri lige koje se igraju u uobičajeno vrijeme i na uobičajenom mjestu lige (dosad samo večeri s vlastitom lokacijom).
+- **Iza ponoći** (do 08:00) Početna i dalje pokazuje večerašnju večer lige, a ne sljedeću.
+- **Na dan tvoje večeri lige** Početna se osvježava svakih 30 s, kao za turnir: objavljeno kolo donese tvoj stol i Započni igru bez ponovnog učitavanja.
+- Na **kartici turnira** mjesto piše pod **Lokacija**, kao na kartici lige.
+- **Poredak i kola** više ne pomiču stranicu: kad se samo otvori novo kolo, pomakne se samo traka s pilovima.
+
+### Changed
+- Na **računalu** Turniri, stranice turnira i Pregled stola opet imaju svoj vrh (traka i veliki naslov), kakav su imali prije redizajna.
+
 ## 29.11.2026 · Čitljiva greška na Pomakni i zumiraj
 
 On development, not live yet (#73).

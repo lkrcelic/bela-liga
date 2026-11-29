@@ -31,12 +31,14 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Početna stanje 1 (gost): Bela blok, Lige i turniri, Sljedeća natjecanja (turnir s Prijavi otvara turnir, liga bez Prijavi otvara poredak) i Sva | gost | `navigacija/nav-pocetna.spec.ts` › a guest's Početna is status 1… |
 | Početna stanje 2: kartica večeri na dan s Potvrdom dolaska i bez Pozovi društvo, datum otvara Raspored | igrač | `navigacija/nav-pocetna.spec.ts` › a player signed up for tonight's league night… |
 | Početna stanje 2: kartica turnira (Prijavljeni, ekipa), Pozovi društvo kopira poveznicu i ostaje na Početnoj, kartica otvara turnir; na dan turnira bez Pozovi društvo | igrač | `navigacija/nav-pocetna-turnir.spec.ts` › a tournament ahead…; › on the tournament's day… |
-| Početna stanje 3 za turnir: Poredak i rezultati, svakih 30 s stol novog kola (#85); Poredak i kola otvoreni na Kolu 2 s našim stolom prvim, Poredak s Vašim mjestom | igrač | `turniri/c3-kolo2.spec.ts` › Početna reads the player's table again every 30 s… |
+| Početna stanje 3 za turnir: Poredak i rezultati, svakih 30 s stol novog kola (#85); Poredak i kola otvoreni na Kolu 2 s našim stolom prvim, Poredak s Vašim mjestom; na niskom ekranu Početna ostaje na vrhu (pilovi se pomiču samo vodoravno), Započni igru na našem stolu vodi na Tko igra | igrač | `turniri/c3-kolo2.spec.ts` › Početna reads the player's table again every 30 s… |
+| Početna stanje 3 za ligu: kolo objavljeno dok je Početna otvorena donese stol (Započni igru) i Poredak i kola na osvježavanju od 30 s | igrač | `navigacija/nav-pocetna-liga.spec.ts` › a Kolo published while Početna is open… |
 | Početna stanje 3: stol na vrhu, bez kartica i Sljedećih natjecanja; Poredak i kola otvoreni na kolu koje se igra s našim stolom prvim; Ukupni i Dnevni poredak s Vašim mjestom | igrač | `navigacija/nav-pocetna.spec.ts` › a player with a table being played has status 3… |
 | Natrag na meču vodi na Početnu, i nakon spremljenih igara i nakon "Je li ovo nova igra?" (DECISIONS 108) | igrač | `liga/c1-stol.spec.ts` › Tko igra starts the table…; `liga/c2-dva-telefona.spec.ts` › the same hand from both phones… |
-| Ista traka za gosta, Prijava u zaglavlju, kartice bez prijave | gost | `navigacija/nav-tabovi.spec.ts` › a guest has the same bar… |
+| Ista traka za gosta, Prijava u zaglavlju, kartice bez prijave, bez čitanja rejtinga | gost | `navigacija/nav-tabovi.spec.ts` › a guest has the same bar… |
 | Adminova traka na mobitelu; Prikaz igrača ima traku igrača, Admin vraća s bilo koje kartice | admin | `navigacija/nav-tabovi.spec.ts` › an admin's phone keeps its own bar… |
 | Računalo nema traku igrača; adrese kartica vode na Turnire, Početnu i Burzu | igrač, gost | `navigacija/nav-tabovi.racunalo.spec.ts` › the computer has no player's bottom bar… |
+| Računalo zadržava svoj vrh stranica turnira (traka i veliki naslov), bez gornjeg reda mobitela | igrač | `navigacija/nav-tabovi.racunalo.spec.ts` › the computer keeps its own top of the tournament pages… |
 
 ## Dozvole (API)
 
@@ -76,7 +78,7 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Ekipa s jednim aktivnim igračem: oznaka u Ekipe i Novo kolo, upozorenje na Tko igra (#41) | admin | `liga/c1-jedan-igrac.spec.ts` › a team with one active player is marked in Ekipe and Novo kolo…; › Tko igra has no warning when both teams have two players; `liga/c1-jedan-igrac.racunalo.spec.ts` › Ekipe on the computer marks a team with one active player |
 | Tko igra i upis igre (zvao → zvanja → igra → Spremi), pad i Štiglja | igrač | `liga/c1-stol.spec.ts` › Tko igra starts the table, and the hands entered on the scorepad are listed… |
 | Ispravak spremljene igre na mobitelu (1bb39ea) | igrač | `liga/c1-stol.spec.ts` › a saved hand corrected on the phone is still one hand… (1bb39ea) |
-| Završi meč (drugi dodir, #74), Meč 2, Kraj kola, Dnevni/Ukupni poredak, rejting | igrač | `liga/c1-stol.spec.ts` › Završi meč tapped twice opens Meč 2 and no new hand (#74)… |
+| Završi meč (drugi dodir, #74), Meč 2, Kraj kola (na mobitelu završava s Gotovo), Dnevni/Ukupni poredak, rejting | igrač | `liga/c1-stol.spec.ts` › Završi meč tapped twice opens Meč 2 and no new hand (#74)… |
 | Ispravak igre na tables.correction | igrač | `liga/c1-ispravak.spec.ts` › a player corrects hand 2 through its three steps… |
 | Ispravi korak po korak na adminovom scorepadu | admin | `liga/c1-ispravak.spec.ts` › the admin corrects hand 2 on the phone scorepad… |
 | Dva telefona upišu istu igru: "Je li ovo nova igra?", Odustani je ostavi jednom (#57) | igrač | `liga/c2-dva-telefona.spec.ts` › the same hand from both phones… (#57) |
