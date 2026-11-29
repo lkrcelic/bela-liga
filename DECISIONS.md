@@ -2600,3 +2600,71 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       places 5–8 with coordinates (Kafić Trešnjevka, Caffe bar Maksimir, Bistro Novi Zagreb, Caffe Zvono, all "(test)")
       and tournaments 31–35 from 5.12.2026 to 9.1.2027, one at Žabac with Liga Srijeda, one full with a waiting list,
       one with sign-ups closed. The test account's team 52 can't sign up before 7.12. (a player's sign-up ban).
+
+117. **Plava kartica Početne: jedna za ligu i turnir, po platnu 01 A** (canvas "01 A · Početna · sve plave kartice,
+    grupirano", page Početna, as read 29.11.; REDESIGN_PLAN.md package 2, answers 13 and 24; the user's call of 29.11.:
+    the frame was in package 2 but not built). Phone only: the computer and the admin's screens don't change.
+    - **One component** (`_ui/home/BlueCard.tsx`) for a league's night and a tournament, in status 2's cards and in
+      status 3's box. The state is one pure pick (`_lib/ui/blueCard.ts`: `leagueCardState`, `tournamentCardState`); the
+      rules behind it stay the league's (`leagueArrival.ts`, `homeCard.ts`) and the tournament's (the day's phases, the
+      arrival service), and the same APIs are called. Two shapes, as on the canvas: the night's card (title and date,
+      "Liga" or the format and the name, the team, Lokacija, one box) and the table's card (STOL, Kolo, the teams or a
+      line, the white round icon, the big word, Odlazimo under it). Only the title (Sljedeća večer / Sljedeći turnir
+      before the day, Večeras / Turnir danas on it) and the name differ. Merged into it and gone: NextNightCard and its
+      EndOfNight, LeagueArrival's boxes, NextTableCard, ByeCard, and Početna's use of NextTournamentCard, TodayCard and
+      HomeArrival; `nightCardInvite` (Pozovi društvo is the "before the day" state).
+    - **Before the day** (Liga 1–3, Turnir 2–3): the team's initials, its name, and on a tournament's card the chip
+      Prijavljeni / Lista čekanja; Lokacija is "19:30 · Kartaš", "Okupljanje od 19:00" under it (no address) and the
+      round white Otvori u kartama; Pozovi društvo under it (50 px buttons, the copy button outlined in cream). A
+      tournament no longer shows Potvrda dolaska before its day (the old card had it, with a disabled Tu smo), and a
+      waiting team sees Lokacija too. A two-place night that hasn't placed the team: "19:30 · Lokacija nije potvrđena",
+      without the map.
+    - **On the day, the same Potvrda dolaska box for both** (Liga 4–11, Turnir 4, 6, 10): "Potvrda dolaska od 19:00"
+      with a waiting Potvrđujemo dolazak, "Potvrdite dolazak do 19:30" with Potvrđujemo dolazak (was Tu smo with two
+      lines of explanation; the canvas has the button alone), Niste potvrdili dolazak / Otišli ste (league) / Ekipa ne
+      igra (tournament) with Tu smo · Želimo uskočiti, "…ste propustili potvrdu, a zadnje kolo je već krenulo. Vidimo se
+      sljedeći put!" once the last Kolo is out (a tournament: "Danas…, već složeno"), and Javi se adminu with "Lokacija
+      nepoznata" in the row. Every box of the team's arrival is still the region Potvrda dolaska.
+    - **Krećemo uskoro** (Turnir 9c, "standard za turnir i ligu") once the team confirmed, until its first table, for both;
+      Odlazimo under it asks first ("Odlazite?"). Before the start it takes the confirmation back (the league's leave,
+      which is a withdrawal then; the tournament's Ipak otkazujemo, and its leave when the start has just passed), and
+      the sheet says so: "Potvrda dolaska se poništava. Ako ipak ostanete, ponovno potvrdite dolazak."; after it the team
+      leaves, with the words of 111. The box "Tu ste · Ipak otkazujemo" is no longer on Početna.
+    - **Between tables** (Liga 14–15b, Turnir 8, 9, 11, 12): the league's Sljedeći stol with the table just played (both
+      teams with their initials, none dimmed, no line under the word), Ovo kolo pauzirate, Uskačete sljedeće kolo, Čekate
+      mjesto and Isključeni in the same shape. **A tournament between its Kolos** shows Turniri's day card instead of
+      01 A's Turnir 7: the user's call of 29.11. (asked, as another session had built "Turnir · čekanje stola (B)" for it
+      at the same time, e8241511): STOL ?, Kolo n/ukupno, the team and "Protivnik nakon ždrijeba", the white hourglass and
+      "Kolo n uskoro", a link to the tournament; Odlazimo under it as before. A tournament's tables (which Kolo it played,
+      a bye, the last one) come from Poredak i rezultati, which Početna now reads once for the box and the standings
+      under it, again on its 30 s tick (was the panel's own read); until that read is in, the box is the card's loading
+      frame.
+    - **The card's own feedback** (answer 13: Liga 5b, 8a, 8b): Potvrđujemo dolazak shrinks for a moment, goes cream and
+      its tick becomes a ticked circle, and the card turns about two seconds after the press (fading in); Tu smo · Želimo
+      uskočiti goes cream while it sends and the card turns about a second later. Nothing else on the card moves; with
+      reduced motion only the colour changes.
+    - **Where the frame wasn't clear, decided without asking** (small; say if one is wrong):
+      - the change notes over Liga 1 and 3 ("Vaša lokacija · adresa u svom redu") are older than the cards drawn under
+        them: the drawing wins (Lokacija, Okupljanje od);
+      - Liga 11's chip says "čet 19. 11. · 19:30" and its row "19:00 ·": the card follows the others (the chip the date,
+        the row the start time);
+      - a tournament on its day is Turnir danas (Turnir 10 and the brief), though Turnir 4 and 6 still say Sljedeći
+        turnir; its chevron and its Prijavljeni chip are on every tournament card (Turnir 10 has neither), the chip with
+        the empty circle until the team confirms (Turnir 4);
+      - a league's "Kolo k/n" stays out of the place's Kola published tonight (LOCATIONS_PLAN.md, decision 20), so
+        Uskačete sljedeće kolo says "Kolo 2" (Početna doesn't know the night's planned count); a tournament's is out of
+        its Kola ("Kolo 3/5"), and Čekate mjesto's chip is the Kolo it can come into;
+      - not drawn on 01 A, kept on the night's card: Kraj večeri and Zabrana; a tournament's team whose table of the
+        last Kolo is played while others still play gets the table's card with the cup and "Kraj turnira", without
+        Odlazimo (a bye in that Kolo: Ovo kolo pauzirate's lines with "Kraj turnira");
+      - Isključeni says the canvas's line for every reason; the tournament's page keeps the exact one.
+    - **The press** stays pressed until the card's state changes (not on a read that changes nothing, such as the 30 s
+      tick's), at most 10 s; the data is read again after it even when Početna has meanwhile turned to another status.
+    - **Not changed**: Turniri and the tournament's page keep their cards (NextTournamentCard, TodayCard, ArrivalCard,
+      GatheringRow with Karta). StartCard is shared: on the phone its chip now holds the smoking mark (Liga 13), on
+      Turniri and the tournament's page too.
+    - **Names that changed** (the specs changed with them): the tournament card's region is its title (Sljedeći turnir /
+      Turnir danas; was the tournament's name), its name's link "Turnir danas: …" on the day; Početna's Tu smo is
+      Potvrđujemo dolazak; the map button is Otvori u kartama (was "Karta: <place>"); between a tournament's tables the
+      card is the link "<turnir>: Kolo n uskoro" (TodayCard's, e8241511), and the league's Pauza is Sljedeći stol (the
+      canvas's name).

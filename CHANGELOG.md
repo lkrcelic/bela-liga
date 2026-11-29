@@ -2,6 +2,21 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 29.11.2026 · Plava kartica Početne
+
+On development, not live yet (DECISIONS 117).
+
+### Igrači
+- Plava kartica na **Početnoj** (mobitel) ista je za ligu i turnir: **Sljedeća večer** / **Sljedeći turnir**, na dan **Večeras** / **Turnir danas**.
+- Prije turnira kartica pokazuje ekipu s oznakom **Prijavljeni** ili **Lista čekanja**, **Lokaciju** s **Okupljanje od** i okruglim gumbom **Otvori u kartama**, i **Pozovi društvo**. **Potvrda dolaska** dolazi tek na dan turnira.
+- Na dan: **Potvrđujemo dolazak**; nakon dodira kartica postaje **Krećemo uskoro** s **Odlazimo** ispod.
+- Ako niste potvrdili ili ste otišli: **Tu smo · Želimo uskočiti**, a kartica zatim kaže **Uskačete sljedeće kolo**.
+- Između stolova lige: **Sljedeći stol** s upravo odigranim stolom ili **Ovo kolo pauzirate**; između kola turnira **Kolo n uskoro**; **Čekate mjesto** (lista čekanja) i **Isključeni** na turniru.
+
+### Changed
+- **Tu smo** na Početnoj sad piše **Potvrđujemo dolazak**, a gumb karte na kartici je okrugli **Otvori u kartama** umjesto **Karta**.
+- Pušački stol na kartici **Započni igru** (mobitel) ima oznaku u čipu **STOL**.
+
 ## 29.11.2026 · Jednostavnija Karta
 
 On development, not live yet (DECISIONS 116).
