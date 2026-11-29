@@ -2523,6 +2523,29 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       Production gets the columns with the next deploy; its links, checked read-only: three resolve, Buffet HAŠK's
       (shared from the iPhone Maps app) leads only to the name and address (`?q=…&ftid=…`), so it needs another link or
       a lookup by address. Run `npm run locations:coords -- --write` on production after the deploy.
-    - Still open: the sign-ups date on a tournament (112's "Zatvoreno") and when a league night leaves Uživo. Correction
+    - Still open: the sign-ups date on a tournament (112's "Zatvoreno") and when a league night leaves Uživo (answered
+      the same day: 115). Correction
       to 112: the server does know when tonight's night is played out (`tonightOver`, DECISIONS 104: every place has
       played its Broj kola); only the nights read doesn't send it, so Uživo can follow it once that read carries it.
+115. **Večer lige izlazi iz Uživo čim odigra svoj Broj kola** (the user, 29.11.: "Should a league night leave Uživo as soon as
+    all its Kolos are played? - yes"; answers 112's open question, as a tournament leaves when its last Kolo is played).
+    - The nights read (`GET /api/leagues/[id]/nights`) carries `over` on each night: an earlier night with a Kolo is
+      over by its date; tonight's once played out by DECISIONS 104's rule (`tonightOver`): every place has played its
+      own Broj kola, every table of it closed, and no Kolo beyond it still on (an extra Kolo opens the night again). A
+      place of a two-place night that got no table at all (Podjela put every team at the other) doesn't hold the night
+      open. Every earlier night says it too, so a page whose idea of "tonight" is a read behind at 08:00 doesn't put
+      last night back in Uživo. The read adds one query only on a night with a published Kolo (tonight's tables);
+      `tonightOverLeagues` answers it for several leagues at once (the places read).
+    - Natjecanja: tonight's night with a Kolo is in Uživo until it is played out, then in Završeno with the gathering
+      it was and the team's place (the places read takes tonight's night once it is played out); 08:00 still ends it
+      when a table stays open. Uživo's red dot goes with it. Uživo's 30 s read brings the change without a reload, and
+      the places are read again when a night is played out (they wait for the nights, so not twice on opening).
+    - A place of a two-place night counts as playing when it has anything tonight: a team Podjela put there, or a table
+      of any status (a Skica too), so a place still to publish its first Kolo keeps the night open.
+    - Početna and the other pages keep what DECISIONS 104 gave them (Potvrda dolaska, the end of the season). The
+      medals of Dnevni poredak too: on a two-place night where one place has nothing tonight, Sve's medals still wait
+      for 08:00 while Natjecanja already shows the night in Završeno (the medals read only the tables, not Podjela;
+      a rare night, left as it is).
+    - Development data (the user, 29.11.: "add location and time of start so it's relevant"): Liga Srijeda (league 3)
+      plays at 19:00 (Okupljanje 18:30) at Caffe bar Žabac, set in its Podaci lige through the app, so its coming nights
+      show in Sljedeće and on Karta.

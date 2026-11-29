@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 29.11.2026 · Večer lige izlazi iz Uživo kad odigra svoja kola
+
+On development, not live yet (DECISIONS 115).
+
+### Igrači
+- **Natjecanja · Uživo**: večer lige ostaje u Uživo dok ne odigra sva svoja kola, a onda odmah prelazi u **Završeno** s tvojim mjestom, ne tek u 08:00.
+
 ## 29.11.2026 · Odgovori na jutarnja pitanja
 
 On development, not live yet (DECISIONS 114).
