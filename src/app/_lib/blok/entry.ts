@@ -1,0 +1,113 @@
+// Upis igre (canvas BlokUpisIgre): one screen with the side the keypad types for, who called, the zvanja and the game
+// points. The same keys as the league's hand entry (_store/bela/resultStore.ts): a digit is appended to the picked
+// side's points and the other side gets the rest of 162; Štiglja gives the picked side 252 and the other 0; X clears
+// the points. Pure, so the rules are tested without a screen.
+
+import {COMPLETE_VICTORY_POINTS, HAND_POINTS, handPreview, type Side} from "@/app/_lib/bela/scoring";
+import {zvanjeBlocked} from "@/app/_lib/bela/declarations";
+import {blokHandError, type BlokHandInput, type Pair} from "./rules";
+
+export type HandEntry = {
+  gamePoints: Pair<number>;
+  zvanja: Pair<number[]>;
+  caller: Side | null;
+  stiglja: boolean;
+  // the side the keypad and the zvanja buttons write to
+  active: Side;
+  // the next digit starts a new number (after picking a side or opening a saved hand)
+  fresh: boolean;
+};
+
+export const CALLER_FIRST = "Prvo odaberi tko je zvao.";
+
+const idx = (s: Side) => (s - 1) as 0 | 1;
+const other = (s: Side): Side => (s === 1 ? 2 : 1);
+
+export function newEntry(active: Side): HandEntry {
+  return {gamePoints: [0, 0], zvanja: [[], []], caller: null, stiglja: false, active, fresh: true};
+}
+
+// a saved hand opened again for a correction
+export function entryOf(hand: BlokHandInput, active: Side): HandEntry {
+  return {gamePoints: [...hand.gamePoints], zvanja: [[...hand.zvanja[0]], [...hand.zvanja[1]]], caller: hand.caller, stiglja: hand.stiglja, active, fresh: true};
+}
+
+export function pickSide(e: HandEntry, side: Side): HandEntry {
+  return {...e, active: side, fresh: true};
+}
+
+export function pickCaller(e: HandEntry, side: Side): HandEntry {
+  return {...e, caller: side};
+}
+
+export function typeDigit(e: HandEntry, digit: number): HandEntry {
+  if (e.stiglja) return e;
+  const n = (e.fresh ? 0 : e.gamePoints[idx(e.active)]) * 10 + digit;
+  if (n > HAND_POINTS) return e;
+  const points: Pair<number> = e.active === 1 ? [n, HAND_POINTS - n] : [HAND_POINTS - n, n];
+  return {...e, gamePoints: points, fresh: false};
+}
+
+export function clearPoints(e: HandEntry): HandEntry {
+  return {...e, gamePoints: [0, 0], stiglja: false, fresh: true};
+}
+
+// Štiglja for the picked side. Asks for the caller first, as the league's entry does (CALLER_FIRST).
+export function stiglja(e: HandEntry): HandEntry | {error: string} {
+  if (e.caller == null) return {error: CALLER_FIRST};
+  const points: Pair<number> = e.active === 1 ? [COMPLETE_VICTORY_POINTS, 0] : [0, COMPLETE_VICTORY_POINTS];
+  return {...e, gamePoints: points, stiglja: true, fresh: true};
+}
+
+// how many twenties (bele) the hand holds now, for Samo Bela's one bela a hand
+export const twentiesOf = (e: HandEntry) => [...e.zvanja[0], ...e.zvanja[1]].filter((v) => v === 20).length;
+
+export function addZvanje(e: HandEntry, value: number, declarations: boolean): HandEntry {
+  if (zvanjeBlocked(declarations, twentiesOf(e))) return e;
+  const zvanja: Pair<number[]> = [[...e.zvanja[0]], [...e.zvanja[1]]];
+  zvanja[idx(e.active)].push(value);
+  return {...e, zvanja};
+}
+
+export function clearZvanja(e: HandEntry): HandEntry {
+  const zvanja: Pair<number[]> = [[...e.zvanja[0]], [...e.zvanja[1]]];
+  zvanja[idx(e.active)] = [];
+  return {...e, zvanja};
+}
+
+// how many of each zvanje the side has (the counts on the buttons)
+export function zvanjaCounts(e: HandEntry, side: Side): Partial<Record<number, number>> {
+  return e.zvanja[idx(side)].reduce<Partial<Record<number, number>>>((c, v) => ({...c, [v]: (c[v] ?? 0) + 1}), {});
+}
+
+// the hand as it is saved, or null while it isn't one yet (no caller, no points)
+export function entryHand(e: HandEntry): BlokHandInput | null {
+  if (e.caller == null) return null;
+  if (e.gamePoints[0] === 0 && e.gamePoints[1] === 0) return null;
+  return {gamePoints: [...e.gamePoints], zvanja: [[...e.zvanja[0]], [...e.zvanja[1]]], caller: e.caller, stiglja: e.stiglja};
+}
+
+// Spremi: the hand, or why it can't be saved yet
+export function entryToSave(e: HandEntry, declarations: boolean): {hand: BlokHandInput} | {error: string} {
+  if (e.caller == null) return {error: CALLER_FIRST};
+  const hand = entryHand(e);
+  if (!hand) return {error: "Upiši bodove igre."};
+  const error = blokHandError(hand, declarations);
+  return error ? {error} : {hand};
+}
+
+// The Σ line under each side: what Spremi will save (pad and štiglja applied) and the side that falls, if any
+export function entryPreview(e: HandEntry): {sums: Pair<number>; fell: Side | null} {
+  const z = (s: 0 | 1) => e.zvanja[s].reduce((a, b) => a + b, 0);
+  const p = handPreview({
+    gamePoints1: e.gamePoints[0],
+    gamePoints2: e.gamePoints[1],
+    announcementPoints1: z(0),
+    announcementPoints2: z(1),
+    trumpCaller: e.caller,
+    completeVictory: e.stiglja,
+  });
+  return {sums: p.sums, fell: p.fell};
+}
+
+export {other as otherSide};
