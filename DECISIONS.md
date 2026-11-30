@@ -2723,7 +2723,9 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       page around it stays.
     - **4. Natjecanja · Uživo, a league team not here**: a team with Potvrda dolaska tonight that didn't say Tu smo or
       left follows the night with Prati, as a tournament's team; at its table it is still Stol N (`NatLeague.notHere`
-      from the schedule's arrival).
+      from the schedule's arrival). On a two-place night a team whose place has played its Broj kola follows the
+      other place with Prati too: its Potvrda dolaska card is gone (myTonight drops it), so a night with a start time
+      and no card for the team is one it doesn't play on any more (`notHereNight`; found in the re-review, 30.11.).
     - **5. A tournament played with Otvorene prijave**: Uživo (and Karta's place card) says Prijavi to a team not in it
       while `signups_open_now`, as Početna; one on its waiting list or out of it follows (Prati).
     - **6. Two places**: Početna shows the place at the team's own place, Natjecanja the whole night's. As it is.
@@ -2738,6 +2740,8 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       117), as on the tournament's page.
     - **10. A guest's Prijavi** in Sljedeća natjecanja opens the tournament's page. As it is.
     - **11. Datumi after midnight**: the admin's Datumi counts by the league night (tonight's night is tonight's until
-      08:00), as Uredi večer's server rule (118).
+      08:00), as Uredi večer's server rule (118). Moving a night counts by it too: until 08:00 a night may move to
+      tonight's night, which the form offers, and the server no longer refuses it by the calendar day (re-review,
+      30.11.).
     - **12.** The 20 px side gutter and the Burza card's line stay. Sljedeća natjecanja leaving out another league's
       night once its first Kolo is out (118) stays: it is in Natjecanja's Uživo then, the same on every screen.

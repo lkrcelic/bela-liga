@@ -17,6 +17,7 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Svaka stranica kao igrač: svoje stranice, svoja igra, Početna ili odbijanje za tuđe i adminove | igrač | `smoke/a-stranice*.spec.ts` › igrač · <stranica> … |
 | Svaka stranica kao organizator: svoj turnir, Ekipe i Igrači, "Ovo nije tvoj turnir." na tuđem, "Ne igraš u ovoj rundi." na tuđem semaforu (#88), ništa od lige | organizator | `smoke/a-stranice*.spec.ts` › organizator · <stranica> … (bug: /league/new i /turniri/novi na računalu #87, tuđi stol na mobitelu #86) |
 | Tuđi semafor po adresi: Upiši igru se ne vidi ni dok aplikacija pita (#88) | organizator | `dozvole/b-tudji-semafor.spec.ts` › igrač koji ne igra za stolom nikad ne vidi korake Upiši igru otvorene adresom, ni… |
+| Ukupni poredak lige je javan: gost čita stranicu (i /league/current) s redovima ekipa, API gostu bez slika ekipa (DECISIONS 119.7) | gost, igrač | `dozvole/b-poredak-javan.spec.ts` › gost čita Ukupni poredak lige s redovima ekipa, i preko /league/current; gost u Ukupnom poretku ne dobiva slike ekipa, prijavljeni igrač dobiva one koje smije vidjeti |
 | Svaka stranica kao admin: adminovi ekrani na mobitelu i računalu, stol vodi na Tko igra | admin | `smoke/a-stranice*.spec.ts` › admin · <stranica> … |
 | Zdravlje stranice: 5xx, konzola, vodoravni scroll, undefined/NaN, ekran greške, dio koji se nije učitao | sve | `helpers/health.ts` (svaki `healthy(page)`) |
 | Vrijeme do stranice, 10 najsporijih (samo podatak) | sve | `smoke/a-stranice*.spec.ts` › afterAll (`results/a-slowest-<projekt>.txt`) |

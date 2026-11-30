@@ -32,12 +32,12 @@ On development, not live yet (DECISIONS 119).
 ### Igrači
 - **Tu smo** je opet ime gumba za potvrdu dolaska na Početnoj, kao na stranici turnira.
 - **Odlazimo** nakon što je izašlo kolo (i prije vremena početka) znači da ekipa odlazi (Otišli ste), a ne poništava potvrdu.
-- **Natjecanja · Uživo**: ekipa lige koja večeras nije potvrdila dolazak ili je otišla vidi Prati; turnir koji se igra s otvorenim prijavama nudi Prijavi.
+- **Natjecanja · Uživo**: ekipa lige koja večeras nije potvrdila dolazak ili je otišla vidi Prati; turnir koji se igra s otvorenim prijavama nudi Prijavi. Na večeri na dva mjesta Prati vidi i ekipa čije je mjesto već odigralo svoja kola.
 - **Početna nakon ponoći**: turnir od jučer koji još nije počeo ostaje na Početnoj do 08:00.
 - **Ukupni poredak lige** može se čitati bez računa (poveznica Pozovi društvo radi i prijatelju bez računa).
 
 ### Admin
-- **Datumi**: nakon ponoći večerašnja večer je i dalje večerašnja (do 08:00), ne prošla.
+- **Datumi**: nakon ponoći večerašnja večer je i dalje večerašnja (do 08:00), ne prošla; večer se do 08:00 može i premjestiti na večerašnji datum.
 
 ## 30.11.2026 · Provjera redizajna prema platnu
 
