@@ -64,7 +64,7 @@ async function tonightPlaces(entries: {league_id: number; team_id: number}[], ni
 // the night's own, or the league's Kola po večeri): lastRound, its last round is published (Tu smo can't bring a team
 // in there any more); over, that many rounds are finished, every table closed (the night is over there for Potvrda
 // dolaska). Each place of a two-place night counts its own rounds.
-type NightRounds = {lastRound: boolean; over: boolean};
+type NightRounds = {lastRound: boolean; over: boolean; koloOut: boolean};
 
 async function nightRounds(places: {league_id: number; slot: Slot | null}[], night: string, db: Db): Promise<Map<string, NightRounds>> {
   const ids = Array.from(new Set(places.map((p) => p.league_id)));
@@ -87,7 +87,7 @@ async function nightRounds(places: {league_id: number; slot: Slot | null}[], nig
     // the place's Kolos published and finished (the same count Dnevni poredak's tonightOver reads)
     const {published, finished} = placeKolos(tables.filter((t) => t.league_id === p.league_id).map((t) => t.round), p.slot);
     const planned = placeRounds(league.nights[0], league.rounds_per_night, p.slot);
-    out.set(placeKey(p.league_id, p.slot), {lastRound: lastRoundOut(published, planned), over: nightPlayedOut(finished, planned, published)});
+    out.set(placeKey(p.league_id, p.slot), {lastRound: lastRoundOut(published, planned), over: nightPlayedOut(finished, planned, published), koloOut: published > 0});
   }
   return out;
 }
@@ -198,7 +198,7 @@ export async function teamArrivalAction(leagueId: number, teamId: number, viewer
     const rounds = (await nightRounds([{league_id: leagueId, slot}], tonight.night, tx)).get(placeKey(leagueId, slot));
     // a place whose Broj kola are all finished is over, as at 08:00
     const phase = rounds?.over ? "over" : leagueArrivalPhase(tonight.window, now);
-    const effect = arrivalEffect(phase, action, isHere(row), action === "confirm" && (rounds?.lastRound ?? false), asksAdmin(places.two.has(leagueId), slot));
+    const effect = arrivalEffect(phase, action, isHere(row), action === "confirm" && (rounds?.lastRound ?? false), asksAdmin(places.two.has(leagueId), slot), rounds?.koloOut ?? false);
     if (effect === "no_place") {
       // a banned team is told about its ban, which placing it wouldn't lift
       await assertMayPlay([teamId], tx);

@@ -17,6 +17,20 @@ On development, not live yet (DECISIONS 117).
 - **Tu smo** na Početnoj sad piše **Potvrđujemo dolazak**, a gumb karte na kartici je okrugli **Otvori u kartama** umjesto **Karta**.
 - Pušački stol na kartici **Započni igru** (mobitel) ima oznaku u čipu **STOL**.
 
+## 30.11.2026 · Odgovori na pitanja provjere
+
+On development, not live yet (DECISIONS 119).
+
+### Igrači
+- **Tu smo** je opet ime gumba za potvrdu dolaska na Početnoj, kao na stranici turnira.
+- **Odlazimo** nakon što je izašlo kolo (i prije vremena početka) znači da ekipa odlazi (Otišli ste), a ne poništava potvrdu.
+- **Natjecanja · Uživo**: ekipa lige koja večeras nije potvrdila dolazak ili je otišla vidi Prati; turnir koji se igra s otvorenim prijavama nudi Prijavi.
+- **Početna nakon ponoći**: turnir od jučer koji još nije počeo ostaje na Početnoj do 08:00.
+- **Ukupni poredak lige** može se čitati bez računa (poveznica Pozovi društvo radi i prijatelju bez računa).
+
+### Admin
+- **Datumi**: nakon ponoći večerašnja večer je i dalje večerašnja (do 08:00), ne prošla.
+
 ## 30.11.2026 · Provjera redizajna prema platnu
 
 On development, not live yet (DECISIONS 118).

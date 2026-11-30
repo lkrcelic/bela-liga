@@ -2711,3 +2711,33 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       the night's Kolo 1 pill, Uživo's exact Stol N, every inner page's title. Still not run in an automated run: the
       league's Potvrda dolaska on Početna, which skips from 23:50 to 08:00 while the nightly run is at 01:00 (a
       question for the user).
+119. **Odgovori korisnika 30.11. na pitanja provjere** (DECISIONS 118's audit; questions numbered as asked).
+    - **1. Potvrda dolaska in tests**: the release review's 14:00 run runs the Početna specs that skip from 23:50 to
+      08:00 (nav-pocetna, nav-pocetna-liga, nav-pocetna-turnir) when the 01:00 nightly lists them as skipped
+      (`rutine/bela-release-review.md`, step 5).
+    - **2. A tournament after midnight**: Početna keeps the player's tournament of yesterday that hasn't started until
+      08:00, as Natjecanja (its day lasts as the league night: `t.date >= night` in homeState and Sljedeća
+      natjecanja; Početna reads it again every 30 s on that night too).
+    - **3. Status 3 of a team that can't play any more**: as designed. The canvas (01 A) draws only the card (Zadnje kolo
+      je počelo… Vidimo se sljedeći put, Isključeni ste, Na listi čekanja, Ekipa ne igra), which the app has (117); the
+      page around it stays.
+    - **4. Natjecanja · Uživo, a league team not here**: a team with Potvrda dolaska tonight that didn't say Tu smo or
+      left follows the night with Prati, as a tournament's team; at its table it is still Stol N (`NatLeague.notHere`
+      from the schedule's arrival).
+    - **5. A tournament played with Otvorene prijave**: Uživo (and Karta's place card) says Prijavi to a team not in it
+      while `signups_open_now`, as Početna; one on its waiting list or out of it follows (Prati).
+    - **6. Two places**: Početna shows the place at the team's own place, Natjecanja the whole night's. As it is.
+    - **7. Pozovi društvo**: a league's Ukupni poredak is public to read (`/league/<id|current>/standings` in
+      publicPaths and the middleware's gate; `GET /api/leagues/[id]/standings` without a login, no photos for a guest).
+      The page already had Prijava for a guest. The league's other pages still need a login.
+    - **8. Odlazimo once a Kolo is out**: "ako je krenulo, krenulo je". A Kolo out at the team's place tonight, even
+      before the start time, makes Odlazimo a leave (Otišli ste, left_at kept), not a withdrawal of the confirmation
+      (`arrivalEffect`'s koloOut; the card's sheet says the between-tables words). Before any Kolo and before the start
+      it still takes the confirmation back.
+    - **9. One name**: the league's and the tournament's confirm on Početna is Tu smo again (was Potvrđujemo dolazak,
+      117), as on the tournament's page.
+    - **10. A guest's Prijavi** in Sljedeća natjecanja opens the tournament's page. As it is.
+    - **11. Datumi after midnight**: the admin's Datumi counts by the league night (tonight's night is tonight's until
+      08:00), as Uredi večer's server rule (118).
+    - **12.** The 20 px side gutter and the Burza card's line stay. Sljedeća natjecanja leaving out another league's
+      night once its first Kolo is out (118) stays: it is in Natjecanja's Uživo then, the same on every screen.

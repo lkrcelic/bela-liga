@@ -1,4 +1,4 @@
-import {isPublicBurzaPath, isPublicTabPath, isPublicTournamentPath} from "@/app/_lib/publicPaths";
+import {isPublicBurzaPath, isPublicLeaguePath, isPublicTabPath, isPublicTournamentPath} from "@/app/_lib/publicPaths";
 import {verifyCookie} from "@/app/_lib/service/auth/signCookie";
 
 // The middleware's page gate, kept apart from middleware.ts so it can be tested without Next's request objects
@@ -15,6 +15,7 @@ export function isOpenPath(path: string): boolean {
     isPublicTabPath(path) ||
     isPublicBurzaPath(path) ||
     isPublicTournamentPath(path) ||
+    isPublicLeaguePath(path) ||
     path.startsWith("/_next/") ||
     path === "/manifest.webmanifest" ||
     path.startsWith("/static/") ||

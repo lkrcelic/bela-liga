@@ -77,6 +77,8 @@ test("the open paths need no login, every other page does", () => {
     "/turniri/nadolazeci",
     "/turniri/zavrseni",
     "/turniri/7",
+    // a league's Ukupni poredak (the user, 30.11.)
+    "/league/2/standings",
     "/turniri/7/poredak",
     "/turniri/7/ekipe",
     "/_next/static/chunks/main.js",
@@ -88,8 +90,7 @@ test("the open paths need no login, every other page does", () => {
     assert.equal(isOpenPath(path), true, path);
   }
   for (const path of [
-    "/league/2/standings",
-    "/league/current/standings",
+    "/league/2/daily-standings",
     "/league/2/manage",
     "/admin",
     "/ratings",
