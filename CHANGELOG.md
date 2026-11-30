@@ -2,6 +2,16 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 30.11.2026 · Skica s ekipom koja više nije tu, kraj noći kod promjene vremena
+
+On development, not live yet (DECISIONS 121).
+
+### Admin
+- Ako ekipa iz **Skice kola** otkaže dolazak, stisne **Odlazimo** ili je isključiš u **Novom kolu** prije objave, Skica to kaže crveno iznad gumba: **Nakon što je skica složena, X više nije tu. Uredi stolove ili odbaci skicu pa složi kolo ponovo.** **Objavi** je ugašen dok je takva ekipa u odobrenom kolu, a poslužitelj ga odbija i ništa se ne objavljuje. Kad je ekipa opet tu, Skica se objavljuje kakva je bila.
+
+### Changed
+- Noć lige i turnira završava u 08:00 i nedjeljom kad se pomiče sat (zadnja nedjelja ožujka i listopada); prije je u listopadu završavala u 07:00, a u ožujku u 09:00.
+
 ## 30.11.2026 · Burza nakon odigrane večeri
 
 On development, not live yet (#75).

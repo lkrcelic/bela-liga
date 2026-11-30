@@ -2745,3 +2745,28 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       30.11.).
     - **12.** The 20 px side gutter and the Burza card's line stay. Sljedeća natjecanja leaving out another league's
       night once its first Kolo is out (118) stays: it is in Natjecanja's Uživo then, the same on every screen.
+121. **Odgovori korisnika 30.11. na dva nalaza ponovnog pregleda** (119's re-review; "1. Može 2. Ako je kliknuo
+    odlazimo, a skica je kreirana ide isti flow s opomenom ili šta već ide za slične slučajeve").
+    - **1. The night ends at 08:00 on the clock, also on the Sundays the clocks change.** `leagueNightString` took
+      eight hours off the moment, which on 25.10. (clocks back) gave Sunday from 07:00 and on 29.3. (clocks forward)
+      Saturday until 09:00, while the arrival window (`leagueArrivalWindow`'s closes, `leagueMoment`) ends at 08:00 on
+      the clock: from 07:00 to 08:00 on the October Sunday Tu smo and Odlazimo said "Večeras se ova liga ne igra" and
+      yesterday's tournament left Početna. It now reads the Zagreb clock's hour and steps back a day before 08:00.
+    - **2. A team of the Skica that isn't here any more** (a team Novo kolo paired that took Tu smo back, pressed
+      Odlazimo or was switched off in Novo kolo before Objavi): the same flow as a tournament's stale draft (71). The
+      Skica (phone and computer) says so in red over Objavi, "Nakon što je skica složena, X više nije tu. Uredi stolove
+      ili odbaci skicu pa složi kolo ponovo.", and Objavi is off while such a team sits at an approved round; the server
+      refuses it the same way ("Skica se ne može objaviti. …", as a ban does), and nothing is published. It goes out
+      once Uredi stolove moves the team, the Skica is made again, or the team is here again (Tu smo, or switched on in
+      Novo kolo). Only tonight's night with Potvrda dolaska asks (`notHereTonight`); without a start time every team
+      may play. One rule, `draftGone` in roundStatus.ts.
+    - **A notice to the organizer, not a warning to the player** (the user: "Ne opomena igraču već obavijest
+      organizatoru"): the team's Ipak otkazujemo / Odlazimo and its sheet stay as they were; the notice is for whoever
+      runs the night, on the Skica, where Objavi is (the league's Skica is the admin's, `league.manage`; the app has no
+      push notifications).
+    - **Not made again by itself**, as in 71: the admin may have moved pairs by hand.
+    - **The race**: Objavi now takes the arrivals' lock after the league's, so a team's button is either before it
+      (and stops it) or after it (and is then a leave, 119.8). Nothing takes the two the other way round.
+    - **Not covered**: a team that comes in after the Skica was made doesn't stop it (unlike a tournament, whose check
+      compares both ways); it plays from the next Novo kolo. A team seated by Uredi stolove that never said Tu smo is
+      named the same way, since on such a night only the teams that are here are paired.

@@ -99,6 +99,7 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Tok | Uloga | Test |
 | --- | --- | --- |
 | Novo kolo → Tko igra večeras → Kreiraj → Skica kola → Odobri sva → Objavi → Dnevni poredak | admin | `liga/c1-novo-kolo.spec.ts` › admin s Novo kolo slaže večerašnje kolo, odobrava ga i… |
+| Skica kola na večeri s Potvrdom dolaska: ekipa iz odobrene Skice stisne Odlazimo → Objavi odbijen, crveno upozorenje s imenom ekipe, Objavi ugašen → ekipa opet tu (Tu smo · Želimo uskočiti) → Objavi (DECISIONS 121) | admin | `liga/c1-skica-nije-tu.spec.ts` › ekipa iz odobrene Skice koja stisne Odlazimo: Objavi je odbijen… |
 | Ekipa s jednim aktivnim igračem: oznaka u Ekipe i Novo kolo, upozorenje na Tko igra (#41) | admin | `liga/c1-jedan-igrac.spec.ts` › ekipa s jednim aktivnim igračem označena je u Ekipama i Novom kolu, a Tko igra…; › Tko igra nema upozorenja kad obje ekipe imaju po dva igrača; `liga/c1-jedan-igrac.racunalo.spec.ts` › Ekipe na računalu označavaju ekipu s jednim aktivnim igračem |
 | Tko igra i upis igre (zvao → zvanja → igra → Spremi), pad i Štiglja | igrač | `liga/c1-stol.spec.ts` › Tko igra pokreće stol, a igre upisane na semaforu nabrojane su sa zbrojevima |
 | Ispravak spremljene igre na mobitelu (1bb39ea) | igrač | `liga/c1-stol.spec.ts` › spremljena igra ispravljena na mobitelu ostaje jedna igra, s novim bodovima u popisu,… (1bb39ea) |
