@@ -180,7 +180,7 @@ Frames: `PocS1a`, `PocS2`, `PocS2b`, `s01-kartice-sve-A` (every state of the blu
 
 Three statuses, picked from the player's schedule:
 
-1. **No sign-ups, or no account** (`PocS1a`): the Bela blok card (Otvori Blok), "Lige i turniri" with one line, then up
+1. **No sign-ups, or no account** (`PocS1a`): the Bela blok card (Otvori Blok), "Natjecanja" with one line (a link to Natjecanja, DECISIONS 122), then up
    to three competitions with open sign-ups (a tournament's Prijavi; a guest goes to Prijava / Registracija), Sva →
    Natjecanja. A league here has no Prijavi and opens its standings (answer 21; the frame's "Liga Ponedjeljak ·
    nova sezona · Prijavi" waits for the league sign-up flow).

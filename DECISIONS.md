@@ -2770,3 +2770,8 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     - **Not covered**: a team that comes in after the Skica was made doesn't stop it (unlike a tournament, whose check
       compares both ways); it plays from the next Novo kolo. A team seated by Uredi stolove that never said Tu smo is
       named the same way, since on such a night only the teams that are here are paired.
+122. **Početna, stanje 1: Natjecanja instead of Lige i turniri** (the user, 30.11., on a screenshot of the card: "da
+    bude klikabilan gumb i da piše Natjecanja, a ne lige i turniri. I da vodi na natjecanja").
+    - The card under Bela blok (PocS1a's "Lige i turniri", a plain card) is now a link titled Natjecanja, with the
+      same line ("Igraj za rejting na turnirima i u ligama.") and a chevron, as Sljedeća natjecanja's rows; it opens
+      the Natjecanja tab. A drift from the canvas by the user's word.

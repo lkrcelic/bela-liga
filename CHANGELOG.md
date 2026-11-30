@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 30.11.2026 · Kartica Natjecanja na Početnoj
+
+On development, not live yet (DECISIONS 122).
+
+### Changed
+- Na **Početnoj** bez prijava kartica ispod Bela bloka više ne piše **Lige i turniri**, nego **Natjecanja**, i dodir na nju otvara **Natjecanja**.
+
 ## 30.11.2026 · Skica s ekipom koja više nije tu, kraj noći kod promjene vremena
 
 On development, not live yet (DECISIONS 121).
