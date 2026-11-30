@@ -383,9 +383,17 @@ test("završeni turnir (tournaments.finished) kako ga vidi gost: Pobjednici, Kon
   await expect(page.getByRole("tab")).toHaveText(["Poredak", "Kolo 1", "Kolo 2", "Kolo 3", "Kolo 4", "Kolo 5"]);
   await page.getByRole("tab", {name: "Kolo 1"}).click();
   await expect(page.getByRole("heading", {name: "Kolo 1"})).toBeVisible();
-  // every table of Kolo 1 played to the end (a guest reads them, nothing to open)
-  await expect(page.getByRole("tabpanel", {name: "Kolo 1"}).getByRole("listitem", {name: /^Stol \d+: .*, završeno, razlika /})).toHaveCount(
-    tables.filter((r) => r.round_number === 1).length,
-  );
+  // every table of Kolo 1 ended (a guest reads them, nothing to open): a played one is završeno with its difference, the
+  // seed's no-show (reported by the team that came) names its state, Nedolazak, with no difference; it read završeno with
+  // the 1001 : 700 game's difference before DECISIONS 118
+  const kolo1 = tables.filter((r) => r.round_number === 1);
+  expect(kolo1.filter((r) => r.attendance === "NO_SHOW"), "the seed's no-show is in Kolo 1").toHaveLength(1);
+  expect(kolo1.filter((r) => r.attendance === "SKIPPED"), "and Kolo 1 skips no table").toEqual([]);
+  const panel = page.getByRole("tabpanel", {name: "Kolo 1"});
+  await expect(panel.getByRole("listitem", {name: /^Stol \d+: /})).toHaveCount(kolo1.length);
+  for (const r of kolo1) {
+    const end = r.attendance === "NO_SHOW" ? "nedolazak$" : "završeno, razlika ";
+    await expect(panel.getByRole("listitem", {name: new RegExp(`^Stol ${r.table_number}: .*, ${end}`)})).toBeVisible();
+  }
   await healthy(page);
 });
