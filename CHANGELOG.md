@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 01.12.2026 · Brži koraci upisa igre (#82)
+
+On development, not live yet.
+
+### Admin
+- **Semafor na mobitelu**: koraci **Upiši igru** i **Ispravi korak po korak** dolaze odmah, bez zastoja od sekunde i pol na svakom **Dalje**.
+
 ## 30.11.2026 · Redizajn 5: Bela blok
 
 On development, not live yet (DECISIONS 120).

@@ -4,7 +4,7 @@
 // a fresh clock (it was started at seeding) and puts every hand back through the app's own route afterwards.
 // Expected numbers follow the Bela rules: the caller must score more than the other team (game points + zvanja).
 import {expect, test as base} from "../../helpers/fixtures";
-import {correctHand, expectTotal, freshClock, handRow, handRows, putHand, savedHand} from "../../helpers/scorepad";
+import {correctHand, expectTotal, freshClock, handRow, handRows, openHand, putHand, savedHand} from "../../helpers/scorepad";
 
 type Correction = {
   roundId: number;
@@ -105,5 +105,34 @@ test("admin ispravlja igru 2 na semaforu na mobitelu s Ispravi korak po korak", 
   expect(second.belaPlayerAnnouncements.map((a) => [a.team, a.announcement_type])).toEqual([[2, "FIFTY"]]);
   const match = await db.ongoingMatch.findUniqueOrThrow({where: {id: matchId}});
   expect([match.player_pair1_score, match.player_pair2_score]).toEqual([total1, total2]);
+  await healthy(page);
+});
+
+// #82: a step of Ispravi korak po korak changes only the address's query (&korak=2). Its view transition used to wait
+// for a new path that never came, so the screen stayed frozen on the old step for the 1.5 s timeout before the 280 ms
+// slide. The transition (<html data-nav> while it runs) is now over well within a second of the tap.
+test("admin: korak Ispravi korak po korak dolazi odmah, ne čeka 1,5 s prijelaza (#82)", async ({as, correction, healthy}) => {
+  const {team1, team2, roundId} = correction;
+  const page = await as("admin");
+  await page.goto("/");
+  await page.getByRole("button", {name: /^Liga: .*\. Promijeni ligu$/}).click();
+  await page.getByRole("dialog", {name: "Odaberi ligu"}).getByRole("option", {name: /^E2E · Scorepad /}).click();
+  await page.getByRole("region", {name: "Još igraju"}).getByRole("link", {name: new RegExp(`^Stol \\d+: ${escape(team1)} – ${escape(team2)}`)}).click();
+  await expect(page.getByRole("heading", {name: /^Tko (igra|je igrao) ovu rundu\?$/})).toBeVisible();
+  await page.getByRole("button", {name: /^Potvrdi/}).click();
+  await expect(handRows(page)).toHaveCount(4);
+  await expect(page).toHaveURL(new RegExp(`/table/${roundId}`));
+  await openHand(page, 2);
+  const transitionOver = () => expect(page.locator("html")).not.toHaveAttribute("data-nav", /./, {timeout: 1_000});
+
+  await page.getByRole("button", {name: "Dalje", exact: true}).click();
+  await transitionOver();
+  await expect(page).toHaveURL(/[?&]korak=2(&|$)/);
+  await expect(page.getByRole("radiogroup", {name: "Zvanja: upis za ekipu"})).toBeVisible();
+
+  await page.getByRole("button", {name: /^(Dalje|Nema zvanja)$/i}).click();
+  await transitionOver();
+  await expect(page).toHaveURL(/[?&]korak=3(&|$)/);
+  await expect(page.getByRole("group", {name: "Bodovi igre"})).toBeVisible();
   await healthy(page);
 });
