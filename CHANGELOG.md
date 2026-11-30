@@ -2,6 +2,26 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 30.11.2026 · Redizajn 5: Bela blok
+
+On development, not live yet (DECISIONS 120).
+
+### Igrači
+- **Bela blok** (kartica Blok na mobitelu): bilježnica za partije doma ili u kafiću. Partije iz Bloka ne ulaze u rejting.
+- **Mi · Vi**: bez imena, do 501, 701 ili 1001, sa zvanjima ili samo bela; gostu se pamti na mobitelu, a nakon prijave prelazi na račun. **Restart** kreće partiju ispočetka.
+- **Ekipe iz aplikacije**: tvoja ekipa protiv druge, **Tko igra ovu partiju?**, a partiju upisuju igrači obje ekipe sa svojih mobitela; serija broji pobjede (**7 : 5**).
+- **Upis igre** na jednom ekranu: tko je zvao, zvanja i bodovi. Igra upisana s drugog mobitela pita **Je li ovo nova igra?**
+- **Završi partiju** kad strana dođe do cilja, pa ekran pobjede: **Ova partija · Ukupno**, Zvanja, Padovi, Rušenja, Zvao adut i Štiglje; **Nova partija**, **Nova serija 0 : 0** i **Podijeli** (slika za WhatsApp ili Instagram i poveznica na rezultat koji vidi svatko).
+- **Povijest**: partije tvojih ekipa po mjesecima.
+- **Izreka dana** na Bloku; prijavljeni igrač šalje svoju (do 120 znakova, s bojom karte), a admin je odobrava.
+- **Kreiraj ekipu** u Bloku (ti i suigrač s računom), **Pozovi protivnike** poveznicom, a na stranici svoje ekipe igrač **dodaje suigrača**.
+
+### Admin
+- **Izreke** (Admin na računalu): **Odobri** / **Odbij** izreke igrača; odobrene dolaze na red jedna po danu.
+
+### Changed
+- Kartica **Blok** više nije najava.
+
 ## 30.11.2026 · Kartica Natjecanja na Početnoj
 
 On development, not live yet (DECISIONS 122).

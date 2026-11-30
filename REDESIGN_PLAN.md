@@ -368,6 +368,6 @@ None open on 28.11. New ones are asked as each package starts.
 | 2 | Početna (statuses 1–3, blue card, standings in place, Odlazimo); 2a (statuses and cards) and 2b (the standings and Kola under status 3's box) on 28.11., DECISIONS 109–110 | high | none |
 | 3 | Natjecanja (one list, four tabs); built the night of 28./29.11., DECISIONS 112 | medium | none |
 | 4 | Zajednica (hub, Karta); built the night of 28./29.11., DECISIONS 113 | medium | `Location.lat/lng` (additive) |
-| 5 | Bela blok (+ Izreka dana and its admin list) | high | four new tables (additive) |
+| 5 | Bela blok (+ Izreka dana and its admin list); built 30.11., on development (DECISIONS 120) | high | five new tables (additive) |
 
 1 → 2 → 3 → 4 → 5. 2 and 3 share the state icons and the blue card, so 3 starts after 2's card component exists.

@@ -165,6 +165,7 @@ export function ZvanjaButtons({
   onClear,
   declarations = true,
   twenties = 0,
+  compact = false,
 }: {
   label: string;
   counts: Partial<Record<number, number>>;
@@ -173,10 +174,16 @@ export function ZvanjaButtons({
   onClear: () => void;
   declarations?: boolean;
   twenties?: number;
+  // smaller keys, for a screen that holds the whole hand (Bela blok's Upis igre)
+  compact?: boolean;
 }) {
   const blocked = zvanjeBlocked(declarations, twenties);
   return (
-    <Box role="group" aria-label={label} sx={{flex: 1, display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "12px", alignContent: "center", py: "16px"}}>
+    <Box
+      role="group"
+      aria-label={label}
+      sx={{flex: compact ? "none" : 1, display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: compact ? "10px" : "12px", alignContent: "center", py: compact ? 0 : "16px"}}
+    >
       {zvanjaChoices(declarations).map((v) => {
         const cnt = counts[v] ?? 0;
         return (
@@ -190,12 +197,12 @@ export function ZvanjaButtons({
             sx={{
               ...buttonBase,
               position: "relative",
-              height: 84,
-              borderRadius: "20px",
+              height: compact ? 52 : 84,
+              borderRadius: compact ? "16px" : "20px",
               background: color.cream,
               color: color.navy,
               fontFamily: font.display,
-              fontSize: 30,
+              fontSize: compact ? 23 : 30,
               fontWeight: 800,
               transition: "transform 120ms ease",
               "&:active": {transform: "scale(.95)"},
@@ -243,8 +250,8 @@ export function ZvanjaButtons({
         onClick={onClear}
         sx={{
           ...buttonBase,
-          height: 84,
-          borderRadius: "20px",
+          height: compact ? 52 : 84,
+          borderRadius: compact ? "16px" : "20px",
           border: `2px solid ${color.borderStrong}`,
           color: color.navy,
           fontSize: 15,
@@ -262,15 +269,30 @@ export function ZvanjaButtons({
 
 // Step 3: the keypad for the picked team's points. onStiglja: the Štiglja key (left out on Ručni unos, which keeps
 // its place empty); keysOff: the digits are off (after Štiglja)
-export function PointsKeypad({onDigit, onStiglja, stiglja = false, onClear, keysOff = false}: {onDigit: (d: number) => void; onStiglja?: () => void; stiglja?: boolean; onClear: () => void; keysOff?: boolean}) {
+// compact: smaller keys, for a screen that holds the whole hand (Bela blok's Upis igre)
+export function PointsKeypad({
+  onDigit,
+  onStiglja,
+  stiglja = false,
+  onClear,
+  keysOff = false,
+  compact = false,
+}: {
+  onDigit: (d: number) => void;
+  onStiglja?: () => void;
+  stiglja?: boolean;
+  onClear: () => void;
+  keysOff?: boolean;
+  compact?: boolean;
+}) {
   const key = {
     ...buttonBase,
-    height: 66,
+    height: compact ? 50 : 66,
     borderRadius: "16px",
     background: color.white,
     color: color.ink,
     fontFamily: font.display,
-    fontSize: 30,
+    fontSize: compact ? 25 : 30,
     fontWeight: 700,
     boxShadow: shadow.card,
     transition: "transform 100ms ease, opacity 200ms ease",
@@ -278,7 +300,7 @@ export function PointsKeypad({onDigit, onStiglja, stiglja = false, onClear, keys
     "&:disabled": {opacity: 0.35},
   } as const;
   return (
-    <Box sx={{flex: 1, display: "flex", flexDirection: "column", justifyContent: "flex-end", pb: "16px"}}>
+    <Box sx={{flex: compact ? "none" : 1, display: "flex", flexDirection: "column", justifyContent: "flex-end", pb: compact ? 0 : "16px"}}>
       <Box role="group" aria-label="Bodovi igre" sx={{display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "10px"}}>
         {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => (
           <Box key={d} component="button" type="button" onClick={() => onDigit(d)} disabled={keysOff} sx={key}>

@@ -2745,6 +2745,76 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       30.11.).
     - **12.** The 20 px side gutter and the Burza card's line stay. Sljedeća natjecanja leaving out another league's
       night once its first Kolo is out (118) stays: it is in Natjecanja's Uživo then, the same on every screen.
+120. **Redizajn, paket 5: Bela blok** (REDESIGN_PLAN.md package 5; canvas "Belatronika — navigacija", page Bela blok,
+    every Blok frame as read 30.11.; answers 7–9, 14, 16, 18, 20, 23, 25 and 34–44 of 30.11.). Built 30.11. on the
+    branch `claude/bela-blok-38eba7` and pushed to development the same day (the user, 30.11.: "Push to development").
+    Phone only, but the public result pages (answer 15).
+    - **Data** (migration `20261130120000_bela_blok`, additive): `BlokSeries` (MI_VI: one a player, a partial unique
+      index; TEAMS: two different teams, team1 the side of whoever started it), `BlokGame` (one unfinished partija a
+      serija, a partial unique index; the running score kept with each hand; winner and finished_at together),
+      `BlokGamePlayer` (Tko igra: two a side), `BlokHand` (the zvanja as each side's list of points; totals always the
+      server's), `Saying` with `CardSuit` and `SayingStatus`. A partija and a serija carry a random public id (16
+      bytes, base64url) for their public page. A team deleted takes its serije with it.
+    - **Rules** are pure and unit-tested: `_lib/blok/rules.ts` (a hand scored by the league's `computeHandTotals`, a
+      partija won by `matchWinner` at the serija's target, level scores play on; Samo Bela takes one bela a hand as a
+      tournament "bez zvanja"; the win screen's Zvanja, Padovi, Rušenja, Zvao adut, Štiglje of answer 20; the tally),
+      `entry.ts` (Upis igre's keys, as the league's result store), `view.ts`, `device.ts` (a guest's Mi · Vi).
+    - **Who may**: Mi · Vi is its owner's (another's answers "Serija ne postoji."); a team serija every player's of
+      either team (answer 23; anyone else 403 "Ovo nije serija tvoje ekipe."); a new team serija only from a team the
+      player is in. Every change locks the partija's row; a hand saved from another phone meanwhile asks "Je li ovo nova
+      igra?" with Upiši i ovu (expectedHands, the league's HandsChangedWarning). A team partija reads itself again every
+      15 s and when the phone comes back to it.
+    - **Kraj partije as Završi meč**: once a side has the target with more points, no new hand, corrections still go,
+      and Završi partiju in the winner's colour sets the winner; pressed on two phones, the second finds it finished.
+      Mi · Vi too (note d1 has its win screen come by itself at 1001): the step lets a wrong last hand be corrected.
+    - **Mi · Vi**: Kreni starts a new one from 0 : 0 and replaces the old one (answer 36; the line over Kreni says so
+      when there was one). Restart clears the partija without asking (note d1), not offered on an empty one; the tally
+      stays. A guest's is in localStorage; at the first Blok visit after logging in it goes to the account, every hand
+      checked again (answer 42). Blok waits for the session check before it takes someone for a guest (a phone that
+      never stored the user).
+    - **Ekipe iz aplikacije**: the steps in the address (`?korak=moja|protivnik|postavke|igraci`), so the phone's
+      Back goes a step back; one team starts at the opponent. The opponents are the teams with two players or more
+      that have an account, those the team played first (latest first), then A–Ž; "3 : 4 u Bloku" counts every serija
+      of the pair. Kreiraj ekipu is the tournament sign-up's Nova ekipa form, moved to `_ui/teams/NewTeamForm.tsx`
+      (the invitation's words and the button are the caller's); the team joins no league (`createOwnTeam`). Tko igra
+      ovu partiju? is the league's seats (`TeamSlots`, moved to `round/lineup/ui/`), the last partija's players
+      suggested, else the player and the first teammate (founders first) against the opponents' first two; the
+      player's own team on top in green.
+    - **Blok's home**: Prvi put while the player has no serija; the unfinished partija with the latest hand in navy
+      (one without a hand isn't "unfinished"), else Izreka dana; Serije newest played first; Povijest for a
+      logged-in player. A team serija's row opens its unfinished partija, or Tko igra for the next one.
+    - **Povijest**: chips only for a player of more than one team; "Nova serija" under each serija's first partija; a
+      row opens the partija's public result.
+    - **Podijeli**: the picture is drawn on a canvas (1080 × 1920, no library); Spremi sliku downloads it, Pošalji
+      shares the file (else downloads it), Poveznica copies /blok/r/<id> (Ova partija) or /blok/u/<id> (Ukupno). The
+      public pages show the sides' names, the score, the stats and the date, no player.
+    - **Izreka dana**: everyone sees it, a logged-in player has the + (answer 41); five sayings at most waiting per
+      player; a new day at midnight in Zagreb; the approved ones by approval time, the day's number modulo their
+      count (answer 18), so a saying decided again takes its turn later; a deleted author's username isn't shown. The
+      admin's Izreke are on the computer only (answer 40): Admin · Izreke (`/izreke`, capability `saying.manage`,
+      the admin's); the phone says it is on the computer.
+    - **Dodaj igrača** (answers 16, 39): on the phone's Ekipa page a player of the team searches players with an
+      account and adds one; `POST /api/teams/[id]/players` lets in team.edit or a player of that team (403 "Igrače u
+      ekipu dodaju njezini igrači.").
+    - **Where the canvas drifts and the league's parts stay**: the top row Natrag · title · Početna and the bottom
+      ActionBar of 108 (the canvas: Back only, a 58 px pill; Nova izreka an X; the scorepad's top left the Blok icon,
+      here Natrag). Upis igre is the league's TeamValueBoxes, ZvanjaButtons and PointsKeypad (with a new `compact`
+      size so the hand fits one screen) and Nazad · Spremi. The boards show the serija's wins as "● 3" (ScorePanel's new
+      `tally`) also on Mi · Vi, where the canvas draws pips. The cup is in the winner's colour, as the frames (the plan
+      said gold); "Pobjeda, Dalmatinci!" isn't drawn, it is the page's heading for screen readers. Prvi put says "dok
+      ne kreneš novu seriju" (the canvas: "dok ne stisneš Restart"; Restart restarts only the partija). Nova partija
+      has Nova serija first, as drawn (note c1 says the other way), and searches Nastavi seriju from four serije up.
+      The opponents' "Kreiraj ekipu · Dodaj ga" row is Pozovi protivnike (answer 38). BlokSpEkipe's title "Nova serija
+      gore": nothing on top, Nova serija is on the win screen (note d3). Two tokens from the canvas (`sideGreen`,
+      `sideRed`) and `creamOnNavy[80]`.
+    - **Shared code changed (small)**: ScorePanel `tally`, WizardParts `compact`, SignUpSheet's form and the lineup
+      page's seats moved out unchanged, DesktopShell's Admin · Izreke, the capability, publicPaths and pageGate
+      (`isPublicBlokPath`), the team players route.
+    - **Tests**: unit (blokRules, blokEntry, blokView, blokDevice, blokRequests); db (blok.test.ts: rights, the
+      partija's lock with two saves at once, the tables' constraints, sayings, the import); Playwright e2e/tests/blok
+      on the world's new scenario `e2e/seed/scenarios/blok.ts` (16 players of Blok's own, in no team), rows in
+      b-dozvole and the page crawl. Changed with this entry: nav-tabovi's Blok (no longer the teaser) and b-dozvole's
+      `POST /api/teams/[id]/players` (a player of the team gets through).
 121. **Odgovori korisnika 30.11. na dva nalaza ponovnog pregleda** (119's re-review; "1. Može 2. Ako je kliknuo
     odlazimo, a skica je kreirana ide isti flow s opomenom ili šta već ide za slične slučajeve").
     - **1. The night ends at 08:00 on the clock, also on the Sundays the clocks change.** `leagueNightString` took

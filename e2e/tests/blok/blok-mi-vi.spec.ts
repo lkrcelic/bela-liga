@@ -1,0 +1,114 @@
+// Bela blok's Mi · Vi (REDESIGN_PLAN.md package 5; canvas BlokPrazno, BlokMiVi, BlokSpMiVi, BlokUpisIgre,
+// BlokSpMiViKraj): a guest plays on the phone (answer 8), hands are scored by the league's rules, a side reaching the
+// target ends the partija with Završi partiju, the win screen counts the serija, Restart starts only the partija
+// again (note d1); a guest's Mi · Vi goes to the account after logging in (answer 42), where it is kept on the server
+// and played on through the API (a correction, Završi partiju, Nova partija, Restart, and a new Mi · Vi replacing it).
+import {expect, PASSWORD, test} from "../../helpers/fixtures";
+import {blokPlayers, enterHand, handRow} from "../../helpers/blok";
+
+test("gost igra Mi · Vi do 501: igre, Kraj partije i Završi partiju, pobjeda, nova partija, a Restart briše samo partiju", async ({as, healthy}) => {
+  const page = await as("guest");
+  await page.goto("/blok");
+  await expect(page.getByRole("heading", {name: "Tvoj bela blok"})).toBeVisible();
+  await page.getByRole("link", {name: /Mi protiv Vi/}).click();
+  await expect(page).toHaveURL(/\/blok\/mi-vi\/nova$/);
+  await page.getByRole("radiogroup", {name: "Igra se do"}).getByRole("radio", {name: "501"}).click();
+  await page.getByRole("button", {name: "Kreni"}).click();
+  await expect(page).toHaveURL(/\/blok\/mi-vi$/);
+  await healthy(page);
+
+  // 162 and a zvanje of 100 for Mi, who called: 262 : 0, twice
+  for (const n of [1, 2]) {
+    await page.getByRole("button", {name: "Upiši igru", exact: true}).click();
+    await enterHand(page, {caller: "Mi", side: "Mi", points: "162", zvanja: [100]});
+    await expect(handRow(page, n)).toHaveAccessibleName(new RegExp(`^Igra ${n}: 262 prema 0, ukupno ${262 * n} prema 0`));
+  }
+  // 524 reached the target: no more hands, Završi partiju in Mi's colour
+  await expect(page.getByText(/Pobjednik partije: Mi\./)).toBeVisible();
+  await expect(page.getByRole("button", {name: "Upiši igru", exact: true})).toHaveCount(0);
+  await page.getByRole("button", {name: "Završi partiju"}).click();
+
+  await expect(page.getByRole("heading", {name: "Pobjeda, Mi!"})).toBeAttached();
+  const tabpanel = page.getByRole("tabpanel");
+  await expect(tabpanel.getByRole("row", {name: /Zvanja/})).toHaveText(/200\s*Zvanja\s*0/);
+  await page.getByRole("tab", {name: "Ukupno"}).click();
+  await expect(tabpanel.getByText("524 boda")).toBeVisible();
+  await healthy(page);
+
+  // the next partija of the same serija: Mi has one win
+  await page.getByRole("button", {name: "Nova partija"}).click();
+  await expect(page.getByRole("img", {name: "Pobjede u seriji: 1"})).toBeVisible();
+  await page.getByRole("button", {name: "Upiši igru, zvala je strana Vi"}).click();
+  await enterHand(page, {caller: "Vi", side: "Mi", points: "0"});
+  await expect(handRow(page, 1)).toHaveAccessibleName(/^Igra 1: 0 prema 162,/);
+  // Restart: the partija from 0 : 0 again, no question; the win stays
+  await page.getByRole("button", {name: "Restart: partija ispočetka"}).click();
+  await expect(page.getByText("Još nema upisanih igara")).toBeVisible();
+  await expect(page.getByRole("img", {name: "Pobjede u seriji: 1"})).toBeVisible();
+
+  // it is on the phone: Blok lists it after a reload
+  await page.goto("/blok");
+  await expect(page.getByRole("link", {name: /^Mi · Vi, 1 : 0/})).toBeVisible();
+  await healthy(page);
+});
+
+test("gostov Mi · Vi prelazi na račun nakon prijave, a na poslužitelju se igra dalje: ispravak igre, Završi partiju, nova partija i Restart", async ({as, db, world, healthy}) => {
+  const [me] = blokPlayers(world, 0, 1);
+  await db.blokSeries.deleteMany({where: {owner_id: me.id}});
+  try {
+    const page = await as("guest");
+    await page.goto("/blok/mi-vi/nova");
+    await page.getByRole("radiogroup", {name: "Igra se do"}).getByRole("radio", {name: "501"}).click();
+    await page.getByRole("button", {name: "Kreni"}).click();
+    await page.getByRole("button", {name: "Upiši igru", exact: true}).click();
+    await enterHand(page, {caller: "Vi", side: "Vi", points: "100", zvanja: [20]});
+    await expect(handRow(page, 1)).toHaveAccessibleName(/^Igra 1: 62 prema 120,/);
+
+    // the same phone logs in (the app's own login), then opens Blok
+    const res = await page.request.post("/api/login", {data: {username: me.username, password: PASSWORD}, headers: {"X-Forwarded-For": "10.252.1.1"}});
+    expect(res.ok()).toBeTruthy();
+    await page.goto("/blok");
+    // the unfinished partija is the navy card, and it is the account's now
+    await expect(page.getByRole("region", {name: "Nedovršena partija, Mi 62 : Vi 120"})).toBeVisible();
+    await expect.poll(() => db.blokHand.count({where: {game: {series: {kind: "MI_VI", owner_id: me.id}}}})).toBe(1);
+    expect(await page.evaluate(() => window.localStorage.getItem("blok-mi-vi"))).toBeNull();
+
+    // a correction of the first hand: Mi called and took 162, Vi keeps its bela
+    await page.getByRole("link", {name: "Nastavi"}).click();
+    await handRow(page, 1).click();
+    await expect(page.getByText("Ispravak 1. igre")).toBeVisible();
+    await enterHand(page, {caller: "Mi", side: "Mi", points: "162"});
+    await expect(handRow(page, 1)).toHaveAccessibleName(/^Igra 1: 162 prema 20,/);
+    // 162 and 200 in zvanja: 524 reached 501, Završi partiju on the server
+    await page.getByRole("button", {name: "Upiši igru", exact: true}).click();
+    await enterHand(page, {caller: "Mi", side: "Mi", points: "162", zvanja: [200]});
+    await page.getByRole("button", {name: "Završi partiju"}).click();
+    await expect(page.getByRole("heading", {name: "Pobjeda, Mi!"})).toBeAttached();
+    // Nova partija, a hand of Vi, then Restart: the partija from 0 : 0, the win kept
+    await page.getByRole("button", {name: "Nova partija"}).click();
+    await expect(page.getByRole("img", {name: "Pobjede u seriji: 1"})).toBeVisible();
+    await page.getByRole("button", {name: "Upiši igru, zvala je strana Vi"}).click();
+    await enterHand(page, {caller: "Vi", side: "Mi", points: "0"});
+    await expect(handRow(page, 1)).toHaveAccessibleName(/^Igra 1: 0 prema 162,/);
+    await page.getByRole("button", {name: "Restart: partija ispočetka"}).click();
+    await expect(page.getByText("Još nema upisanih igara")).toBeVisible();
+
+    const games = await db.blokGame.findMany({where: {series: {kind: "MI_VI", owner_id: me.id}}, orderBy: {id: "asc"}, include: {_count: {select: {hands: true}}}});
+    expect(games.map((g) => [g.winner, g.score1, g.score2, g._count.hands])).toEqual([
+      [1, 524, 20, 2],
+      [null, 0, 0, 0],
+    ]);
+    await healthy(page);
+
+    // a new Mi · Vi from Nova partija replaces this one, as the line over Kreni says (answer 36)
+    await page.goto("/blok/mi-vi/nova");
+    await expect(page.getByText("Kreni počinje novi Mi · Vi od 0 : 0 umjesto 1 : 0.")).toBeVisible();
+    await page.getByRole("button", {name: "Kreni"}).click();
+    await expect(page).toHaveURL(/\/blok\/mi-vi$/);
+    await expect(page.getByRole("img", {name: "Pobjede u seriji: 0"}).first()).toBeVisible();
+    const series = await db.blokSeries.findMany({where: {kind: "MI_VI", owner_id: me.id}, include: {games: true}});
+    expect(series.map((x) => [x.target, x.games.length, x.games[0].finished_at])).toEqual([[1001, 1, null]]);
+  } finally {
+    await db.blokSeries.deleteMany({where: {owner_id: me.id}});
+  }
+});

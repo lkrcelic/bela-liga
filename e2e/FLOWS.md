@@ -64,6 +64,17 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Računalo nema traku igrača; adrese kartica vode na Turnire, Početnu i Burzu | igrač, gost | `navigacija/nav-tabovi.racunalo.spec.ts` › računalo nema igračevu donju traku, a adrese kartica vode… |
 | Računalo zadržava svoj vrh stranica turnira (traka i veliki naslov), bez gornjeg reda mobitela | igrač | `navigacija/nav-tabovi.racunalo.spec.ts` › računalo zadržava svoj vrh stranica turnira: traku i veliki naslov, a ne… |
 
+## Bela blok (redizajn, paket 5)
+
+| Tok | Uloga | Test |
+| --- | --- | --- |
+| Mi · Vi gosta do 501: igre, Kraj partije, Završi partiju, pobjeda, Nova partija, Restart | gost | `blok/blok-mi-vi.spec.ts` › gost igra Mi · Vi do 501 … |
+| Gostov Mi · Vi prelazi na račun nakon prijave; na poslužitelju ispravak igre, Završi partiju, Nova partija, Restart i novi Mi · Vi umjesto staroga | igrač | `blok/blok-mi-vi.spec.ts` › gostov Mi · Vi prelazi na račun nakon prijave, a na poslužitelju se igra dalje … |
+| Ekipe iz aplikacije: Tko igra, igre s oba mobitela, Je li ovo nova igra?, Završi partiju, pobjeda, nova partija serije, Povijest, javni rezultat | igrač, gost | `blok/blok-ekipe.spec.ts` › ekipe iz aplikacije: Tko igra, igre s oba mobitela … |
+| Kreiraj ekipu u Bloku: suigrač s računom, zauzeto ime se odbija, pa protivnik | igrač | `blok/blok-ekipe.spec.ts` › igrač bez ekipe kreira ekipu u Bloku … |
+| Igrač ekipe dodaje suigrača na stranici ekipe | igrač | `blok/blok-ekipe.spec.ts` › igrač ekipe dodaje suigrača s računom na stranici ekipe |
+| Izreka: igrač šalje, admin jednu odobrava, a drugu odbija na računalu, Blok pokazuje odobrenu kao izreku dana | igrač, admin, gost | `blok/blok-izreka.spec.ts` › igrač šalje izreke, admin jednu odobrava, a drugu odbija … |
+
 ## Dozvole (API)
 
 | Tok | Uloga | Test |

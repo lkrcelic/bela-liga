@@ -1,10 +1,10 @@
-import {isPublicBurzaPath, isPublicLeaguePath, isPublicTabPath, isPublicTournamentPath} from "@/app/_lib/publicPaths";
+import {isPublicBlokPath, isPublicBurzaPath, isPublicLeaguePath, isPublicTabPath, isPublicTournamentPath} from "@/app/_lib/publicPaths";
 import {verifyCookie} from "@/app/_lib/service/auth/signCookie";
 
 // The middleware's page gate, kept apart from middleware.ts so it can be tested without Next's request objects
 
 // Paths the middleware lets through without a login: the API (each route checks the login itself with requireUser),
-// Prijava and Registracija, Početna (a guest's), the player's tabs, Burza igrača's ads, the tournaments, Next's own files, the app
+// Prijava and Registracija, Početna (a guest's), the player's tabs, Bela blok's guest pages, Burza igrača's ads, the tournaments, Next's own files, the app
 // manifest and icons (read by the browser before anyone logs in) and images
 export function isOpenPath(path: string): boolean {
   return (
@@ -13,6 +13,7 @@ export function isOpenPath(path: string): boolean {
     path.startsWith("/signup") ||
     path === "/" ||
     isPublicTabPath(path) ||
+    isPublicBlokPath(path) ||
     isPublicBurzaPath(path) ||
     isPublicTournamentPath(path) ||
     isPublicLeaguePath(path) ||
