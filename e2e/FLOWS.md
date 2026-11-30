@@ -204,6 +204,7 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Objavi ponovno (na mjestu; kad je isti oglas već gore; zamjena kojoj je večer prošla) | igrač | `burza/c8-uredi.spec.ts` › Objavi ponovno vraća zatvoreni oglas na mjesto: prelazi u Aktivni kao Objavljeno…; › Objavi ponovno kad je isti oglas već objavljen otvara…; › Objavi ponovno na oglasu za zamjenu čija je večer prošla… |
 | Moji oglasi: Aktivni i Prošli, stanja i rokovi | igrač | `burza/c8-moji.spec.ts` › Moji oglasi pokazuju svaki igračev oglas pod Aktivni ili Prošli sa stanjem, kad se… |
 | Zatvori oglas u Mojim oglasima | igrač | `burza/c8-moji.spec.ts` › Zatvori oglas na Mojim oglasima zatvara bez pitanja: kartica prelazi… |
+| Odigrana večer (sva kola, svi stolovi zatvoreni): Trebam zamjenu i Nađi zamjenu nude sljedeću večer, večerašnji oglas u Prošli (#75) | igrač | `burza/c8-odigrana.spec.ts` › Trebam zamjenu i Nađi zamjenu nakon odigrane večeri nude tek sljedeću večer, a večerašnji oglas prelazi u Prošli |
 | Kartice Burze i datumi Zamjena, istekli oglasi | igrač | `burza/c8-moji.spec.ts` › kartice Burze nabrajaju otvorene oglase svoje vrste, nikad istekli ni zatvoreni,… |
 | Javna Burza za gosta, objava traži prijavu | gost | `burza/c8-gost.spec.ts` › gost čita svaki otvoreni oglas javne Burze, nema Moje oglase, a za… |
 | Gost s Objavi na Prijavu i natrag na obrazac (#79) | gost | `burza/c8-gost.spec.ts` › gost poslan na Prijavu s Objavi nakon prijave se vraća na obrazac (#79) |

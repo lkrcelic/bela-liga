@@ -2,6 +2,14 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 30.11.2026 · Burza nakon odigrane večeri
+
+On development, not live yet (#75).
+
+### Igrači
+- Kad je večerašnja večer lige odigrana (sva kola, svi stolovi zatvoreni), **Trebam zamjenu** i **Raspored · Nađi zamjenu** nude tek sljedeću večer, a novi oglas za odigranu večer se odbija (**Ta večer je već odigrana.**).
+- Otvoreni oglas za zamjenu te večeri više se ne prikazuje u **Burzi** ni na **Početnoj**; u **Mojim oglasima** prelazi u **Prošli**.
+
 ## 29.11.2026 · Plava kartica Početne
 
 On development, not live yet (DECISIONS 117).
