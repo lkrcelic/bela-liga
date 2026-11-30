@@ -7,7 +7,7 @@ import type {useTournamentResults} from "@/app/_hooks/useTournaments";
 import type {MyLeague} from "@/app/_interfaces/burza";
 import {standingsTeamHref, toStandingsRows, type StandingsRow} from "@/app/_lib/ui/standings";
 import {toTableRows, type TableRow} from "@/app/_lib/ui/tables";
-import {mineFirst, openPill, placeKola, placeMark, swipeTo, tableCue} from "@/app/_lib/ui/livePanel";
+import {kolaLabel, mineFirst, openPill, placeKola, placeMark, swipeTo, tableCue} from "@/app/_lib/ui/livePanel";
 import {TransitionLink} from "@/app/_lib/viewTransitions";
 import {color, font, shadow, tint} from "@/app/_styles/tokens";
 import {Card, ellipsis, EmptyState, ErrorNote, InitialsAvatar, LoadingRows, PillTabs, tabPanelProps} from "@/app/_ui/sp";
@@ -41,7 +41,9 @@ export function LeagueLivePanel({league, night, openTable}: {league: MyLeague; n
   const [picked, setPicked] = useState<number | null>(null);
   const tab = picked ?? openPill(kola, live, -1);
 
-  const items = [{key: -1, label: "Ukupni poredak"}, {key: 0, label: "Dnevni poredak"}, ...kola.map((n) => ({key: n, label: `Kolo ${n}`, live: live(n)}))];
+  // a pill is the night's Kolo at the team's place (Kolo 1, 2 …, as the blue box's "Kolo 2/3"), not the season's
+  // round number it carries
+  const items = [{key: -1, label: "Ukupni poredak"}, {key: 0, label: "Dnevni poredak"}, ...kola.map((n) => ({key: n, label: kolaLabel(kola, n), live: live(n)}))];
   const swipeProps = useSwipe(items, tab, setPicked);
   const rows = tab > 0 ? mineFirst(toTableRows(nightTables.filter((r) => r.round_number === tab), mine)) : [];
   const target = (t: TableRow): TableTarget => {
@@ -56,7 +58,7 @@ export function LeagueLivePanel({league, night, openTable}: {league: MyLeague; n
     body = (
       <>
         {game.error && <ErrorNote>{game.error}</ErrorNote>}
-        <PhoneRoundTables title={`Kolo ${tab}`} heading={false} rows={rows} tableTarget={target} teamHref={(id) => `/teams/${id}`} />
+        <PhoneRoundTables title={kolaLabel(kola, tab)} heading={false} still rows={rows} tableTarget={target} teamHref={(id) => `/teams/${id}`} />
       </>
     );
 
@@ -98,7 +100,7 @@ export function TournamentLivePanel({results, openTable}: {results: ReturnType<t
         ) : (
           <>
             {game.error && <ErrorNote>{game.error}</ErrorNote>}
-            <PhoneRoundTables title={`Kolo ${tab}`} heading={false} rows={rows} tableTarget={target} teamHref={(tid) => `/teams/${tid}`} />
+            <PhoneRoundTables title={`Kolo ${tab}`} heading={false} still rows={rows} tableTarget={target} teamHref={(tid) => `/teams/${tid}`} />
           </>
         )}
       </Box>
@@ -209,7 +211,8 @@ function Line({r, own, medal, trophy}: {r: StandingsRow; own: boolean; medal: bo
         ) : (
           <Box
             component="span"
-            sx={{width: 22, display: "flex", justifyContent: "center", fontFamily: font.display, fontSize: 17, fontWeight: 800, letterSpacing: "-.02em", color: medal ? color.medal[r.rank - 1] : color.navy, fontVariantNumeric: "tabular-nums"}}
+            // the canvas (PocS3cU): a medal's colour, navy on the player's own line, muted from 4th on
+            sx={{width: 22, display: "flex", justifyContent: "center", fontFamily: font.display, fontSize: 17, fontWeight: 800, letterSpacing: "-.02em", color: medal ? color.medal[r.rank - 1] : mineRow ? color.navy : color.muted, fontVariantNumeric: "tabular-nums"}}
           >
             {r.rank}
           </Box>

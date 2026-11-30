@@ -125,7 +125,7 @@ export function useLeagueDates(leagueId: number, defaults: GatheringDefaults, da
       const second_location = cachedLocation(night.second_location_id);
       // its time, gathering and place are worked out again in list, from the league's current defaults
       const rounds_per_night = night.rounds_per_night ?? null;
-      const row = {date: night.date, played: false, rounds: 0, start_time, time: null, gathering_time, gathering: null, rounds_per_night, planned_rounds: rounds_per_night ?? 0, location, place: null, second_location, second_rounds_per_night: night.second_rounds_per_night ?? null, over: false};
+      const row = {date: night.date, played: false, rounds: 0, start_time, time: null, gathering_time, gathering: null, rounds_per_night, planned_rounds: rounds_per_night ?? 0, location, place: null, second_location, second_rounds_per_night: night.second_rounds_per_night ?? null, over: false, teams: null};
       setNights((prev) => [...(prev ?? []), row].sort(byDate));
       return true;
     } catch (err) {

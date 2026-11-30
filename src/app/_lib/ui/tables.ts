@@ -29,6 +29,9 @@ export type TableRow = {
   bye: boolean;
   // smoking is allowed at the table
   smoking: boolean;
+  // a tournament table that ended without being played (Preskočen, Nedolazak, Dodijeljena pobjeda): its state's word,
+  // in place of Završeno; null for every other table
+  mark?: string | null;
   // the teams' photos for the avatars of a published round (null: the team's letter); absent where the rows don't come
   // from the night's published rounds (Skica), which show no avatars
   photoA?: string | null;
@@ -52,7 +55,12 @@ type RoundLike = {
   open?: boolean;
   ongoingMatches?: {player_pair1_score?: number; player_pair2_score?: number}[] | null;
   matches?: {player_pair1_score?: number; player_pair2_score?: number}[] | null;
+  // a tournament table's state (tableState): a table skipped, not come to or out of time says so
+  state?: {kind: string; label: string} | null;
 };
+
+// not played: skipped, or not come to (a table out of time was played, and keeps Završeno and its difference)
+const UNPLAYED = new Set(["skipped", "no_show"]);
 
 export function toTableRows(rounds: RoundLike[], myTeamNames: string[] = []): TableRow[] {
   const mine = new Set(myTeamNames);
@@ -85,6 +93,7 @@ export function toTableRows(rounds: RoundLike[], myTeamNames: string[] = []): Ta
         started: live || r.open === false || (r.team1_wins ?? 0) + (r.team2_wins ?? 0) > 0 || !!om,
         bye,
         smoking: !!r.smoking_table,
+        mark: r.state && UNPLAYED.has(r.state.kind) ? r.state.label : null,
         ...(r.team1 && "photo_url" in r.team1 && {photoA: r.team1.photo_url ?? null}),
         ...(r.team2 && "photo_url" in r.team2 && {photoB: r.team2.photo_url ?? null}),
       };

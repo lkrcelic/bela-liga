@@ -17,6 +17,20 @@ On development, not live yet (DECISIONS 117).
 - **Tu smo** na Početnoj sad piše **Potvrđujemo dolazak**, a gumb karte na kartici je okrugli **Otvori u kartama** umjesto **Karta**.
 - Pušački stol na kartici **Započni igru** (mobitel) ima oznaku u čipu **STOL**.
 
+## 30.11.2026 · Provjera redizajna prema platnu
+
+On development, not live yet (DECISIONS 118).
+
+### Igrači
+- **Natjecanja** u donjoj traci ima crvenu točku dok igraš (Početna u stanju 3).
+- **Natjecanja · Uživo**: tvoja natjecanja su prva, a večer lige piše koliko ekipa igra ("16 ekipa · Caffe Zvono").
+- **Početna dok traje liga**: kola večeri su Kolo 1, Kolo 2… (ne broj kola u sezoni); Nastavi igru piše pobjede za stolom; mjesta od 4. nadalje su siva.
+- **Početna dok traje turnir**: preskočeni stol piše Preskočen, a stol na koji ekipa nije došla Nedolazak (ne Završeno 0 : 0).
+- **Karta**: kartica mjesta i Otvori u Kartama su veličine kao na dizajnu, a natpis izvora karte je samo ⓘ.
+- Naslov kartice (Natjecanja, Zajednica…) na mobitelu više nije manji nego na dizajnu.
+- **Početna**: sa tri ili više kartica stranica više nije šira od mobitela; u Sljedećim natjecanjima nema večeri lige koja se upravo igra.
+
+
 ## 29.11.2026 · Jednostavnija Karta
 
 On development, not live yet (DECISIONS 116).

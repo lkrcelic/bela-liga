@@ -173,6 +173,8 @@ export type LeagueNightRow = {
   second_location: NightLocation | null;
   second_rounds_per_night: number | null;
   over: boolean;
+  // tonight's night once a Kolo is out: how many teams sit at its tables (the bye not counted); null on other nights
+  teams: number | null;
 };
 
 export const LeagueTeamAddRequestValidation = z.object({

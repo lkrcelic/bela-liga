@@ -15,7 +15,8 @@ import LoginRoundedIcon from "@mui/icons-material/LoginRounded";
 import {Box} from "@mui/material";
 import {usePathname} from "next/navigation";
 
-// under 400 px the header holds a smaller title next to an admin's Admin button only as an icon
+// under 400 px an admin's Admin button is only an icon, and the title next to it is smaller; a player's title keeps
+// its size (the canvas's tab title)
 const narrowPhone = "@media (max-width: 399.98px)";
 
 // The header of the player's tabs on the phone ("Belatronika — navigacija"): the tab's title (Belatronika on Početna),
@@ -24,11 +25,12 @@ const narrowPhone = "@media (max-width: 399.98px)";
 // opens their Početna (Večer lige or their Turniri).
 export function PlayerHeader({title}: {title?: string}) {
   const signedIn = useAuthStore((s) => s.user != null);
+  const manages = useManages();
 
   return (
     // 4 px more under the header than between the cards, as designed
     <Box component="header" sx={{display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", px: "4px", pb: "4px"}}>
-      <Box component="h1" sx={{m: 0, fontWeight: "inherit", minWidth: 0, [narrowPhone]: {"& > div": {fontSize: 27}}}}>
+      <Box component="h1" sx={{m: 0, fontWeight: "inherit", minWidth: 0, ...(signedIn && manages ? {[narrowPhone]: {"& > div": {fontSize: 27}}} : {})}}>
         {title ? <Box sx={{fontFamily: font.display, fontSize: 32, fontWeight: 800, lineHeight: 1, letterSpacing: "-.02em", whiteSpace: "nowrap", color: color.ink}}>{title}</Box> : <Brand variant="home" />}
       </Box>
       {!signedIn ? (

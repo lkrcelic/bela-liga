@@ -2668,3 +2668,46 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       Potvrđujemo dolazak; the map button is Otvori u kartama (was "Karta: <place>"); between a tournament's tables the
       card is the link "<turnir>: Kolo n uskoro" (TodayCard's, e8241511), and the league's Pauza is Sljedeći stol (the
       canvas's name).
+118. **Provjera paketa 1–4 prema platnu** (the user, 29./30.11.: "ponovo pogledaj artefakt … uskladiti sa Belatronika
+    navigacija dizajnom … provjeriti playwright testove i funkcionalnosti"; done overnight in a separate worktree). Every
+    frame of Početna, Natjecanja and Zajednica (PocS1a–PocS3cK7, 01 A, OdlModalA/B, N1*, ZajE, ZajKarta) was rendered and
+    set beside the app at 390×844; what differed and nothing recorded was fixed:
+    - **The tab title** keeps the canvas's size on a phone under 400 px: the smaller title (27 px) is only for someone
+      whose header also has the Admin button (it was every player's).
+    - **The Natjecanja tab's red dot** (on the trophy, every frame where the player plays: PocS3*, N1*; none in statuses
+      1–2) while the player's own competition is played: Početna's status 3, which Početna writes (`liveNowStore`, kept
+      per player for the page's life; the bar reads nothing itself). One writer, one rule: Natjecanja's own rows as a
+      second one disagreed at a night's end (the team done, the night not) and the dot came and went. A page opened
+      without Početna shows no dot until Početna is opened. A screen reader hears "Natjecanja, igraš uživo".
+    - **Natjecanja · Uživo**: within each day the player's own rows first (Stol N, Igraš), then the rest, as N1Uzivo; a
+      league night says tonight's teams and its place ("16 ekipa · Caffe Zvono"): the nights read carries `teams` on
+      tonight's night once a Kolo is out (the teams at its published tables, the bye not counted; null on other nights
+      and on a night at two places, whose row names one place). The live corner of
+      the date tile is the canvas's 16 px rounded square (it had shrunk to 12 px under border-box).
+    - **Početna, status 3**: a league's Kolo pills name the night's Kola ("Kolo 1", "Kolo 2", as the box's "Kolo 2/3";
+      they showed the season's round number, "Kolo 22"); the pill strip scrolls the open pill inside the gutter, not
+      to the screen's edge; Nastavi igru on a league's table on the phone says the table's wins ("Kolo 1/3 · 1 : 0",
+      OdlModalB, 01 A Liga 13; a tournament's, where a table may be one match, and the computer keep the running match's
+      points); a tournament table that ended unplayed says so on its card on the phone (Preskočen, Nedolazak,
+      Dodijeljena pobjeda; it said Završeno 0 : 0; one out of time was played and keeps Završeno); places from 4th on are muted, the player's own
+      navy; the UŽIVO mark on the tables doesn't pulse (no animations on Početna).
+    - **Zajednica and Karta**: Rejting's row has an outlined icon; the place's card has the canvas's sizes (name 22 px,
+      address 14 px, Otvori u Kartama 50 px with 16 px words); the map's credit starts as its ⓘ (it opened as a strip
+      over the pins next to a short card).
+    - **Left as they are** (the league's patterns, DECISIONS 108 and design-league-patterns): the 20 px side gutter of
+      every phone page (the canvas has 16), MUI icons and 16 px state icons, one-letter initials on table cards, the
+      48 px profile button.
+    - **Also found and fixed**: Uredi večer refused tonight's night after midnight (it compared the night with the calendar
+      day; DECISIONS 104's night lasts until 08:00), so the Broj kola of a night still being played couldn't change from
+      00:00 and the Uživo tests broke in the 01:00 nightly run; it compares with the league night now (db test
+      nightEdit, red without the fix). The admin's Datumi screen still counts by the calendar day (after midnight it
+      shows tonight's night as Prošla), left for the user (a question). Status 2 with three cards or more widened the page past the phone (the hidden
+      "Poveznica je kopirana" line had no positioned parent). Sljedeća natjecanja left out another league's night once
+      its first Kolo is out (it is played, as in Natjecanja). The player's rating page on the phone had no page heading:
+      the name is its h1 now.
+    - **Tests added or made strict** (the audit's gaps): Početna between a league's Kolos (Sljedeći stol with the table,
+      "Kolo 1/1" and the table's wins; no Odlazimo without a start time), Odlazimo after the start (asks, Otišli ste,
+      Tu smo · Želimo uskočiti brings back Sljedeći stol), the Natjecanja tab's dot (none in status 2, there in status 3),
+      the night's Kolo 1 pill, Uživo's exact Stol N, every inner page's title. Still not run in an automated run: the
+      league's Potvrda dolaska on Početna, which skips from 23:50 to 08:00 while the nightly run is at 01:00 (a
+      question for the user).
