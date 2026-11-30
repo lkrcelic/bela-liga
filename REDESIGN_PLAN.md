@@ -102,6 +102,28 @@ Asked as package 2 started (28.11.):
     each such night of a league the player isn't in is a row (not only each league's next night); a night without a
     time or a place isn't shown. Still the three nearest rows on Početna, the rest under Sva.
 
+Asked as package 5 (Bela blok) started (30.11.):
+
+34. **A pair of teams can have many serije.** "Ekipe iz aplikacije" (and Nova serija 0 : 0 on the win screen) always
+    starts a new serija at 0 : 0; an older serija of the same pair stays as its own row and is continued from Nastavi
+    seriju. Nothing is archived or renamed (the canvas's Restart into an archive named "Ljeto 2026" is not built).
+35. **Target and zvanja are set once per serija.** Nastavi seriju goes straight on with the serija's settings; other
+    settings mean a new serija. Nova serija on a team's win screen opens the settings again, prefilled, then Tko igra.
+36. **Mi · Vi has one serija.** A player (or a guest's phone) has one Mi · Vi serija at a time; starting Mi · Vi from Nova
+    partija replaces the old one with a new one at 0 : 0.
+37. **No discarding a partija.** An unfinished partija stays until someone finishes it.
+38. **The opponents' row only invites** (answer 14): "Pozovi protivnike" shares the Registracija link (Web Share); you
+    never make a team you aren't in.
+39. **A player adds a teammate on the team's page** (answer 16): the phone's Ekipa page has Dodaj igrača for the
+    team's own players.
+40. **Izreke are approved on the computer only**: a new Izreke item in the admin's menu; no phone tab or card.
+41. **Izreka dana is shown to everyone**; only a logged-in player has the + to send one.
+42. **A guest's Mi · Vi moves to the account** at the first Blok visit after logging in (it replaces the account's
+    Mi · Vi) and leaves the phone.
+43. **Several unfinished partije**: the navy card shows the one with the latest igra; the others show their running
+    score under their tally in Serije.
+44. **Serije on Blok's home: all of them**, newest played first; Nastavi seriju searches the same list.
+
 Where a frame drifts from an existing league pattern, the league pattern wins and the deviation goes into DECISIONS.md
 (the 26.10. rule, `design-league-patterns`).
 
