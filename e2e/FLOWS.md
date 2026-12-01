@@ -69,6 +69,7 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Tok | Uloga | Test |
 | --- | --- | --- |
 | Mi · Vi gosta do 501: igre, Kraj partije, Završi partiju, pobjeda, Nova partija, Restart | gost | `blok/blok-mi-vi.spec.ts` › gost igra Mi · Vi do 501 … |
+| Upis igre: bez Tko je zvao strane, zvanja i tipkovnica su ugašeni (Spremi traži zvatelja), odabir ih pali; dodir na ploču strane otvara upis sa zvateljem | gost | `blok/blok-mi-vi.spec.ts` › Upis igre: dok nije odabrano Tko je zvao, strane, zvanja i tipkovnica su ugašeni … |
 | Gostov Mi · Vi prelazi na račun nakon prijave; na poslužitelju ispravak igre, Završi partiju, Nova partija, Restart i novi Mi · Vi umjesto staroga | igrač | `blok/blok-mi-vi.spec.ts` › gostov Mi · Vi prelazi na račun nakon prijave, a na poslužitelju se igra dalje … |
 | Ekipe iz aplikacije: Tko igra, igre s oba mobitela, Je li ovo nova igra?, Završi partiju, pobjeda, nova partija serije, Povijest, javni rezultat | igrač, gost | `blok/blok-ekipe.spec.ts` › ekipe iz aplikacije: Tko igra, igre s oba mobitela … |
 | Kreiraj ekipu u Bloku: suigrač s računom, zauzeto ime se odbija, pa protivnik | igrač | `blok/blok-ekipe.spec.ts` › igrač bez ekipe kreira ekipu u Bloku … |

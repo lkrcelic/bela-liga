@@ -2845,3 +2845,17 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     - The card under Bela blok (PocS1a's "Lige i turniri", a plain card) is now a link titled Natjecanja, with the
       same line ("Igraj za rejting na turnirima i u ligama.") and a chevron, as Sljedeća natjecanja's rows; it opens
       the Natjecanja tab. A drift from the canvas by the user's word.
+123. **Bela blok, Upis igre: nothing before Tko je zvao** (the user, 1.12.: "make all fields disabled before the who
+    called the trump is selected, on the scorepad input screen").
+    - Until a caller is picked, the two sides' boxes (Igra · Mi / Vi), every Zvanja key with Obriši zvanja, and the
+      whole keypad with Štiglja and X are disabled and dimmed; Tko je zvao, Nazad and Spremi still take a tap, and
+      Spremi still says "Prvo odaberi tko je zvao." Picking the caller turns them all on, the keypad still on the side
+      it opened with (the viewer's).
+    - Only Upiši igru opens it locked: a tap on a side's board on the scorepad opens it with that side as the caller
+      (?zvao), and a saved hand opened for a correction always has its caller.
+    - The rule is entry.ts's `entryLocked`: while it holds, pickSide, typeDigit, clearPoints, addZvanje and
+      clearZvanja leave the entry as it is (Štiglja already asked for the caller), so the screen and the rules agree.
+      WizardParts' TeamValueBoxes, ZvanjaButtons and PointsKeypad get a `disabled` prop; the league's hand entry
+      doesn't pass it and is unchanged (its steps already start with Tko je zvao).
+    - Tests: blokEntry's unit tests pick the caller before typing (they typed first, which this rule now refuses), and
+      one new unit test for the lock; Playwright `blok-mi-vi.spec.ts` › Upis igre: dok nije odabrano Tko je zvao ….

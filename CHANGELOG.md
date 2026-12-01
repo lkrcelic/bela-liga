@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 01.12.2026 · Bela blok: prvo Tko je zvao
+
+On development, not live yet (DECISIONS 123).
+
+### Igrači
+- U **Upisu igre** Bela bloka strane, **Zvanja** i tipkovnica su ugašeni dok ne odabereš **Tko je zvao**. Dodir na ploču strane na bloku otvara upis s tom stranom kao zvateljem, pa je sve odmah upaljeno.
+
 ## 01.12.2026 · Brži koraci upisa igre (#82), Makni ekipu za organizatora (#84)
 
 On development, not live yet.

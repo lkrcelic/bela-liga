@@ -5,6 +5,7 @@ import {
   CALLER_FIRST,
   clearPoints,
   clearZvanja,
+  entryLocked,
   entryOf,
   entryPreview,
   entryToSave,
@@ -18,27 +19,46 @@ import {
 } from "@/app/_lib/blok/entry";
 import {ONE_BELA_ERROR} from "@/app/_lib/blok/rules";
 
-// Upis igre in Bela blok (one screen): the keypad types for the picked side and gives the other the rest of 162, as
-// the league's hand entry does; Štiglja needs the caller; Samo Bela takes one bela
+// Upis igre in Bela blok (one screen): nothing but Tko je zvao works before the caller is picked; the keypad types for
+// the picked side and gives the other the rest of 162, as the league's hand entry does; Samo Bela takes one bela
 
 const typed = (e: HandEntry, digits: string) => digits.split("").reduce((x, d) => typeDigit(x, Number(d)), e);
+// a new hand with the caller picked (side 1 unless said), the keypad on `active`
+const called = (active: 1 | 2, caller: 1 | 2 = 1) => pickCaller(newEntry(active), caller);
+
+test("until Tko je zvao is picked, the sides, the zvanja and the keypad change nothing", () => {
+  const e = newEntry(1);
+  assert.equal(entryLocked(e), true);
+  assert.equal(pickSide(e, 2), e);
+  assert.equal(typed(e, "92"), e);
+  assert.equal(addZvanje(e, 20, true), e);
+  assert.equal(clearZvanja(e), e);
+  assert.equal(clearPoints(e), e);
+  assert.deepEqual(stiglja(e), {error: CALLER_FIRST});
+  // picking the caller opens it, the keypad still on the side it opened with
+  const open = pickCaller(e, 2);
+  assert.equal(entryLocked(open), false);
+  assert.deepEqual(typed(open, "92").gamePoints, [92, 70]);
+  // a saved hand opened for a correction has its caller, so it is open
+  assert.equal(entryLocked(entryOf({gamePoints: [92, 70], zvanja: [[], []], caller: 2, stiglja: false}, 1)), false);
+});
 
 test("digits make the picked side's points and the other side gets the rest of 162", () => {
-  const e = typed(newEntry(1), "92");
+  const e = typed(called(1), "92");
   assert.deepEqual(e.gamePoints, [92, 70]);
   // picking the other side starts a new number there
   assert.deepEqual(typed(pickSide(e, 2), "100").gamePoints, [62, 100]);
 });
 
 test("a number over 162 isn't taken", () => {
-  assert.deepEqual(typed(newEntry(1), "163").gamePoints, [16, 146]);
+  assert.deepEqual(typed(called(1), "163").gamePoints, [16, 146]);
 });
 
 test("X clears the points and a štiglja", () => {
-  const e = clearPoints(typed(newEntry(1), "92"));
+  const e = clearPoints(typed(called(1), "92"));
   assert.deepEqual(e.gamePoints, [0, 0]);
   assert.equal(e.fresh, true);
-  const st = stiglja(pickCaller(newEntry(1), 1));
+  const st = stiglja(called(1));
   assert.ok(!("error" in st) && st.stiglja);
   const cleared = clearPoints(st as HandEntry);
   assert.deepEqual(cleared.gamePoints, [0, 0]);
@@ -47,9 +67,8 @@ test("X clears the points and a štiglja", () => {
   assert.deepEqual(typeDigit(cleared, 5).gamePoints, [5, 157]);
 });
 
-test("Štiglja needs the caller first, then gives the picked side 252 : 0 and stops the digits", () => {
-  assert.deepEqual(stiglja(newEntry(2)), {error: CALLER_FIRST});
-  const e = stiglja(pickCaller(newEntry(2), 2));
+test("Štiglja gives the picked side 252 : 0 and stops the digits", () => {
+  const e = stiglja(called(2, 2));
   assert.ok(!("error" in e));
   assert.deepEqual(e.gamePoints, [0, 252]);
   assert.equal(e.stiglja, true);
@@ -57,7 +76,7 @@ test("Štiglja needs the caller first, then gives the picked side 252 : 0 and st
 });
 
 test("zvanja go to the picked side with their counts; Obriši zvanja clears only that side", () => {
-  let e = addZvanje(addZvanje(addZvanje(newEntry(1), 20, true), 50, true), 20, true);
+  let e = addZvanje(addZvanje(addZvanje(called(1), 20, true), 50, true), 20, true);
   e = addZvanje(pickSide(e, 2), 100, true);
   assert.deepEqual(zvanjaCounts(e, 1), {20: 2, 50: 1});
   assert.deepEqual(zvanjaCounts(e, 2), {100: 1});
@@ -66,14 +85,14 @@ test("zvanja go to the picked side with their counts; Obriši zvanja clears only
 });
 
 test("Samo Bela: a second bela in the hand isn't taken, on either side", () => {
-  const e = addZvanje(pickSide(addZvanje(newEntry(1), 20, false), 2), 20, false);
+  const e = addZvanje(pickSide(addZvanje(called(1), 20, false), 2), 20, false);
   assert.deepEqual(e.zvanja, [[20], []]);
 });
 
 test("Spremi asks for the caller and the points, and keeps the league's rules", () => {
-  assert.deepEqual(entryToSave(typed(newEntry(1), "92"), true), {error: CALLER_FIRST});
-  assert.deepEqual(entryToSave(pickCaller(newEntry(1), 1), true), {error: "Upiši bodove igre."});
-  const ok = entryToSave(pickCaller(typed(newEntry(1), "92"), 1), true);
+  assert.deepEqual(entryToSave(newEntry(1), true), {error: CALLER_FIRST});
+  assert.deepEqual(entryToSave(called(1), true), {error: "Upiši bodove igre."});
+  const ok = entryToSave(typed(called(1), "92"), true);
   assert.deepEqual(ok, {hand: {gamePoints: [92, 70], zvanja: [[], []], caller: 1, stiglja: false}});
   // a saved hand opened again keeps everything, and Samo Bela still refuses two bele
   const two = entryOf({gamePoints: [92, 70], zvanja: [[20], [20]], caller: 1, stiglja: false}, 1);
@@ -81,7 +100,7 @@ test("Spremi asks for the caller and the points, and keeps the league's rules", 
 });
 
 test("the Σ line shows the totals Spremi saves and the side that falls", () => {
-  const e = pickCaller(addZvanje(typed(newEntry(1), "70"), 20, true), 1);
+  const e = addZvanje(typed(called(1), "70"), 20, true);
   assert.deepEqual(entryPreview(e), {sums: [0, 162 + 20], fell: 1});
-  assert.deepEqual(entryPreview(typed(newEntry(1), "92")), {sums: [92, 70], fell: null});
+  assert.deepEqual(entryPreview(typed(called(1), "92")), {sums: [92, 70], fell: null});
 });

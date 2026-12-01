@@ -7,6 +7,7 @@ import {
   addZvanje,
   clearPoints,
   clearZvanja,
+  entryLocked,
   entryOf,
   entryPreview,
   entryToSave,
@@ -32,8 +33,10 @@ import React, {useState} from "react";
 
 // Upis igre (canvas BlokUpisIgre, note d5): everything on one screen, no steps. The sides' boxes on top pick whose
 // game points and zvanja are typed, then Tko je zvao, Zvanja (20 · 50 · 100 · 150 · 200, Obriši zvanja) and Igra (the
-// keypad with Štiglja), Nazad and Spremi at the bottom. The parts are the league's hand entry's (WizardParts); the
-// rules are entry.ts. Like the league's hand steps it has no top row (DECISIONS 108).
+// keypad with Štiglja), Nazad and Spremi at the bottom. Until Tko je zvao is picked the sides, the zvanja and the keypad
+// are off (DECISIONS 123); a tap on a side's board on the scorepad opens it with the caller picked. The parts are the
+// league's hand entry's (WizardParts); the rules are entry.ts. Like the league's hand steps it has no top row
+// (DECISIONS 108).
 
 const label = {m: 0, fontSize: 12, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: color.muted} as const;
 
@@ -71,6 +74,7 @@ export function BlokHandEntry({
   const [expected] = useState(view.hands.length);
 
   const preview = entryPreview(entry);
+  const locked = entryLocked(entry);
   const active = indexOf(entry.active);
   const fell = preview.fell == null ? null : indexOf(preview.fell);
   const number = editing ? view.hands.indexOf(editing) + 1 : view.hands.length + 1;
@@ -109,6 +113,7 @@ export function BlokHandEntry({
           fell={fell}
           active={active}
           onPick={(i) => setEntry((e) => pickSide(e, sideAt(i)))}
+          disabled={locked}
         />
         <Box sx={{display: "flex", flexDirection: "column", gap: "8px"}}>
           <Box component="h2" id="blok-caller" sx={label}>
@@ -149,6 +154,7 @@ export function BlokHandEntry({
             declarations={s.declarations}
             twenties={twentiesOf(entry)}
             compact
+            disabled={locked}
           />
         </Box>
         <Box sx={{display: "flex", flexDirection: "column", gap: "8px"}}>
@@ -169,6 +175,7 @@ export function BlokHandEntry({
             onClear={() => setEntry((e) => clearPoints(e))}
             keysOff={entry.stiglja}
             compact
+            disabled={locked}
           />
         </Box>
       </Box>

@@ -89,7 +89,7 @@ export function CallerCards({names, caller, onPick, disabled}: {names: readonly 
 
 // Steps 2 and 3: the two team boxes that pick which team the zvanja or points are entered for (label "Zvanja",
 // "Igra"; sums: the "Σ 162" line under each box on the points step, what Spremi will save; fell: the calling team that
-// falls (pad), whose line reads "Σ 0 · pad" in red)
+// falls (pad), whose line reads "Σ 0 · pad" in red; disabled: off, as Bela blok's Upis igre before Tko je zvao)
 export function TeamValueBoxes({
   names,
   label,
@@ -98,6 +98,7 @@ export function TeamValueBoxes({
   fell = null,
   active,
   onPick,
+  disabled = false,
 }: {
   names: readonly [string, string] | string[];
   label: string;
@@ -106,6 +107,7 @@ export function TeamValueBoxes({
   fell?: 0 | 1 | null;
   active: 0 | 1;
   onPick: (i: 0 | 1) => void;
+  disabled?: boolean;
 }) {
   return (
     <Box role="radiogroup" aria-label={`${label}: upis za ekipu`} sx={{display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px"}}>
@@ -120,6 +122,7 @@ export function TeamValueBoxes({
               aria-checked={on}
               aria-label={`${names[i]}: ${label.toLowerCase()} ${values[i]}`}
               onClick={() => onPick(i)}
+              disabled={disabled}
               sx={{
                 ...buttonBase,
                 height: 92,
@@ -133,8 +136,9 @@ export function TeamValueBoxes({
                 justifyContent: "center",
                 gap: "2px",
                 px: "16px",
-                transition: "background 200ms ease, color 200ms ease",
+                transition: "background 200ms ease, color 200ms ease, opacity 200ms ease",
                 minWidth: 0,
+                "&:disabled": {opacity: 0.45},
               }}
             >
               <Box component="span" sx={{fontSize: 12, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>
@@ -156,7 +160,7 @@ export function TeamValueBoxes({
 
 // Step 2: the zvanja of the team picked above, with how many of each (in the team's colour) and Obriši zvanja.
 // declarations false (a tournament "bez zvanja"): only Bela (20), and no more once one team has it (twenties: the 20s
-// of both teams)
+// of both teams); disabled: every key off, Obriši zvanja too (Bela blok's Upis igre before Tko je zvao)
 export function ZvanjaButtons({
   label,
   counts,
@@ -166,6 +170,7 @@ export function ZvanjaButtons({
   declarations = true,
   twenties = 0,
   compact = false,
+  disabled = false,
 }: {
   label: string;
   counts: Partial<Record<number, number>>;
@@ -176,8 +181,9 @@ export function ZvanjaButtons({
   twenties?: number;
   // smaller keys, for a screen that holds the whole hand (Bela blok's Upis igre)
   compact?: boolean;
+  disabled?: boolean;
 }) {
-  const blocked = zvanjeBlocked(declarations, twenties);
+  const blocked = disabled || zvanjeBlocked(declarations, twenties);
   return (
     <Box
       role="group"
@@ -206,7 +212,7 @@ export function ZvanjaButtons({
               fontWeight: 800,
               transition: "transform 120ms ease",
               "&:active": {transform: "scale(.95)"},
-              "&:disabled": {opacity: cnt ? 1 : 0.45},
+              "&:disabled": {opacity: cnt && !disabled ? 1 : 0.45},
               ...(!declarations && {gridColumn: "span 2"}),
             }}
           >
@@ -248,6 +254,7 @@ export function ZvanjaButtons({
         component="button"
         type="button"
         onClick={onClear}
+        disabled={disabled}
         sx={{
           ...buttonBase,
           height: compact ? 52 : 84,
@@ -259,6 +266,7 @@ export function ZvanjaButtons({
           lineHeight: 1.15,
           px: "8px",
           textAlign: "center",
+          "&:disabled": {opacity: 0.45},
         }}
       >
         Obriši zvanja
@@ -268,7 +276,8 @@ export function ZvanjaButtons({
 }
 
 // Step 3: the keypad for the picked team's points. onStiglja: the Štiglja key (left out on Ručni unos, which keeps
-// its place empty); keysOff: the digits are off (after Štiglja)
+// its place empty); keysOff: the digits are off (after Štiglja); disabled: every key is off, Štiglja and X too (Bela
+// blok's Upis igre before Tko je zvao)
 // compact: smaller keys, for a screen that holds the whole hand (Bela blok's Upis igre)
 export function PointsKeypad({
   onDigit,
@@ -277,6 +286,7 @@ export function PointsKeypad({
   onClear,
   keysOff = false,
   compact = false,
+  disabled = false,
 }: {
   onDigit: (d: number) => void;
   onStiglja?: () => void;
@@ -284,6 +294,7 @@ export function PointsKeypad({
   onClear: () => void;
   keysOff?: boolean;
   compact?: boolean;
+  disabled?: boolean;
 }) {
   const key = {
     ...buttonBase,
@@ -303,7 +314,7 @@ export function PointsKeypad({
     <Box sx={{flex: compact ? "none" : 1, display: "flex", flexDirection: "column", justifyContent: "flex-end", pb: compact ? 0 : "16px"}}>
       <Box role="group" aria-label="Bodovi igre" sx={{display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "10px"}}>
         {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => (
-          <Box key={d} component="button" type="button" onClick={() => onDigit(d)} disabled={keysOff} sx={key}>
+          <Box key={d} component="button" type="button" onClick={() => onDigit(d)} disabled={keysOff || disabled} sx={key}>
             {d}
           </Box>
         ))}
@@ -313,6 +324,7 @@ export function PointsKeypad({
             type="button"
             onClick={onStiglja}
             aria-pressed={stiglja}
+            disabled={disabled}
             sx={{...key, background: color.cream, color: color.navy, fontFamily: font.body, fontSize: 17, boxShadow: "none"}}
           >
             Štiglja
@@ -320,7 +332,7 @@ export function PointsKeypad({
         ) : (
           <span />
         )}
-        <Box component="button" type="button" onClick={() => onDigit(0)} disabled={keysOff} sx={key}>
+        <Box component="button" type="button" onClick={() => onDigit(0)} disabled={keysOff || disabled} sx={key}>
           0
         </Box>
         <Box
@@ -328,6 +340,7 @@ export function PointsKeypad({
           type="button"
           onClick={onClear}
           aria-label="Obriši bodove"
+          disabled={disabled}
           sx={{...key, background: "transparent", border: `2px solid ${color.borderStrong}`, color: color.navy, fontSize: 26, boxShadow: "none"}}
         >
           X

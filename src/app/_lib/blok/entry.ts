@@ -1,7 +1,8 @@
 // Upis igre (canvas BlokUpisIgre): one screen with the side the keypad types for, who called, the zvanja and the game
 // points. The same keys as the league's hand entry (_store/bela/resultStore.ts): a digit is appended to the picked
 // side's points and the other side gets the rest of 162; Štiglja gives the picked side 252 and the other 0; X clears
-// the points. Pure, so the rules are tested without a screen.
+// the points. Until Tko je zvao is picked the rest is off (entryLocked). Pure, so the rules are tested without a
+// screen.
 
 import {COMPLETE_VICTORY_POINTS, HAND_POINTS, handPreview, type Side} from "@/app/_lib/bela/scoring";
 import {zvanjeBlocked} from "@/app/_lib/bela/declarations";
@@ -23,6 +24,10 @@ export const CALLER_FIRST = "Prvo odaberi tko je zvao.";
 const idx = (s: Side) => (s - 1) as 0 | 1;
 const other = (s: Side): Side => (s === 1 ? 2 : 1);
 
+// Nothing but Tko je zvao takes a tap until the caller is picked (the user, 1.12., DECISIONS 123): the sides, the
+// zvanja and the keypad are off, and these rules leave the entry as it is
+export const entryLocked = (e: HandEntry) => e.caller == null;
+
 export function newEntry(active: Side): HandEntry {
   return {gamePoints: [0, 0], zvanja: [[], []], caller: null, stiglja: false, active, fresh: true};
 }
@@ -33,6 +38,7 @@ export function entryOf(hand: BlokHandInput, active: Side): HandEntry {
 }
 
 export function pickSide(e: HandEntry, side: Side): HandEntry {
+  if (entryLocked(e)) return e;
   return {...e, active: side, fresh: true};
 }
 
@@ -41,7 +47,7 @@ export function pickCaller(e: HandEntry, side: Side): HandEntry {
 }
 
 export function typeDigit(e: HandEntry, digit: number): HandEntry {
-  if (e.stiglja) return e;
+  if (entryLocked(e) || e.stiglja) return e;
   const n = (e.fresh ? 0 : e.gamePoints[idx(e.active)]) * 10 + digit;
   if (n > HAND_POINTS) return e;
   const points: Pair<number> = e.active === 1 ? [n, HAND_POINTS - n] : [HAND_POINTS - n, n];
@@ -49,12 +55,13 @@ export function typeDigit(e: HandEntry, digit: number): HandEntry {
 }
 
 export function clearPoints(e: HandEntry): HandEntry {
+  if (entryLocked(e)) return e;
   return {...e, gamePoints: [0, 0], stiglja: false, fresh: true};
 }
 
 // Štiglja for the picked side. Asks for the caller first, as the league's entry does (CALLER_FIRST).
 export function stiglja(e: HandEntry): HandEntry | {error: string} {
-  if (e.caller == null) return {error: CALLER_FIRST};
+  if (entryLocked(e)) return {error: CALLER_FIRST};
   const points: Pair<number> = e.active === 1 ? [COMPLETE_VICTORY_POINTS, 0] : [0, COMPLETE_VICTORY_POINTS];
   return {...e, gamePoints: points, stiglja: true, fresh: true};
 }
@@ -63,13 +70,14 @@ export function stiglja(e: HandEntry): HandEntry | {error: string} {
 export const twentiesOf = (e: HandEntry) => [...e.zvanja[0], ...e.zvanja[1]].filter((v) => v === 20).length;
 
 export function addZvanje(e: HandEntry, value: number, declarations: boolean): HandEntry {
-  if (zvanjeBlocked(declarations, twentiesOf(e))) return e;
+  if (entryLocked(e) || zvanjeBlocked(declarations, twentiesOf(e))) return e;
   const zvanja: Pair<number[]> = [[...e.zvanja[0]], [...e.zvanja[1]]];
   zvanja[idx(e.active)].push(value);
   return {...e, zvanja};
 }
 
 export function clearZvanja(e: HandEntry): HandEntry {
+  if (entryLocked(e)) return e;
   const zvanja: Pair<number[]> = [[...e.zvanja[0]], [...e.zvanja[1]]];
   zvanja[idx(e.active)] = [];
   return {...e, zvanja};
