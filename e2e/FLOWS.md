@@ -15,7 +15,7 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Gost dobije obrazac za prijavu; baza odgovara manifestu | gost | `smoke/baza.spec.ts` › gost dobiva obrazac za prijavu; › baza sadrži svijet iz manifesta |
 | Svaka stranica kao gost: javne se otvore, ostale vode na Prijavu s ?next= | gost | `smoke/a-stranice.spec.ts`, `a-stranice.racunalo.spec.ts` › gost · <stranica> … |
 | Svaka stranica kao igrač: svoje stranice, svoja igra, Početna ili odbijanje za tuđe i adminove | igrač | `smoke/a-stranice*.spec.ts` › igrač · <stranica> … |
-| Svaka stranica kao organizator: svoj turnir, Ekipe i Igrači, "Ovo nije tvoj turnir." na tuđem, "Ne igraš u ovoj rundi." na tuđem semaforu (#88), ništa od lige | organizator | `smoke/a-stranice*.spec.ts` › organizator · <stranica> … (bug: /league/new i /turniri/novi na računalu #87, tuđi stol na mobitelu #86) |
+| Svaka stranica kao organizator: svoj turnir, Ekipe i Igrači, "Ovo nije tvoj turnir." na tuđem, "Ne igraš u ovoj rundi." na tuđem semaforu (#88), ništa od lige | organizator | `smoke/a-stranice*.spec.ts` › organizator · <stranica> … (bug: tuđi stol na mobitelu #86) |
 | Tuđi semafor po adresi: Upiši igru se ne vidi ni dok aplikacija pita (#88) | organizator | `dozvole/b-tudji-semafor.spec.ts` › igrač koji ne igra za stolom nikad ne vidi korake Upiši igru otvorene adresom, ni… |
 | Ukupni poredak lige je javan: gost čita stranicu (i /league/current) s redovima ekipa, API gostu bez slika ekipa (DECISIONS 119.7) | gost, igrač | `dozvole/b-poredak-javan.spec.ts` › gost čita Ukupni poredak lige s redovima ekipa, i preko /league/current; gost u Ukupnom poretku ne dobiva slike ekipa, prijavljeni igrač dobiva one koje smije vidjeti |
 | Svaka stranica kao admin: adminovi ekrani na mobitelu i računalu, stol vodi na Tko igra | admin | `smoke/a-stranice*.spec.ts` › admin · <stranica> … |
@@ -204,7 +204,7 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Tuđi turnir: 403 na svakoj ruti | organizator | `turniri/c7-tudi-turnir.spec.ts` › na adminovu turniru (prijave otvorene / igra se) organizatorov … odbija se s 403 i ništa ne mijenja |
 | Adminove stranice na mobitelu (liga, Sponzori, igrač) | organizator | `turniri/c7-admin-stranice.spec.ts` › na mobitelu upravljanje ligom i Nova liga ostaju…; › stranica igrača organizatoru ne pokazuje ni jednu adminovu kontrolu ni igračeve privatne podatke; › stranica igrača pokazuje organizatoru igračev broj… |
 | Liga i igrači: 403 | organizator | `turniri/c7-admin-stranice.spec.ts` › organizatorov … odbija se s 403 i ništa ne mijenja |
-| Izbornik i adminove stranice na računalu | organizator | `turniri/c7-admin-stranice.racunalo.spec.ts` › organizatorov izbornik na računalu od adminovih stavki ima…; › Upravljanje ligom / Nova liga otvoreni adresom odbijaju organizatora… (bug #87) |
+| Izbornik i adminove stranice na računalu | organizator | `turniri/c7-admin-stranice.racunalo.spec.ts` › organizatorov izbornik na računalu od adminovih stavki ima…; › Upravljanje ligom / Nova liga otvoreni adresom šalju organizatora na Početnu… |
 
 ## Burza
 

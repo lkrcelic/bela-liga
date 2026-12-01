@@ -451,8 +451,8 @@ export const PAGES: Row[] = [
   },
   {route: "/league/current/[[...page]] · nepostojeća", path: () => "/league/current/nepostoji", all: notFound},
   // the league's admin screens: the admin's on both; anyone else's phone says it is edited on the computer, and the
-  // computer refuses
-  {route: "/league/[leagueId]/manage", path: (ids) => `/league/${ids.league}/manage`, all: per(desktopOnly, says(NO_RIGHT)), admin: h("Upravljanje ligom")},
+  // computer sends them to Početna (issue #87)
+  {route: "/league/[leagueId]/manage", path: (ids) => `/league/${ids.league}/manage`, all: per(desktopOnly, "home"), admin: h("Upravljanje ligom")},
   {
     route: "/createRound",
     path: () => "/createRound",
@@ -462,11 +462,7 @@ export const PAGES: Row[] = [
   {
     route: "/league/new",
     path: () => "/league/new",
-    // BUG #87: on the computer a player and an organizer get the admin's Nova liga form (with every team and its players)
-    all: per(
-      desktopOnly,
-      bug("#87: on the computer /league/new shows the admin's Nova liga form to a player and an organizer instead of refusing them", REFUSED),
-    ),
+    all: per(desktopOnly, "home"),
     admin: h("Nova liga"),
   },
 
@@ -542,8 +538,8 @@ export const PAGES: Row[] = [
   {
     route: "/turniri/novi",
     path: () => "/turniri/novi",
-    // BUG #87: on the computer a player gets the Novi turnir form
-    player: per(desktopOnly, bug("#87: on the computer /turniri/novi shows the Novi turnir form to a player instead of refusing them", REFUSED)),
+    // a player's phone says it is made on the computer, and the computer sends them to Početna (issue #87)
+    player: per(desktopOnly, "home"),
     all: h("Novi turnir"),
   },
 ];

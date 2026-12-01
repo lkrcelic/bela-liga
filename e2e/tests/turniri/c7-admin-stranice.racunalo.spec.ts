@@ -23,25 +23,23 @@ test("Sponzori otvoreni adresom šalju organizatora na Početnu", async ({as}) =
   await expect(page.getByRole("heading", {name: /^Dobrodošao, /, level: 1})).toBeVisible();
 });
 
-test("Upravljanje ligom otvoreno adresom odbija organizatora na računalu", async ({as, world}) => {
-  // BUG #87: on the computer /league/<id>/manage renders the league's management for an organizer (tabs Novo kolo, Ekipe,
-  // Kola, Datumi with Dodaj večer and Obriši večer, Podaci with Spremi promjene, Sponzori); only the reads fail with
-  // "Nemaš ovlasti za ovu radnju." The phone shows "Ovo se uređuje na računalu.", Sponzori sends them to Početna
-  test.fail();
+test("Upravljanje ligom otvoreno adresom šalje organizatora na Početnu na računalu", async ({as, world}) => {
+  // issue #87: it used to render the league's management for an organizer (tabs Novo kolo, Ekipe, Kola, Datumi with
+  // Dodaj večer and Obriši večer, Podaci with Spremi promjene, Sponzori); now it sends them to Početna, as Sponzori does
   const page = await as("organizer");
   await page.goto(`/league/${world.leagues.current.id}/manage`);
-  await expect(page.getByRole("heading", {level: 1})).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("heading", {name: /^Dobrodošao, /, level: 1})).toBeVisible();
   await expect(page.getByRole("heading", {name: "Upravljanje ligom", level: 1})).toHaveCount(0);
   await expect(page.getByRole("tablist", {name: "Prikaz"})).toHaveCount(0);
 });
 
-test("Nova liga otvorena adresom odbija organizatora na računalu", async ({as}) => {
-  // BUG #87: on the computer /league/new renders the whole Nova liga form for an organizer, with Kreiraj ligu (the route
-  // answers 403 once it is sent)
-  test.fail();
+test("Nova liga otvorena adresom šalje organizatora na Početnu na računalu", async ({as}) => {
+  // issue #87: it used to render the whole Nova liga form for an organizer, with Kreiraj ligu (the route answers 403)
   const page = await as("organizer");
   await page.goto("/league/new");
-  await expect(page.getByRole("heading", {level: 1})).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("heading", {name: /^Dobrodošao, /, level: 1})).toBeVisible();
   await expect(page.getByRole("heading", {name: "Nova liga", level: 1})).toHaveCount(0);
   await expect(page.getByRole("button", {name: "Kreiraj ligu"})).toHaveCount(0);
 });

@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 02.12.2026 · Adminove stranice na računalu (#87)
+
+On development, not live yet.
+
+### Admin
+- **Upravljanje ligom**, **Nova liga** i **Novi turnir** otvoreni adresom na računalu šalju na Početnu svakoga tko ih ne smije uređivati (organizatora za ligu, igrača za turnir), umjesto da pokažu adminov ekran s gumbima koji ne rade.
+
 ## 01.12.2026 · Bela blok: prvo Tko je zvao
 
 On development, not live yet (DECISIONS 123).
