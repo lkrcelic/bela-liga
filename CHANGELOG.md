@@ -2,12 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
-## 01.12.2026 · Brži koraci upisa igre (#82)
+## 01.12.2026 · Brži koraci upisa igre (#82), Makni ekipu za organizatora (#84)
 
 On development, not live yet.
 
 ### Admin
 - **Semafor na mobitelu**: koraci **Upiši igru** i **Ispravi korak po korak** dolaze odmah, bez zastoja od sekunde i pol na svakom **Dalje**.
+- **Turniri · Prijave**: organizator s **Makni ekipu** skida ekipu sa svog turnira (prije je dobio "Možeš odjaviti samo ekipu u kojoj igraš.").
 
 ## 30.11.2026 · Redizajn 5: Bela blok
 

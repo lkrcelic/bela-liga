@@ -177,9 +177,7 @@ test("organizator zatvara i ponovno otvara prijave i dodaje ekipu s Dodaj ekipu"
 });
 
 test("Makni skida ekipu s organizatorova turnira", async ({as, organizer, admin, db, world, healthy}) => {
-  // BUG #84: signOff lets only an admin remove a team they don't play in, so the organizer's Makni ekipu is refused with
-  // "Možeš odjaviti samo ekipu u kojoj igraš." (entries.ts uses isAdminRole, not the tournament's owner)
-  test.fail();
+  // #84: Makni ekipu is the manager's (DECISIONS #86), so the organizer takes a team off their own tournament
   const id = world.tournaments.organizer.id;
   const [team] = await freeTeams(db, 1, {tournamentId: id});
   const added = await organizer.post(`/api/admin/tournaments/${id}/teams`, {data: {team_id: team.id}});

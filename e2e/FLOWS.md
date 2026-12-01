@@ -83,7 +83,7 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Server kaže svakoj roli što smije, kao mapa rola | sve | `dozvole/b-dozvole.spec.ts` › /api/auth/me kaže svakoj roli što joj mapa ovlasti dopušta |
 | Svaki API handler ima redak u tablici dozvola | — | `dozvole/b-dozvole.spec.ts` › svaki handler u src/app/api ima redak u tablici, a svaki redak handler |
 | Organizator: Tko igra na stolu svog turnira | organizator | `dozvole/b-dozvole.spec.ts` › GET/PUT /api/rounds/[id]/lineup · … · organizator |
-| Organizator: Makni ekipu na svom turniru | organizator | `dozvole/b-dozvole.spec.ts` › DELETE /api/admin/tournaments/[id]/teams/[teamId] · … · organizator (bug #84) |
+| Organizator: Makni ekipu na svom turniru | organizator | `dozvole/b-dozvole.spec.ts` › DELETE /api/admin/tournaments/[id]/teams/[teamId] · … · organizatorov turnir prije početka (#84) |
 
 ## Prijava i registracija
 
@@ -182,7 +182,7 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Podaci · Spremi promjene (svoj turnir) | organizator | `turniri/c7-svoj-turnir.spec.ts` › organizator mijenja svoj turnir u Podacima, a Spremi promjene… |
 | Podaci · Pušački stolovi (svoj turnir): raspon se sprema kao stolovi, stol 0 se ne sprema | organizator | `turniri/c7-svoj-turnir.spec.ts` › organizator u Podacima postavlja Pušačke stolove: raspon se sprema… |
 | Prijave otvorene / zatvorene, Dodaj ekipu | organizator | `turniri/c7-svoj-turnir.spec.ts` › organizator zatvara i ponovno otvara prijave i dodaje ekipu s Dodaj ekipu |
-| Makni ekipu (svoj turnir) | organizator | `turniri/c7-svoj-turnir.spec.ts` › Makni skida ekipu s organizatorova turnira (bug #84) |
+| Makni ekipu (svoj turnir) | organizator | `turniri/c7-svoj-turnir.spec.ts` › Makni skida ekipu s organizatorova turnira (#84) |
 | Otkaži i Vrati turnir samo admin (organizator ih nema, poslužitelj ih odbija) | organizator | `turniri/c7-svoj-turnir.spec.ts` › organizator ne može ni otkazati svoj turnir ni vratiti ga: poslužitelj odbija oboje,…; `turniri/c7-tudi-turnir.spec.ts` › na adminovu turniru (prijave otvorene / igra se) organizatorov Otkaži turnir / Vrati turnir odbija se… |
 | Admin otkaže turnir (Otkaži turnir) i vrati ga (Vrati turnir), prijave opet otvorene, ekipe iste | admin | `turniri/c7-svoj-turnir.spec.ts` › admin otkazuje organizatorov turnir s Otkaži turnir i vraća ga s… |
 | Na računalu organizator nema Otkaži, Obriši ni Vrati turnir, admin ih ima | organizator, admin | `turniri/c7-svoj-turnir.racunalo.spec.ts` › Podaci na računalu organizatoru ne daju ni Otkaži ni Obriši…; › turnir koji je admin otkazao organizatoru na računalu ne pokazuje… |
