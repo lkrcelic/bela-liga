@@ -167,7 +167,6 @@ const ROWS: Row[] = [
   // Odobri / Poništi odobrenje of a round already published: it can't change
   {method: "PATCH", route: "/api/rounds/[id]/approve", note: "objavljena runda", params: (i) => ({id: i.playerTable.round}), guard: "admin", allowed: status(400)},
   {method: "PATCH", route: "/api/rounds/[id]/unapprove", note: "objavljena runda", params: (i) => ({id: i.playerTable.round}), guard: "admin", allowed: status(400)},
-  {method: "GET", route: "/api/matches", guard: "admin", allowed: status(200)},
 
   // ---------- the league for the players: a login ----------
   {method: "GET", route: "/api/leagues/[id]/standings", params: (i) => ({id: i.league}), guard: "public", allowed: status(200)},
@@ -177,6 +176,8 @@ const ROWS: Row[] = [
   // Tu smo is a team's own: for a team you don't play in, nobody (the admin's switch is /arrivals)
   {method: "POST", route: "/api/leagues/[id]/arrival", note: "tuđa ekipa", params: (i) => ({id: i.league}), body: (i: Ids) => ({team_id: i.otherLeagueTeam, action: "confirm"}), guard: "user", allowed: refused(404, "Tvoja ekipa nije u ovoj ligi.")},
   {method: "GET", route: "/api/rounds", query: (i) => `round_date=${i.night}&league_id=${i.league}`, guard: "user", allowed: status(200)},
+  // without a night, a league or a team it would load every round of every season (#97)
+  {method: "GET", route: "/api/rounds", note: "bez filtra", guard: "user", allowed: refused(400, "Kola se traže za večer, ligu ili ekipu.")},
   {method: "GET", route: "/api/rounds/[id]", note: "objavljen stol", params: (i) => ({id: i.playerTable.round}), guard: "user", allowed: status(200)},
   // a round not published yet is the admin's alone (Upravljanje ligom · Skica); anyone else: as if it weren't there
   {method: "GET", route: "/api/rounds/[id]", note: "stol iz Skice", params: (i) => ({id: i.draftTable}), guard: "user", allowed: refused(404, "Runda ne postoji."), as: {admin: status(200)}},
