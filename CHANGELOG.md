@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 03.12.2026 · Ime ekipe pokraj olovke (#95)
+
+On development, not live yet.
+
+### Admin
+- **Ekipa na mobitelu**: ime ekipe više se ne lomi usred riječi pokraj olovke za preimenovanje ("Dalmatinsk / e Herčeve"); igraču se ništa ne mijenja.
+
 ## 02.12.2026 · Adminove stranice na računalu (#87)
 
 On development, not live yet.
