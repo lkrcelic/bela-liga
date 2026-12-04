@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 04.12.2026 · Brži Ukupni poredak (#98, #97)
+
+On development, not live yet.
+
+### Igrači
+- **Ukupni poredak** se otvara brže: +/− se računa iz već učitanih stolova umjesto drugog čitanja cijele sezone; brojke su iste.
+
 ## 03.12.2026 · Ime ekipe pokraj olovke (#95)
 
 On development, not live yet.
