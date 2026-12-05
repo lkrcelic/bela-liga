@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 06.12.2026 · Makni večer pita kad su ekipe već tu (#113)
+
+On development, not live yet.
+
+### Admin
+- **Datumi · Makni večer**: večer za koju su ekipe već rekle Tu smo više se ne miče jednim dodirom; prvo pita "Maknuti večer?" i kaže koliko je ekipa potvrdilo dolazak. Prazna večer i dalje odlazi odmah.
+
 ## 05.12.2026 · Upisana igra ostaje na ekranu (#107)
 
 On development, not live yet.
