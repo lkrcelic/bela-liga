@@ -120,6 +120,7 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Ispravi korak po korak na adminovom scorepadu | admin | `liga/c1-ispravak.spec.ts` › admin ispravlja igru 2 na semaforu na mobitelu s Ispravi korak… |
 | Korak scorepada (samo upit, &korak=) bez zastoja prijelaza (#82) | admin | `liga/c1-ispravak.spec.ts` › admin: korak Ispravi korak po korak dolazi odmah, ne čeka 1,5 s prijelaza (#82) |
 | Adminov scorepad na mobitelu pokazuje zadnju igru pri otvaranju i nakon Ručno / Upiši igru, a ispravljenu nakon ispravka (#102) | admin | `liga/c1-semafor-zadnja-igra.spec.ts` › admin na semaforu vidi najnoviju igru kad otvori stol i kad upiše igru, a… (#102) |
+| Semafor igrača nakon Spremi pokazuje upravo upisanu igru i kad ih je više nego stane u popis (#107) | igrač | `liga/c1-igrac-zadnja-igra.spec.ts` › igrač nakon Spremi vidi upravo upisanu igru i kad meč ima više igara… (#107) |
 | Dva telefona upišu istu igru: "Je li ovo nova igra?", Odustani je ostavi jednom (#57) | igrač | `liga/c2-dva-telefona.spec.ts` › ista igra s oba mobitela: drugi dobiva pitanje… (#57) |
 | Oba telefona stisnu Spremi u istom trenutku: jedna igra, jedno pitanje | igrač | `liga/c2-dva-telefona.spec.ts` › oba mobitela dodirnu Spremi u istom trenutku: igra se sprema… (#57) |
 | Zatvori (✕) na pitanju odbaci kopiju kao Odustani | igrač | `liga/c2-dva-telefona.spec.ts` › zatvaranje pitanja s ✕ odbacuje kopiju kao Odustani (#57) |

@@ -95,7 +95,7 @@ test("a player's hand after the deadline is refused and doesn't change the score
 test("a level score after the deadline stays open for one more hand, and that hand ends the match", async () => {
   const {roundId, matchId} = await tableOutOfTime(teams[1], teams[2], 480, 480, 30);
   assert.deepEqual(await expireDueMatches({roundIds: [roundId]}), []);
-  assert.deepEqual(await createBelaResult(hand(matchId, 2)), {closed: true});
+  assert.equal((await createBelaResult(hand(matchId, 2))).closed, true);
 
   assert.equal(await prisma.ongoingMatch.count({where: {id: matchId}}), 0);
   const finished = await prisma.match.findFirstOrThrow({where: {round_id: roundId}});

@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 05.12.2026 · Upisana igra ostaje na ekranu (#107)
+
+On development, not live yet.
+
+### Igrači
+- **Semafor meča**: nakon Spremi popis igara pokazuje upravo upisanu igru, i kad meč ima više igara nego stane na ekran; prije je ostajao na prvoj igri.
+
 ## 04.12.2026 · Semafor pokazuje zadnju igru (#102)
 
 On development, not live yet.

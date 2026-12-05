@@ -18,9 +18,10 @@ export async function POST(request: NextRequest) {
             return notYourRoundResponse();
         }
 
-        const {closed} = await createBelaResult(resultData);
+        const {result_id, closed} = await createBelaResult(resultData);
 
-        return NextResponse.json({message: "Igra je spremljena.", closed}, {status: STATUS.OK});
+        // result_id: the board scrolls to the new hand and animates it
+        return NextResponse.json({message: "Igra je spremljena.", result_id, closed}, {status: STATUS.OK});
     } catch (error) {
         return errorResponse(error, "Igra nije spremljena.");
     }
