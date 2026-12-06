@@ -16,8 +16,10 @@ import {Box} from "@mui/material";
 import {usePathname} from "next/navigation";
 
 // under 400 px an admin's Admin button is only an icon, and the title next to it is smaller; a player's title keeps
-// its size (the canvas's tab title)
+// its size (the canvas's tab title), Belatronika only shrinks to the room it has
 const narrowPhone = "@media (max-width: 399.98px)";
+// Belatronika at most max px, and no wider than its h1 (a container): the word is about 5.4 em wide, 5.5 leaves a margin
+const fitBrand = (max: number) => `min(${max}px, calc(100cqi / 5.5))`;
 
 // The header of the player's tabs on the phone ("Belatronika — navigacija"): the tab's title (Belatronika on Početna),
 // then the rating chip and Moj profil. A guest has Prijava instead of both, the button the guest's Početna always had
@@ -30,7 +32,19 @@ export function PlayerHeader({title}: {title?: string}) {
   return (
     // 4 px more under the header than between the cards, as designed
     <Box component="header" sx={{display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", px: "4px", pb: "4px"}}>
-      <Box component="h1" sx={{m: 0, fontWeight: "inherit", minWidth: 0, ...(signedIn && manages ? {[narrowPhone]: {"& > div": {fontSize: 27}}} : {})}}>
+      <Box
+        component="h1"
+        sx={{
+          m: 0,
+          fontWeight: "inherit",
+          minWidth: 0,
+          // Belatronika takes the room the chips leave and shrinks to it (issue 117: on a 360 px phone a four-digit rating
+          // chip covered the "a"); from 375 px a player's keeps its 32 px. An admin's smaller title under 400 px shrinks
+          // the same way (Admin and a rating leave it even less room).
+          ...(title ? {} : {flex: "1 1 0", containerType: "inline-size", "@supports (width: 1cqi)": {"& > div": {fontSize: fitBrand(32)}}}),
+          ...(signedIn && manages ? {[narrowPhone]: {"& > div": {fontSize: 27, ...(title ? {} : {"@supports (width: 1cqi)": {fontSize: fitBrand(27)}})}}} : {}),
+        }}
+      >
         {title ? <Box sx={{fontFamily: font.display, fontSize: 32, fontWeight: 800, lineHeight: 1, letterSpacing: "-.02em", whiteSpace: "nowrap", color: color.ink}}>{title}</Box> : <Brand variant="home" />}
       </Box>
       {!signedIn ? (

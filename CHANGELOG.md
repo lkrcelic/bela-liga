@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 06.12.2026 · Belatronika stane na uski mobitel (#117)
+
+On development, not live yet.
+
+### Igrači
+- **Početna**: na mobitelu širokom 360 px naslov "Belatronika" više ne ide pod rejting; malo se smanji da stane. Od 375 px ostaje iste veličine. Isto vrijedi za admina u Prikazu igrača.
+
 ## 06.12.2026 · Makni večer pita kad su ekipe već tu (#113)
 
 On development, not live yet.
