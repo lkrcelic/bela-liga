@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 07.12.2026 · Izađi iz ekipe (#119)
+
+On development, not live yet.
+
+### Igrači
+- **Ekipa**: igrač sam izlazi iz svoje ekipe gumbom Izađi iz ekipe na dnu stranice ekipe (prvo pita). Odigrane večeri i rejting ostaju; suigrača i dalje miče samo admin.
+
 ## 06.12.2026 · Belatronika stane na uski mobitel (#117)
 
 On development, not live yet.
