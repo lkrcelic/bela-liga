@@ -1,13 +1,13 @@
 // C7 · the organizer runs the day of their own tournament on the phone: Označi dolazak and the Aktivna switch in
 // Potvrda dolaska, Složi Kolo 1 before Početak with sign-ups open (only the confirmed teams) → Skica kola → Objavi kolo
-// (also with Pušački stolovi), Isključi ekipu and Vrati, a skipped
+// (also with Pušački stolovi picked on Skica kola), Isključi ekipu and Vrati, a skipped
 // table's Uredi ishod and Vrati stol, and a hand on the table's scorepad (on the screen, and through its routes). DECISIONS #86: the organizer runs their own tournament as the admin does
 // (kola, Skica, Objavi, stolovi, rezultati, prijave, dolasci). The rules of the day are _lib/tournamentDay.ts: at 10
 // minutes without a game the table is skipped and both teams are out (in Kolo 1 with a ban on sign-ups); Uredi ishod
 // gives one team every match 1001 : 700 and puts the other out; Vrati stol plays the table as if both had come.
 // Each test makes its own tournament of today as the organizer (the `own` fixture: Novi turnir, Dodaj ekipu through the
 // organizer's routes) and the fixture removes it afterwards.
-import {expect, koloTables, markArrived, tableOutFor, test, tournamentRequest} from "../../helpers/c7";
+import {expect, koloTables, markArrived, tableOutFor, test} from "../../helpers/c7";
 import {enterHand, handRow} from "../../helpers/scorepad";
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -113,20 +113,19 @@ test("prije Početka, dok su prijave još otvorene, Složi Kolo 1 izvlači samo 
   await healthy(page);
 });
 
-test("s Pušačkim stolovima Složi Kolo 1 smješta ekipu s najviše pušača za pušački stol, označen u Skici i u Kolu 1", async ({as, own, organizer, db, healthy}) => {
-  // DECISIONS 100: before, a tournament had no smoking tables, so its tables went in the draw's order whoever smoked
+test("na Skici kola organizator uključi Pušačke stolove i ostavi samo Stol 2: ekipa s najviše pušača sjeda za njega, parovi ostaju, oznaka u Skici i u Kolu 1", async ({as, own, organizer, db, healthy}) => {
+  // DECISIONS 127: the smoking tables are picked on Skica kola, as on the league's Novo kolo (before, in the form)
   const t = await own({teams: 4});
   const [smokers] = t.teams;
   // every active player of `smokers` smokes and nobody else in the tournament does; put back afterwards
   const players = await db.player.findMany({where: {teamPlayers: {some: {team_id: {in: t.teams.map((x) => x.id)}}}}, select: {id: true, smoker: true}});
   const smokerIds = (await db.teamPlayer.findMany({where: {team_id: smokers.id, player: {active: true}}, select: {player_id: true}})).map((p) => p.player_id);
+  const pairsOf = (tables: Awaited<ReturnType<typeof koloTables>>) => tables.map((x) => [x.team1.id, x.team2.id].sort((a, b) => a - b).join("-")).sort();
   try {
     await db.player.updateMany({where: {id: {in: players.map((p) => p.id)}}, data: {smoker: false}});
     await db.player.updateMany({where: {id: {in: smokerIds}}, data: {smoker: true}});
-    // Podaci · Spremi promjene with Stol 2 as the smoking table, Označi dolazak for every team, then Prijave zatvorene
+    // Označi dolazak for every team, then Prijave zatvorene
     await markArrived(organizer, t.id, t.teams);
-    const saved = await organizer.patch(`/api/admin/tournaments/${t.id}`, {data: {...(await tournamentRequest(db, t.id)), smoking_tables: [2]}});
-    expect(saved.ok(), `Spremi promjene: ${await saved.text()}`).toBeTruthy();
     const closed = await organizer.patch(`/api/admin/tournaments/${t.id}/registrations`, {data: {open: false}});
     expect(closed.ok(), `Prijave zatvorene: ${await closed.text()}`).toBeTruthy();
 
@@ -134,14 +133,31 @@ test("s Pušačkim stolovima Složi Kolo 1 smješta ekipu s najviše pušača za
     await page.goto(`/turniri/${t.id}/upravljanje?view=kola`);
     await page.getByRole("button", {name: "Složi Kolo 1"}).click();
 
-    // Skica kola: the draw is random, but the smokers' match sits at Stol 2, the only one with the smoking mark
+    // Skica kola: Pušački stolovi off (the tournament has none yet), no smoking mark
     const skica = page.getByRole("list", {name: "Skica Kola 1, stolovi"});
     await expect(skica.getByRole("listitem")).toHaveCount(2);
+    const smoking = page.getByRole("switch", {name: "Pušački stolovi"});
+    await expect(smoking).toHaveAttribute("aria-checked", "false");
+    await expect(skica.getByRole("img", {name: "Pušački stol"})).toHaveCount(0);
+    const drawn = pairsOf(await koloTables(db, t.id, 1));
+
+    // on: Stol 1 and 2 are picked, as in the league, so both tables are smoking ones
+    await smoking.click();
+    const chips = page.getByRole("group", {name: "Pušački stolovi"});
+    await expect(chips.getByRole("button", {name: "Stol 1"})).toHaveAttribute("aria-pressed", "true");
+    await expect(chips.getByRole("button", {name: "Stol 2"})).toHaveAttribute("aria-pressed", "true");
+    await expect(skica.getByRole("img", {name: "Pušački stol"})).toHaveCount(2);
+
+    // Stol 1 off: the smokers' match sits at Stol 2, the only one with the smoking mark; the draw stays
+    await chips.getByRole("button", {name: "Stol 1"}).click();
+    await expect(skica.getByRole("img", {name: "Pušački stol"})).toHaveCount(1);
     const smokersRow = skica.getByRole("listitem").filter({has: page.getByText(smokers.name, {exact: true})});
     await expect(smokersRow.getByRole("img", {name: "Pušački stol"})).toBeVisible();
-    await expect(skica.getByRole("img", {name: "Pušački stol"})).toHaveCount(1);
+    const n = smokerIds.length;
+    await expect(page.getByRole("region", {name: "Pušački stolovi"})).toContainText(`Stol 2 · ${n} ${n === 1 ? "pušač" : "pušača"} u 1 ekipi`);
+    await expect.poll(async () => (await db.tournament.findUniqueOrThrow({where: {tournament_id: t.id}})).smoking_tables).toEqual([2]);
     const [stol1, stol2] = await koloTables(db, t.id, 1);
-    expect([stol2.table, [stol2.team1.id, stol2.team2.id].includes(smokers.id)]).toEqual([2, true]);
+    expect([stol2.table, [stol2.team1.id, stol2.team2.id].includes(smokers.id), pairsOf([stol1, stol2])]).toEqual([2, true, drawn]);
 
     // published, Kolo 1 says the same to the organizer and to every reader of the table's link
     await page.getByRole("button", {name: "Objavi kolo"}).click();

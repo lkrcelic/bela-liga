@@ -2,6 +2,14 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 07.12.2026 · Turnir: Pušački stolovi na Skici kola, kao u ligi
+
+On development, not live yet. DECISIONS 127.
+
+### Admin i organizator
+- **Novi turnir, Podaci**: nema više polja Pušački stolovi.
+- **Skica kola**: ispod stolova je kartica **Pušački stolovi** kao na Novom kolu u ligi: prekidač i gumb za svaki stol. Uključiš je i odabereš stolove; mečevi s najviše pušača odmah sjedaju za njih, a parovi ostaju isti (samo se mijenja za kojim stolom igraju). Turnir pamti odabir za sljedeća kola, i ona koja se slože sama.
+
 ## 07.12.2026 · Blok · Pobjeda: gumbi uvijek na ekranu; semafor bez kremaste ploče
 
 On development, not live yet.

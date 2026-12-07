@@ -187,7 +187,7 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Početna i traka organizatora na mobitelu (52ef6b3) | organizator | `turniri/c7-svoj-turnir.spec.ts` › Početna otvara organizatorov mobitel na njegovim Turnirima, ispod trake samo s… |
 | Novi turnir | organizator | `turniri/c7-svoj-turnir.spec.ts` › organizator s Novi turnir radi turnir, i turnir je njegov |
 | Podaci · Spremi promjene (svoj turnir) | organizator | `turniri/c7-svoj-turnir.spec.ts` › organizator mijenja svoj turnir u Podacima, a Spremi promjene… |
-| Podaci · Pušački stolovi (svoj turnir): raspon se sprema kao stolovi, stol 0 se ne sprema | organizator | `turniri/c7-svoj-turnir.spec.ts` › organizator u Podacima postavlja Pušačke stolove: raspon se sprema… |
+| Podaci bez Pušačkih stolova; Spremi promjene ne dira stolove sa Skice kola (DECISIONS 127) | organizator | `turniri/c7-svoj-turnir.spec.ts` › Podaci više nemaju Pušačke stolove, a Spremi promjene ne dira… |
 | Prijave otvorene / zatvorene, Dodaj ekipu | organizator | `turniri/c7-svoj-turnir.spec.ts` › organizator zatvara i ponovno otvara prijave i dodaje ekipu s Dodaj ekipu |
 | Makni ekipu (svoj turnir) | organizator | `turniri/c7-svoj-turnir.spec.ts` › Makni skida ekipu s organizatorova turnira (#84) |
 | Otkaži i Vrati turnir samo admin (organizator ih nema, poslužitelj ih odbija) | organizator | `turniri/c7-svoj-turnir.spec.ts` › organizator ne može ni otkazati svoj turnir ni vratiti ga: poslužitelj odbija oboje,…; `turniri/c7-tudi-turnir.spec.ts` › na adminovu turniru (prijave otvorene / igra se) organizatorov Otkaži turnir / Vrati turnir odbija se… |
@@ -197,7 +197,8 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Dodaj kolo / Obriši kolo na završenom turniru | organizator | `turniri/c7-svoj-turnir.spec.ts` › na svom završenom turniru organizator s Dodaj kolo dodaje kolo i… |
 | Potvrda dolaska: Označi dolazak, Aktivna | organizator | `turniri/c7-dan-turnira.spec.ts` › na dan turnira organizator s Označi dolazak označava ekipe koje su došle… |
 | Složi Kolo 1 prije Početka s otvorenim prijavama: samo potvrđene ekipe, kasna potvrda čini Skicu zastarjelom → Objavi (nepotvrđena postaje Neaktivna) | organizator | `turniri/c7-dan-turnira.spec.ts` › prije Početka, dok su prijave još otvorene, Složi Kolo 1 izvlači samo ekipe koje su potvrdile dolazak, kasna… |
-| Složi Kolo 1 s Pušačkim stolovima: ekipa s najviše pušača za pušačkim stolom, oznaka u Skici i Kolu 1 | organizator | `turniri/c7-dan-turnira.spec.ts` › s Pušačkim stolovima Složi Kolo 1 smješta ekipu s najviše pušača za pušački stol, označen… |
+| Skica kola · Pušački stolovi (prekidač i stolovi kao u ligi): ekipa s najviše pušača za pušačkim stolom, parovi ostaju, oznaka u Skici i Kolu 1 (DECISIONS 127) | organizator | `turniri/c7-dan-turnira.spec.ts` › na Skici kola organizator uključi Pušačke stolove i ostavi samo Stol 2… |
+| Skica kola · Pušački stolovi na računalu: Stol 1 isključen pa odmah Objavi kolo, Kolo 1 se objavi sa Stolom 2 kao pušačkim (DECISIONS 127) | organizator | `turniri/c7-svoj-turnir.racunalo.spec.ts` › na računalu Skica kola ima Pušačke stolove… |
 | Isključi ekipu / Vrati | organizator | `turniri/c7-dan-turnira.spec.ts` › kad je njegov turnir počeo, organizator s Isključi ekipu vadi ekipu, a s… |
 | Uredi ishod preskočenog stola | organizator | `turniri/c7-dan-turnira.spec.ts` › stol preskočen u 10. minuti dobiva organizatorov Uredi ishod: pobjeda jedne ekipe, druga… |
 | Vrati stol | organizator | `turniri/c7-dan-turnira.spec.ts` › Vrati stol vraća organizatorov preskočeni stol u igru, s obje ekipe unutra… |

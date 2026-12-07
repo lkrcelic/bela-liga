@@ -2924,3 +2924,32 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       the pill), Playwright
       `blok-mi-vi.spec.ts` › Upis igre: dok nije odabrano Tko je zvao … (now expects the sides on and unpicked) and
       › Upis igre: dodir na stranu bez Tko je zvao ….
+127. **Turnir: Pušački stolovi se biraju na Skici kola, kao na Novom kolu lige** (the user, 7.12., with a screenshot of
+    the field in Novi turnir: "ovo me ne zanima na ekranu kod kreiranja već kod kreiranja kola to određujem. Želim da
+    je isto kao i kod lige"). Changes #100's tournaments.
+    - **Gone from the form**: Novi turnir and Podaci have no Pušački stolovi field (and its "1, 2" / "1-4" parsing is
+      gone). Spremi promjene no longer touches the tables, nor drops the waiting draft for them; Kopiraj turnir starts
+      without them.
+    - **Skica kola** (phone: under the draft's tables; computer: under the Skica card on the right) has the league's
+      `SmokingTablesCard`: the switch and a button per table of this Kolo (the bye's table is not one). Off when the
+      tournament keeps no tables, with Stol 1 and 2 picked when it is switched on, as Novo kolo with a league that
+      remembers none (`smokingStart`); the line under the title is the league's ("Stol 2 · 2 pušača u 1 ekipi"),
+      counted from the draft's tables as they were seated (`draftSmokers`). No Pušački raspored button: a tournament
+      has no rotation over nights.
+    - **A change seats the waiting draft again at once**, with the same matches: `POST …/kola` with `smoking_tables`
+      and no `redo` re-runs `seatRounds` on the draft's pairs (also ones the admin paired by hand), so the matches with
+      the most smokers move to the smoking tables and the tables are numbered 1, 2, … again, the bye last. Kolo 1 is
+      not drawn again. Alternative: Složi ponovo with the new tables. Not chosen: it would draw Kolo 1 again, and the
+      user decides the tables while making the Kolo, not its pairs. Taps go to the server one at a time, the newest
+      only; Objavi kolo and Složi ponovo wait for a change still on its way.
+    - **The tournament keeps the last choice** (`Tournament.smoking_tables`, no migration: the column now means "as
+      Skica kola left them") and seats every Kolo made after it at them: Složi Kolo N, Složi ponovo and the Kolos made
+      by themselves (also with Automatska kola, which publish them at once). The league keeps its own (League.smoking_tables).
+    - Tests: unit (`smokingStart`, `smokingRequest`, `smokingTableCount` (the bye's table is no button), `draftSmokers`,
+      `latestQueue`: the newest only, one at a time, `settle` after the last), db (`db/smoking.test.ts`, on a draft made
+      by hand: a change seats it again with the same matches and the bye last, off leaves no smoking table, Podaci keeps
+      the tables, Složi ponovo uses them; red on the code before, which ignored the tables), Playwright (`c7-dan-turnira`:
+      on, Stol 1 and 2, Stol 1 off, the smokers' match at Stol 2, the same pairs, the summary line, published;
+      `c7-svoj-turnir`: Podaci without the field, Spremi promjene keeps the tables; `c7-svoj-turnir.racunalo`: on, Stol
+      1 off and Objavi kolo without waiting, Kolo 1 published with Stol 2 the only smoking table). Changed expects: the
+      first two (they set the tables in Podaci).

@@ -1,6 +1,6 @@
 // C7 · the organizer (accounts.organizer) on the phone, on the tournaments they made: Početna opens on their own Turniri
 // under a bar of Turniri, Ekipe and Igrači (52ef6b3); Novi turnir; on tournaments.organizer (upcoming) Podaci · Spremi
-// promjene, Pušački stolovi, Prijave otvorene / zatvorene, Dodaj ekipu, Makni, and no Otkaži, Vrati or Obriši turnir (the admin's only,
+// promjene (without Pušački stolovi), Prijave otvorene / zatvorene, Dodaj ekipu, Makni, and no Otkaži, Vrati or Obriši turnir (the admin's only,
 // DECISIONS #99: the buttons are hidden and the routes refuse them); the admin's Otkaži and Vrati turnir on the same
 // tournament; on tournaments.finishedNoDeclarations Dodaj kolo and Obriši kolo.
 // What an organizer may do is DECISIONS #86 and #99: make a tournament, and edit and run the ones they made (kola,
@@ -106,31 +106,28 @@ test("organizator mijenja svoj turnir u Podacima, a Spremi promjene to sprema", 
   }
 });
 
-test("organizator u Podacima postavlja Pušačke stolove: raspon se sprema kao njegovi stolovi, a stol 0 se ne može spremiti", async ({as, db, world, healthy}) => {
-  // DECISIONS 100: a tournament's own smoking tables, which its Kolos are seated at
+test("Podaci više nemaju Pušačke stolove, a Spremi promjene ne dira stolove koje turnir pamti sa Skice kola", async ({as, db, world, healthy}) => {
+  // DECISIONS 127: the smoking tables are picked on Skica kola, as on the league's Novo kolo, not in the form
   const id = world.tournaments.organizer.id;
   const before = await db.tournament.findUniqueOrThrow({where: {tournament_id: id}});
   try {
+    // the tables a Skica kola left
+    await db.tournament.update({where: {tournament_id: id}, data: {smoking_tables: [1, 3]}});
     const page = await as("organizer");
     await page.goto(`/turniri/${id}/upravljanje?view=podaci`);
-    const field = page.getByRole("textbox", {name: "Pušački stolovi"});
-    const save = page.getByRole("button", {name: "Spremi promjene"});
+    const fee = page.getByRole("spinbutton", {name: "Kotizacija po igraču · €"});
+    await expect(fee).toBeVisible();
+    await expect(page.getByRole("textbox", {name: "Pušački stolovi"})).toHaveCount(0);
+    await expect(page.getByText("Pušački stolovi")).toHaveCount(0);
 
-    await field.fill("0, 2");
-    await expect(field).toHaveAttribute("aria-invalid", "true");
-    await expect(save).toBeDisabled();
-
-    await field.fill("4, 1-2");
-    await expect(field).not.toHaveAttribute("aria-invalid", "true");
-    await save.click();
+    await fee.fill(String(before.entry_fee + 1));
+    await page.getByRole("button", {name: "Spremi promjene"}).click();
     await expect(page.getByRole("button", {name: "Spremljeno"})).toBeVisible();
-    expect((await db.tournament.findUniqueOrThrow({where: {tournament_id: id}})).smoking_tables).toEqual([1, 2, 4]);
-
-    await page.reload();
-    await expect(page.getByRole("textbox", {name: "Pušački stolovi"})).toHaveValue("1, 2, 4");
+    const after = await db.tournament.findUniqueOrThrow({where: {tournament_id: id}});
+    expect([after.entry_fee, after.smoking_tables]).toEqual([before.entry_fee + 1, [1, 3]]);
     await healthy(page);
   } finally {
-    await db.tournament.update({where: {tournament_id: id}, data: {smoking_tables: before.smoking_tables}});
+    await db.tournament.update({where: {tournament_id: id}, data: {smoking_tables: before.smoking_tables, entry_fee: before.entry_fee}});
   }
 });
 
