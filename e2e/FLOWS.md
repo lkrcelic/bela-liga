@@ -212,6 +212,7 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Adminove stranice na mobitelu (liga, Sponzori, igrač) | organizator | `turniri/c7-admin-stranice.spec.ts` › na mobitelu upravljanje ligom i Nova liga ostaju…; › stranica igrača organizatoru ne pokazuje ni jednu adminovu kontrolu ni igračeve privatne podatke; › stranica igrača pokazuje organizatoru igračev broj… |
 | Liga i igrači: 403 | organizator | `turniri/c7-admin-stranice.spec.ts` › organizatorov … odbija se s 403 i ništa ne mijenja |
 | Izbornik i adminove stranice na računalu | organizator | `turniri/c7-admin-stranice.racunalo.spec.ts` › organizatorov izbornik na računalu od adminovih stavki ima…; › Upravljanje ligom / Nova liga otvoreni adresom šalju organizatora na Početnu… |
+| Prijelaz stranice koji preglednik preskoči (prozor promijeni veličinu dok Sponzori šalju na Početnu): stranica se promijeni, bez greške | organizator | `turniri/c7-admin-stranice.racunalo.spec.ts` › kad se prozor promijeni dok Sponzori šalju organizatora na Početnu… |
 
 ## Burza
 
