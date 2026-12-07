@@ -29,6 +29,15 @@ export const handRows = (page: Page): Locator => page.getByRole("button", {name:
 // hand n (1-based); its name reads "Igra n: <left> prema <right>, ukupno <left> prema <right>, razlika <lead>"
 export const handRow = (page: Page, n: number): Locator => page.getByRole("button", {name: new RegExp(`^Igra ${n}: `)});
 
+// The list shows the hands newest first (the user, 7.12.): Igra n at the top, down to Igra 1 at the bottom
+export async function expectNewestFirst(page: Page, n: number) {
+  await expect
+    .poll(() => handRows(page).evaluateAll((rows) => rows.map((r) => Number(/^Igra (\d+):/.exec(r.getAttribute("aria-label") ?? "")?.[1]))), {
+      message: `igre od ${n}. do 1. odozgo`,
+    })
+    .toEqual(Array.from({length: n}, (_, i) => n - i));
+}
+
 // The team's total on the board, from the panel's screen-reader line ("Purgeri: 232 boda", ", pobjeda" once it won)
 export async function expectTotal(page: Page, team: string, points: number) {
   await expect(page.getByText(new RegExp(`^${escape(team)}: ${points} bod(a|ova)?(, pobjeda)?$`))).toHaveCount(1);

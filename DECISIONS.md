@@ -2859,3 +2859,15 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       doesn't pass it and is unchanged (its steps already start with Tko je zvao).
     - Tests: blokEntry's unit tests pick the caller before typing (they typed first, which this rule now refuses), and
       one new unit test for the lock; Playwright `blok-mi-vi.spec.ts` › Upis igre: dok nije odabrano Tko je zvao ….
+124. **Every scorepad lists the newest hand first** (the user, 7.12.: "da mi se prva partija prikaže ona koja se zadnja
+    odigrala … primijeni na sve skorpedove").
+    - The hand list (BoardParts' HandList) shows the hand played last at the top and Igra 1 at the bottom. Each row
+      keeps its number ("9.") and its totals and lead from the order played; only the order on screen turns round.
+      One rule, `newestFirst` in handRows.ts.
+    - It is one list, so it turns on every scorepad: the players' board (phone and computer), the admin's phone
+      scorepad, Pregled stola (Dnevni poredak and the tournament table) and Bela blok (Mi · Vi and Ekipe).
+    - A new hand comes in at the top (spRowIn already slides it down from above). The players' board scrolls its list
+      to the top after Spremi instead of to the bottom (#107); the admin's scorepad finds the hand to show by its id
+      (`li[data-hand]`), no longer by its place in the list (#102), so a corrected hand still comes back in view.
+    - Tests: handRows unit tests for the order; Playwright `c1-semafor-zadnja-igra`, `c1-igrac-zadnja-igra` and
+      `blok-mi-vi` check the list reads Igra n … Igra 1 from the top (`expectNewestFirst`).

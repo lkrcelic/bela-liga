@@ -2,6 +2,16 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 07.12.2026 · Zadnja igra na vrhu semafora
+
+On development, not live yet.
+
+### Igrači
+- **Semafor meča, Bela blok**: popis igara počinje zadnjom odigranom igrom, a Igra 1 je na dnu. Broj igre, zbroj i razlika ostaju isti; nova igra se pojavi na vrhu.
+
+### Admin
+- **Semafor na mobitelu, Pregled stola**: isti redoslijed, zadnja igra na vrhu. Nakon ispravka popis i dalje pokazuje ispravljenu igru.
+
 ## 07.12.2026 · Upis igre stane na mali mobitel (#122)
 
 On development, not live yet.
