@@ -25,7 +25,7 @@ import {forSide} from "@/app/_lib/blok/rules";
 import {HANDS_CHANGED} from "@/app/_lib/validation/validateResult";
 import {color, font, teamColor} from "@/app/_styles/tokens";
 import {ActionPair, buttonBase, ConfirmSheet, ErrorNote, Screen} from "@/app/_ui/sp";
-import {PointsKeypad, TeamValueBoxes, ZvanjaButtons} from "@/app/ongoing-match/ui/WizardParts";
+import {PointsKeypad, SHORT, SHORTER, TeamValueBoxes, ZvanjaButtons} from "@/app/ongoing-match/ui/WizardParts";
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
 import {Box} from "@mui/material";
@@ -36,9 +36,14 @@ import React, {useState} from "react";
 // keypad with Štiglja), Nazad and Spremi at the bottom. Until Tko je zvao is picked the sides, the zvanja and the keypad
 // are off (DECISIONS 123); a tap on a side's board on the scorepad opens it with the caller picked. The parts are the
 // league's hand entry's (WizardParts); the rules are entry.ts. Like the league's hand steps it has no top row
-// (DECISIONS 108).
+// (DECISIONS 108). On a short screen (iPhone SE, a phone browser with its toolbars) the parts get lower so the hand
+// still fits without scrolling, and the Igra boxes stay above the scrolling part, so the number being typed and whose
+// it is never scroll away.
 
 const label = {m: 0, fontSize: 12, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: color.muted} as const;
+// a titled part (Tko je zvao, Zvanja, Igra)
+const part = {display: "flex", flexDirection: "column", gap: "8px", [SHORT]: {gap: "6px"}, [SHORTER]: {gap: "3px"}} as const;
+const gaps = {gap: "14px", [SHORT]: {gap: "10px"}, [SHORTER]: {gap: "8px"}} as const;
 
 export function BlokHandEntry({
   view,
@@ -97,25 +102,26 @@ export function BlokHandEntry({
   };
 
   return (
-    <Screen fill gap={14} sx={{pt: "calc(18px + env(safe-area-inset-top))"}}>
+    <Screen fill sx={{pt: "calc(18px + env(safe-area-inset-top))", ...gaps, [SHORTER]: {gap: "8px", pt: "calc(12px + env(safe-area-inset-top))", pb: "calc(16px + env(safe-area-inset-bottom))"}}}>
       <Box component="h1" sx={{...label, fontSize: 13, display: "flex", justifyContent: "space-between"}}>
         <span>Upis igre</span>
         <Box component="span" sx={{color: color.faint}}>
           {editing ? `Ispravak ${number}. igre` : `${number}. igra`}
         </Box>
       </Box>
-      <Box sx={{flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", gap: "14px", m: "0 -4px", p: "0 4px"}}>
-        <TeamValueBoxes
-          names={names}
-          label="Igra"
-          values={forSide(entry.gamePoints, mine)}
-          sums={forSide(preview.sums, mine)}
-          fell={fell}
-          active={active}
-          onPick={(i) => setEntry((e) => pickSide(e, sideAt(i)))}
-          disabled={locked}
-        />
-        <Box sx={{display: "flex", flexDirection: "column", gap: "8px"}}>
+      <TeamValueBoxes
+        names={names}
+        label="Igra"
+        values={forSide(entry.gamePoints, mine)}
+        sums={forSide(preview.sums, mine)}
+        fell={fell}
+        active={active}
+        onPick={(i) => setEntry((e) => pickSide(e, sideAt(i)))}
+        disabled={locked}
+        compact
+      />
+      <Box sx={{flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", ...gaps, m: "0 -4px", p: "0 4px"}}>
+        <Box sx={part}>
           <Box component="h2" id="blok-caller" sx={label}>
             Tko je zvao
           </Box>
@@ -130,7 +136,7 @@ export function BlokHandEntry({
                   role="radio"
                   aria-checked={on}
                   onClick={() => setEntry((e) => pickCaller(e, sideAt(i)))}
-                  sx={{...buttonBase, height: 48, minWidth: 0, px: "8px", borderRadius: "14px", border: `2px solid ${teamColor[i]}`, background: on ? teamColor[i] : color.white, color: on ? color.white : teamColor[i], display: "flex", alignItems: "center", justifyContent: "center", gap: "6px", fontFamily: font.display, fontSize: 17, fontWeight: 700}}
+                  sx={{...buttonBase, height: 48, [SHORT]: {height: 42}, [SHORTER]: {height: 34}, minWidth: 0, px: "8px", borderRadius: "14px", border: `2px solid ${teamColor[i]}`, background: on ? teamColor[i] : color.white, color: on ? color.white : teamColor[i], display: "flex", alignItems: "center", justifyContent: "center", gap: "6px", fontFamily: font.display, fontSize: 17, fontWeight: 700}}
                 >
                   {on && <CheckCircleRoundedIcon aria-hidden sx={{fontSize: 20}} />}
                   <Box component="span" sx={{overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>
@@ -141,7 +147,7 @@ export function BlokHandEntry({
             })}
           </Box>
         </Box>
-        <Box sx={{display: "flex", flexDirection: "column", gap: "8px"}}>
+        <Box sx={part}>
           <Box component="h2" sx={label}>
             Zvanja
           </Box>
@@ -157,7 +163,7 @@ export function BlokHandEntry({
             disabled={locked}
           />
         </Box>
-        <Box sx={{display: "flex", flexDirection: "column", gap: "8px"}}>
+        <Box sx={part}>
           <Box component="h2" sx={label}>
             Igra
           </Box>

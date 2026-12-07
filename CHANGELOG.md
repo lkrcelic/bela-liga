@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 07.12.2026 · Upis igre stane na mali mobitel (#122)
+
+On development, not live yet.
+
+### Igrači
+- **Blok · Upis igre**: na iPhoneu SE i u pregledniku mobitela s trakama cijela igra (Igra, Tko je zvao, Zvanja i tipkovnica do Štiglja · 0 · X) stane iznad Nazad · Spremi, bez listanja. Kućice Igra · Mi / Igra · Vi stoje gore i ne odlaze s ekrana. Na većim mobitelima ništa se ne mijenja.
+
 ## 07.12.2026 · Izađi iz ekipe (#119)
 
 On development, not live yet.

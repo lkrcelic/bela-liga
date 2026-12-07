@@ -87,6 +87,11 @@ export function CallerCards({names, caller, onPick, disabled}: {names: readonly 
   );
 }
 
+// A compact screen that holds the whole hand (Bela blok's Upis igre) must fit above Nazad · Spremi on an iPhone SE
+// (667 px) and in a phone browser with its toolbars (~550 px): below these heights the compact parts get lower.
+export const SHORT = "@media (max-height: 720px)";
+export const SHORTER = "@media (max-height: 600px)";
+
 // Steps 2 and 3: the two team boxes that pick which team the zvanja or points are entered for (label "Zvanja",
 // "Igra"; sums: the "Σ 162" line under each box on the points step, what Spremi will save; fell: the calling team that
 // falls (pad), whose line reads "Σ 0 · pad" in red; disabled: off, as Bela blok's Upis igre before Tko je zvao)
@@ -99,6 +104,7 @@ export function TeamValueBoxes({
   active,
   onPick,
   disabled = false,
+  compact = false,
 }: {
   names: readonly [string, string] | string[];
   label: string;
@@ -108,13 +114,15 @@ export function TeamValueBoxes({
   active: 0 | 1;
   onPick: (i: 0 | 1) => void;
   disabled?: boolean;
+  // lower boxes on a short screen (Bela blok's Upis igre, see SHORT)
+  compact?: boolean;
 }) {
   return (
     <Box role="radiogroup" aria-label={`${label}: upis za ekipu`} sx={{display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px"}}>
       {([0, 1] as const).map((i) => {
         const on = active === i;
         return (
-          <Box key={i} sx={{display: "flex", flexDirection: "column", gap: "6px", minWidth: 0}}>
+          <Box key={i} sx={{display: "flex", flexDirection: "column", gap: "6px", minWidth: 0, ...(compact && {[SHORT]: {gap: "2px"}})}}>
             <Box
               component="button"
               type="button"
@@ -126,6 +134,7 @@ export function TeamValueBoxes({
               sx={{
                 ...buttonBase,
                 height: 92,
+                ...(compact && {[SHORT]: {height: 68}, [SHORTER]: {height: 52}}),
                 borderRadius: "20px",
                 border: `2.5px solid ${teamColor[i]}`,
                 background: on ? teamColor[i] : color.white,
@@ -144,7 +153,7 @@ export function TeamValueBoxes({
               <Box component="span" sx={{fontSize: 12, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>
                 {label} · {names[i]}
               </Box>
-              <Box component="span" sx={{fontFamily: font.display, fontSize: 38, fontWeight: 800, lineHeight: 1, ...tabular}}>
+              <Box component="span" sx={{fontFamily: font.display, fontSize: 38, fontWeight: 800, lineHeight: 1, ...tabular, ...(compact && {[SHORT]: {fontSize: 30}})}}>
                 {values[i]}
               </Box>
             </Box>
@@ -188,7 +197,7 @@ export function ZvanjaButtons({
     <Box
       role="group"
       aria-label={label}
-      sx={{flex: compact ? "none" : 1, display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: compact ? "10px" : "12px", alignContent: "center", py: compact ? 0 : "16px"}}
+      sx={{flex: compact ? "none" : 1, display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: compact ? "10px" : "12px", alignContent: "center", py: compact ? 0 : "16px", ...(compact && {[SHORT]: {gap: "8px"}, [SHORTER]: {gap: "6px"}})}}
     >
       {zvanjaChoices(declarations).map((v) => {
         const cnt = counts[v] ?? 0;
@@ -209,6 +218,7 @@ export function ZvanjaButtons({
               color: color.navy,
               fontFamily: font.display,
               fontSize: compact ? 23 : 30,
+              ...(compact && {[SHORT]: {height: 42, borderRadius: "14px", fontSize: 20}, [SHORTER]: {height: 34}}),
               fontWeight: 800,
               transition: "transform 120ms ease",
               "&:active": {transform: "scale(.95)"},
@@ -259,6 +269,7 @@ export function ZvanjaButtons({
           ...buttonBase,
           height: compact ? 52 : 84,
           borderRadius: compact ? "16px" : "20px",
+          ...(compact && {[SHORT]: {height: 42, borderRadius: "14px"}, [SHORTER]: {height: 34, fontSize: 13}}),
           border: `2px solid ${color.borderStrong}`,
           color: color.navy,
           fontSize: 15,
@@ -304,6 +315,7 @@ export function PointsKeypad({
     color: color.ink,
     fontFamily: font.display,
     fontSize: compact ? 25 : 30,
+    ...(compact && {[SHORT]: {height: 42}, [SHORTER]: {height: 36}}),
     fontWeight: 700,
     boxShadow: shadow.card,
     transition: "transform 100ms ease, opacity 200ms ease",
@@ -312,7 +324,7 @@ export function PointsKeypad({
   } as const;
   return (
     <Box sx={{flex: compact ? "none" : 1, display: "flex", flexDirection: "column", justifyContent: "flex-end", pb: compact ? 0 : "16px"}}>
-      <Box role="group" aria-label="Bodovi igre" sx={{display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "10px"}}>
+      <Box role="group" aria-label="Bodovi igre" sx={{display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "10px", ...(compact && {[SHORT]: {gap: "8px"}, [SHORTER]: {gap: "6px"}})}}>
         {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => (
           <Box key={d} component="button" type="button" onClick={() => onDigit(d)} disabled={keysOff || disabled} sx={key}>
             {d}
