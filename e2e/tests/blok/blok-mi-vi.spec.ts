@@ -2,7 +2,7 @@
 // BlokSpMiViKraj): a guest plays on the phone (answer 8), hands are scored by the league's rules, a side reaching the
 // target ends the partija with Završi partiju, the win screen counts the serija, Restart starts only the partija
 // again (note d1); Upis igre keeps the zvanja and the keypad off until the caller is picked, which a side's box also
-// picks (DECISIONS 123, 126); a guest's Mi · Vi goes to the account after logging in (answer 42), where it is kept on
+// picks (DECISIONS 123, 126) and fits every phone without scrolling (130); a guest's Mi · Vi goes to the account after logging in (answer 42), where it is kept on
 // the server and played on through the API (a correction, Završi partiju, Nova partija, Restart, and a new Mi · Vi replacing it). Blok's Mi · Vi row with no
 // hand in its partija opens the last finished partija's win screen, on the phone and on the server (DECISIONS 125).
 import {expect, PASSWORD, test} from "../../helpers/fixtures";
@@ -101,7 +101,7 @@ test("Upis igre: dok nije odabrano Tko je zvao, zvanja i tipkovnica su ugašeni,
   // Upiši igru opens it with no caller: Tko je zvao and the sides' boxes take a tap (A5, DECISIONS 126), the zvanja and
   // the keypad don't, and no side is picked yet
   await page.getByRole("button", {name: "Upiši igru", exact: true}).click();
-  await expect(page.getByRole("heading", {name: /Upis igre/})).toBeVisible();
+  await expect(page.getByRole("heading", {name: /^Upis igre, \d+\. igra$/})).toBeAttached();
   const caller = page.getByRole("radiogroup", {name: "Tko je zvao"});
   const sides = page.getByRole("radiogroup", {name: "Igra: upis za ekipu"}).getByRole("radio");
   const zvanja = page.getByRole("group", {name: "Mi", exact: true}).getByRole("button");
@@ -142,7 +142,7 @@ test("Upis igre: dodir na stranu bez Tko je zvao čini je pozivateljem, pali zva
   await page.goto("/blok/mi-vi/nova");
   await page.getByRole("button", {name: "Kreni"}).click();
   await page.getByRole("button", {name: "Upiši igru", exact: true}).click();
-  await expect(page.getByRole("heading", {name: /Upis igre/})).toBeVisible();
+  await expect(page.getByRole("heading", {name: /^Upis igre, \d+\. igra$/})).toBeAttached();
   const caller = page.getByRole("radiogroup", {name: "Tko je zvao"});
   const keypad = page.getByRole("group", {name: "Bodovi igre"});
   await expect(keypad.getByRole("button", {name: "1", exact: true})).toBeDisabled();
@@ -174,6 +174,36 @@ test("Upis igre: dodir na stranu bez Tko je zvao čini je pozivateljem, pali zva
   await healthy(page);
 });
 
+test("Upis igre stane na ekran bez listanja: iPhone 16 s početnog zaslona i u Safariju, iPhone SE i preglednik s trakama", async ({as, healthy}) => {
+  const page = await as("guest");
+  await page.goto("/blok/mi-vi/nova");
+  await page.getByRole("button", {name: "Kreni"}).click();
+  await page.getByRole("button", {name: "Upiši igru, zvala je strana Mi"}).click();
+  await expect(page.getByRole("heading", {name: /Upis igre/})).toBeAttached();
+  const parts = [
+    ...(await page.getByRole("radiogroup", {name: "Igra: upis za ekipu"}).getByRole("radio").all()),
+    ...(await page.getByRole("radiogroup", {name: "Tko je zvao"}).getByRole("radio").all()),
+    ...(await page.getByRole("group", {name: "Mi", exact: true}).getByRole("button").all()),
+    ...(await page.getByRole("group", {name: "Bodovi igre"}).getByRole("button").all()),
+    page.getByRole("button", {name: "Nazad", exact: true}),
+    page.getByRole("button", {name: "Spremi", exact: true}),
+  ];
+  expect(parts).toHaveLength(24);
+  // an iPhone 16 (393 × 852) as an app from the home screen less its top and bottom safe areas (the user, 8.12., had to
+  // scroll there), the same phone in Safari with its bars, then the short screens of #122
+  for (const [width, height] of [[393, 759], [393, 659], [390, 664], [375, 667], [360, 660], [375, 553]]) {
+    await page.setViewportSize({width, height});
+    for (const part of parts) await expect(part, `${width} × ${height}`).toBeInViewport({ratio: 1});
+    // nothing on the screen scrolls
+    const scrolls = await page.evaluate(() =>
+      [...document.querySelectorAll("main, main *")].some((e) => getComputedStyle(e).overflowY === "auto" && e.scrollHeight > e.clientHeight + 1)
+    );
+    expect(scrolls, `${width} × ${height}`).toBe(false);
+  }
+  await page.setViewportSize({width: 390, height: 844});
+  await healthy(page);
+});
+
 test("gostov Mi · Vi prelazi na račun nakon prijave, a na poslužitelju se igra dalje: ispravak igre, Završi partiju, nova partija, Restart i ekran pobjede iz reda na Bloku", async ({as, db, world, healthy}) => {
   const [me] = blokPlayers(world, 0, 1);
   await db.blokSeries.deleteMany({where: {owner_id: me.id}});
@@ -198,7 +228,7 @@ test("gostov Mi · Vi prelazi na račun nakon prijave, a na poslužitelju se igr
     // a correction of the first hand: Mi called and took 162, Vi keeps its bela
     await page.getByRole("link", {name: "Nastavi"}).click();
     await handRow(page, 1).click();
-    await expect(page.getByText("Ispravak 1. igre")).toBeVisible();
+    await expect(page.getByRole("heading", {name: "Upis igre, ispravak 1. igre"})).toBeAttached();
     await enterHand(page, {caller: "Mi", side: "Mi", points: "162"});
     await expect(handRow(page, 1)).toHaveAccessibleName(/^Igra 1: 162 prema 20,/);
     // 162 and 200 in zvanja: 524 reached 501, Završi partiju on the server

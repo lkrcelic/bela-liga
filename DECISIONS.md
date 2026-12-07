@@ -2990,3 +2990,18 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       differences; not started, and live without points, with the wins), Playwright `nav-pocetna` (stanje 3) and
       `c3-kolo2` (#85) now expect the own table marked and no "Vaš stol"; `c3-kolo2` also no Nije počelo in its place
       (red before `quiet` kept the status hidden as the pill did).
+130. **Bela blok, Upis igre fits every phone without scrolling** (the user, 8.12., a screenshot from an iPhone 16 that
+    had to scroll to reach the keypad's last row: "Ne smije se desiti da osoba mora scrollat kod upisa jedne igre").
+    - The "Upis igre · n. igra" line on top is gone (the user: no room for it); the heading stays for screen readers
+      ("Upis igre, 3. igra" / "Upis igre, ispravak 2. igre"). Canvas A5 lost the line too.
+    - The sides' boxes are lower: 104 / 84 / 68 px (was 156 / 104 / 76), the total 40 px (was 56), the strip 28 px.
+      A team's name is on one line in a box and in Tko je zvao; a name too long for it gets a smaller font, down to
+      60 %, then "…" (`FitText`, `fitScale` in `_lib/ui/fitText.ts`), instead of a second line.
+    - Tko je zvao 52 px (was 56), Nazad · Spremi 48 px (was 56, `ActionPair`'s new `height`, the league keeps 56),
+      the compact zvanja 50 px (was 52) and keys 48 px (was 50).
+    - Why it scrolled: the `SHORT` media queries look at the window's height, but an app from the home screen also
+      gives up its safe areas (59 + 34 px on an iPhone 16), so 852 px left 759 for a layout that needed ~812.
+    - Test: Playwright `blok-mi-vi.spec.ts` › Upis igre stane na ekran bez listanja … at 393×759 (iPhone 16 from the
+      home screen less the safe areas), 393×659 (in Safari), and #122's 390×664, 375×667, 360×660, 375×553: every
+      box, key and button fully on screen and nothing scrolls. Red before (393×759: the keypad's row 7 8 9 at 95 %).
+      Unit `fitText.test.ts`.

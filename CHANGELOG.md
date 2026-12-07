@@ -2,6 +2,14 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 08.12.2026 · Blok · Upis igre stane bez listanja
+
+On development, not live yet. DECISIONS 130.
+
+### Igrači
+- **Blok · Upis igre** stane na ekran i na iPhoneu 16 s početnog zaslona, bez listanja: gore više nema retka "Upis igre · 3. igra", kartice ekipa su niže, a Nazad i Spremi malo manji. Zvanja i tipke su za dlaku niži.
+- **Dugo ime ekipe** ostaje u jednom retku, u kartici i u Tko je zvao: kad ne stane, slova se smanje.
+
 ## 08.12.2026 · Stolovi uživo: bodovi partije u prvom planu
 
 On development, not live yet. DECISIONS 129.

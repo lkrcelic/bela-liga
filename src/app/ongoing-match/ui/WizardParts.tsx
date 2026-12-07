@@ -204,7 +204,7 @@ export function ZvanjaButtons({
             sx={{
               ...buttonBase,
               position: "relative",
-              height: compact ? 52 : 84,
+              height: compact ? 50 : 84,
               borderRadius: compact ? "16px" : "20px",
               background: color.cream,
               color: color.navy,
@@ -259,7 +259,7 @@ export function ZvanjaButtons({
         disabled={disabled}
         sx={{
           ...buttonBase,
-          height: compact ? 52 : 84,
+          height: compact ? 50 : 84,
           borderRadius: compact ? "16px" : "20px",
           ...(compact && {[SHORT]: {height: 40, borderRadius: "14px"}, [SHORTER]: {height: 32, fontSize: 13}}),
           border: `2px solid ${color.borderStrong}`,
@@ -301,7 +301,7 @@ export function PointsKeypad({
 }) {
   const key = {
     ...buttonBase,
-    height: compact ? 50 : 66,
+    height: compact ? 48 : 66,
     borderRadius: "16px",
     background: color.white,
     color: color.ink,

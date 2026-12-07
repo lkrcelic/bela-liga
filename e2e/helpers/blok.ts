@@ -27,7 +27,7 @@ export async function dropTeams(db: Db, prefix: string) {
 
 // Upis igre: who called, the points typed for a side (the other gets the rest of 162), the zvanja of a side; Spremi
 export async function enterHand(page: Page, h: {caller: string; side: string; points: string; zvanja?: number[]}) {
-  await expect(page.getByRole("heading", {name: /Upis igre/})).toBeVisible();
+  await expect(page.getByRole("heading", {name: /Upis igre/})).toBeAttached();
   await page.getByRole("radiogroup", {name: "Tko je zvao"}).getByRole("radio", {name: h.caller, exact: true}).click();
   await page.getByRole("radio", {name: new RegExp(`^${h.side}: igra \\d+$`)}).click();
   const keys = page.getByRole("group", {name: "Bodovi igre"});
