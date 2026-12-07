@@ -2,6 +2,18 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 08.12.2026 · Stolovi uživo: bodovi partije u prvom planu
+
+On development, not live yet. DECISIONS 129.
+
+### Igrači
+- **Stol koji se igra** (Dnevni poredak, Početna · Poredak i kola, Poredak turnira): veliki crni brojevi su sad bodovi partije u tijeku (724 : 588), a osvojene partije su manji sivi brojevi (1 : 0).
+- **Gotovi stolovi** su kao prije: osvojene partije velike, razlika u bodovima siva.
+- **Početna**: tvoj stol više nema oznaku **Vaš stol**; dovoljno je što je kartica označena.
+
+### Admin i organizator
+- **Kolo turnira (mobitel) i Kola (računalo)**: stol koji se igra isto pokazuje bodove partije velike, a osvojene partije sive.
+
 ## 08.12.2026 · Večer lige: Sljedeća večer vodi na Datume
 
 On development, not live yet. Issue 123.

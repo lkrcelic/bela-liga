@@ -2969,3 +2969,24 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       app holds a three-digit grouping, `toLocaleString` or `Intl.NumberFormat`), `sponsors.test.ts` counts ("1210
       prikaza"); both red on the code before. Changed expects: `blokView.test.ts` loses `thousands`, `sponsors.test.ts`
       loses `groupDigits` and expects whole counts.
+129. **Table lists: a table being played leads with its partija's points, the partije won go grey** (the user, 7.12.:
+    "samo za live mečeve bude obrnuto, a za mečeve koje su gotovi, ono kako imamo do sada"; first asked for the points
+    first everywhere, then for this after the screenshots).
+    - **A table being played** (live, with its running partija's points) shows those points big and black (724 : 588)
+      and the partije won small and grey (1 : 0): on the phone card beside each team, on the computer row under the
+      score. Before: the partije won big and the points grey, in brackets on the phone. No round total of points (as
+      Bela blok's Ukupno): the user doesn't want it here.
+    - **Every other table** is as before: the partije won big; a closed one with each team's point difference in grey
+      (+286 : −286), one not started with –.
+    - The rule is `tableFigures` (ui/tables.ts), read by PhoneRoundTables and DesktopTableRow, so it holds on every
+      screen with the shared table list: Dnevni poredak (phone, computer), Početna · Poredak i kola (league and
+      tournament), the tournament's Poredak, upravljanje Kolo (phone) and admin Kola (computer). ScorePanel and
+      AdminTonight already led with the points; Kraj kola and Vaši mečevi are results, not table lists, and don't
+      change. The phone card's aria-label adds the live points ("uživo 724 : 588").
+    - **No "Vaš stol" pill** (the user: "Makni isto labelu vaš stol, nepotrebno je, dovoljno da je stol samo
+      označen"): on Početna the player's own table is the cream card (aria-current) with only the chevron; elsewhere
+      Nastavi igru / Započni igru stay. `TableTarget`'s `badge` became `quiet`.
+    - Tests: unit `tableFigures` (live leads with the points and the wins aside; closed with the wins and the
+      differences; not started, and live without points, with the wins), Playwright `nav-pocetna` (stanje 3) and
+      `c3-kolo2` (#85) now expect the own table marked and no "Vaš stol"; `c3-kolo2` also no Nije počelo in its place
+      (red before `quiet` kept the status hidden as the pill did).
