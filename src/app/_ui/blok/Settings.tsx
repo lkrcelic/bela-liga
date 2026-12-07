@@ -173,27 +173,27 @@ export function ZvanjaPicker({declarations, onChange}: {declarations: boolean; o
   );
 }
 
-const ZVANJA: {group: string; rows: {points: number; name: string; cards: string[]; bela?: boolean}[]}[] = [
+const ZVANJA: {group: string; rows: {points: number; name: string; bela?: boolean}[]}[] = [
   {
     group: "Četiri iste",
     rows: [
-      {points: 200, name: "Četiri dečka", cards: ["J", "J", "J", "J"]},
-      {points: 150, name: "Četiri devetke", cards: ["9", "9", "9", "9"]},
-      {points: 100, name: "Četiri asa", cards: ["A", "A", "A", "A"]},
-      {points: 100, name: "Četiri desetke", cards: ["10", "10", "10", "10"]},
-      {points: 100, name: "Četiri kralja", cards: ["K", "K", "K", "K"]},
-      {points: 100, name: "Četiri dame", cards: ["Q", "Q", "Q", "Q"]},
+      {points: 200, name: "Četiri dečka"},
+      {points: 150, name: "Četiri devetke"},
+      {points: 100, name: "Četiri asa"},
+      {points: 100, name: "Četiri desetke"},
+      {points: 100, name: "Četiri kralja"},
+      {points: 100, name: "Četiri dame"},
     ],
   },
   {
     group: "U nizu, ista boja",
     rows: [
-      {points: 100, name: "5 ili više u nizu", cards: ["9", "10", "J", "Q", "K"]},
-      {points: 50, name: "4 u nizu", cards: ["10", "J", "Q", "K"]},
-      {points: 20, name: "3 u nizu", cards: ["7", "8", "9"]},
+      {points: 100, name: "5 ili više u nizu"},
+      {points: 50, name: "4 u nizu"},
+      {points: 20, name: "3 u nizu"},
     ],
   },
-  {group: "Bela", rows: [{points: 20, name: "Kralj i dama u adutu", cards: ["K", "Q"], bela: true}]},
+  {group: "Bela", rows: [{points: 20, name: "Kralj i dama u adutu", bela: true}]},
 ];
 
 // Zvanja po jačini (BlokZvanjaBijelaCrna); with Samo Bela every zvanje is grey and only Bela counts (BlokBez1)
@@ -228,13 +228,6 @@ export function ZvanjaSheet({open, onClose, declarations}: {open: boolean; onClo
                           kralj i dama u adutu
                         </Box>
                       )}
-                    </Box>
-                    <Box component="span" aria-hidden sx={{display: "flex"}}>
-                      {r.cards.map((c, i) => (
-                        <Box key={i} component="span" sx={{width: 20, height: 30, ml: i ? "-4px" : 0, borderRadius: "4px", background: color.white, border: `1px solid ${color.borderControl}`, fontSize: 10, fontWeight: 700, display: "flex", justifyContent: "center", pt: "2px", boxSizing: "border-box"}}>
-                          {c}
-                        </Box>
-                      ))}
                     </Box>
                   </Box>
                 );
