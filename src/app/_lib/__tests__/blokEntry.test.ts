@@ -15,6 +15,7 @@ import {
   stiglja,
   typeDigit,
   zvanjaCounts,
+  zvanjaSums,
   type HandEntry,
 } from "@/app/_lib/blok/entry";
 import {ONE_BELA_ERROR} from "@/app/_lib/blok/rules";
@@ -24,23 +25,39 @@ import {ONE_BELA_ERROR} from "@/app/_lib/blok/rules";
 
 const typed = (e: HandEntry, digits: string) => digits.split("").reduce((x, d) => typeDigit(x, Number(d)), e);
 // a new hand with the caller picked (side 1 unless said), the keypad on `active`
-const called = (active: 1 | 2, caller: 1 | 2 = 1) => pickCaller(newEntry(active), caller);
+const called = (active: 1 | 2, caller: 1 | 2 = 1) => pickSide(pickCaller(newEntry(active), caller), active);
 
-test("until Tko je zvao is picked, the sides, the zvanja and the keypad change nothing", () => {
+test("until Tko je zvao is picked, the zvanja and the keypad change nothing", () => {
   const e = newEntry(1);
   assert.equal(entryLocked(e), true);
-  assert.equal(pickSide(e, 2), e);
   assert.equal(typed(e, "92"), e);
   assert.equal(addZvanje(e, 20, true), e);
   assert.equal(clearZvanja(e), e);
   assert.equal(clearPoints(e), e);
   assert.deepEqual(stiglja(e), {error: CALLER_FIRST});
-  // picking the caller opens it, the keypad still on the side it opened with
+  // picking the caller opens it, and the keypad moves to the calling side
   const open = pickCaller(e, 2);
   assert.equal(entryLocked(open), false);
-  assert.deepEqual(typed(open, "92").gamePoints, [92, 70]);
+  assert.equal(open.active, 2);
+  assert.deepEqual(typed(open, "92").gamePoints, [70, 92]);
   // a saved hand opened for a correction has its caller, so it is open
   assert.equal(entryLocked(entryOf({gamePoints: [92, 70], zvanja: [[], []], caller: 2, stiglja: false}, 1)), false);
+});
+
+test("a side's box with no caller makes that side the caller and the side typed; with a caller it only switches the side (A5)", () => {
+  const e = pickSide(newEntry(1), 2);
+  assert.equal(e.caller, 2);
+  assert.equal(e.active, 2);
+  assert.equal(entryLocked(e), false);
+  assert.deepEqual(typed(e, "92").gamePoints, [70, 92]);
+  const back = pickSide(e, 1);
+  assert.equal(back.caller, 2);
+  assert.equal(back.active, 1);
+  // a second Tko je zvao changes only the caller
+  const re = pickCaller(back, 1);
+  assert.equal(re.caller, 1);
+  assert.equal(re.active, 1);
+  assert.equal(pickCaller(pickSide(e, 2), 1).active, 2);
 });
 
 test("digits make the picked side's points and the other side gets the rest of 162", () => {
@@ -73,6 +90,12 @@ test("Štiglja gives the picked side 252 : 0 and stops the digits", () => {
   assert.deepEqual(e.gamePoints, [0, 252]);
   assert.equal(e.stiglja, true);
   assert.deepEqual(typeDigit(e, 5).gamePoints, [0, 252]);
+});
+
+test("each side's zvanja add up for its box's pill", () => {
+  assert.deepEqual(zvanjaSums(called(1)), [0, 0]);
+  const e = addZvanje(pickSide(addZvanje(addZvanje(called(1), 20, true), 50, true), 2), 100, true);
+  assert.deepEqual(zvanjaSums(e), [70, 100]);
 });
 
 test("zvanja go to the picked side with their counts; Obriši zvanja clears only that side", () => {

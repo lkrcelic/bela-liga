@@ -2,6 +2,15 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 07.12.2026 · Blok · Upis igre: Tko je zvao i strane odmah rade
+
+On development, not live yet. DECISIONS 126.
+
+### Igrači
+- **Blok · Upis igre**: Tko je zvao i dvije kartice strana rade odmah; samo su Zvanja i tipkovnica lagano sivi dok ne odabereš tko je zvao.
+- **Dodir na karticu strane** prije Tko je zvao odabere tu stranu i kao zvatelja i kao stranu za koju upisuješ; poslije kartica samo mijenja stranu, zvatelj ostaje.
+- **Kartice strana** pokazuju ime u dva reda, ukupno za tu igru, a u traci bodove iz karata i zvanja (+20). **Tko je zvao** ima kružić u boji ekipe i cijelo ime ekipe.
+
 ## 07.12.2026 · Blok: serija i povijest otvaraju rezultat, Podijeli bez Spremi sliku
 
 On development, not live yet. DECISIONS 125.

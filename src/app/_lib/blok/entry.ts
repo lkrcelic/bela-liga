@@ -1,7 +1,8 @@
 // Upis igre (canvas BlokUpisIgre): one screen with the side the keypad types for, who called, the zvanja and the game
 // points. The same keys as the league's hand entry (_store/bela/resultStore.ts): a digit is appended to the picked
 // side's points and the other side gets the rest of 162; Štiglja gives the picked side 252 and the other 0; X clears
-// the points. Until Tko je zvao is picked the rest is off (entryLocked). Pure, so the rules are tested without a
+// the points. Until Tko je zvao is picked the zvanja and the keypad are off (entryLocked); a side's box picks the caller
+// then (canvas A5, DECISIONS 126). Pure, so the rules are tested without a
 // screen.
 
 import {COMPLETE_VICTORY_POINTS, HAND_POINTS, handPreview, type Side} from "@/app/_lib/bela/scoring";
@@ -24,8 +25,8 @@ export const CALLER_FIRST = "Prvo odaberi tko je zvao.";
 const idx = (s: Side) => (s - 1) as 0 | 1;
 const other = (s: Side): Side => (s === 1 ? 2 : 1);
 
-// Nothing but Tko je zvao takes a tap until the caller is picked (the user, 1.12., DECISIONS 123): the sides, the
-// zvanja and the keypad are off, and these rules leave the entry as it is
+// The zvanja and the keypad take no tap until the caller is picked (the user, 1.12., DECISIONS 123; 7.12., A5,
+// DECISIONS 126): these rules leave the entry as it is. Tko je zvao and the sides' boxes are on from the start
 export const entryLocked = (e: HandEntry) => e.caller == null;
 
 export function newEntry(active: Side): HandEntry {
@@ -37,12 +38,17 @@ export function entryOf(hand: BlokHandInput, active: Side): HandEntry {
   return {gamePoints: [...hand.gamePoints], zvanja: [[...hand.zvanja[0]], [...hand.zvanja[1]]], caller: hand.caller, stiglja: hand.stiglja, active, fresh: true};
 }
 
+// A side's box: the side the keypad and the zvanja write to. With no caller yet it also makes that side the caller (A5);
+// once there is one, it only switches the side and the caller stays.
 export function pickSide(e: HandEntry, side: Side): HandEntry {
-  if (entryLocked(e)) return e;
+  if (entryLocked(e)) return pickCaller(e, side);
   return {...e, active: side, fresh: true};
 }
 
+// Tko je zvao. The first pick also moves the keypad to the calling side (no side was picked before it, as on the
+// canvas); a later pick changes only the caller.
 export function pickCaller(e: HandEntry, side: Side): HandEntry {
+  if (e.caller == null) return {...e, caller: side, active: side, fresh: true};
   return {...e, caller: side};
 }
 
@@ -84,6 +90,11 @@ export function clearZvanja(e: HandEntry): HandEntry {
 }
 
 // how many of each zvanje the side has (the counts on the buttons)
+// the zvanja of each side added up (the pill on the sides' boxes)
+export function zvanjaSums(e: HandEntry): Pair<number> {
+  return [e.zvanja[0].reduce((a, b) => a + b, 0), e.zvanja[1].reduce((a, b) => a + b, 0)];
+}
+
 export function zvanjaCounts(e: HandEntry, side: Side): Partial<Record<number, number>> {
   return e.zvanja[idx(side)].reduce<Partial<Record<number, number>>>((c, v) => ({...c, [v]: (c[v] ?? 0) + 1}), {});
 }
@@ -106,12 +117,12 @@ export function entryToSave(e: HandEntry, declarations: boolean): {hand: BlokHan
 
 // The Σ line under each side: what Spremi will save (pad and štiglja applied) and the side that falls, if any
 export function entryPreview(e: HandEntry): {sums: Pair<number>; fell: Side | null} {
-  const z = (s: 0 | 1) => e.zvanja[s].reduce((a, b) => a + b, 0);
+  const z = zvanjaSums(e);
   const p = handPreview({
     gamePoints1: e.gamePoints[0],
     gamePoints2: e.gamePoints[1],
-    announcementPoints1: z(0),
-    announcementPoints2: z(1),
+    announcementPoints1: z[0],
+    announcementPoints2: z[1],
     trumpCaller: e.caller,
     completeVictory: e.stiglja,
   });

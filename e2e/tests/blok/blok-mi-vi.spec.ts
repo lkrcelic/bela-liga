@@ -1,9 +1,9 @@
 // Bela blok's Mi · Vi (REDESIGN_PLAN.md package 5; canvas BlokPrazno, BlokMiVi, BlokSpMiVi, BlokUpisIgre,
 // BlokSpMiViKraj): a guest plays on the phone (answer 8), hands are scored by the league's rules, a side reaching the
 // target ends the partija with Završi partiju, the win screen counts the serija, Restart starts only the partija
-// again (note d1); Upis igre takes nothing but Tko je zvao until the caller is picked (DECISIONS 123); a guest's
-// Mi · Vi goes to the account after logging in (answer 42), where it is kept on the server and played on through the API
-// (a correction, Završi partiju, Nova partija, Restart, and a new Mi · Vi replacing it). Blok's Mi · Vi row with no
+// again (note d1); Upis igre keeps the zvanja and the keypad off until the caller is picked, which a side's box also
+// picks (DECISIONS 123, 126); a guest's Mi · Vi goes to the account after logging in (answer 42), where it is kept on
+// the server and played on through the API (a correction, Završi partiju, Nova partija, Restart, and a new Mi · Vi replacing it). Blok's Mi · Vi row with no
 // hand in its partija opens the last finished partija's win screen, on the phone and on the server (DECISIONS 125).
 import {expect, PASSWORD, test} from "../../helpers/fixtures";
 import {blokPlayers, enterHand, handRow} from "../../helpers/blok";
@@ -71,13 +71,14 @@ test("gost igra Mi · Vi do 501: igre, Kraj partije i Završi partiju, pobjeda, 
   expect(await page.evaluate(() => JSON.parse(window.localStorage.getItem("blok-mi-vi") ?? "{}").games?.length)).toBe(2);
 });
 
-test("Upis igre: dok nije odabrano Tko je zvao, strane, zvanja i tipkovnica su ugašeni, a odabir ih pali", async ({as, healthy}) => {
+test("Upis igre: dok nije odabrano Tko je zvao, zvanja i tipkovnica su ugašeni, a strane i Tko je zvao rade", async ({as, healthy}) => {
   const page = await as("guest");
   await page.goto("/blok/mi-vi/nova");
   await page.getByRole("button", {name: "Kreni"}).click();
   await expect(page).toHaveURL(/\/blok\/mi-vi$/);
 
-  // Upiši igru opens it with no caller: only Tko je zvao, Nazad and Spremi take a tap
+  // Upiši igru opens it with no caller: Tko je zvao and the sides' boxes take a tap (A5, DECISIONS 126), the zvanja and
+  // the keypad don't, and no side is picked yet
   await page.getByRole("button", {name: "Upiši igru", exact: true}).click();
   await expect(page.getByRole("heading", {name: /Upis igre/})).toBeVisible();
   const caller = page.getByRole("radiogroup", {name: "Tko je zvao"});
@@ -87,26 +88,68 @@ test("Upis igre: dok nije odabrano Tko je zvao, strane, zvanja i tipkovnica su u
   await expect(sides).toHaveCount(2);
   await expect(zvanja).toHaveCount(6);
   await expect(keys).toHaveCount(12);
-  const off = [...(await sides.all()), ...(await zvanja.all()), ...(await keys.all())];
+  const off = [...(await zvanja.all()), ...(await keys.all())];
   for (const b of off) await expect(b).toBeDisabled();
-  await expect(caller.getByRole("radio", {name: "Mi", exact: true})).toBeEnabled();
-  await expect(caller.getByRole("radio", {name: "Vi", exact: true})).toBeEnabled();
+  for (const b of [...(await sides.all()), ...(await caller.getByRole("radio").all())]) {
+    await expect(b).toBeEnabled();
+    await expect(b).not.toBeChecked();
+  }
   await page.getByRole("button", {name: "Spremi", exact: true}).click();
   await expect(page.getByText("Prvo odaberi tko je zvao.")).toBeVisible();
   await healthy(page);
 
-  // picking the caller turns them all on, the keypad still typing for Mi
-  await caller.getByRole("radio", {name: "Mi", exact: true}).click();
-  for (const b of off) await expect(b).toBeEnabled();
+  // picking the caller turns them all on, and the keypad moves to the calling side (it opened on Mi)
+  await caller.getByRole("radio", {name: "Vi", exact: true}).click();
+  const viZvanja = page.getByRole("group", {name: "Vi", exact: true}).getByRole("button");
+  await expect(viZvanja).toHaveCount(6);
+  for (const b of [...(await viZvanja.all()), ...(await keys.all())]) await expect(b).toBeEnabled();
+  await expect(page.getByRole("radio", {name: /^Vi: igra \d+$/})).toBeChecked();
   for (const d of "92") await page.getByRole("group", {name: "Bodovi igre"}).getByRole("button", {name: d, exact: true}).click();
-  await expect(page.getByRole("radio", {name: "Vi: igra 70"})).toBeVisible();
+  await expect(page.getByRole("radio", {name: "Mi: igra 70"})).toBeVisible();
   await page.getByRole("button", {name: "Spremi", exact: true}).click();
-  await expect(handRow(page, 1)).toHaveAccessibleName(/^Igra 1: 92 prema 70,/);
+  await expect(handRow(page, 1)).toHaveAccessibleName(/^Igra 1: 70 prema 92,/);
 
   // a tap on a side's board opens it with that side as the caller, so everything is on at once
   await page.getByRole("button", {name: "Upiši igru, zvala je strana Vi"}).click();
   await expect(caller.getByRole("radio", {name: "Vi", exact: true})).toBeChecked();
   for (const b of [...(await sides.all()), ...(await keys.all())]) await expect(b).toBeEnabled();
+  await healthy(page);
+});
+
+test("Upis igre: dodir na stranu bez Tko je zvao čini je pozivateljem, pali zvanja i tipkovnicu, a poslije samo mijenja stranu", async ({as, healthy}) => {
+  const page = await as("guest");
+  await page.goto("/blok/mi-vi/nova");
+  await page.getByRole("button", {name: "Kreni"}).click();
+  await page.getByRole("button", {name: "Upiši igru", exact: true}).click();
+  await expect(page.getByRole("heading", {name: /Upis igre/})).toBeVisible();
+  const caller = page.getByRole("radiogroup", {name: "Tko je zvao"});
+  const keypad = page.getByRole("group", {name: "Bodovi igre"});
+  await expect(keypad.getByRole("button", {name: "1", exact: true})).toBeDisabled();
+
+  // Vi's box: Vi called, the box is picked, Vi's zvanja and the keypad are on
+  await page.getByRole("radio", {name: /^Vi: igra \d+$/}).click();
+  await expect(caller.getByRole("radio", {name: "Vi", exact: true})).toBeChecked();
+  await expect(caller.getByRole("radio", {name: "Mi", exact: true})).not.toBeChecked();
+  await expect(page.getByRole("radio", {name: /^Vi: igra \d+$/})).toBeChecked();
+  const viZvanja = page.getByRole("group", {name: "Vi", exact: true}).getByRole("button");
+  await expect(viZvanja).toHaveCount(6);
+  for (const b of await viZvanja.all()) await expect(b).toBeEnabled();
+  for (const b of await keypad.getByRole("button").all()) await expect(b).toBeEnabled();
+  for (const d of "100") await keypad.getByRole("button", {name: d, exact: true}).click();
+  await expect(page.getByRole("radio", {name: "Mi: igra 62"})).toBeVisible();
+  // a zvanje goes to Vi, the side the box picked, and Vi's box shows it
+  await page.getByRole("group", {name: "Vi", exact: true}).getByRole("button", {name: "Zvanje 20", exact: true}).click();
+  await expect(page.getByRole("radio", {name: /^Vi: igra \d+$/})).toContainText("+20");
+  await expect(page.getByRole("radio", {name: "Mi: igra 62"})).toContainText("+0");
+
+  // Mi's box now only switches the side typed: Vi stays the caller
+  await page.getByRole("radio", {name: "Mi: igra 62"}).click();
+  await expect(page.getByRole("radio", {name: "Mi: igra 62"})).toBeChecked();
+  await expect(caller.getByRole("radio", {name: "Vi", exact: true})).toBeChecked();
+  for (const d of "50") await keypad.getByRole("button", {name: d, exact: true}).click();
+  await expect(page.getByRole("radio", {name: "Vi: igra 112"})).toBeVisible();
+  await page.getByRole("button", {name: "Spremi", exact: true}).click();
+  await expect(handRow(page, 1)).toHaveAccessibleName(/^Igra 1: 50 prema 132,/);
   await healthy(page);
 });
 

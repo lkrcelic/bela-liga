@@ -2902,3 +2902,25 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       sharing stood in for: the picture alone, else a download) and two Mi · Vi tests in `blok-mi-vi.spec.ts` extended
       (the row's win screen and its Nova partija, on the phone and on the server); the crawl has the new page. Renamed: the unit test of the old `seriesHref` is
       now `continueHref`'s, with the same three cases.
+126. **Bela blok, Upis igre: Tko je zvao and the sides' boxes on from the start (canvas A5, T3)** (the user, 7.12., in a
+    canvas comment on Scorepad A5, picked over the Tko je zvao animation options: no big centred picker).
+    - Before a caller is picked only Zvanja and Igra (the keys, Obriši zvanja, Štiglja and X) are off, greyed once
+      as a whole (0.45, the labels too) and back to full colour over 200 ms. Tko je zvao and both sides' boxes take a
+      tap, and no box is filled yet. This replaces 123's "the sides are off too".
+    - A side's box with no caller makes that side the caller and the side typed (the box fills in its colour); a
+      first Tko je zvao also moves the keypad to the calling side, and so does a tap on a side's board on the
+      scorepad (?zvao). Once there is a caller, the other box only switches the side typed and the caller stays.
+      The rules are entry.ts's `pickSide` and `pickCaller`; `entryLocked` still keeps the zvanja and the keypad off.
+    - The sides' boxes are canvas T3: the name on up to two lines, the side's total as Spremi will save it (pad and
+      Štiglja applied; "· pad" after the game points of a side that falls), and a strip with the game points and a
+      zvanja pill, solid cream with navy text on the picked box, pale with grey text otherwise. The old Σ line under
+      the boxes is gone, the total is in the box. Tko je zvao is two white 56 px buttons with a radio circle that
+      fills in the team's colour with a white check, the name 14 px on up to two lines.
+    - The short screens of #122 still fit the whole hand above Nazad · Spremi (checked at 375×667, 390×664,
+      360×660, 375×553 and 390×844): the boxes are 156 / 104 / 76 px (full, below 720 px, below 600 px high, a
+      one-line name in the lowest), Tko je zvao 56 / 44 / 36, and the compact zvanja and keys 2–3 px lower (only
+      Blok uses `compact`). The league's hand entry doesn't change; TeamValueBoxes is the league's alone now.
+    - Tests: unit blokEntry (a side's box with no caller picks it; the first caller moves the keypad; `zvanjaSums`,
+      the pill), Playwright
+      `blok-mi-vi.spec.ts` › Upis igre: dok nije odabrano Tko je zvao … (now expects the sides on and unpicked) and
+      › Upis igre: dodir na stranu bez Tko je zvao ….

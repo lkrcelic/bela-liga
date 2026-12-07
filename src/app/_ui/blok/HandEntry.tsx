@@ -19,31 +19,202 @@ import {
   twentiesOf,
   typeDigit,
   zvanjaCounts,
+  zvanjaSums,
 } from "@/app/_lib/blok/entry";
 import type {BlokHandInput} from "@/app/_lib/blok/rules";
 import {forSide} from "@/app/_lib/blok/rules";
 import {HANDS_CHANGED} from "@/app/_lib/validation/validateResult";
-import {color, font, teamColor} from "@/app/_styles/tokens";
-import {ActionPair, buttonBase, ConfirmSheet, ErrorNote, Screen} from "@/app/_ui/sp";
-import {PointsKeypad, SHORT, SHORTER, TeamValueBoxes, ZvanjaButtons} from "@/app/ongoing-match/ui/WizardParts";
-import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
+import {color, font, teamColor, tint} from "@/app/_styles/tokens";
+import {ActionPair, buttonBase, ConfirmSheet, ErrorNote, Screen, tabular} from "@/app/_ui/sp";
+import {PointsKeypad, SHORT, SHORTER, ZvanjaButtons} from "@/app/ongoing-match/ui/WizardParts";
+import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
 import {Box} from "@mui/material";
 import React, {useState} from "react";
 
-// Upis igre (canvas BlokUpisIgre, note d5): everything on one screen, no steps. The sides' boxes on top pick whose
-// game points and zvanja are typed, then Tko je zvao, Zvanja (20 · 50 · 100 · 150 · 200, Obriši zvanja) and Igra (the
-// keypad with Štiglja), Nazad and Spremi at the bottom. Until Tko je zvao is picked the sides, the zvanja and the keypad
-// are off (DECISIONS 123); a tap on a side's board on the scorepad opens it with the caller picked. The parts are the
-// league's hand entry's (WizardParts); the rules are entry.ts. Like the league's hand steps it has no top row
+// Upis igre (canvas BlokUpisIgre, note d5; the sides' boxes and Tko je zvao as canvas T3, the start as A5): everything on
+// one screen, no steps. The sides' boxes on top pick whose game points and zvanja are typed (each shows the side's total,
+// its game points and its zvanja), then Tko je zvao, Zvanja (20 · 50 · 100 · 150 · 200, Obriši zvanja) and Igra (the
+// keypad with Štiglja), Nazad and Spremi at the bottom. Until Tko je zvao is picked the zvanja and the keypad are lightly
+// greyed and off; Tko je zvao and the sides' boxes are on, and a side's box then also makes that side the caller (the
+// user, 7.12., A5, DECISIONS 126). A tap on a side's board on the scorepad opens it with the caller picked. The zvanja
+// and the keypad are the league's (WizardParts); the rules are entry.ts. Like the league's hand steps it has no top row
 // (DECISIONS 108). On a short screen (iPhone SE, a phone browser with its toolbars) the parts get lower so the hand
-// still fits without scrolling, and the Igra boxes stay above the scrolling part, so the number being typed and whose
+// still fits without scrolling, and the sides' boxes stay above the scrolling part, so the number being typed and whose
 // it is never scroll away.
 
 const label = {m: 0, fontSize: 12, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: color.muted} as const;
 // a titled part (Tko je zvao, Zvanja, Igra)
 const part = {display: "flex", flexDirection: "column", gap: "8px", [SHORT]: {gap: "6px"}, [SHORTER]: {gap: "3px"}} as const;
 const gaps = {gap: "14px", [SHORT]: {gap: "10px"}, [SHORTER]: {gap: "8px"}} as const;
+const clamp = (lines: number) => ({display: "-webkit-box", WebkitLineClamp: lines, WebkitBoxOrient: "vertical", overflow: "hidden"}) as const;
+const big = {fontFamily: font.display, fontWeight: 800, lineHeight: 1, ...tabular} as const;
+
+// The sides' boxes (T3): the name, the side's total as Spremi will save it, and a strip with its game points and its
+// zvanja. The picked side is filled in its team's colour, but only once there is a caller (before it no side is picked).
+function SideBoxes({
+  names,
+  points,
+  zvanja,
+  sums,
+  fell,
+  active,
+  onPick,
+}: {
+  names: string[];
+  points: [number, number];
+  zvanja: [number, number];
+  sums: [number, number];
+  fell: 0 | 1 | null;
+  active: 0 | 1 | null;
+  onPick: (i: 0 | 1) => void;
+}) {
+  return (
+    <Box role="radiogroup" aria-label="Igra: upis za ekipu" sx={{display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: "12px", flex: "none"}}>
+      {([0, 1] as const).map((i) => {
+        const on = active === i;
+        return (
+          <Box
+            key={i}
+            component="button"
+            type="button"
+            role="radio"
+            aria-checked={on}
+            aria-label={`${names[i]}: igra ${points[i]}`}
+            onClick={() => onPick(i)}
+            sx={{
+              ...buttonBase,
+              height: 156,
+              [SHORT]: {height: 104},
+              [SHORTER]: {height: 76},
+              minWidth: 0,
+              borderRadius: "20px",
+              border: `2.5px solid ${teamColor[i]}`,
+              background: on ? teamColor[i] : color.white,
+              color: on ? color.white : teamColor[i],
+              display: "flex",
+              flexDirection: "column",
+              overflow: "hidden",
+              textAlign: "left",
+              transition: "background 200ms ease, color 200ms ease",
+            }}
+          >
+            <Box component="span" sx={{flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "space-between", p: "12px 14px 10px", [SHORT]: {p: "7px 12px 5px"}, [SHORTER]: {p: "5px 12px 4px"}}}>
+              <Box component="span" sx={{flex: "none", fontSize: 15, fontWeight: 700, lineHeight: 1.2, ...clamp(2), [SHORT]: {fontSize: 13, lineHeight: 1.15}, [SHORTER]: {WebkitLineClamp: 1}}}>
+                {names[i]}
+              </Box>
+              <Box component="span" sx={{...big, flex: "none", fontSize: 56, letterSpacing: "-.01em", [SHORT]: {fontSize: 28}, [SHORTER]: {fontSize: 26}}}>
+                {sums[i]}
+              </Box>
+            </Box>
+            <Box
+              component="span"
+              sx={{
+                height: 34,
+                [SHORT]: {height: 28},
+                [SHORTER]: {height: 24, px: "12px"},
+                flex: "none",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "8px",
+                px: "14px",
+                background: on ? tint.black[14] : tint.navy[7],
+                fontSize: 14,
+                fontWeight: 700,
+                transition: "background 200ms ease",
+              }}
+            >
+              <Box component="span" sx={{whiteSpace: "nowrap"}}>
+                <Box component="span" sx={{...big, fontSize: 17}}>
+                  {points[i]}
+                </Box>
+                {fell === i && " · pad"}
+              </Box>
+              <Box
+                component="span"
+                sx={{
+                  px: "8px",
+                  py: "1px",
+                  borderRadius: "8px",
+                  fontSize: 14,
+                  fontWeight: 800,
+                  ...tabular,
+                  background: on ? color.cream : tint.creamOnNavy[55],
+                  color: on ? color.navy : color.faint,
+                  transition: "background 200ms ease, color 200ms ease",
+                }}
+              >
+                +{zvanja[i]}
+              </Box>
+            </Box>
+          </Box>
+        );
+      })}
+    </Box>
+  );
+}
+
+// Tko je zvao (T3): a radio circle that fills in the team's colour with a white check, and the name on up to two lines
+function CallerRow({names, caller, onPick}: {names: string[]; caller: 0 | 1 | null; onPick: (i: 0 | 1) => void}) {
+  return (
+    <Box role="radiogroup" aria-labelledby="blok-caller" sx={{display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: "12px"}}>
+      {([0, 1] as const).map((i) => {
+        const on = caller === i;
+        return (
+          <Box
+            key={i}
+            component="button"
+            type="button"
+            role="radio"
+            aria-checked={on}
+            onClick={() => onPick(i)}
+            sx={{
+              ...buttonBase,
+              height: 56,
+              [SHORT]: {height: 44},
+              [SHORTER]: {height: 36},
+              minWidth: 0,
+              p: "0 10px 0 12px",
+              borderRadius: "16px",
+              border: `2px solid ${on ? tint.navy[35] : tint.navy[18]}`,
+              background: color.white,
+              color: color.ink,
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              textAlign: "left",
+              transition: "border-color 160ms ease",
+            }}
+          >
+            <Box
+              component="span"
+              aria-hidden
+              sx={{
+                flex: "none",
+                width: 22,
+                height: 22,
+                boxSizing: "border-box",
+                borderRadius: "50%",
+                border: `2px solid ${on ? teamColor[i] : tint.navy[30]}`,
+                background: on ? teamColor[i] : "transparent",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                transition: "background 140ms ease, border-color 140ms ease",
+              }}
+            >
+              <CheckRoundedIcon sx={{fontSize: 16, color: color.white, opacity: on ? 1 : 0, transform: on ? "scale(1)" : "scale(.3)", transition: "opacity 120ms ease, transform 200ms cubic-bezier(.34,1.32,.5,1)"}} />
+            </Box>
+            <Box component="span" sx={{minWidth: 0, fontSize: 14, fontWeight: 700, lineHeight: 1.2, ...clamp(2), [SHORTER]: {fontSize: 13}}}>
+              {names[i]}
+            </Box>
+          </Box>
+        );
+      })}
+    </Box>
+  );
+}
 
 export function BlokHandEntry({
   view,
@@ -109,44 +280,24 @@ export function BlokHandEntry({
           {editing ? `Ispravak ${number}. igre` : `${number}. igra`}
         </Box>
       </Box>
-      <TeamValueBoxes
+      <SideBoxes
         names={names}
-        label="Igra"
-        values={forSide(entry.gamePoints, mine)}
+        points={forSide(entry.gamePoints, mine)}
+        zvanja={forSide(zvanjaSums(entry), mine)}
         sums={forSide(preview.sums, mine)}
         fell={fell}
-        active={active}
+        active={locked ? null : active}
         onPick={(i) => setEntry((e) => pickSide(e, sideAt(i)))}
-        disabled={locked}
-        compact
       />
       <Box sx={{flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", ...gaps, m: "0 -4px", p: "0 4px"}}>
         <Box sx={part}>
           <Box component="h2" id="blok-caller" sx={label}>
             Tko je zvao
           </Box>
-          <Box role="radiogroup" aria-labelledby="blok-caller" sx={{display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: "10px"}}>
-            {([0, 1] as const).map((i) => {
-              const on = entry.caller === sideAt(i);
-              return (
-                <Box
-                  key={i}
-                  component="button"
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  onClick={() => setEntry((e) => pickCaller(e, sideAt(i)))}
-                  sx={{...buttonBase, height: 48, [SHORT]: {height: 42}, [SHORTER]: {height: 34}, minWidth: 0, px: "8px", borderRadius: "14px", border: `2px solid ${teamColor[i]}`, background: on ? teamColor[i] : color.white, color: on ? color.white : teamColor[i], display: "flex", alignItems: "center", justifyContent: "center", gap: "6px", fontFamily: font.display, fontSize: 17, fontWeight: 700}}
-                >
-                  {on && <CheckCircleRoundedIcon aria-hidden sx={{fontSize: 20}} />}
-                  <Box component="span" sx={{overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>
-                    {names[i]}
-                  </Box>
-                </Box>
-              );
-            })}
-          </Box>
+          <CallerRow names={names} caller={entry.caller == null ? null : indexOf(entry.caller)} onPick={(i) => setEntry((e) => pickCaller(e, sideAt(i)))} />
         </Box>
+        {/* before the caller the zvanja and the keypad are greyed as one (0.45), not each key on its own */}
+        <Box sx={{display: "flex", flexDirection: "column", ...gaps, opacity: locked ? 0.45 : 1, transition: "opacity 200ms ease", ...(locked && {"& button:disabled": {opacity: 1}})}}>
         <Box sx={part}>
           <Box component="h2" sx={label}>
             Zvanja
@@ -183,6 +334,7 @@ export function BlokHandEntry({
             compact
             disabled={locked}
           />
+        </Box>
         </Box>
       </Box>
       {error && <ErrorNote>{error}</ErrorNote>}

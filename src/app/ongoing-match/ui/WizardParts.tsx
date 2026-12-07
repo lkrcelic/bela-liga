@@ -94,7 +94,7 @@ export const SHORTER = "@media (max-height: 600px)";
 
 // Steps 2 and 3: the two team boxes that pick which team the zvanja or points are entered for (label "Zvanja",
 // "Igra"; sums: the "Σ 162" line under each box on the points step, what Spremi will save; fell: the calling team that
-// falls (pad), whose line reads "Σ 0 · pad" in red; disabled: off, as Bela blok's Upis igre before Tko je zvao)
+// falls (pad), whose line reads "Σ 0 · pad" in red)
 export function TeamValueBoxes({
   names,
   label,
@@ -103,8 +103,6 @@ export function TeamValueBoxes({
   fell = null,
   active,
   onPick,
-  disabled = false,
-  compact = false,
 }: {
   names: readonly [string, string] | string[];
   label: string;
@@ -113,16 +111,13 @@ export function TeamValueBoxes({
   fell?: 0 | 1 | null;
   active: 0 | 1;
   onPick: (i: 0 | 1) => void;
-  disabled?: boolean;
-  // lower boxes on a short screen (Bela blok's Upis igre, see SHORT)
-  compact?: boolean;
 }) {
   return (
     <Box role="radiogroup" aria-label={`${label}: upis za ekipu`} sx={{display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px"}}>
       {([0, 1] as const).map((i) => {
         const on = active === i;
         return (
-          <Box key={i} sx={{display: "flex", flexDirection: "column", gap: "6px", minWidth: 0, ...(compact && {[SHORT]: {gap: "2px"}})}}>
+          <Box key={i} sx={{display: "flex", flexDirection: "column", gap: "6px", minWidth: 0}}>
             <Box
               component="button"
               type="button"
@@ -130,11 +125,9 @@ export function TeamValueBoxes({
               aria-checked={on}
               aria-label={`${names[i]}: ${label.toLowerCase()} ${values[i]}`}
               onClick={() => onPick(i)}
-              disabled={disabled}
               sx={{
                 ...buttonBase,
                 height: 92,
-                ...(compact && {[SHORT]: {height: 68}, [SHORTER]: {height: 52}}),
                 borderRadius: "20px",
                 border: `2.5px solid ${teamColor[i]}`,
                 background: on ? teamColor[i] : color.white,
@@ -145,15 +138,14 @@ export function TeamValueBoxes({
                 justifyContent: "center",
                 gap: "2px",
                 px: "16px",
-                transition: "background 200ms ease, color 200ms ease, opacity 200ms ease",
+                transition: "background 200ms ease, color 200ms ease",
                 minWidth: 0,
-                "&:disabled": {opacity: 0.45},
               }}
             >
               <Box component="span" sx={{fontSize: 12, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>
                 {label} · {names[i]}
               </Box>
-              <Box component="span" sx={{fontFamily: font.display, fontSize: 38, fontWeight: 800, lineHeight: 1, ...tabular, ...(compact && {[SHORT]: {fontSize: 30}})}}>
+              <Box component="span" sx={{fontFamily: font.display, fontSize: 38, fontWeight: 800, lineHeight: 1, ...tabular}}>
                 {values[i]}
               </Box>
             </Box>
@@ -218,7 +210,7 @@ export function ZvanjaButtons({
               color: color.navy,
               fontFamily: font.display,
               fontSize: compact ? 23 : 30,
-              ...(compact && {[SHORT]: {height: 42, borderRadius: "14px", fontSize: 20}, [SHORTER]: {height: 34}}),
+              ...(compact && {[SHORT]: {height: 40, borderRadius: "14px", fontSize: 20}, [SHORTER]: {height: 32}}),
               fontWeight: 800,
               transition: "transform 120ms ease",
               "&:active": {transform: "scale(.95)"},
@@ -269,7 +261,7 @@ export function ZvanjaButtons({
           ...buttonBase,
           height: compact ? 52 : 84,
           borderRadius: compact ? "16px" : "20px",
-          ...(compact && {[SHORT]: {height: 42, borderRadius: "14px"}, [SHORTER]: {height: 34, fontSize: 13}}),
+          ...(compact && {[SHORT]: {height: 40, borderRadius: "14px"}, [SHORTER]: {height: 32, fontSize: 13}}),
           border: `2px solid ${color.borderStrong}`,
           color: color.navy,
           fontSize: 15,
@@ -315,7 +307,7 @@ export function PointsKeypad({
     color: color.ink,
     fontFamily: font.display,
     fontSize: compact ? 25 : 30,
-    ...(compact && {[SHORT]: {height: 42}, [SHORTER]: {height: 36}}),
+    ...(compact && {[SHORT]: {height: 40}, [SHORTER]: {height: 35}}),
     fontWeight: 700,
     boxShadow: shadow.card,
     transition: "transform 100ms ease, opacity 200ms ease",
