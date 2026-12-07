@@ -3,6 +3,7 @@ import {test} from "node:test";
 import {
   addHand,
   deviceGameView,
+  deviceResultView,
   deviceSummary,
   editHand,
   finishGame,
@@ -85,4 +86,26 @@ test("a guest's scorepad shows the open partija, the serija's tally and the fini
   assert.equal(v.publicId, null);
   assert.equal(v.series.publicId, null);
   assert.deepEqual(v.series.sides.map((x) => x.name), ["Mi", "Vi"]);
+});
+
+test("Blok's row opens a guest's last finished partija as its win screen, also after Nova partija started the next", () => {
+  const lose: BlokHandInput = {gamePoints: [0, 162], zvanja: [[], [50]], caller: 2, stiglja: false};
+  // nothing finished yet: no win screen
+  assert.equal(deviceResultView(playTo501()), null);
+  const finished = finishGame(playTo501(), T0);
+  // the next partija started and played a little: the win screen is still the finished one's
+  const s = addHand(nextGame(finished, T0), lose, T0);
+  const v = deviceResultView(s)!;
+  assert.equal(v.winner, 1);
+  assert.deepEqual(v.score, [524, 0]);
+  assert.equal(v.finishedAt, T0.toISOString());
+  assert.deepEqual(v.hands.map((h) => h.totals), [
+    [262, 0],
+    [262, 0],
+  ]);
+  assert.deepEqual([v.stats[0].zvanja, v.stats[1].zvanja], [200, 0]);
+  assert.deepEqual(v.series.tally, [1, 0]);
+  assert.deepEqual(v.series.points, [524, 0]);
+  // right after Završi partiju it is the same as the scorepad's own win screen
+  assert.deepEqual(deviceResultView(finished), deviceGameView(finished));
 });

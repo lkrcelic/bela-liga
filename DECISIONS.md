@@ -2871,3 +2871,34 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       (`li[data-hand]`), no longer by its place in the list (#102), so a corrected hand still comes back in view.
     - Tests: handRows unit tests for the order; Playwright `c1-semafor-zadnja-igra`, `c1-igrac-zadnja-igra` and
       `blok-mi-vi` check the list reads Igra n … Igra 1 from the top (`expectNewestFirst`).
+125. **Bela blok: a serija and Povijest open the win screen; Podijeli without looks and without Spremi sliku** (the
+    user, 7.12.: a tap on a serija opened a new partija at once, it should open the result screen of a finished
+    partija where the player picks Nova partija or Nova serija; Povijest showed "a strange screen" and should show the
+    same one; Podijeli needs no colours, and Spremi sliku doesn't work on the iPhone).
+    - **A serija's row on Blok** (`seriesHref`): a partija with a hand in it is still played on (its scorepad, as the
+      navy card); else the win screen of the serija's last finished partija (`BlokSeriesRow.lastGameId`): a team
+      serija's `/blok/partija/<id>`, Mi · Vi's new `/blok/mi-vi/rezultat` (public, as Mi · Vi; for a guest from the
+      phone, `deviceResultView`, for a player `GET /api/blok/mi-vi?rezultat=1`). A serija with nothing finished yet
+      goes on as before. Nastavi seriju on Nova partija and the navy card keep going on (`continueHref`): they are
+      there to play.
+    - **Povijest** opens `/blok/partija/<id>`, the win screen with Nova partija and Nova serija, instead of the public
+      result page (which stays for Poveznica). A finished partija's win screen now counts the serija as it stood when
+      that partija ended (finished partije up to its `finished_at`, as its public page and Povijest's row do), so an
+      older partija shows its own tally in Ukupno and under the names; the latest one is unchanged.
+    - **Nova partija** there is the win screen's own: a team serija's Tko igra (the open partija if one was started,
+      as before), Mi · Vi's next partija (the empty one already started, not a third). **Nova serija** is the same
+      link as before, now one function (`newSeriesHref`).
+    - **Podijeli rezultat**: one look (the light one; Svijetla · Plava · Krem are gone) and no Spremi sliku. A web page
+      can't put a picture into an iPhone's Photos: the download (`<a download>` of the picture) goes to Files in
+      Safari and does nothing in the app on the home screen (standalone), so it wasn't made to work. Pošalji shares
+      the picture alone (with words beside it the iPhone's sheet may leave out Spremi sliku), and that sheet's Spremi
+      sliku saves it to Photos. The picture is drawn when Podijeli opens, so the tap on Pošalji opens the phone's
+      sharing at once (Safari opens it only within a tap's moment); Pošalji waits, greyed, for the picture. A browser
+      that can't share a file still gets it as a download. Poveznica as before.
+    - Tests: unit (blokView: the row, Nastavi seriju, Nova serija; blokDevice: the guest's last finished partija;
+      pageGate: the new public page), db (blok.test.ts: the win screen's tally as of its partija, the row's
+      lastGameId, Mi · Vi's result, Nova partija going on with the empty partija), Playwright
+      `blok/blok-rezultat.spec.ts` (new: the row, Povijest, Nova partija and Nova serija; Podijeli with the phone's
+      sharing stood in for: the picture alone, else a download) and two Mi · Vi tests in `blok-mi-vi.spec.ts` extended
+      (the row's win screen and its Nova partija, on the phone and on the server); the crawl has the new page. Renamed: the unit test of the old `seriesHref` is
+      now `continueHref`'s, with the same three cases.

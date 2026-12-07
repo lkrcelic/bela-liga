@@ -68,10 +68,12 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 
 | Tok | Uloga | Test |
 | --- | --- | --- |
-| Mi · Vi gosta do 501: igre (zadnja na vrhu popisa), Kraj partije, Završi partiju, pobjeda, Nova partija, Restart | gost | `blok/blok-mi-vi.spec.ts` › gost igra Mi · Vi do 501 … |
+| Mi · Vi gosta do 501: igre (zadnja na vrhu popisa), Kraj partije, Završi partiju, pobjeda, Nova partija, Restart; red na Bloku bez igre u partiji otvara ekran pobjede, a Nova partija s njega nastavlja praznu partiju | gost | `blok/blok-mi-vi.spec.ts` › gost igra Mi · Vi do 501 … |
 | Upis igre: bez Tko je zvao strane, zvanja i tipkovnica su ugašeni (Spremi traži zvatelja), odabir ih pali; dodir na ploču strane otvara upis sa zvateljem | gost | `blok/blok-mi-vi.spec.ts` › Upis igre: dok nije odabrano Tko je zvao, strane, zvanja i tipkovnica su ugašeni … |
-| Gostov Mi · Vi prelazi na račun nakon prijave; na poslužitelju ispravak igre, Završi partiju, Nova partija, Restart i novi Mi · Vi umjesto staroga | igrač | `blok/blok-mi-vi.spec.ts` › gostov Mi · Vi prelazi na račun nakon prijave, a na poslužitelju se igra dalje … |
+| Gostov Mi · Vi prelazi na račun nakon prijave; na poslužitelju ispravak igre, Završi partiju, Nova partija, Restart, ekran pobjede iz reda na Bloku i novi Mi · Vi umjesto staroga | igrač | `blok/blok-mi-vi.spec.ts` › gostov Mi · Vi prelazi na račun nakon prijave, a na poslužitelju se igra dalje … |
 | Ekipe iz aplikacije: Tko igra, igre s oba mobitela, Je li ovo nova igra?, Završi partiju, pobjeda, nova partija serije, Povijest, javni rezultat | igrač, gost | `blok/blok-ekipe.spec.ts` › ekipe iz aplikacije: Tko igra, igre s oba mobitela … |
+| Ekran pobjede ponovo: red serije na Bloku otvara zadnju završenu partiju (partija u tijeku semafor), Povijest partiju sa serijom nakon nje; Nova partija (Tko igra) i Nova serija (postavke istih ekipa) | igrač | `blok/blok-rezultat.spec.ts` › red serije otvara ekran pobjede zadnje partije, Povijest ekran svoje partije … |
+| Podijeli rezultat: bez boja i bez Spremi sliku; Pošalji daje dijeljenju mobitela samo sliku, preglednik bez dijeljenja datoteka je preuzme; Poveznica | igrač | `blok/blok-rezultat.spec.ts` › Podijeli rezultat nema boja ni Spremi sliku … |
 | Kreiraj ekipu u Bloku: suigrač s računom, zauzeto ime se odbija, pa protivnik | igrač | `blok/blok-ekipe.spec.ts` › igrač bez ekipe kreira ekipu u Bloku … |
 | Igrač ekipe dodaje suigrača na stranici ekipe | igrač | `blok/blok-ekipe.spec.ts` › igrač ekipe dodaje suigrača s računom na stranici ekipe |
 | Izreka: igrač šalje, admin jednu odobrava, a drugu odbija na računalu, Blok pokazuje odobrenu kao izreku dana | igrač, admin, gost | `blok/blok-izreka.spec.ts` › igrač šalje izreke, admin jednu odobrava, a drugu odbija … |

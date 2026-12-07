@@ -2,6 +2,15 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 07.12.2026 · Blok: serija i povijest otvaraju rezultat, Podijeli bez Spremi sliku
+
+On development, not live yet. DECISIONS 125.
+
+### Igrači
+- **Blok · Serije**: dodir na seriju više ne kreće novu partiju, nego otvara ekran pobjede njezine zadnje partije (Ova partija · Ukupno, Zvanja, Padovi…), gdje biraš **Nova partija** ili **Nova serija**. Serija s partijom u tijeku i dalje otvara semafor.
+- **Blok · Povijest**: dodir na partiju otvara isti ekran pobjede kao kad je završila, sa serijom kakva je bila nakon nje, i s **Nova partija** i **Nova serija**.
+- **Podijeli rezultat**: nema više odabira boja ni **Spremi sliku**; ostaju **Pošalji** i **Poveznica**. Na iPhoneu sliku spremaš iz Pošalji → Spremi sliku (u Fotografije).
+
 ## 07.12.2026 · Zadnja igra na vrhu semafora
 
 On development, not live yet.
