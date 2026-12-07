@@ -15,7 +15,7 @@ import React, {useMemo} from "react";
 
 // Bela blok's scorepad (canvas BlokSpMiVi, BlokSpEkipe, BlokSpEkipeKraj): the league's board (ScorePanel, HandList),
 // the viewer's side on the left. Mi · Vi has Restart top right instead of the clock (note d1); a team partija shows
-// the serija's tally on each board and the viewer's board in cream with an outline (note d3). Once a side reached the
+// the serija's tally on each board, both boards white (canvas E4: no cream for the viewer's board). Once a side reached the
 // target, Kraj partije and Završi partiju in the winner's colour, as Završi meč at a league table.
 
 // The board opened the hand entry: saving goes back to it instead of pushing it again (the league's wizard does the
@@ -54,7 +54,6 @@ export function BlokScorepad({
   const sides = forSide(s.sides, s.viewerSide);
   const score = forSide(view.score, s.viewerSide);
   const tally = forSide(s.tally, s.viewerSide);
-  const teams = s.kind === "TEAMS";
   // the side that reached the target with more points, as the viewer sees it (0: their own)
   const won = gameWinner(view.score, s.target);
   const winner = won == null ? null : ((s.viewerSide === won ? 0 : 1) as 0 | 1);
@@ -117,7 +116,6 @@ export function BlokScorepad({
               finalTotal={score[i]}
               threshold={s.target}
               celebrate={winner === i}
-              mine={teams && i === 0}
               onPick={winner == null ? () => open(callerQuery(i)) : undefined}
               pickLabel={`Upiši igru, zvala je strana ${sides[i].name}`}
             />
