@@ -2,6 +2,17 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 07.12.2026 · Brojevi se pišu cijeli: 1890, ne 1 890
+
+On development, not live yet. DECISIONS 128.
+
+### Igrači
+- **Blok · Pobjeda**: bodovi serije i prednost pišu se kao jedan broj, **1890 bodova +1818**, a ne 1 890 i +1 818. Isto na Ova partija, na slici koju šalje Podijeli i na javnoj stranici rezultata (koja sad piše i "72 boda", ne "72 bodova").
+- **Blok · Nedovršena partija** (kartica na vrhu Bloka): bodovi serije isto bez razmaka (i bez točke).
+
+### Admin i organizator
+- **Sponzori**: prikazi i otvaranja pišu se cijeli (1210 prikaza), na mobitelu, na računalu i na kartici sponzora.
+
 ## 07.12.2026 · Turnir: Pušački stolovi na Skici kola, kao u ligi
 
 On development, not live yet. DECISIONS 127.

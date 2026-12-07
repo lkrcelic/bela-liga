@@ -2953,3 +2953,19 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       `c7-svoj-turnir`: Podaci without the field, Spremi promjene keeps the tables; `c7-svoj-turnir.racunalo`: on, Stol
       1 off and Objavi kolo without waiting, Kolo 1 published with Stol 2 the only smoking table). Changed expects: the
       first two (they set the tables in Podaci).
+128. **A number is written whole, everywhere: 1890, not 1 890** (the user, 7.12., with a screenshot of Blok · Pobjeda ›
+    Ukupno, "1 890 bodova +1 818" circled: "ne želim ga nigdje u aplikaciji da je ovako jedan razdvojen od ostatka").
+    Changes the design's "7 284" (BlokKrajUkupno) and "1 210 prikaza" (Sponzori).
+    - **Gone**: `thousands` (blok/view.ts), `groupDigits` (ui/sponsors.ts) and the `toLocaleString("hr-HR")` of the
+      unfinished partija's card on top of Blok (BlokParts `OpenGameCard`). A number on a screen is the number as
+      JavaScript writes it.
+    - **Where it showed**: Blok · Pobjeda (Ova partija, Ukupno with its "+N", and the lines of the image Podijeli
+      draws), Blok's public result, the unfinished partija's card on top of Blok, and Sponzori (the counts on the phone,
+      the computer's columns and the sponsor's card). The public result's line under a name now counts its noun as the
+      win screen does ("72 boda", was "72 bodova").
+    - Alternatives: a thin no-break space (still splits the number), a dot as in hr-HR. Not chosen: the user wants every
+      digit at the same spacing.
+    - Tests: unit `wholeNumbers.test.ts` (Ukupno "1890 bodova+1818", Ova partija, the image's lines; and no file of the
+      app holds a three-digit grouping, `toLocaleString` or `Intl.NumberFormat`), `sponsors.test.ts` counts ("1210
+      prikaza"); both red on the code before. Changed expects: `blokView.test.ts` loses `thousands`, `sponsors.test.ts`
+      loses `groupDigits` and expects whole counts.

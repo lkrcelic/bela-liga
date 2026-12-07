@@ -1,7 +1,7 @@
 "use client";
 
 import type {BlokPublicView} from "@/app/_interfaces/blok";
-import {settingsLabel, tallyLeader, thousands} from "@/app/_lib/blok/view";
+import {settingsLabel, tallyLeader} from "@/app/_lib/blok/view";
 import {count, NOUN} from "@/app/_lib/ui/text";
 import {TransitionLink} from "@/app/_lib/viewTransitions";
 import {color, font} from "@/app/_styles/tokens";
@@ -42,7 +42,7 @@ export function BlokPublicResult({load, id}: {load: () => Promise<BlokPublicView
     settings: settingsLabel(view.target, view.declarations),
     names,
     big: game ? view.score : view.tally,
-    sub: game ? [`Serija ${view.tally[0]} : ${view.tally[1]}`, ""] : [`${thousands(view.score[0])} bodova`, `${thousands(view.score[1])} bodova`],
+    sub: game ? [`Serija ${view.tally[0]} : ${view.tally[1]}`, ""] : [count(view.score[0], NOUN.bod), count(view.score[1], NOUN.bod)],
     subText: game ? [`Serija ${view.tally[0]} : ${view.tally[1]}`, ""] : [count(view.score[0], NOUN.bod), count(view.score[1], NOUN.bod)],
     stats: view.stats,
     statsTitle: game ? "Ova partija" : "Ukupno",
