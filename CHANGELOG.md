@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 08.12.2026 · Večer lige: Sljedeća večer vodi na Datume
+
+On development, not live yet. Issue 123.
+
+### Admin
+- **Večer lige**: kad liga večeras ne igra, kartica **Sljedeća večer** više ne nudi Novo kolo (ono bi kola stavilo na današnji datum), nego **Datumi**. Na večer lige gumb je i dalje Novo kolo.
+
 ## 07.12.2026 · Brojevi se pišu cijeli: 1890, ne 1 890
 
 On development, not live yet. DECISIONS 128.
