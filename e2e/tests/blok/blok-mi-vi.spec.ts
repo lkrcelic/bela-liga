@@ -20,6 +20,14 @@ test("gost igra Mi · Vi do 501: igre, Kraj partije i Završi partiju, pobjeda, 
   await expect(page).toHaveURL(/\/blok\/mi-vi$/);
   await healthy(page);
 
+  // the bar: Restart is a round icon (no word) next to Home, and "501 · sa zvanjima" sits in the middle of the row
+  const restart = page.getByRole("button", {name: "Restart: partija ispočetka"});
+  await expect(restart).toHaveText("");
+  const header = page.locator("header").filter({has: page.getByRole("button", {name: "Natrag"})});
+  const bar = (await header.boundingBox())!;
+  const title = (await header.getByText(/501 · sa zvanjima/i).boundingBox())!;
+  expect(Math.abs(title.x + title.width / 2 - (bar.x + bar.width / 2))).toBeLessThan(2);
+
   // 162 and a zvanje of 100 for Mi, who called: 262 : 0, twice
   for (const n of [1, 2]) {
     await page.getByRole("button", {name: "Upiši igru", exact: true}).click();
