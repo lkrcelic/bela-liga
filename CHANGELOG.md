@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 07.12.2026 · Blok · Pobjeda: gumbi uvijek na ekranu
+
+On development, not live yet.
+
+### Igrači
+- **Blok · Pobjeda**: Gotovo je sad × u gornjem lijevom kutu, a Podijeli ikona u gornjem desnom, uz pehar. Na dnu su Nova serija i Nova partija jednako veliki, kao ostali gumbi u aplikaciji; Nova serija više ne piše 0 : 0. Na kratkom ekranu (preglednik mobitela s trakama) ta dva gumba ostaju prikvačena na dnu, a statistika se lista ispod njih, pa se nijedan gumb više ne skriva.
+
 ## 07.12.2026 · Blok · Upis igre: Tko je zvao i strane odmah rade
 
 On development, not live yet. DECISIONS 126.

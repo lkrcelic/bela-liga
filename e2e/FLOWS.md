@@ -68,7 +68,7 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 
 | Tok | Uloga | Test |
 | --- | --- | --- |
-| Mi · Vi gosta do 501: igre (zadnja na vrhu popisa), Kraj partije, Završi partiju, pobjeda, Nova partija, Restart; red na Bloku bez igre u partiji otvara ekran pobjede, a Nova partija s njega nastavlja praznu partiju | gost | `blok/blok-mi-vi.spec.ts` › gost igra Mi · Vi do 501 … |
+| Mi · Vi gosta do 501: igre (zadnja na vrhu popisa), Kraj partije, Završi partiju, pobjeda (Gotovo, Podijeli, Nova serija i Nova partija na ekranu i na 390 × 664), Nova partija, Restart; red na Bloku bez igre u partiji otvara ekran pobjede, a Nova partija s njega nastavlja praznu partiju | gost | `blok/blok-mi-vi.spec.ts` › gost igra Mi · Vi do 501 … |
 | Upis igre: bez Tko je zvao zvanja i tipkovnica su ugašeni, a strane i Tko je zvao rade (Spremi traži zvatelja), odabir ih pali; dodir na ploču strane otvara upis sa zvateljem | gost | `blok/blok-mi-vi.spec.ts` › Upis igre: dok nije odabrano Tko je zvao, zvanja i tipkovnica su ugašeni … |
 | Upis igre: dodir na karticu strane bez Tko je zvao čini je zvateljem i pali zvanja i tipkovnicu; poslije samo mijenja stranu | gost | `blok/blok-mi-vi.spec.ts` › Upis igre: dodir na stranu bez Tko je zvao … |
 | Gostov Mi · Vi prelazi na račun nakon prijave; na poslužitelju ispravak igre, Završi partiju, Nova partija, Restart, ekran pobjede iz reda na Bloku i novi Mi · Vi umjesto staroga | igrač | `blok/blok-mi-vi.spec.ts` › gostov Mi · Vi prelazi na račun nakon prijave, a na poslužitelju se igra dalje … |
