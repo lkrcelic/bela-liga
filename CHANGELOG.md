@@ -2,6 +2,14 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 08.12.2026 · Natjecanja · Duga imena natjecanja
+
+On development, not live yet. DECISIONS 141.
+
+### Igrači
+- **Dugo ime turnira ili lige** na Natjecanjima više ne ide u dva ili tri retka pune veličine: prvo malo manjim slovima, a ako ni tako ne stane, sitnim slovima u dva retka, kao dugo ime ekipe.
+- **Redak ispod imena** (vrijeme, ekipe, mjesto) uvijek je jedan redak: malo manjim slovima, a ako ni tako ne stane, završava s "…".
+
 ## 08.12.2026 · Blok · Upis igre koristi cijeli ekran
 
 Live since 08.12. (df45284e). DECISIONS 140.

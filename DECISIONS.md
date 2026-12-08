@@ -3241,3 +3241,19 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       and Pro Max from the home screen, iPhone 16 in Safari, a Safari with small bars and the iPhone SE in Safari), and
       › Upis igre stane na ekran bez listanja … also at 390 × 745, 393 × 730, 412 × 722 and 390 × 751 (full size, about 1 px to spare); both red on the code before
       (gaps 16, 16, 16, 43; 390 × 745 scrolled), `--repeat-each=5`; all Blok specs pass.
+
+141. **Natjecanja: a tournament's or league's long name in the three steps of a team's name, the line under it on one
+    line** (the user, 8.12., with a screenshot of Završeno where "Subota u centru ( only smokers zone )" took three lines
+    at full size and "Caffe bar Decibel · 10 ekipa" two: "Same naming pattern we have for team names i want for
+    tournament names in the tournament list"; asked about the line under it: "One line, smaller, then …").
+    - The row of Natjecanja (`NatRowLink`, every tab: Tvoje, Sljedeće, Uživo, Završeno) draws its name through
+      `FitText` with option A (135): one line at 16 px, else one line at 85 %, else 72 % on up to two lines (then "…").
+      It used to wrap freely at 16 px.
+    - The line under it (the time, the teams, the place; "5. okupljanje · place" for a league night) goes through
+      option B (137): one line at 13 px, else at 85 %, then "…". It never takes a second line, so a row grows only by the
+      name's second tiny line.
+    - The chip and the chevron keep their width; the name's column is what is left (about 140 px on a 390 px phone next
+      to Rezultati).
+    - Test: Playwright `navigacija/nav-natjecanja-imena.spec.ts` (a tournament of the test's own with the user's long
+      name and a long place in Sljedeće: the name two tiny lines and whole, the line under it one line at 85 % ending
+      in "…"; a short one at 16 and 13 px).
