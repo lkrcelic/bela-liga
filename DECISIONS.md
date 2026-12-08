@@ -3271,6 +3271,11 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     - Screen readers still get the words: the pill is hidden from them and the row's name ends in the state ("…,
       Vaše mjesto: 37.", "…, Prijave otvorene"), as before.
     - The name's column is about 50 px wider next to an icon alone, so a long name (141) stays larger for longer.
+    - The medal's pill is outlined in the medal's colour (`color.medal`: gold, silver, bronze; the user, 8.12., on a
+      picture of places 1–3: "I want the border to be colour of the medal also"), and so is the number ("broj isto u
+      boji mjesta"). Silver and bronze had a navy outline and number, gold a lighter ochre outline and the darker ochre
+      number. The medal colours are lighter than the 4.5:1 of the other pills' words (silver about 3.2:1 on white);
+      the pill is hidden from screen readers, which read the place in the row's name.
     - Test: unit `natjecanja.test.ts` › the state's pill has no words … (and the place's texts "3" and "#12" in the two
       tests that had "3. mjesto" and "12. mjesto"). The row's accessible names are unchanged, so the Natjecanja
       Playwright specs read them as before.
