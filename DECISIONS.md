@@ -3183,3 +3183,17 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       title on one line, smaller than 15 px, cut with "…"). The shadow is styling only: checked on a screenshot with
       two cards.
 
+
+138. **Bela blok's win screen: a team's long name in the three steps of 135 (option A of 137)** (the user, 8.12., with a screenshot of
+    "Dvajst do Grge Jankesa" on two lines at full size beside 1307: "Dugo ime mora mu se malo font ipak smanjiti
+    ovdje").
+    - The sides' card of a finished partija (`ResultSides`: the win screen's Ova partija and Ukupno, the card in
+      Podijeli rezultat and the public result page) was left out of 135, because there the name wrapped freely at
+      18 px instead of being cut. Now it goes through `FitText`: one line at 18 px, else one line at 85 %, else 72 %
+      on up to two lines. The box is the column beside the big number, so a name fits again when the number is
+      narrower (Ukupno's tally beside a partija's 1307).
+    - On a 390 px phone the user's name is 13 px on one line beside 524, and 18 px beside the tally 1. Beside 1307 the
+      column is narrower and it takes two tiny lines.
+    - The shared picture is drawn on a canvas and still cuts a long name with "…" (as 135 left it).
+    - Test: Playwright `blok/blok-rezultat.spec.ts` › ekran pobjede: dugo ime ekipe … (13 px beside 524, 18 px on
+      Ukupno, a short name 18 px, nothing cut), `--repeat-each=5`; all Blok specs pass.

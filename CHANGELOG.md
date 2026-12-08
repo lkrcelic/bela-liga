@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 08.12.2026 · Blok · Dugo ime ekipe na ekranu pobjede
+
+On development, not live yet. DECISIONS 138.
+
+### Igrači
+- **Dugo ime ekipe na ekranu pobjede** u Bloku više ne ide u dva retka pune veličine: prvo malo manjim slovima, a ako ni tako ne stane, sitnim slovima (do dva retka). Isto na kartici u Podijeli rezultat i na javnoj stranici rezultata. Kratko ime je kao prije.
+
 ## 08.12.2026 · Igrač maknut iz ekipe dovršava večerašnji stol
 
 On development, not live yet. #124.
