@@ -26,13 +26,12 @@ import type {BlokHandInput} from "@/app/_lib/blok/rules";
 import {forSide} from "@/app/_lib/blok/rules";
 import {HANDS_CHANGED} from "@/app/_lib/validation/validateResult";
 import {color, font, teamColor, tint} from "@/app/_styles/tokens";
-import {ActionPair, buttonBase, ConfirmSheet, ErrorNote, Screen, tabular, visuallyHidden} from "@/app/_ui/sp";
+import {ActionPair, buttonBase, ConfirmSheet, ErrorNote, FitText, Screen, tabular, visuallyHidden} from "@/app/_ui/sp";
 import {PointsKeypad, SHORT, SHORTER, ZvanjaButtons} from "@/app/ongoing-match/ui/WizardParts";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
 import {Box} from "@mui/material";
 import React, {useState} from "react";
-import {FitText} from "./FitText";
 
 // Upis igre (canvas BlokUpisIgre, note d5; the sides' boxes and Tko je zvao as canvas T3, the start as A5): everything on
 // one screen, no steps. The sides' boxes on top pick whose game points and zvanja are typed (each shows its game points
@@ -116,7 +115,7 @@ function SideBoxes({
             }}
           >
             <Box component="span" sx={{flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "space-between", p: "7px 14px 4px", [SHORT]: {p: "6px 12px 4px"}, [SHORTER]: {p: "4px 12px 3px"}}}>
-              <FitText sx={{flex: "none", fontSize: 15, fontWeight: 700, [SHORT]: {fontSize: 13}, [SHORTER]: {fontSize: 12}}}>{names[i]}</FitText>
+              <FitText sx={{flex: "none", fontSize: 15, fontWeight: 700, lineHeight: 1.15, [SHORT]: {fontSize: 13}, [SHORTER]: {fontSize: 12}}}>{names[i]}</FitText>
               <Box component="span" sx={{flex: "none", minWidth: 0, display: "flex", alignItems: "center", gap: "8px", [NARROW]: {gap: "6px"}}}>
                 <Box component="span" sx={{...big, flex: "none", fontSize: 40, letterSpacing: "-.01em", [NARROW]: {fontSize: 34}, [SHORT]: {fontSize: 28}, [SHORTER]: {fontSize: 22}}}>
                   {points[i]}
@@ -222,7 +221,7 @@ function CallerRow({names, caller, onPick}: {names: string[]; caller: 0 | 1 | nu
             >
               <CheckRoundedIcon sx={{fontSize: 16, color: color.white, opacity: on ? 1 : 0, transform: on ? "scale(1)" : "scale(.3)", transition: "opacity 120ms ease, transform 200ms cubic-bezier(.34,1.32,.5,1)"}} />
             </Box>
-            <FitText sx={{flex: 1, fontSize: 15, fontWeight: 700, [SHORTER]: {fontSize: 13}}}>{names[i]}</FitText>
+            <FitText sx={{flex: 1, fontSize: 15, fontWeight: 700, lineHeight: 1.15, [SHORTER]: {fontSize: 13}}}>{names[i]}</FitText>
           </Box>
         );
       })}

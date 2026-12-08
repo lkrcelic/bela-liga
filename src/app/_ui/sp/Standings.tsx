@@ -8,6 +8,7 @@ import SwapVertRoundedIcon from "@mui/icons-material/SwapVertRounded";
 import {Box, SxProps, Theme} from "@mui/material";
 import React from "react";
 import {ellipsis, mergeSx, rowFocus, stretchedArea, tabular, visuallyHidden} from "./base";
+import {FitText} from "./FitText";
 import {RankNumber} from "./Live";
 import {InitialsAvatar} from "./Surface";
 import {teamInitial} from "@/app/_lib/ui/profiles";
@@ -238,9 +239,9 @@ export function Podium({
                       {r.diff}
                     </Box>
                   </Box>
-                  <Box sx={{fontSize: 14, fontWeight: 600, ...ellipsis}}>
+                  <FitText sx={{fontSize: 14, fontWeight: 600}}>
                     <TeamName row={r} href={href} />
-                  </Box>
+                  </FitText>
                 </Box>
               </>
             ) : (
@@ -257,9 +258,10 @@ export function Podium({
                 </Box>
                 <Box sx={{flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "4px"}}>
                   <Box sx={{display: "flex", alignItems: "center", gap: "8px", minWidth: 0}}>
-                    <Box component="span" sx={{minWidth: 0, fontFamily: font.display, fontSize: 26, fontWeight: 800, lineHeight: 1.1, ...ellipsis}}>
+                    {/* as wide as the name, so the movement pill stays right after it */}
+                    <FitText sx={{flex: "0 1 auto", fontFamily: font.display, fontSize: 26, fontWeight: 800, lineHeight: 1.1}}>
                       <TeamName row={r} href={href} />
-                    </Box>
+                    </FitText>
                     {showMovement && <MovementMark movement={r.movement} look="pill" />}
                   </Box>
                   <Box sx={{fontSize: 13.5, color: color.ink2, ...ellipsis, ...tabular}}>{statsParts(r, false).results}</Box>
@@ -471,9 +473,10 @@ function StandingsLine({
       <RankNumber rank={r.rank} tone={rankTone(r, {teams: true})} size="phoneNarrow" podium={r.rank <= 3} />
       <TeamAvatar row={r} size={36} />
       <Box sx={{ml: "4px", display: "flex", flexDirection: "column", gap: "2px", minWidth: 0}}>
-        <Box sx={{fontSize: 16, fontWeight: onPodium || r.highlight ? 700 : 600, ...ellipsis}}>
+        {/* two tiny lines and the stats line still fit the 64 px row */}
+        <FitText sx={{fontSize: 16, fontWeight: onPodium || r.highlight ? 700 : 600}}>
           <TeamName row={r} href={href} keepClear={keepClear} />
-        </Box>
+        </FitText>
         <Box sx={{fontSize: 12.5, [SMALL_PHONE]: {fontSize: 11.5}, color: onPodium ? color.ink2 : color.muted, ...ellipsis, ...tabular}}>
           {stats.played && (
             <Box component="span" sx={{[NARROW_PHONE]: visuallyHidden}}>
@@ -626,8 +629,10 @@ export function StandingsGrid({
                 <RankNumber rank={r.rank} tone={rankTone({...r, live}, {teams: true})} size={dense ? "phone" : "desktop"} podium={r.rank <= 3} />
                 <TeamAvatar row={r} size={dense ? 30 : 36} />
               </Box>
-              <Box component="td" role="cell" sx={{minWidth: 0, fontSize: dense ? 16 : 17, fontWeight: r.highlight ? 700 : 600, ...ellipsis}}>
-                <TeamName row={r} href={href} keepClear={keepClear} />
+              <Box component="td" role="cell" sx={{minWidth: 0, fontSize: dense ? 16 : 17, fontWeight: r.highlight ? 700 : 600}}>
+                <FitText>
+                  <TeamName row={r} href={href} keepClear={keepClear} />
+                </FitText>
               </Box>
               {columns.map((c) => (
                 <Box component="td" role="cell" key={c} sx={{textAlign: "center", fontSize: dense ? 14 : 15, color: color.ink2}}>

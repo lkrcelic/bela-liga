@@ -2,7 +2,7 @@
 
 import {tableFigures, TableRow} from "@/app/_lib/ui/tables";
 import {color, font, shadow, tint} from "@/app/_styles/tokens";
-import {buttonBase, Card, ellipsis, Eyebrow, InitialsAvatar, LiveDot, LiveLabel, LivePill, rowFocus, tabular} from "@/app/_ui/sp";
+import {buttonBase, Card, Eyebrow, FitText, InitialsAvatar, LiveDot, LiveLabel, LivePill, rowFocus, tabular} from "@/app/_ui/sp";
 import {teamInitial} from "@/app/_lib/ui/profiles";
 import {formatChange} from "@/app/_lib/ui/ratings";
 import {isByeTeam} from "@/app/_lib/bye";
@@ -174,9 +174,8 @@ export function PhoneRoundTables({
                   const text = (
                     <>
                       <TableAvatar name={name} photo={photo} bye={bye} size={28} />
-                      <Box component="span" sx={{minWidth: 0, fontSize: 16, fontWeight: t.done && ahead ? 700 : 600, color: bye ? color.muted : color.ink, ...ellipsis}}>
-                        {name}
-                      </Box>
+                      {/* the name in three steps (FitText); the team link stays as wide as the name */}
+                      <FitText sx={{flex: "0 1 auto", fontSize: 16, fontWeight: t.done && ahead ? 700 : 600, color: bye ? color.muted : color.ink}}>{name}</FitText>
                     </>
                   );
                   return (
@@ -337,9 +336,8 @@ export function DesktopTableRow({
         {t.smoking && <SmokingMark variant="badge" sx={{position: "absolute", top: -6, right: -7}} />}
       </Box>
       <Box component="span" aria-hidden sx={{minWidth: 0, display: "flex", alignItems: "center", justifyContent: "flex-end", gap: "8px"}}>
-        <Box component="span" sx={{minWidth: 0, fontSize: font1, fontWeight: !t.live && t.winsA > t.winsB ? 700 : 500, ...ellipsis}}>
-          {t.teamA}
-        </Box>
+        {/* the names in three steps (FitText); team A's lines stay against its avatar, by the score */}
+        <FitText sx={{flex: "0 1 auto", textAlign: "right", fontSize: font1, fontWeight: !t.live && t.winsA > t.winsB ? 700 : 500}}>{t.teamA}</FitText>
         <TableAvatar name={t.teamA} photo={t.photoA} bye={isByeTeam(t.teamAId)} size={dense ? 24 : 28} />
       </Box>
       <Box component="span" aria-hidden sx={{display: "flex", flexDirection: "column", alignItems: "center", lineHeight: 1.05}}>
@@ -361,9 +359,7 @@ export function DesktopTableRow({
       </Box>
       <Box component="span" aria-hidden sx={{minWidth: 0, display: "flex", alignItems: "center", gap: "8px"}}>
         <TableAvatar name={t.teamB} photo={t.photoB} bye={isByeTeam(t.teamBId)} size={dense ? 24 : 28} />
-        <Box component="span" sx={{minWidth: 0, fontSize: font1, fontWeight: !t.live && t.winsB > t.winsA ? 700 : 500, ...ellipsis}}>
-          {t.teamB}
-        </Box>
+        <FitText sx={{flex: 1, fontSize: font1, fontWeight: !t.live && t.winsB > t.winsA ? 700 : 500}}>{t.teamB}</FitText>
       </Box>
     </>
   );

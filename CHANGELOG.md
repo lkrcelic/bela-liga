@@ -2,6 +2,17 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 08.12.2026 · Dugo ime ekipe u tri koraka i izvan Bloka
+
+On development, not live yet. DECISIONS 135.
+
+### Igrači
+- **Dugo ime ekipe** više nije odrezano s "…": prvo malo manjim slovima u jednom retku, a ako ni tako ne stane, sitnim slovima u dva retka. Kratko ime je kao prije.
+- Tako je na **Pregledu stola** i ploči meča, u **Ukupnom i Dnevnom poretku** (i poretku turnira), na **stolovima kola**, na plavim karticama **Započni igru**, **Sljedeći stol** i **Kraj turnira**, u retku ekipe na karticama lige i turnira na **Početnoj**, u **Poretku** na Početnoj dok se igra i na kartici nedovršene partije u **Bloku**.
+
+### Admin i organizator
+- Isto na adminovom stolu (mobitel i računalo), u **Tko je zvao** na računalu, u Kolima i poretku turnira.
+
 ## 08.12.2026 · Blok · Upis igre stane bez listanja
 
 On development, not live yet. DECISIONS 130, 131, 132, 133, 134.

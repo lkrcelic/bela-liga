@@ -3079,3 +3079,43 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       Spremi stays above the bottom safe area. Red before the fix (the keys' area scrolled at 50 / 34). The haze test of
       133 now expects the whole 16 px on the iPhone 16 with a bottom inset, and takes the 13 mini as its phone with
       only a little room.
+
+135. **A team's long name in three steps wherever it sits in a box of its own** (the user, 8.12.: after Upis igre (131)
+    an analysis of every place a team name is shown, then "Yes, all eight": the shared parts first).
+    - What 131 did in Upis igre now holds in eight shared parts: one line at full size, else one line at 85 %, else two
+      lines at 72 % (a name longer than that ends in "…" on the second line). `FitText` moved from `_ui/blok` to
+      `_ui/sp`; the rules stay in `_lib/ui/fitText.ts`.
+      1. The table's board (`ScorePanel`): Meč on the phone and the computer, the Blok scorepad with teams, Pregled
+         stola, the admin's table on the phone and the computer. On Pregled stola the name had about 80 px.
+      2. Tko je zvao on the computer: the players' match and the admin's table (as Blok's Tko je zvao, centred with the
+         check mark).
+      3. Standings: the phone rows (Ukupni and Dnevni poredak, Tablica okupljanja, a tournament's Poredak), the
+         computer's table and both podiums (Početna on the computer, the tournament admin).
+      4. The Kolo's tables: the phone's two 44 px team rows and the computer's row (team A — score — team B; team A's
+         lines stay right-aligned against its avatar).
+      5. The navy table cards: Započni / Nastavi igru, Sljedeći stol and Kraj turnira on Početna, and a tournament's
+         card for the day.
+      6. Početna's live standings line (status 3, 48 px rows).
+      7. The team line on Početna's league and tournament cards (next to the initials, the chip stays at the right).
+      8. Blok's card of the unfinished partija (/blok).
+    - A name that fits looks as before: one line keeps the line height of its row or card (`stepStyle`); Upis igre sets
+      its own 1.15 on the box, so it is unchanged. The fixed rows keep their heights (44 px table rows, 64 px standings
+      rows, where two tiny lines and the stats line take 47 of the 48 px inside, 48 px live standings, 56 / 46 px on
+      the computer); cards that grow with their content grow by 2–3 px only with a two-line name.
+    - Where something sits right after the name (the board's chevron, the podium's movement pill, Tko je zvao's check
+      mark) or the name is a link only as wide as itself (the phone's Kolo rows, where a tap next to the name opens the
+      table), the box is as wide as the name, so `FitText` also watches the room around it: `refits` counts the widths
+      of the two elements around the box, so a wider window fits the name again. The links keep their size, so a tap
+      lands where it did before.
+    - Two tiny lines break a word longer than a line (`overflow-wrap: anywhere`) instead of cutting it off at the box's
+      edge with no "…": a one-word name ("sportsmacroeconomics" in the data, 8.12.) or one held together by a
+      no-break space ("Zagorske Luzerice").
+    - A row that stays on screen and gets another team is fitted again (`refits` counts the name). A name drawn at full
+      size that fits is not laid out again, so a long standings list costs one layout, not three a row.
+    - Left as they were, from the same analysis: the single-screen admin rows (Skica, Novo kolo, Rotacija, Uredi par,
+      Podjela ekipa, Ekipe on the computer, the admin's player page), Burza's substitute ads, the shared picture (a
+      canvas), names inside a longer label ("Igra · NAME", "A vs B", "Pobjeda: NAME", "Prijavi ekipu NAME") and the
+      lists whose rows simply grow.
+    - Tests: unit `fitText.test.ts` (the room, a new name, how each step is drawn); Playwright `liga/imena-ekipa.spec.ts`
+      › dugo ime ekipe na mobitelu … (Kolo rows, Tablica okupljanja, Pregled stola with a one-word name broken over two
+      tiny lines, Ukupni poredak; a name that fits keeps 16 px), `--repeat-each=5`; `blok-ekipe` (131) still passes.
