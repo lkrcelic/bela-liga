@@ -2304,3 +2304,911 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     - The same commit goes onto Treseta's `master` (the user asked for both apps at once); it is the same change, so the
       nightly Bela sync brings nothing new for it.
     - **Checked**: unit (`rating.test.ts`: 11 rounds Privremeno, 12 not; red with the old limit of 8).
+
+108. **Redizajn, paketi 1 i 1b: gdje se platno "Belatronika — navigacija" i aplikacija razilaze** (REDESIGN_PLAN.md, the
+    user's answers 1–28 of 28.11.; the 26.10. rule: the league's components win where a frame drifts, and the drift is
+    written here).
+    - **Bottom bar**: one `TabBar` (`_ui/sp/TabBar.tsx`) for the admin's bar and the player's, with the admin bar's sizes
+      (58 px, 12 px labels, the cream pill of 56 × 30) rather than the canvas's 52 px and 11 px. The icons are MUI's
+      outlined and rounded pairs (Početna, Natjecanja's cup, Zajednica's group) as in the admin bar; Blok's score sheet
+      is the canvas's own drawing, since MUI has none.
+    - **The tabs' header**: the title at 32 px like the Belatronika wordmark Početna already had (the canvas has 30), the
+      rating chip and Moj profil (photo or the account icon) as they were on Početna; a guest's Prijava is the button
+      the guest's Početna had.
+    - **The top row of a page under the tabs** (answers 26–28): the canvas has Back and the title; the user added Home on
+      the right. Back, the title (Bricolage 24) and Home are 44 px, as StackTopBar's were, 14 px from the edges. The
+      title is the page's h1 unless the page is about one team, player, tournament or table: then the row says the kind
+      ("Ekipa", "Turnir", "Stol") and the big name under it stays the h1, so the Playwright specs and the page crawl find
+      the same headings.
+    - **The bottom action**: the app's `PrimaryButton` (60 px, radius 18, navy) in a new `ActionBar`, not the canvas's
+      58 px pill. ActionBar sticks to the bottom of a page that scrolls as a whole and closes the column of a page that
+      fills the screen; on the computer it is the plain end of the column.
+    - **Početni zaslon** at the bottom of Rejting, Ukupni and Dnevni poredak and Moj profil is gone (the top row's Home
+      does it). Kraj kola keeps a button at its bottom that ends the round: on the phone **Gotovo**, as the canvas's win
+      screens end (changed 29.11.: "Početni zaslon" under the top row's Početna said the same thing twice); the computer,
+      without the top row, keeps Početni zaslon.
+    - **Where Back goes**: the page stack (`useNavStack`), and with no page behind (a shared link) the page's parent or
+      Početna. Two pages go to Početna on purpose: Kraj kola (its match is over, and opening the match again lands on
+      Kraj kola) and the match board, whose history behind it is a hand's steps (a saved hand goes back past them, but
+      the "same hand from another phone" sheet replaces its way back, so the stack would lead into the steps).
+    - **Burza's Objavi** keeps its name (the computer's button and the specs use it) and moves from the round floating
+      button into the ActionBar.
+    - **Not in 1b**: Prijava and Registracija (the user's call of 28.11.: entry pages, not under the tabs, and Prijava
+      keeps the Belatronika wordmark; they stay as they were), the scorepad's hand steps (they already end in Nazad · Dalje at the bottom, and a Home in the middle
+      of a hand is risky), the admin's screens (out of scope) and a tournament's own page, whose actions live in its
+      status cards until package 2 rebuilds those cards.
+
+109. **Redizajn, paket 2a: Početna na mobitelu u tri stanja** (REDESIGN_PLAN.md answers 3, 24, 29–32 of 28.11.).
+    - **The status** is one pure rule, `homeState` (`_lib/ui/homeStatus.ts`): 1 with nothing signed up (and for a
+      guest), 2 with a card per competition the player is in (league teams with a night ahead, tournaments registered
+      or waiting, not finished, not a past unstarted day), 3 while one of them is played: a tournament from its start,
+      a league night from its first published Kolo until the team's table of the place's last Kolo is closed. Two at
+      once: the one with the open table, else the tournament. An open table alone also makes it 3.
+    - **No sponsors on the phone** (answer 3): HomeSponsors leaves Početna, and nothing takes its place on the phone.
+      This replaces the 16.10. rule "only on the phone Početna"; the desktop Dnevni poredak keeps them and the admin
+      keeps Sponzori. SponsorDailyStat stops getting the phone's views.
+    - **The league's card** (answer 31): "Liga", the league's name and the team as on the canvas (the players' list
+      goes), Lokacija over the row, Pozovi društvo before the day instead of Nađi zamjenu. Its date chip still opens
+      Raspored (answer 29); the card itself isn't one link because it holds Tu smo and the share buttons.
+    - **The tournament's card** (answer 32) is today's NextTournamentCard with Pozovi društvo added when Početna asks
+      for it, before the tournament's date only (Turniri and Natjecanja show it without); the canvas's avatar beside the
+      team is left out, as the card already says Prijavljeni · team with its icon. The card is no longer one big
+      role="link": it is a region named by the tournament, a tap anywhere on it still opens the tournament, and its name
+      is the link ("Sljedeći turnir: …"), so the buttons inside it (Tu smo, Pozovi društvo) are buttons for screen
+      readers too. Everywhere the card is shown.
+    - **The league night, not the calendar day**: league cards, status 3 and Sljedeća natjecanja compare a league's
+      nights with the league night (the schedule's `today`, until 08:00, DECISIONS #104), tournaments with the calendar
+      day; read by the calendar day, a night played after midnight looked over (found on a run at 00:35, 29.11.).
+    - **Status 3's boxes read the player's table through Početna**: one read per kind, the one its 30 s tick reads again
+      (#85), handed to the box; a box that read the table on its own stayed on "Vaš stol u Kolu 2 je odigran" when the
+      next Kolo was out (found by the new #85 test on Početna).
+    - **Status 3's blue box** is what Početna · Liga and · Turniri showed on top (the table, Pauza, Sljedeći stol,
+      Tu smo, the day's card, Poredak i rezultati, Odlazimo); package 2b adds the standings and Kola under it.
+    - **Sljedeća natjecanja** (answers 30 and 33): tournaments the player isn't in whose sign-ups are open now, a
+      tournament being played with Otvorene prijave included (DECISIONS #88), and every coming night of the leagues the
+      player isn't in that has its time and its place set, each night a row (a night without either isn't shown).
+      Nearest first, three at most (the rest under Sva). The nights
+      are read once per league; a tournament row says how many places are left when the count is public. A guest's
+      league row opens Prijava first, as the league's pages do.
+    - **Pozovi društvo on a league's card** only before the day (`nightCardInvite`): on the day Potvrda dolaska or Kraj
+      večeri is there, as on the canvas. Without Nađi zamjenu on the card, Početna no longer offers it for a night whose
+      last Kolo is played, the Početna part of #75 (Trebam zamjenu still offers that night).
+    - **The computer** keeps DesktopHome, and a guest's computer GuestHome.
+
+110. **Redizajn, paket 2b: Poredak i kola ispod okvira stanja 3** (REDESIGN_PLAN.md package 2; canvas PocS3cU, PocS3cK7,
+    PocS3bF, PocS3bKoloA2; answer 5).
+    - **The parts are the league's**: PillTabs, StandingsRows with the podium, and Dnevni poredak's PhoneRoundTables for
+      a Kolo (the canvas's table cards with team photos are those cards). The data is Dnevni poredak's (`useDailyData`
+      of the team's place, every 30 s), Ukupni poredak's (`useLeagueStandings`) and Poredak i rezultati's
+      (`useTournamentResults`, every 30 s while played).
+    - **Where it opens**: the Kolo being played (the latest with a live table), else the latest Kolo, else Ukupni
+      poredak / Poredak; a tap on a pill switches, nothing scrolls by itself (answer 5).
+    - **The open pill scrolls only its strip**, sideways: PillTabs used scrollIntoView, which also scrolled the page down
+      to the strip when it sat below the screen's edge (Početna on a short screen), and back up to it when the next
+      Kolo opened by itself while the player read the tables (found by the #85 test on Početna, 29.11.).
+    - **Vaše mjesto** is the player's row in its own card, sticky over the list while the page scrolls (the canvas's
+      floating card); a team not in the list has none.
+    - **The player's own table** in a Kolo offers Započni / Nastavi igru from Početna's single read of the table (#85),
+      as the box on top does; every other table opens its Pregled stola.
+    - Its look was brought to the canvas the next day (111): small pills, one-line standings, Vaš stol.
+
+111. **Stanje 3 Početne točno po platnu** (user's call 29.11.: "remove Poredak i rezultati, exactly match the screens
+    from design"; canvas PocS3bF, PocS3bKoloA2, PocS3cU, PocS3cK7, OdlModalA/B). Phone only; the computer keeps its cards.
+    - **No Poredak i rezultati on Početna**: the pills under the box have the standings and every Kolo. Turniri and the
+      tournament's page keep the button.
+    - **The table's card**: the small STOL chip and the Kolo next to it, now for a tournament too (its Kolo of the
+      tournament's Kola, "Kolo 2/2"); each team with its initials in a cream circle with a white ring instead of the
+      coloured dots; the white play circle; a 30 px Započni / Nastavi igru.
+    - **Odlazimo** under every box of status 3 is the outlined button with a red ✕. At a table it reads "Odlazimo nakon
+      ovog kola" and asks "Odlazite nakon ovog kola?" ("Ovaj meč igrate do kraja, a u iduće kolo ne ulazite. Odigrana kola
+      ostaju u poretku."); between tables "Odlazimo" and "Odlazite?" (the league "…iduća kola večeras", the tournament
+      "…iduća kola turnira"). A tournament's team now has it between its tables too, as the league's had. The canvas's
+      words replace the league's "Kola koja su već objavljena ostaju kakva jesu"; Turniri's Odlazimo at a table uses
+      them as well.
+    - **Poredak i kola**: 36 px pills with the live dot before the name (screen readers still hear "Kolo 3 uživo"); no
+      Kolo heading or live count over the tables (the pill names the Kolo); the player's own table says Vaš stol, its
+      button still named Započni / Nastavi igru. The standings are one line a team: the place (the top three in medal
+      colours, trophies on Ukupni poredak), the team's photo or initials, the name, the difference and the points, with
+      no column labels and no wins, draws and losses; Vaše mjesto is that line in cream with the navy bar, floating.
+    - **A swipe across the panel** opens the next or the previous pill (`swipeTo`, answer 5's "or a swipe"). The canvas
+      shows the next panel peeking at the right edge; that carousel isn't built (every Kolo's tables would be drawn).
+    - **Not changed**: the numbers on the table cards (live points in brackets, a closed table's difference over the
+      round, "Završeno") stay Dnevni poredak's, as the same cards show there; the canvas's "Gotovo" and plain points are
+      its mock of a one-match round.
+
+
+112. **Redizajn, paket 3: Natjecanja** (REDESIGN_PLAN.md package 3; canvas N1IkoneC3, N1Uzivo, N1Zavrseno; answers 4,
+    19, 21, 22; built the night of 28./29.11. without the user, questions left for the morning).
+    - **One list, four tabs** (`_lib/ui/natjecanja.ts`, pure and unit-tested; `_ui/natjecanja/NatjecanjaList.tsx`):
+      Tvoje · Sljedeće · Uživo · Završeno, Sljedeće first. The tab is in the address (`?prikaz=tvoje|uzivo|zavrseno`),
+      so Natrag from a row comes back to it. Rows by month (Studeni, Prosinac; with the year when it isn't this one,
+      `monthLabel`); Uživo by day (Danas, or Jučer for a tournament that went on, `liveDayLabel`). Sljedeće and Tvoje
+      nearest first, Uživo and Završeno newest first.
+    - **Which tab**: a tournament is in Sljedeće until it starts (its day today or later, the day lasting until 08:00
+      as `tournamentDays` has it), in Uživo while played, in Završeno when finished or cancelled; one whose day passed
+      without starting is in none. A league night is in Uživo tonight once a Kolo is out, in Završeno once past with a
+      Kolo, in Sljedeće while to come with its time and its place (answer 22; tonight before its first Kolo too). Tvoje
+      is Sljedeće with only the player's own (decision 4). **Exception to 104**: a league night stays in Uživo until
+      08:00 even when every place has played its last Kolo, as the nights read has no "played out" field; it needs one
+      (a server field) to leave earlier.
+    - **The states** (outlined, white middle): Igraš (the team is in); Čekanje (on the waiting list, or full so a
+      sign-up waits); Prijavi (open); **Zatvoreno** where the canvas has the date sign-ups open: a tournament has no such
+      date, so closed sign-ups say "Prijave zatvorene", the app's words, and the line under the name says "prijave
+      zatvorene" instead of "prijave još nisu otvorene" (answered 29.11., the user: "Keep Zatvoreno": a tournament
+      gets no date its sign-ups open, so the canvas's clock chip stays out). Uživo: Stol N where the player sits now
+      (also right after Odlazimo nakon ovog kola: the table is still to play), Igraš between tables for a team that
+      plays, Prati for the rest (a team that left, is out or waits). The open league table names no league, so with two
+      of the player's leagues played at once both say Igraš. A team the league made inactive still says Igraš, as its
+      card on Početna stays. Završeno: the team's place (gold for a win), Rezultati, Otkazano. The grey states read in
+      muted (faint is too light for words) and the ochre is darkened to #93590F, both for 4.5:1 on white.
+    - **League nights**: no Prijavi on a league (answer 21); a coming night opens the league's standings (TEMPORARY,
+      marked in the code), tonight's and a past one their Dnevni poredak. A past night says which gathering of the
+      league it was ("7. okupljanje": the nights the league gathered so far, a night without a Kolo not counted; morning
+      question). **Its place in Završeno says Rezultati, not "Vaše mjesto večeras: 5."**: the
+      team's place on each past night would need one Dnevni poredak read a night (or a new read endpoint); left for the
+      morning. Answered 29.11.: built, see 114. The line under a league says time and place (the canvas's "14/16" has no league meaning yet).
+    - **Data**: what the app already reads (`useTournaments`, the league list and every league's nights, `useMySchedule`
+      for the player's leagues and their place on two-place nights, `nightPlace`, the open tables); no new endpoint. The
+      list waits for all of them, and says which read failed with Pokušaj ponovno. Uživo reads everything again every
+      30 s, so a Kolo published meanwhile brings its league in.
+    - The old `/turniri*` lists stay (answer 19); the computer keeps its Turniri.
+
+113. **Redizajn, paket 4: Zajednica i Karta** (REDESIGN_PLAN.md package 4; canvas ZajE, ZajKarta; answers 11, 12; built the
+    night of 28./29.11. without the user, questions left for the morning).
+    - **The hub** keeps the Burza card as drawn without counts (answer 12), and lists Igrači, Ekipe, Rejting and Karta.
+      **Igrači and Ekipe are shown only to whoever may open them** (what their pages check: `player.directory` and
+      `team.edit`, an admin and an organizer today): `/players` and `/teams` send a player to Početna, and opening the
+      directories to every player is a permission change for the user to make (morning question; answered 29.11.: a
+      player's phone reads them, see 114). Rejting is a
+      signed-in player's, Karta everyone's (a public page, `isPublicTabPath`).
+    - **Coordinates** (`Location.lat/lng`, nullable, migration `20261129120000_location_coords`): read from the place's
+      Google Maps link when an admin or organizer saves it (`coordsForLink`): the pin (`!3d…!4d…`) before the map's
+      centre (`@…`), or a point in the address (`?q=`, `ll=`, `/search/`); a short share link (maps.app.goo.gl) is
+      followed on the server, only to Google's own https addresses (a closed list of its country domains), five hops of
+      four seconds at most, reading no page. A link without
+      them, or none, leaves the place off Karta, and Lokacije says so ("Nije na Karti: …"). A save without the link
+      keeps them; a new link replaces them. **The places saved before** get them from `npm run locations:coords`
+      (a dry run; `-- --write` saves), not run against any shared database: the development and production databases
+      are the user's call (morning question), until then Karta there shows only places saved again, and Lokacije
+      marks every older place "Nije na Karti". Saving the same link again changes nothing (the form sends only what
+      changed), so a lookup that failed is retried by the script, or by saving another link and back. Not checked
+      (no network here): whether a link shared from the Maps phone app resolves to coordinates from the server; the
+      script's dry run on a copy of the data would show it.
+    - **Karta** (`/zajednica/karta`, public, phone only; the computer goes to Burza): no map library (a dependency would
+      have gone into the shared node_modules): OpenStreetMap's tiles under the pins, Web Mercator in
+      `_lib/ui/karta.ts` (fit, tiles, drag, pinch by whole zoom steps), with OpenStreetMap's credit linked to its
+      copyright page. The pins are fitted between the controls on top and the card (both measured). Pins navy for a
+      place with a league night coming, green for a tournament only, grey with nothing coming; a pin's name says it
+      ("Caffe bar Pitanik, liga"), and a pin off the screen isn't drawn (nor tabbed to). Sve · Lige · Turniri (a radio
+      group, arrows move it), Traži lokaciju (name or address, with or without č ć š ž đ), and the place's card: name,
+      address, what is coming there (Natjecanja's Sljedeće rows and states; a league night at two places is at both
+      unless the viewer's team is placed at one, `nightPlaceIds`), Otvori u Kartama. The card opens on the picked place,
+      else the first with something coming. The rules are `kartaView`, unit-tested. Natjecanja and Karta share their
+      reads (`useNatjecanjaData`).
+    - **A new public read**, `GET /api/locations/map`: the places **in use** (a league, a night or a tournament) with
+      coordinates (name, address, link, lat, lng), as those places are public on the nights and tournament pages; a
+      place nothing uses stays the admin's. Its row is in the dozvole table. The older db test that saves a short link
+      (`locations.test.ts`) now asks maps.app.goo.gl over the network when it runs (it gets nothing offline, after up
+      to four seconds).
+
+114. **Odgovori korisnika 29.11. na jutarnja pitanja paketa 3 i 4** (DECISIONS 112, 113).
+    - **Igrači i Ekipe za igrače, samo za čitanje** ("Give them those pages no editing"): a signed-in player's phone
+      opens `/players` and `/teams` as a list to read (`PlayersListPhone`, `TeamsListPhone`: `DirectoryPhone` with
+      `player`, the top row Natrag · title · Početna, no admin bottom bar, no Pozovi igrača, no order switch, no
+      Admin/Neaktivan tags, no Nova ekipa); a row opens the player's or team's page as before. Zajednica shows both rows
+      to a signed-in player. An admin or organizer whose phone is in Prikaz igrača gets the same list (before: the
+      "on the computer" note); in the admin's view, their own lists as before. The capabilities don't change (`player.directory`, `team.edit` stay the admin's and the
+      organizer's, so the computer still sends a player to Početna, and the admin's `/api/admin/players` with phones
+      stays theirs): Igrači reads a new `GET /api/players` (signed in): the active players only, name, the public
+      username (#88), rating, teams, and the photo the viewer may see; no phone, role or account date. Ekipe reads
+      `GET /api/teams`, already open to a signed-in player.
+    - **The place on a past league night** (answer to 112's question): `GET /api/schedule/places` (signed in) gives the
+      player's place on each past night they played, as that night's Dnevni poredak ranks their team (the whole night:
+      both places of a night played at two places, as Dnevni poredak opens by default; one who picked a place there
+      sees that place's table, so the two can differ on such a night). Who played is the table's lineup (RoundPlayer),
+      else the team's roster, as Zadnje večeri and the rating count it (`ratedPlayerIds`; finished tables only, no bye
+      table, as there: those never get a lineup, so today's roster would stand in for them): a substitute gets the team
+      they sat in for, one who joined a team later not its earlier nights, one who left it the nights they played; on
+      a night with two teams, the one with more of their tables. A night the team didn't play a Kolo of has none, and
+      tonight is Uživo's. All the nights' tables come in one read (`getLeagueStandingsOfNights`: the standings function
+      for every night in one query, one read of who came, the night's tables only for a tie). Završeno asks for it the
+      first time it opens while Natjecanja is open and again when the night moves on at 08:00, and keeps it for the
+      session. The pill says "5. mjesto" (the user's
+      "# mjesto"); places 1 to 3 carry a medal in gold, silver or bronze (1st in ochre as before), from the 4th none; a
+      night not played says Rezultati. A tournament's pill is the same ("2. mjesto").
+    - **Okupljanje** counts the nights played (answer: yes, as built in 112).
+    - **Coordinates of the older places** (answer: yes, on development and production). Development: done 29.11. by
+      saving each place with its own link through the app as the admin (the same lookup the script makes):
+      Caffe bar Žabac (a maps.app.goo.gl link, which resolved from Vercel's server) is on Karta; Pitanik's link is a
+      text search (`?q=Pitanik`) without coordinates, so it stays off until a share link of the place is saved.
+      Production gets the columns with the next deploy; its links, checked read-only: three resolve, Buffet HAŠK's
+      (shared from the iPhone Maps app) leads only to the name and address (`?q=…&ftid=…`), so it needs another link or
+      a lookup by address. Run `npm run locations:coords -- --write` on production after the deploy.
+    - Still open then: the sign-ups date on a tournament (112's "Zatvoreno"; answered the same day, "Keep Zatvoreno":
+      no such date) and when a league night leaves Uživo (answered the same day: 115). Correction
+      to 112: the server does know when tonight's night is played out (`tonightOver`, DECISIONS 104: every place has
+      played its Broj kola); only the nights read doesn't send it, so Uživo can follow it once that read carries it.
+115. **Večer lige izlazi iz Uživo čim odigra svoj Broj kola** (the user, 29.11.: "Should a league night leave Uživo as soon as
+    all its Kolos are played? - yes"; answers 112's open question, as a tournament leaves when its last Kolo is played).
+    - The nights read (`GET /api/leagues/[id]/nights`) carries `over` on each night: an earlier night with a Kolo is
+      over by its date; tonight's once played out by DECISIONS 104's rule (`tonightOver`): every place has played its
+      own Broj kola, every table of it closed, and no Kolo beyond it still on (an extra Kolo opens the night again). A
+      place of a two-place night that got no table at all (Podjela put every team at the other) doesn't hold the night
+      open. Every earlier night says it too, so a page whose idea of "tonight" is a read behind at 08:00 doesn't put
+      last night back in Uživo. The read adds one query only on a night with a published Kolo (tonight's tables);
+      `tonightOverLeagues` answers it for several leagues at once (the places read).
+    - Natjecanja: tonight's night with a Kolo is in Uživo until it is played out, then in Završeno with the gathering
+      it was and the team's place (the places read takes tonight's night once it is played out); 08:00 still ends it
+      when a table stays open. Uživo's red dot goes with it. Uživo's 30 s read brings the change without a reload, and
+      the places are read again when a night is played out (they wait for the nights, so not twice on opening).
+    - A place of a two-place night counts as playing when it has anything tonight: a team Podjela put there, or a table
+      of any status (a Skica too), so a place still to publish its first Kolo keeps the night open.
+    - Početna and the other pages keep what DECISIONS 104 gave them (Potvrda dolaska, the end of the season). The
+      medals of Dnevni poredak too: on a two-place night where one place has nothing tonight, Sve's medals still wait
+      for 08:00 while Natjecanja already shows the night in Završeno (the medals read only the tables, not Podjela;
+      a rare night, left as it is).
+    - Development data (the user, 29.11.: "add location and time of start so it's relevant"): Liga Srijeda (league 3)
+      plays at 19:00 (Okupljanje 18:30) at Caffe bar Žabac, set in its Podaci lige through the app, so its coming nights
+      show in Sljedeće and on Karta.
+116. **Karta: jednostavnija karta, otvara se bez odabranog mjesta, kartica mjesta se povlači** (the user, 29.11.: "Karta je
+    prekompleksna, hoću neku jednostavniju kartu"; "kad otvorim kartu, prvo mi mora pokazati cijelu kartu … ne želim da
+    bude aktivan"; the card "da ima onaj mali sivi pil na vrhu … da se to može spustiti i dizati"). Changes 113's Karta.
+    - **The map** is MapLibre GL (`maplibre-gl` 5.24.1, loaded only when Karta opens) over OpenFreeMap's Positron
+      style: free, no key, OpenStreetMap's data, vector tiles. OpenStreetMap's own tiles (house numbers, every label)
+      were the busy map; CARTO's light tiles now answer "API key required"; v6 of MapLibre was left out because its
+      worker is fetched next to the module, which Next 14's bundle doesn't keep. The style is repainted in the
+      canvas's warm paper (`tokens.mapPaint`: beige land, white streets, soft parks, grey-blue water, muted names) and
+      road shields, footpath names and rail dashes are hidden; a layer the style lacks is skipped. Pinch and drag as
+      any map app, no rotation or tilt. MapLibre's compact credit (OpenFreeMap, OpenMapTiles, OpenStreetMap) sits
+      bottom right, above the card when it stands at half. A phone that can't draw it (no WebGL) says "Karta se na
+      ovom uređaju ne može prikazati." The map is its own stacking context, so pins and MapLibre's controls stay under
+      the search, the filter, the notes and the card; a pin is one button with the place's name (MapLibre's holder
+      around it loses the "Map marker" button it makes); MapLibre's own words are Croatian (the map "Karta", the
+      credit's button "Izvor karte").The hand-made Web Mercator of 113 (`fitView`, `tilesFor`, pinch by whole steps) is
+      gone.
+    - **Opening**: every shown place fitted below the controls, no pin picked and no card (113 opened the card on the
+      first place with something coming). Changing Sve · Lige · Turniri or the search lets the picked place go and
+      fits the map again; with nothing shown a small note says so ("Zasad nijedna lokacija nije na karti.", "Nijedna
+      lokacija ne odgovara traženju.").
+    - **A tapped pin** opens the place's card from the bottom, the pin grows, and the map moves the pin above the card
+      when the card would cover it. A tap on the map away from the pins closes it.
+    - **The card is a bottom sheet** with a grey handle on top. It opens at most half the screen (as tall as its
+      content when shorter); the handle and the place's name pull it up to just under the controls (its list then
+      scrolls) or down, and below 70 % of its half it closes and lets the place go; between half and full it settles on
+      the nearer (`sheetHeights`, `sheetAfterDrag`, unit-tested). A tap on the handle moves it between half and full
+      (a button, Proširi / Smanji karticu, only when the card is taller than half; a card whose rows shrank it to half
+      or less is half again); Escape (wherever the focus is) and a hidden Zatvori karticu close it for the keyboard
+      and screen readers.
+    - **Only the competitions scroll** (the user, 29.11.: "otvori u kartama mora biti fiksno, scroll je samo za
+      natjecanja"): the grip (handle, name, address) and the tabs stay on top and Otvori u Kartama at the card's foot,
+      at half and at full; the list between them scrolls.
+    - **What the card lists is Natjecanja for that place** (the user, 29.11.: "kod lokacije prikaz treba biti isto kao
+      za natjecanja … svako okupljanje ima svoj datum … dodaj i otkazana i završena natjecanja"): the same tabs Tvoje ·
+      Sljedeće · Uživo · Završeno (Sljedeće first, the Uživo dot when something is played there now, Uživo read again
+      every 30 s) and the same card of month sections and rows (`NatGroupsCard`, `NatEmpty`, shared with Natjecanja),
+      with the tab's rows at that place (`placeRows`; under Lige and Turniri only that kind). Every league night is its
+      own row with its date, as in Sljedeće (a first build of 116 showed only a league's next night; the user turned it
+      down); Završeno has the finished and cancelled tournaments (Otkazano) and the played league nights with the
+      team's place, as Natjecanja · Završeno. The tab stays as picked when another place is tapped, and a new tab
+      starts at its top. Tvoje on a place says "Ovdje nisi prijavljen…" when the player has nothing there. A pin's
+      colour and Lige · Turniri now count what is played now (Uživo) as well as what is coming, so a place playing
+      tonight isn't grey. Under Lige or Turniri, a place whose only match there ends while its card is open on Uživo
+      leaves the map with its card at the next 30 s read (nothing reads again then, so it doesn't come back by itself).
+    - **Tests**: the e2e fixtures answer OpenFreeMap's style with a plain background and refuse everything else from it,
+      so no test reaches another site and the pins are drawn the same. Headless Chromium draws the map (SwiftShader).
+    - **Development data** for it (the user: "kreiraj još turnira s nekim datumom u budućnosti … dodajem lokacije"):
+      places 5–8 with coordinates (Kafić Trešnjevka, Caffe bar Maksimir, Bistro Novi Zagreb, Caffe Zvono, all "(test)")
+      and tournaments 31–35 from 5.12.2026 to 9.1.2027, one at Žabac with Liga Srijeda, one full with a waiting list,
+      one with sign-ups closed. The test account's team 52 can't sign up before 7.12. (a player's sign-up ban).
+
+117. **Plava kartica Početne: jedna za ligu i turnir, po platnu 01 A** (canvas "01 A · Početna · sve plave kartice,
+    grupirano", page Početna, as read 29.11.; REDESIGN_PLAN.md package 2, answers 13 and 24; the user's call of 29.11.:
+    the frame was in package 2 but not built). Phone only: the computer and the admin's screens don't change.
+    - **One component** (`_ui/home/BlueCard.tsx`) for a league's night and a tournament, in status 2's cards and in
+      status 3's box. The state is one pure pick (`_lib/ui/blueCard.ts`: `leagueCardState`, `tournamentCardState`); the
+      rules behind it stay the league's (`leagueArrival.ts`, `homeCard.ts`) and the tournament's (the day's phases, the
+      arrival service), and the same APIs are called. Two shapes, as on the canvas: the night's card (title and date,
+      "Liga" or the format and the name, the team, Lokacija, one box) and the table's card (STOL, Kolo, the teams or a
+      line, the white round icon, the big word, Odlazimo under it). Only the title (Sljedeća večer / Sljedeći turnir
+      before the day, Večeras / Turnir danas on it) and the name differ. Merged into it and gone: NextNightCard and its
+      EndOfNight, LeagueArrival's boxes, NextTableCard, ByeCard, and Početna's use of NextTournamentCard, TodayCard and
+      HomeArrival; `nightCardInvite` (Pozovi društvo is the "before the day" state).
+    - **Before the day** (Liga 1–3, Turnir 2–3): the team's initials, its name, and on a tournament's card the chip
+      Prijavljeni / Lista čekanja; Lokacija is "19:30 · Kartaš", "Okupljanje od 19:00" under it (no address) and the
+      round white Otvori u kartama; Pozovi društvo under it (50 px buttons, the copy button outlined in cream). A
+      tournament no longer shows Potvrda dolaska before its day (the old card had it, with a disabled Tu smo), and a
+      waiting team sees Lokacija too. A two-place night that hasn't placed the team: "19:30 · Lokacija nije potvrđena",
+      without the map.
+    - **On the day, the same Potvrda dolaska box for both** (Liga 4–11, Turnir 4, 6, 10): "Potvrda dolaska od 19:00"
+      with a waiting Potvrđujemo dolazak, "Potvrdite dolazak do 19:30" with Potvrđujemo dolazak (was Tu smo with two
+      lines of explanation; the canvas has the button alone), Niste potvrdili dolazak / Otišli ste (league) / Ekipa ne
+      igra (tournament) with Tu smo · Želimo uskočiti, "…ste propustili potvrdu, a zadnje kolo je već krenulo. Vidimo se
+      sljedeći put!" once the last Kolo is out (a tournament: "Danas…, već složeno"), and Javi se adminu with "Lokacija
+      nepoznata" in the row. Every box of the team's arrival is still the region Potvrda dolaska.
+    - **Krećemo uskoro** (Turnir 9c, "standard za turnir i ligu") once the team confirmed, until its first table, for both;
+      Odlazimo under it asks first ("Odlazite?"). Before the start it takes the confirmation back (the league's leave,
+      which is a withdrawal then; the tournament's Ipak otkazujemo, and its leave when the start has just passed), and
+      the sheet says so: "Potvrda dolaska se poništava. Ako ipak ostanete, ponovno potvrdite dolazak."; after it the team
+      leaves, with the words of 111. The box "Tu ste · Ipak otkazujemo" is no longer on Početna.
+    - **Between tables** (Liga 14–15b, Turnir 8, 9, 11, 12): the league's Sljedeći stol with the table just played (both
+      teams with their initials, none dimmed, no line under the word), Ovo kolo pauzirate, Uskačete sljedeće kolo, Čekate
+      mjesto and Isključeni in the same shape. **A tournament between its Kolos** shows Turniri's day card instead of
+      01 A's Turnir 7: the user's call of 29.11. (asked, as another session had built "Turnir · čekanje stola (B)" for it
+      at the same time, e8241511): STOL ?, Kolo n/ukupno, the team and "Protivnik nakon ždrijeba", the white hourglass and
+      "Kolo n uskoro", a link to the tournament; Odlazimo under it as before. A tournament's tables (which Kolo it played,
+      a bye, the last one) come from Poredak i rezultati, which Početna now reads once for the box and the standings
+      under it, again on its 30 s tick (was the panel's own read); until that read is in, the box is the card's loading
+      frame.
+    - **The card's own feedback** (answer 13: Liga 5b, 8a, 8b): Potvrđujemo dolazak shrinks for a moment, goes cream and
+      its tick becomes a ticked circle, and the card turns about two seconds after the press (fading in); Tu smo · Želimo
+      uskočiti goes cream while it sends and the card turns about a second later. Nothing else on the card moves; with
+      reduced motion only the colour changes.
+    - **Where the frame wasn't clear, decided without asking** (small; say if one is wrong):
+      - the change notes over Liga 1 and 3 ("Vaša lokacija · adresa u svom redu") are older than the cards drawn under
+        them: the drawing wins (Lokacija, Okupljanje od);
+      - Liga 11's chip says "čet 19. 11. · 19:30" and its row "19:00 ·": the card follows the others (the chip the date,
+        the row the start time);
+      - a tournament on its day is Turnir danas (Turnir 10 and the brief), though Turnir 4 and 6 still say Sljedeći
+        turnir; its chevron and its Prijavljeni chip are on every tournament card (Turnir 10 has neither), the chip with
+        the empty circle until the team confirms (Turnir 4);
+      - a league's "Kolo k/n" stays out of the place's Kola published tonight (LOCATIONS_PLAN.md, decision 20), so
+        Uskačete sljedeće kolo says "Kolo 2" (Početna doesn't know the night's planned count); a tournament's is out of
+        its Kola ("Kolo 3/5"), and Čekate mjesto's chip is the Kolo it can come into;
+      - not drawn on 01 A, kept on the night's card: Kraj večeri and Zabrana; a tournament's team whose table of the
+        last Kolo is played while others still play gets the table's card with the cup and "Kraj turnira", without
+        Odlazimo (a bye in that Kolo: Ovo kolo pauzirate's lines with "Kraj turnira");
+      - Isključeni says the canvas's line for every reason; the tournament's page keeps the exact one.
+    - **The press** stays pressed until the card's state changes (not on a read that changes nothing, such as the 30 s
+      tick's), at most 10 s; the data is read again after it even when Početna has meanwhile turned to another status.
+    - **Not changed**: Turniri and the tournament's page keep their cards (NextTournamentCard, TodayCard, ArrivalCard,
+      GatheringRow with Karta). StartCard is shared: on the phone its chip now holds the smoking mark (Liga 13), on
+      Turniri and the tournament's page too.
+    - **Names that changed** (the specs changed with them): the tournament card's region is its title (Sljedeći turnir /
+      Turnir danas; was the tournament's name), its name's link "Turnir danas: …" on the day; Početna's Tu smo is
+      Potvrđujemo dolazak; the map button is Otvori u kartama (was "Karta: <place>"); between a tournament's tables the
+      card is the link "<turnir>: Kolo n uskoro" (TodayCard's, e8241511), and the league's Pauza is Sljedeći stol (the
+      canvas's name).
+118. **Provjera paketa 1–4 prema platnu** (the user, 29./30.11.: "ponovo pogledaj artefakt … uskladiti sa Belatronika
+    navigacija dizajnom … provjeriti playwright testove i funkcionalnosti"; done overnight in a separate worktree). Every
+    frame of Početna, Natjecanja and Zajednica (PocS1a–PocS3cK7, 01 A, OdlModalA/B, N1*, ZajE, ZajKarta) was rendered and
+    set beside the app at 390×844; what differed and nothing recorded was fixed:
+    - **The tab title** keeps the canvas's size on a phone under 400 px: the smaller title (27 px) is only for someone
+      whose header also has the Admin button (it was every player's).
+    - **The Natjecanja tab's red dot** (on the trophy, every frame where the player plays: PocS3*, N1*; none in statuses
+      1–2) while the player's own competition is played: Početna's status 3, which Početna writes (`liveNowStore`, kept
+      per player for the page's life; the bar reads nothing itself). One writer, one rule: Natjecanja's own rows as a
+      second one disagreed at a night's end (the team done, the night not) and the dot came and went. A page opened
+      without Početna shows no dot until Početna is opened. A screen reader hears "Natjecanja, igraš uživo".
+    - **Natjecanja · Uživo**: within each day the player's own rows first (Stol N, Igraš), then the rest, as N1Uzivo; a
+      league night says tonight's teams and its place ("16 ekipa · Caffe Zvono"): the nights read carries `teams` on
+      tonight's night once a Kolo is out (the teams at its published tables, the bye not counted; null on other nights
+      and on a night at two places, whose row names one place). The live corner of
+      the date tile is the canvas's 16 px rounded square (it had shrunk to 12 px under border-box).
+    - **Početna, status 3**: a league's Kolo pills name the night's Kola ("Kolo 1", "Kolo 2", as the box's "Kolo 2/3";
+      they showed the season's round number, "Kolo 22"); the pill strip scrolls the open pill inside the gutter, not
+      to the screen's edge; Nastavi igru on a league's table on the phone says the table's wins ("Kolo 1/3 · 1 : 0",
+      OdlModalB, 01 A Liga 13; a tournament's, where a table may be one match, and the computer keep the running match's
+      points); a tournament table that ended unplayed says so on its card on the phone (Preskočen, Nedolazak,
+      Dodijeljena pobjeda; it said Završeno 0 : 0; one out of time was played and keeps Završeno); places from 4th on are muted, the player's own
+      navy; the UŽIVO mark on the tables doesn't pulse (no animations on Početna).
+    - **Zajednica and Karta**: Rejting's row has an outlined icon; the place's card has the canvas's sizes (name 22 px,
+      address 14 px, Otvori u Kartama 50 px with 16 px words); the map's credit starts as its ⓘ (it opened as a strip
+      over the pins next to a short card).
+    - **Left as they are** (the league's patterns, DECISIONS 108 and design-league-patterns): the 20 px side gutter of
+      every phone page (the canvas has 16), MUI icons and 16 px state icons, one-letter initials on table cards, the
+      48 px profile button.
+    - **Also found and fixed**: Uredi večer refused tonight's night after midnight (it compared the night with the calendar
+      day; DECISIONS 104's night lasts until 08:00), so the Broj kola of a night still being played couldn't change from
+      00:00 and the Uživo tests broke in the 01:00 nightly run; it compares with the league night now (db test
+      nightEdit, red without the fix). The admin's Datumi screen still counts by the calendar day (after midnight it
+      shows tonight's night as Prošla), left for the user (a question). Status 2 with three cards or more widened the page past the phone (the hidden
+      "Poveznica je kopirana" line had no positioned parent). Sljedeća natjecanja left out another league's night once
+      its first Kolo is out (it is played, as in Natjecanja). The player's rating page on the phone had no page heading:
+      the name is its h1 now.
+    - **Tests added or made strict** (the audit's gaps): Početna between a league's Kolos (Sljedeći stol with the table,
+      "Kolo 1/1" and the table's wins; no Odlazimo without a start time), Odlazimo after the start (asks, Otišli ste,
+      Tu smo · Želimo uskočiti brings back Sljedeći stol), the Natjecanja tab's dot (none in status 2, there in status 3),
+      the night's Kolo 1 pill, Uživo's exact Stol N, every inner page's title. Still not run in an automated run: the
+      league's Potvrda dolaska on Početna, which skips from 23:50 to 08:00 while the nightly run is at 01:00 (a
+      question for the user).
+119. **Odgovori korisnika 30.11. na pitanja provjere** (DECISIONS 118's audit; questions numbered as asked).
+    - **1. Potvrda dolaska in tests**: the release review's 14:00 run runs the Početna specs that skip from 23:50 to
+      08:00 (nav-pocetna, nav-pocetna-liga, nav-pocetna-turnir) when the 01:00 nightly lists them as skipped
+      (`rutine/bela-release-review.md`, step 5).
+    - **2. A tournament after midnight**: Početna keeps the player's tournament of yesterday that hasn't started until
+      08:00, as Natjecanja (its day lasts as the league night: `t.date >= night` in homeState and Sljedeća
+      natjecanja; Početna reads it again every 30 s on that night too).
+    - **3. Status 3 of a team that can't play any more**: as designed. The canvas (01 A) draws only the card (Zadnje kolo
+      je počelo… Vidimo se sljedeći put, Isključeni ste, Na listi čekanja, Ekipa ne igra), which the app has (117); the
+      page around it stays.
+    - **4. Natjecanja · Uživo, a league team not here**: a team with Potvrda dolaska tonight that didn't say Tu smo or
+      left follows the night with Prati, as a tournament's team; at its table it is still Stol N (`NatLeague.notHere`
+      from the schedule's arrival). On a two-place night a team whose place has played its Broj kola follows the
+      other place with Prati too: its Potvrda dolaska card is gone (myTonight drops it), so a night with a start time
+      and no card for the team is one it doesn't play on any more (`notHereNight`; found in the re-review, 30.11.).
+    - **5. A tournament played with Otvorene prijave**: Uživo (and Karta's place card) says Prijavi to a team not in it
+      while `signups_open_now`, as Početna; one on its waiting list or out of it follows (Prati).
+    - **6. Two places**: Početna shows the place at the team's own place, Natjecanja the whole night's. As it is.
+    - **7. Pozovi društvo**: a league's Ukupni poredak is public to read (`/league/<id|current>/standings` in
+      publicPaths and the middleware's gate; `GET /api/leagues/[id]/standings` without a login, no photos for a guest).
+      The page already had Prijava for a guest. The league's other pages still need a login.
+    - **8. Odlazimo once a Kolo is out**: "ako je krenulo, krenulo je". A Kolo out at the team's place tonight, even
+      before the start time, makes Odlazimo a leave (Otišli ste, left_at kept), not a withdrawal of the confirmation
+      (`arrivalEffect`'s koloOut; the card's sheet says the between-tables words). Before any Kolo and before the start
+      it still takes the confirmation back.
+    - **9. One name**: the league's and the tournament's confirm on Početna is Tu smo again (was Potvrđujemo dolazak,
+      117), as on the tournament's page.
+    - **10. A guest's Prijavi** in Sljedeća natjecanja opens the tournament's page. As it is.
+    - **11. Datumi after midnight**: the admin's Datumi counts by the league night (tonight's night is tonight's until
+      08:00), as Uredi večer's server rule (118). Moving a night counts by it too: until 08:00 a night may move to
+      tonight's night, which the form offers, and the server no longer refuses it by the calendar day (re-review,
+      30.11.).
+    - **12.** The 20 px side gutter and the Burza card's line stay. Sljedeća natjecanja leaving out another league's
+      night once its first Kolo is out (118) stays: it is in Natjecanja's Uživo then, the same on every screen.
+120. **Redizajn, paket 5: Bela blok** (REDESIGN_PLAN.md package 5; canvas "Belatronika — navigacija", page Bela blok,
+    every Blok frame as read 30.11.; answers 7–9, 14, 16, 18, 20, 23, 25 and 34–44 of 30.11.). Built 30.11. on the
+    branch `claude/bela-blok-38eba7` and pushed to development the same day (the user, 30.11.: "Push to development").
+    Phone only, but the public result pages (answer 15).
+    - **Data** (migration `20261130120000_bela_blok`, additive): `BlokSeries` (MI_VI: one a player, a partial unique
+      index; TEAMS: two different teams, team1 the side of whoever started it), `BlokGame` (one unfinished partija a
+      serija, a partial unique index; the running score kept with each hand; winner and finished_at together),
+      `BlokGamePlayer` (Tko igra: two a side), `BlokHand` (the zvanja as each side's list of points; totals always the
+      server's), `Saying` with `CardSuit` and `SayingStatus`. A partija and a serija carry a random public id (16
+      bytes, base64url) for their public page. A team deleted takes its serije with it.
+    - **Rules** are pure and unit-tested: `_lib/blok/rules.ts` (a hand scored by the league's `computeHandTotals`, a
+      partija won by `matchWinner` at the serija's target, level scores play on; Samo Bela takes one bela a hand as a
+      tournament "bez zvanja"; the win screen's Zvanja, Padovi, Rušenja, Zvao adut, Štiglje of answer 20; the tally),
+      `entry.ts` (Upis igre's keys, as the league's result store), `view.ts`, `device.ts` (a guest's Mi · Vi).
+    - **Who may**: Mi · Vi is its owner's (another's answers "Serija ne postoji."); a team serija every player's of
+      either team (answer 23; anyone else 403 "Ovo nije serija tvoje ekipe."); a new team serija only from a team the
+      player is in. Every change locks the partija's row; a hand saved from another phone meanwhile asks "Je li ovo nova
+      igra?" with Upiši i ovu (expectedHands, the league's HandsChangedWarning). A team partija reads itself again every
+      15 s and when the phone comes back to it.
+    - **Kraj partije as Završi meč**: once a side has the target with more points, no new hand, corrections still go,
+      and Završi partiju in the winner's colour sets the winner; pressed on two phones, the second finds it finished.
+      Mi · Vi too (note d1 has its win screen come by itself at 1001): the step lets a wrong last hand be corrected.
+    - **Mi · Vi**: Kreni starts a new one from 0 : 0 and replaces the old one (answer 36; the line over Kreni says so
+      when there was one). Restart clears the partija without asking (note d1), not offered on an empty one; the tally
+      stays. A guest's is in localStorage; at the first Blok visit after logging in it goes to the account, every hand
+      checked again (answer 42). Blok waits for the session check before it takes someone for a guest (a phone that
+      never stored the user).
+    - **Ekipe iz aplikacije**: the steps in the address (`?korak=moja|protivnik|postavke|igraci`), so the phone's
+      Back goes a step back; one team starts at the opponent. The opponents are the teams with two players or more
+      that have an account, those the team played first (latest first), then A–Ž; "3 : 4 u Bloku" counts every serija
+      of the pair. Kreiraj ekipu is the tournament sign-up's Nova ekipa form, moved to `_ui/teams/NewTeamForm.tsx`
+      (the invitation's words and the button are the caller's); the team joins no league (`createOwnTeam`). Tko igra
+      ovu partiju? is the league's seats (`TeamSlots`, moved to `round/lineup/ui/`), the last partija's players
+      suggested, else the player and the first teammate (founders first) against the opponents' first two; the
+      player's own team on top in green.
+    - **Blok's home**: Prvi put while the player has no serija; the unfinished partija with the latest hand in navy
+      (one without a hand isn't "unfinished"), else Izreka dana; Serije newest played first; Povijest for a
+      logged-in player. A team serija's row opens its unfinished partija, or Tko igra for the next one.
+    - **Povijest**: chips only for a player of more than one team; "Nova serija" under each serija's first partija; a
+      row opens the partija's public result.
+    - **Podijeli**: the picture is drawn on a canvas (1080 × 1920, no library); Spremi sliku downloads it, Pošalji
+      shares the file (else downloads it), Poveznica copies /blok/r/<id> (Ova partija) or /blok/u/<id> (Ukupno). The
+      public pages show the sides' names, the score, the stats and the date, no player.
+    - **Izreka dana**: everyone sees it, a logged-in player has the + (answer 41); five sayings at most waiting per
+      player; a new day at midnight in Zagreb; the approved ones by approval time, the day's number modulo their
+      count (answer 18), so a saying decided again takes its turn later; a deleted author's username isn't shown. The
+      admin's Izreke are on the computer only (answer 40): Admin · Izreke (`/izreke`, capability `saying.manage`,
+      the admin's); the phone says it is on the computer.
+    - **Dodaj igrača** (answers 16, 39): on the phone's Ekipa page a player of the team searches players with an
+      account and adds one; `POST /api/teams/[id]/players` lets in team.edit or a player of that team (403 "Igrače u
+      ekipu dodaju njezini igrači.").
+    - **Where the canvas drifts and the league's parts stay**: the top row Natrag · title · Početna and the bottom
+      ActionBar of 108 (the canvas: Back only, a 58 px pill; Nova izreka an X; the scorepad's top left the Blok icon,
+      here Natrag). Upis igre is the league's TeamValueBoxes, ZvanjaButtons and PointsKeypad (with a new `compact`
+      size so the hand fits one screen) and Nazad · Spremi. The boards show the serija's wins as "● 3" (ScorePanel's new
+      `tally`) also on Mi · Vi, where the canvas draws pips. The cup is in the winner's colour, as the frames (the plan
+      said gold); "Pobjeda, Dalmatinci!" isn't drawn, it is the page's heading for screen readers. Prvi put says "dok
+      ne kreneš novu seriju" (the canvas: "dok ne stisneš Restart"; Restart restarts only the partija). Nova partija
+      has Nova serija first, as drawn (note c1 says the other way), and searches Nastavi seriju from four serije up.
+      The opponents' "Kreiraj ekipu · Dodaj ga" row is Pozovi protivnike (answer 38). BlokSpEkipe's title "Nova serija
+      gore": nothing on top, Nova serija is on the win screen (note d3). Two tokens from the canvas (`sideGreen`,
+      `sideRed`) and `creamOnNavy[80]`.
+    - **Shared code changed (small)**: ScorePanel `tally`, WizardParts `compact`, SignUpSheet's form and the lineup
+      page's seats moved out unchanged, DesktopShell's Admin · Izreke, the capability, publicPaths and pageGate
+      (`isPublicBlokPath`), the team players route.
+    - **Tests**: unit (blokRules, blokEntry, blokView, blokDevice, blokRequests); db (blok.test.ts: rights, the
+      partija's lock with two saves at once, the tables' constraints, sayings, the import); Playwright e2e/tests/blok
+      on the world's new scenario `e2e/seed/scenarios/blok.ts` (16 players of Blok's own, in no team), rows in
+      b-dozvole and the page crawl. Changed with this entry: nav-tabovi's Blok (no longer the teaser) and b-dozvole's
+      `POST /api/teams/[id]/players` (a player of the team gets through).
+121. **Odgovori korisnika 30.11. na dva nalaza ponovnog pregleda** (119's re-review; "1. Može 2. Ako je kliknuo
+    odlazimo, a skica je kreirana ide isti flow s opomenom ili šta već ide za slične slučajeve").
+    - **1. The night ends at 08:00 on the clock, also on the Sundays the clocks change.** `leagueNightString` took
+      eight hours off the moment, which on 25.10. (clocks back) gave Sunday from 07:00 and on 29.3. (clocks forward)
+      Saturday until 09:00, while the arrival window (`leagueArrivalWindow`'s closes, `leagueMoment`) ends at 08:00 on
+      the clock: from 07:00 to 08:00 on the October Sunday Tu smo and Odlazimo said "Večeras se ova liga ne igra" and
+      yesterday's tournament left Početna. It now reads the Zagreb clock's hour and steps back a day before 08:00.
+    - **2. A team of the Skica that isn't here any more** (a team Novo kolo paired that took Tu smo back, pressed
+      Odlazimo or was switched off in Novo kolo before Objavi): the same flow as a tournament's stale draft (71). The
+      Skica (phone and computer) says so in red over Objavi, "Nakon što je skica složena, X više nije tu. Uredi stolove
+      ili odbaci skicu pa složi kolo ponovo.", and Objavi is off while such a team sits at an approved round; the server
+      refuses it the same way ("Skica se ne može objaviti. …", as a ban does), and nothing is published. It goes out
+      once Uredi stolove moves the team, the Skica is made again, or the team is here again (Tu smo, or switched on in
+      Novo kolo). Only tonight's night with Potvrda dolaska asks (`notHereTonight`); without a start time every team
+      may play. One rule, `draftGone` in roundStatus.ts.
+    - **A notice to the organizer, not a warning to the player** (the user: "Ne opomena igraču već obavijest
+      organizatoru"): the team's Ipak otkazujemo / Odlazimo and its sheet stay as they were; the notice is for whoever
+      runs the night, on the Skica, where Objavi is (the league's Skica is the admin's, `league.manage`; the app has no
+      push notifications).
+    - **Not made again by itself**, as in 71: the admin may have moved pairs by hand.
+    - **The race**: Objavi now takes the arrivals' lock after the league's, so a team's button is either before it
+      (and stops it) or after it (and is then a leave, 119.8). Nothing takes the two the other way round.
+    - **Not covered**: a team that comes in after the Skica was made doesn't stop it (unlike a tournament, whose check
+      compares both ways); it plays from the next Novo kolo. A team seated by Uredi stolove that never said Tu smo is
+      named the same way, since on such a night only the teams that are here are paired.
+122. **Početna, stanje 1: Natjecanja instead of Lige i turniri** (the user, 30.11., on a screenshot of the card: "da
+    bude klikabilan gumb i da piše Natjecanja, a ne lige i turniri. I da vodi na natjecanja").
+    - The card under Bela blok (PocS1a's "Lige i turniri", a plain card) is now a link titled Natjecanja, with the
+      same line ("Igraj za rejting na turnirima i u ligama.") and a chevron, as Sljedeća natjecanja's rows; it opens
+      the Natjecanja tab. A drift from the canvas by the user's word.
+123. **Bela blok, Upis igre: nothing before Tko je zvao** (the user, 1.12.: "make all fields disabled before the who
+    called the trump is selected, on the scorepad input screen").
+    - Until a caller is picked, the two sides' boxes (Igra · Mi / Vi), every Zvanja key with Obriši zvanja, and the
+      whole keypad with Štiglja and X are disabled and dimmed; Tko je zvao, Nazad and Spremi still take a tap, and
+      Spremi still says "Prvo odaberi tko je zvao." Picking the caller turns them all on, the keypad still on the side
+      it opened with (the viewer's).
+    - Only Upiši igru opens it locked: a tap on a side's board on the scorepad opens it with that side as the caller
+      (?zvao), and a saved hand opened for a correction always has its caller.
+    - The rule is entry.ts's `entryLocked`: while it holds, pickSide, typeDigit, clearPoints, addZvanje and
+      clearZvanja leave the entry as it is (Štiglja already asked for the caller), so the screen and the rules agree.
+      WizardParts' TeamValueBoxes, ZvanjaButtons and PointsKeypad get a `disabled` prop; the league's hand entry
+      doesn't pass it and is unchanged (its steps already start with Tko je zvao).
+    - Tests: blokEntry's unit tests pick the caller before typing (they typed first, which this rule now refuses), and
+      one new unit test for the lock; Playwright `blok-mi-vi.spec.ts` › Upis igre: dok nije odabrano Tko je zvao ….
+124. **Every scorepad lists the newest hand first** (the user, 7.12.: "da mi se prva partija prikaže ona koja se zadnja
+    odigrala … primijeni na sve skorpedove").
+    - The hand list (BoardParts' HandList) shows the hand played last at the top and Igra 1 at the bottom. Each row
+      keeps its number ("9.") and its totals and lead from the order played; only the order on screen turns round.
+      One rule, `newestFirst` in handRows.ts.
+    - It is one list, so it turns on every scorepad: the players' board (phone and computer), the admin's phone
+      scorepad, Pregled stola (Dnevni poredak and the tournament table) and Bela blok (Mi · Vi and Ekipe).
+    - A new hand comes in at the top (spRowIn already slides it down from above). The players' board scrolls its list
+      to the top after Spremi instead of to the bottom (#107); the admin's scorepad finds the hand to show by its id
+      (`li[data-hand]`), no longer by its place in the list (#102), so a corrected hand still comes back in view.
+    - Tests: handRows unit tests for the order; Playwright `c1-semafor-zadnja-igra`, `c1-igrac-zadnja-igra` and
+      `blok-mi-vi` check the list reads Igra n … Igra 1 from the top (`expectNewestFirst`).
+125. **Bela blok: a serija and Povijest open the win screen; Podijeli without looks and without Spremi sliku** (the
+    user, 7.12.: a tap on a serija opened a new partija at once, it should open the result screen of a finished
+    partija where the player picks Nova partija or Nova serija; Povijest showed "a strange screen" and should show the
+    same one; Podijeli needs no colours, and Spremi sliku doesn't work on the iPhone).
+    - **A serija's row on Blok** (`seriesHref`): a partija with a hand in it is still played on (its scorepad, as the
+      navy card); else the win screen of the serija's last finished partija (`BlokSeriesRow.lastGameId`): a team
+      serija's `/blok/partija/<id>`, Mi · Vi's new `/blok/mi-vi/rezultat` (public, as Mi · Vi; for a guest from the
+      phone, `deviceResultView`, for a player `GET /api/blok/mi-vi?rezultat=1`). A serija with nothing finished yet
+      goes on as before. Nastavi seriju on Nova partija and the navy card keep going on (`continueHref`): they are
+      there to play.
+    - **Povijest** opens `/blok/partija/<id>`, the win screen with Nova partija and Nova serija, instead of the public
+      result page (which stays for Poveznica). A finished partija's win screen now counts the serija as it stood when
+      that partija ended (finished partije up to its `finished_at`, as its public page and Povijest's row do), so an
+      older partija shows its own tally in Ukupno and under the names; the latest one is unchanged.
+    - **Nova partija** there is the win screen's own: a team serija's Tko igra (the open partija if one was started,
+      as before), Mi · Vi's next partija (the empty one already started, not a third). **Nova serija** is the same
+      link as before, now one function (`newSeriesHref`).
+    - **Podijeli rezultat**: one look (the light one; Svijetla · Plava · Krem are gone) and no Spremi sliku. A web page
+      can't put a picture into an iPhone's Photos: the download (`<a download>` of the picture) goes to Files in
+      Safari and does nothing in the app on the home screen (standalone), so it wasn't made to work. Pošalji shares
+      the picture alone (with words beside it the iPhone's sheet may leave out Spremi sliku), and that sheet's Spremi
+      sliku saves it to Photos. The picture is drawn when Podijeli opens, so the tap on Pošalji opens the phone's
+      sharing at once (Safari opens it only within a tap's moment); Pošalji waits, greyed, for the picture. A browser
+      that can't share a file still gets it as a download. Poveznica as before.
+    - Tests: unit (blokView: the row, Nastavi seriju, Nova serija; blokDevice: the guest's last finished partija;
+      pageGate: the new public page), db (blok.test.ts: the win screen's tally as of its partija, the row's
+      lastGameId, Mi · Vi's result, Nova partija going on with the empty partija), Playwright
+      `blok/blok-rezultat.spec.ts` (new: the row, Povijest, Nova partija and Nova serija; Podijeli with the phone's
+      sharing stood in for: the picture alone, else a download) and two Mi · Vi tests in `blok-mi-vi.spec.ts` extended
+      (the row's win screen and its Nova partija, on the phone and on the server); the crawl has the new page. Renamed: the unit test of the old `seriesHref` is
+      now `continueHref`'s, with the same three cases.
+126. **Bela blok, Upis igre: Tko je zvao and the sides' boxes on from the start (canvas A5, T3)** (the user, 7.12., in a
+    canvas comment on Scorepad A5, picked over the Tko je zvao animation options: no big centred picker).
+    - Before a caller is picked only Zvanja and Igra (the keys, Obriši zvanja, Štiglja and X) are off, greyed once
+      as a whole (0.45, the labels too) and back to full colour over 200 ms. Tko je zvao and both sides' boxes take a
+      tap, and no box is filled yet. This replaces 123's "the sides are off too".
+    - A side's box with no caller makes that side the caller and the side typed (the box fills in its colour); a
+      first Tko je zvao also moves the keypad to the calling side, and so does a tap on a side's board on the
+      scorepad (?zvao). Once there is a caller, the other box only switches the side typed and the caller stays.
+      The rules are entry.ts's `pickSide` and `pickCaller`; `entryLocked` still keeps the zvanja and the keypad off.
+    - The sides' boxes are canvas T3: the name on up to two lines, the side's total as Spremi will save it (pad and
+      Štiglja applied; "· pad" after the game points of a side that falls), and a strip with the game points and a
+      zvanja pill, solid cream with navy text on the picked box, pale with grey text otherwise. The old Σ line under
+      the boxes is gone, the total is in the box. Tko je zvao is two white 56 px buttons with a radio circle that
+      fills in the team's colour with a white check, the name 14 px on up to two lines.
+    - The short screens of #122 still fit the whole hand above Nazad · Spremi (checked at 375×667, 390×664,
+      360×660, 375×553 and 390×844): the boxes are 156 / 104 / 76 px (full, below 720 px, below 600 px high, a
+      one-line name in the lowest), Tko je zvao 56 / 44 / 36, and the compact zvanja and keys 2–3 px lower (only
+      Blok uses `compact`). The league's hand entry doesn't change; TeamValueBoxes is the league's alone now.
+    - Tests: unit blokEntry (a side's box with no caller picks it; the first caller moves the keypad; `zvanjaSums`,
+      the pill), Playwright
+      `blok-mi-vi.spec.ts` › Upis igre: dok nije odabrano Tko je zvao … (now expects the sides on and unpicked) and
+      › Upis igre: dodir na stranu bez Tko je zvao ….
+127. **Turnir: Pušački stolovi se biraju na Skici kola, kao na Novom kolu lige** (the user, 7.12., with a screenshot of
+    the field in Novi turnir: "ovo me ne zanima na ekranu kod kreiranja već kod kreiranja kola to određujem. Želim da
+    je isto kao i kod lige"). Changes #100's tournaments.
+    - **Gone from the form**: Novi turnir and Podaci have no Pušački stolovi field (and its "1, 2" / "1-4" parsing is
+      gone). Spremi promjene no longer touches the tables, nor drops the waiting draft for them; Kopiraj turnir starts
+      without them.
+    - **Skica kola** (phone: under the draft's tables; computer: under the Skica card on the right) has the league's
+      `SmokingTablesCard`: the switch and a button per table of this Kolo (the bye's table is not one). Off when the
+      tournament keeps no tables, with Stol 1 and 2 picked when it is switched on, as Novo kolo with a league that
+      remembers none (`smokingStart`); the line under the title is the league's ("Stol 2 · 2 pušača u 1 ekipi"),
+      counted from the draft's tables as they were seated (`draftSmokers`). No Pušački raspored button: a tournament
+      has no rotation over nights.
+    - **A change seats the waiting draft again at once**, with the same matches: `POST …/kola` with `smoking_tables`
+      and no `redo` re-runs `seatRounds` on the draft's pairs (also ones the admin paired by hand), so the matches with
+      the most smokers move to the smoking tables and the tables are numbered 1, 2, … again, the bye last. Kolo 1 is
+      not drawn again. Alternative: Složi ponovo with the new tables. Not chosen: it would draw Kolo 1 again, and the
+      user decides the tables while making the Kolo, not its pairs. Taps go to the server one at a time, the newest
+      only; Objavi kolo and Složi ponovo wait for a change still on its way.
+    - **The tournament keeps the last choice** (`Tournament.smoking_tables`, no migration: the column now means "as
+      Skica kola left them") and seats every Kolo made after it at them: Složi Kolo N, Složi ponovo and the Kolos made
+      by themselves (also with Automatska kola, which publish them at once). The league keeps its own (League.smoking_tables).
+    - Tests: unit (`smokingStart`, `smokingRequest`, `smokingTableCount` (the bye's table is no button), `draftSmokers`,
+      `latestQueue`: the newest only, one at a time, `settle` after the last), db (`db/smoking.test.ts`, on a draft made
+      by hand: a change seats it again with the same matches and the bye last, off leaves no smoking table, Podaci keeps
+      the tables, Složi ponovo uses them; red on the code before, which ignored the tables), Playwright (`c7-dan-turnira`:
+      on, Stol 1 and 2, Stol 1 off, the smokers' match at Stol 2, the same pairs, the summary line, published;
+      `c7-svoj-turnir`: Podaci without the field, Spremi promjene keeps the tables; `c7-svoj-turnir.racunalo`: on, Stol
+      1 off and Objavi kolo without waiting, Kolo 1 published with Stol 2 the only smoking table). Changed expects: the
+      first two (they set the tables in Podaci).
+128. **A number is written whole, everywhere: 1890, not 1 890** (the user, 7.12., with a screenshot of Blok · Pobjeda ›
+    Ukupno, "1 890 bodova +1 818" circled: "ne želim ga nigdje u aplikaciji da je ovako jedan razdvojen od ostatka").
+    Changes the design's "7 284" (BlokKrajUkupno) and "1 210 prikaza" (Sponzori).
+    - **Gone**: `thousands` (blok/view.ts), `groupDigits` (ui/sponsors.ts) and the `toLocaleString("hr-HR")` of the
+      unfinished partija's card on top of Blok (BlokParts `OpenGameCard`). A number on a screen is the number as
+      JavaScript writes it.
+    - **Where it showed**: Blok · Pobjeda (Ova partija, Ukupno with its "+N", and the lines of the image Podijeli
+      draws), Blok's public result, the unfinished partija's card on top of Blok, and Sponzori (the counts on the phone,
+      the computer's columns and the sponsor's card). The public result's line under a name now counts its noun as the
+      win screen does ("72 boda", was "72 bodova").
+    - Alternatives: a thin no-break space (still splits the number), a dot as in hr-HR. Not chosen: the user wants every
+      digit at the same spacing.
+    - Tests: unit `wholeNumbers.test.ts` (Ukupno "1890 bodova+1818", Ova partija, the image's lines; and no file of the
+      app holds a three-digit grouping, `toLocaleString` or `Intl.NumberFormat`), `sponsors.test.ts` counts ("1210
+      prikaza"); both red on the code before. Changed expects: `blokView.test.ts` loses `thousands`, `sponsors.test.ts`
+      loses `groupDigits` and expects whole counts.
+129. **Table lists: a table being played leads with its partija's points, the partije won go grey** (the user, 7.12.:
+    "samo za live mečeve bude obrnuto, a za mečeve koje su gotovi, ono kako imamo do sada"; first asked for the points
+    first everywhere, then for this after the screenshots).
+    - **A table being played** (live, with its running partija's points) shows those points big and black (724 : 588)
+      and the partije won small and grey (1 : 0): on the phone card beside each team, on the computer row under the
+      score. Before: the partije won big and the points grey, in brackets on the phone. No round total of points (as
+      Bela blok's Ukupno): the user doesn't want it here.
+    - **Every other table** is as before: the partije won big; a closed one with each team's point difference in grey
+      (+286 : −286), one not started with –.
+    - The rule is `tableFigures` (ui/tables.ts), read by PhoneRoundTables and DesktopTableRow, so it holds on every
+      screen with the shared table list: Dnevni poredak (phone, computer), Početna · Poredak i kola (league and
+      tournament), the tournament's Poredak, upravljanje Kolo (phone) and admin Kola (computer). ScorePanel and
+      AdminTonight already led with the points; Kraj kola and Vaši mečevi are results, not table lists, and don't
+      change. The phone card's aria-label adds the live points ("uživo 724 : 588").
+    - **No "Vaš stol" pill** (the user: "Makni isto labelu vaš stol, nepotrebno je, dovoljno da je stol samo
+      označen"): on Početna the player's own table is the cream card (aria-current) with only the chevron; elsewhere
+      Nastavi igru / Započni igru stay. `TableTarget`'s `badge` became `quiet`.
+    - Tests: unit `tableFigures` (live leads with the points and the wins aside; closed with the wins and the
+      differences; not started, and live without points, with the wins), Playwright `nav-pocetna` (stanje 3) and
+      `c3-kolo2` (#85) now expect the own table marked and no "Vaš stol"; `c3-kolo2` also no Nije počelo in its place
+      (red before `quiet` kept the status hidden as the pill did).
+130. **Bela blok, Upis igre fits every phone without scrolling** (the user, 8.12., a screenshot from an iPhone 16 that
+    had to scroll to reach the keypad's last row: "Ne smije se desiti da osoba mora scrollat kod upisa jedne igre").
+    - The "Upis igre · n. igra" line on top is gone (the user: no room for it); the heading stays for screen readers
+      ("Upis igre, 3. igra" / "Upis igre, ispravak 2. igre"). Canvas A5 lost the line too.
+    - The sides' boxes are lower: 104 / 84 / 68 px (was 156 / 104 / 76), the total 40 px (was 56), the strip 28 px.
+      A team's name is on one line in a box and in Tko je zvao; a name too long for it gets a smaller font, down to
+      60 %, then "…" (`FitText`, `fitScale` in `_lib/ui/fitText.ts`), instead of a second line.
+    - Tko je zvao 52 px (was 56), Nazad · Spremi 48 px (was 56, `ActionPair`'s new `height`, the league keeps 56),
+      the compact zvanja 50 px (was 52) and keys 48 px (was 50).
+    - Why it scrolled: the `SHORT` media queries look at the window's height, but an app from the home screen also
+      gives up its safe areas (59 + 34 px on an iPhone 16), so 852 px left 759 for a layout that needed ~812.
+    - Test: Playwright `blok-mi-vi.spec.ts` › Upis igre stane na ekran bez listanja … at 393×759 (iPhone 16 from the
+      home screen less the safe areas), 393×659 (in Safari), and #122's 390×664, 375×667, 360×660, 375×553: every
+      box, key and button fully on screen and nothing scrolls. Red before (393×759: the keypad's row 7 8 9 at 95 %).
+      Unit `fitText.test.ts`.
+131. **Bela blok, Upis igre: a little more room, larger keys, Nazad · Spremi back to 56, long names on two lines** (the
+    user, 8.12., a second iPhone 16 screenshot after 130: "išli smo u dobrom smjeru", then: a long name may go to two
+    lines in a smaller font, the boxes a little taller, and a name in three steps).
+    - In the sides' boxes the strip's game points 15 px (was 17) and the zvanja pill 13 px (was 14); the total stays
+      40 px.
+    - The keys 52 px (were 48 in 130, 50 before it); the zvanja stay 50 px.
+    - Nazad · Spremi back to the usual 56 px; `ActionPair`'s `height` from 130 is gone again.
+    - A little more air: 16 px between the parts (was 14) and 10 px under each label (was 8); the short screens
+      (`SHORT`, `SHORTER`) keep theirs.
+    - A team's name, in a side's box and in Tko je zvao, in three steps (the user: "1. Normal, 2. A bit smaller font,
+      3. Tiny font for two rows"): one line at full size, else one line at 85 %, else two lines at 72 % (a longer name
+      ends in "…" on the second). `fitLines` and `NAME_STEPS` in `_lib/ui/fitText.ts` replace 130's `fitScale`;
+      FitText measures with the text wrapping freely and counts its line boxes. The boxes are 106 / 88 / 76 px (were
+      104 / 84 / 68) with a 24 px strip (was 28) so two tiny lines and the 40 px total fit; Tko je zvao 50 px (was 52).
+    - At 393×759, measured before: 47 px free between the keys and Nazad; the changes above take 38. The Playwright fit
+      test of 130 still checks every size.
+    - Fixed after the e2e-reviewer of 9bba9934: two tiny lines were still each the box's full line height (15 × 1.15),
+      so the user's long name pushed the 40 px total 3.5 px into the strip and below the other side's total. The step's
+      font size and line height now sit on a block inside FitText's box, so two tiny lines are 25 px. And a name was
+      fitted again only on a new width; a shorter screen changes the font at the same width (Tko je zvao: 13 → 15 px
+      from 393×553 to 393×659), so a name fitted at 13 px was cut at 15. It is now fitted again on a new width or font
+      size (`refits`, with `fitsLines` for the line check, in `fitText.ts`). Playwright `blok-ekipe` › Upis igre s
+      dugim imenima ekipa checks the user's long name and one that needs fitting again on every size; it was red
+      before the fix on both counts.
+
+132. **Bela blok, Upis igre: the sides' boxes turned around, game points on top, the total in the strip (canvas A6.1)**
+    (the user, 8.12., after A5.2 without the cream pill and A6.1–A6.3: "Idemo s ovim dizajnom", A6.1, and "za ukupno
+    dodaj text pad i štiglja kada su to slučajevi").
+    - A side's box: the name, then the game points typed for the side, large (40 / 28 / 22 px, 34 on a phone narrower
+      than 375 px so 252 and +150 fit side by side at 360), with its zvanja in the cream pill next to them (solid on the
+      picked box, lighter on the other, as before). The strip under them holds the side's total as Spremi saves it
+      (18 / 16 / 15 px) under the label Ukupno. The strip keeps 24 / 22 / 20 px and the box 106 / 88 / 76, so Upis igre
+      still fits every phone without a scroll (130).
+    - In place of Ukupno the strip says Pad over the total of the caller who fell (0) and Štiglja over the total of the
+      side that made it (`totalLabel` in `_lib/blok/entry.ts`; `entryPreview` now gives the side of the štiglja too).
+      One word in place of Ukupno, not "Ukupno · štiglja": that and a total of three digits are 153 px, the strip 121
+      (360 px phone) to 137 (iPhone 16).
+    - Štiglja is never a pad, also when the side that did not call makes it (scoring.ts: `pass` stays true), so then the
+      caller's box still says Ukupno, with 0.
+    - The cards of A6.2 (the total in a cream box) and A6.3 (in a lighter shade of the team's colour) stay on the canvas
+      for comparison; A5.2 (the zvanja as a cream number, no pill) too.
+133. **Bela blok, Upis igre: the sides' boxes move down out of iOS's haze under the status bar** (the user, 8.12., an
+    iPhone 16 screenshot: "Kakva je ovo maglica na vrhu?", then "Spusti kartice malo niže zbog maglice").
+    - iOS blurs and lightens the strip under the status bar of an app that runs under it (viewport-fit=cover); on the
+      screenshot it reaches about 12 pt into the boxes, whose top sat 18 px under the 59 px status bar.
+    - Where there is a status bar inset, an empty block above the boxes takes up to 16 px of the room left under the
+      keys, half of it at most (it and the keys' part grow alike), so the boxes move down only as far as the screen has
+      room and the keys never scroll for it. With no inset (a computer, Safari's own top bar) it is 0, and the screen is
+      as before. It takes back the gap it adds with a negative margin.
+    - Measured with the safe areas emulated (Chromium's `Emulation.setSafeAreaInsetsOverride`): the user's iPhone 16
+      from the home screen has no bottom inset (Spremi 24 px above the bottom, as on the screenshot), so its boxes go the
+      whole 16 px lower (top 93 px, was 77) with 27 px left under the keys. With a 34 px bottom inset the same phone has
+      9 px left, so they go 4.5 px lower; an iPhone SE goes 16 px lower.
+    - Seen while measuring, not changed: a 375 × 812 phone (12 / 13 mini, 11 Pro) with a 34 px bottom inset would scroll
+      16–22 px in Upis igre already before this; with none, as on the user's phone, it fits. Issue #129, with its
+      Playwright test marked `test.fail()`.
+    - Test: Playwright `blok-mi-vi.spec.ts` › Upis igre ispod statusne trake … with the insets emulated: 16 px lower on
+      the user's phone and the SE, partly with a bottom inset, not at all without a status bar, and nothing scrolls.
+134. **Bela blok, Upis igre: the bottom safe area is the margin under Nazad · Spremi, not added to it** (the user, 8.12.:
+    "Riješi i #129").
+    - Under Nazad · Spremi the screen kept 24 px plus the phone's bottom safe area, 58 px on an iPhone with a home
+      indicator. It now keeps the larger of the two, `max(24px, env(safe-area-inset-bottom))` (16 px on the shortest
+      screens): 34 px on those phones, still clear of the home indicator, which has its room inside the safe area. A
+      phone without a bottom inset (the user's iPhone 16 from the home screen, browsers) keeps 24 px.
+    - That gives back 24 px where the screen was short: a 375 × 812 phone (12 / 13 mini, 11 Pro, X) from the home
+      screen with a 34 px bottom inset had 686 px for a layout that needs 708 and scrolled 16–22 px; it now fits with
+      1–4 px to spare. The window's height (812) keeps the full sizes, so the room had to come from the margins.
+    - With the bottom inset, the iPhone 16 now has 33 px left under the keys instead of 9, so its boxes go the whole
+      16 px lower out of the haze (133) there too.
+    - Test: Playwright `blok-mi-vi.spec.ts` › Upis igre stane bez listanja i na 375 × 812 s početnog zaslona …, no longer
+      marked `test.fail()`: at 50 / 34 and 44 / 34 nothing scrolls, the last key and Spremi are fully on screen, and
+      Spremi stays above the bottom safe area. Red before the fix (the keys' area scrolled at 50 / 34). The haze test of
+      133 now expects the whole 16 px on the iPhone 16 with a bottom inset, and takes the 13 mini as its phone with
+      only a little room.
+
+135. **A team's long name in three steps wherever it sits in a box of its own** (the user, 8.12.: after Upis igre (131)
+    an analysis of every place a team name is shown, then "Yes, all eight": the shared parts first).
+    - What 131 did in Upis igre now holds in eight shared parts: one line at full size, else one line at 85 %, else two
+      lines at 72 % (a name longer than that ends in "…" on the second line). `FitText` moved from `_ui/blok` to
+      `_ui/sp`; the rules stay in `_lib/ui/fitText.ts`.
+      1. The table's board (`ScorePanel`): Meč on the phone and the computer, the Blok scorepad with teams, Pregled
+         stola, the admin's table on the phone and the computer. On Pregled stola the name had about 80 px.
+      2. Tko je zvao on the computer: the players' match and the admin's table (as Blok's Tko je zvao, centred with the
+         check mark).
+      3. Standings: the phone rows (Ukupni and Dnevni poredak, Tablica okupljanja, a tournament's Poredak), the
+         computer's table and both podiums (Početna on the computer, the tournament admin).
+      4. The Kolo's tables: the phone's two 44 px team rows and the computer's row (team A — score — team B; team A's
+         lines stay right-aligned against its avatar).
+      5. The navy table cards: Započni / Nastavi igru, Sljedeći stol and Kraj turnira on Početna, and a tournament's
+         card for the day.
+      6. Početna's live standings line (status 3, 48 px rows).
+      7. The team line on Početna's league and tournament cards (next to the initials, the chip stays at the right).
+      8. Blok's card of the unfinished partija (/blok).
+    - A name that fits looks as before: one line keeps the line height of its row or card (`stepStyle`); Upis igre sets
+      its own 1.15 on the box, so it is unchanged. The fixed rows keep their heights (44 px table rows, 64 px standings
+      rows, where two tiny lines and the stats line take 47 of the 48 px inside, 48 px live standings, 56 / 46 px on
+      the computer); cards that grow with their content grow by 2–3 px only with a two-line name.
+    - Where something sits right after the name (the board's chevron, the podium's movement pill, Tko je zvao's check
+      mark) or the name is a link only as wide as itself (the phone's Kolo rows, where a tap next to the name opens the
+      table), the box is as wide as the name, so `FitText` also watches the room around it: `refits` counts the widths
+      of the two elements around the box, so a wider window fits the name again. The links keep their size, so a tap
+      lands where it did before.
+    - Two tiny lines break a word longer than a line (`overflow-wrap: anywhere`) instead of cutting it off at the box's
+      edge with no "…": a one-word name ("sportsmacroeconomics" in the data, 8.12.) or one held together by a
+      no-break space ("Zagorske Luzerice").
+    - A row that stays on screen and gets another team is fitted again (`refits` counts the name). A name drawn at full
+      size that fits is not laid out again, so a long standings list costs one layout, not three a row.
+    - Left as they were, from the same analysis: the single-screen admin rows (Skica, Novo kolo, Rotacija, Uredi par,
+      Podjela ekipa, Ekipe on the computer, the admin's player page), Burza's substitute ads, the shared picture (a
+      canvas), names inside a longer label ("Igra · NAME", "A vs B", "Pobjeda: NAME", "Prijavi ekipu NAME") and the
+      lists whose rows simply grow.
+    - Tests: unit `fitText.test.ts` (the room, a new name, how each step is drawn); Playwright `liga/imena-ekipa.spec.ts`
+      › dugo ime ekipe na mobitelu … (Kolo rows, Tablica okupljanja, Pregled stola with a one-word name broken over two
+      tiny lines, Ukupni poredak; a name that fits keeps 16 px), `--repeat-each=5`; `blok-ekipe` (131) still passes.
+136. **Početna's blue cards as the canvas Plave kartice draws them, and Kraj večeri / Kraj turnira with the team's
+    numbers** (the user, 7.–8.12., comments on the canvas Piatnik Bela Liga · Plave kartice, then the answers of 8.12.:
+    the score beside the teams dropped, "Makni ga" for Sljedeći stol's score, dates "samo za turnir/ligu koja je u
+    budućnost", the round icon dropped; spinner "po nekom best practice-u"; the new TodayCard "na oba mjesta"; the
+    chevron on Kolo n uskoro; Večeras's path to Raspored may go).
+    - **The night's card** (NightCard): no line above the name ("Liga", "5 kola · bez zvanja"), the name 28 px (was
+      30; a long name's rule is another session's), the date only on a card that looks ahead (Sljedeća večer,
+      Sljedeći turnir), never on Večeras, Turnir danas or an end, so Večeras no longer links to Raspored. The header
+      row keeps 24 px without it. The date pill and the team's pill (Prijavljeni, Lista čekanja, now without an icon)
+      are 24 px, 12 px / 700; the chevron 22 px. No "Lokacija" heading above the place's row (the pin says it; the row
+      is a group named Lokacija for screen readers).
+    - **Boxes**: titles 12 px with 14 px icons; Pozovi društvo is **Pozovi ekipu**; every box button 46 px, radius 14,
+      15 px, 20 px icon (`boxButtonSx`: Podijeli, Kopiraj 46 × 46, Tu smo, Tu smo · Želimo uskočiti, the end's
+      standings); a box with only a line (Zabrana, Niste potvrdili / Otišli ste too late, Javi se adminu) is at least
+      102 px, as tall as one with a button. Pressed Tu smo ticks the circle by the title too. The ban's box says two
+      sentences ("Ekipa ima zabranu do 23. 12. 2026. Za pitanja se javite organizatoru."); the title Zabrana says the
+      team doesn't play, also for a ban without an end (`leagueBanLine`, moved to `_lib/bans.ts`).
+    - **The table's cards** (TableShape, StartCard on the phone, TodayCard): no white round icon (play, hourglass, red
+      X, cup), the left column takes the width; the big word 27 px (was 30, Kolo n uskoro was 42); 194 px tall (was
+      200; Isključeni grows with its note). Započni igru / Nastavi igru and Kolo n uskoro get a cream 22 px chevron at
+      the end of the STOL · Kolo row; while a game starts the chevron is a 16 px spinner in its 22 px box, so nothing
+      moves, and the card stays disabled and aria-busy. The phone's Nastavi igru and the league's Sljedeći stol say
+      only "Kolo 2/5", no score; the computer's card keeps its 52 px play circle and the running match's points
+      (`startCardScore` now takes only the table). TodayCard is the same on Početna and on Turniri.
+    - **Kraj večeri and Kraj turnira** (canvas K02, K04) are night's cards: the title, the name, the team with a cream
+      pill of the player's rating change over the day ("+14" with a trend icon, aria "Promjena rejtinga +14"), four
+      tiles where the place was (Pobjede, Neriješeno, Porazi, Razlika; `endCard` in `ui/blueCard.ts`), then a box
+      "Odigrano svih 5 kola" (jedino kolo, sva 3 kola) with Dnevni poredak or Poredak turnira. Gone: the night's date,
+      "Hvala na igri!" and "Sljedeća večer je …" (Kraj večeri), and the table-shaped Kraj turnira with the last table's
+      score (`done` is no longer a table shape). A tournament's end card opens the tournament.
+    - Data: the schedule's `tonight.end` (wins, draws, losses and difference from the night's Dnevni poredak row of
+      the team, read only once `eveningOver`: the team's table of the place's last Kolo is closed) and
+      `TournamentResults.my_rating_change`; both read `PlayerRatingHistory.change` of the day (`ratingChangeOn`),
+      which the replay at each table's close writes. A player who sat out the table has no row: no pill. A league
+      night and a tournament on the same day share the one row (one rating period per day).
+    - Bela blok's card: the label 12 px, Otvori Blok 46 px, radius 14, navy text.
+    - Tests: unit `eveningOver`, `endCard` (tiles, signs with a real minus, the Kola's grammar), `startCardScore`,
+      `leagueBanLine`, Kraj turnira not a table shape. Playwright `nav-pocetna-liga` › Kraj večeri and
+      `nav-pocetna-turnir` › Kraj turnira (the numbers, the rating pill as the day's row, the standings' button; the
+      tournament's test saves a lineup with the phone's player, since a team of three plays two), `nav-pocetna-liga` ›
+      Sljedeća večer's date opens the league's Raspored (it moves C1's night to next week and back: no seeded league
+      has a coming night without one tonight), and the specs that read Pozovi društvo, the dates, the format line and
+      the scores now expect the new card.
+137. **Long names, option B: one line only, then "…"; the place's row on Početna's cards never grows; no grey band under
+    swiped cards** (the user, 8.12., an iPhone screenshot of Turnir danas with "10:30 · Caffe bar Maksimir (test)" on
+    two lines: "Želim da se box lokacije nikad ne proširuje. Ako treba primijeni smanjivanje fonta do neke mjere, onda
+    stavi ... na ime lokacije. Nemoj nikada u dva reda lomiti ime lokacije. Zapiši to kao opciju B handleanja dugačkih
+    naziva", and "ne želim da kada imam dva turnira na home page-u da se pojavljuje maglica iza").
+    - **Two ways to fit a long name** (`fitText.ts`): option A, `NAME_STEPS` (135: full size, 85 %, two lines at 72 %
+      then "…"), for a team's name, whose box may grow by the second line; option B, `ONE_LINE_STEPS`: full size, then
+      85 %, then "…" at 85 %, never two lines, for a name whose box must keep its height. FitText takes `steps` (option A
+      by default), so a new place picks one by name.
+    - **The place's row** ("10:30 · Caffe bar Maksimir", Okupljanje od under it, the map button) is always 64 px: its
+      title goes through option B, so "…" falls on the place's name and the time stays; the line under it ends in "…"
+      too. It used to break the title (`overflowWrap: anywhere`) and grow.
+    - **The haze**: with more than one card the row of cards scrolls sideways, and a box that scrolls one way clips the
+      other too, so the cards' shadow (14 px down, 30 px blur) was cut 6 px under them into a grey band with a hard
+      edge; a single card doesn't scroll and its shadow fades out. The row now has 44 px of room under the cards and
+      gives 38 back with a negative margin, so the shadow fades out as under a single card and nothing below moves.
+    - Tests: unit option B (fits at full size, a bit smaller, then stays at 85 % on one line with "…", never two lines);
+      Playwright `nav-pocetna-turnir` › dugo ime lokacije (the test's own place with a long name: the row 64 px, the
+      title on one line, smaller than 15 px, cut with "…"). The shadow is styling only: checked on a screenshot with
+      two cards.
+
+
+138. **Bela blok's win screen: a team's long name in the three steps of 135 (option A of 137)** (the user, 8.12., with a screenshot of
+    "Dvajst do Grge Jankesa" on two lines at full size beside 1307: "Dugo ime mora mu se malo font ipak smanjiti
+    ovdje").
+    - The sides' card of a finished partija (`ResultSides`: the win screen's Ova partija and Ukupno, the card in
+      Podijeli rezultat and the public result page) was left out of 135, because there the name wrapped freely at
+      18 px instead of being cut. Now it goes through `FitText`: one line at 18 px, else one line at 85 %, else 72 %
+      on up to two lines. The box is the column beside the big number, so a name fits again when the number is
+      narrower (Ukupno's tally beside a partija's 1307).
+    - On a 390 px phone the user's name is 13 px on one line beside 524, and 18 px beside the tally 1. Beside 1307 the
+      column is narrower and it takes two tiny lines.
+    - The shared picture is drawn on a canvas and still cuts a long name with "…" (as 135 left it).
+    - Test: Playwright `blok/blok-rezultat.spec.ts` › ekran pobjede: dugo ime ekipe … (13 px beside 524, 18 px on
+      Ukupno, a short name 18 px, nothing cut), `--repeat-each=5`; all Blok specs pass.
+
+
+139. **Turniri tab: the card of a tournament being played only for a team still playing it** (the user, 8.12., to the
+    release review's question "STOL ? · Kolo n uskoro i dalje svima dok je turnir aktivan – samo ekipama koje igraju?":
+    "Only playing teams").
+    - The card on top of the Turniri tab (`TodayCard`, STOL ? · Kolo n uskoro) showed for every registered team while
+      the tournament was being played, including a team that was excluded, didn't confirm or left, and one that had
+      already played its last Kolo ("Kolo 5 uskoro" after the last Kolo).
+    - Now `turniriTopTournament` (`_lib/tournaments.ts`) keeps a tournament being played only when `waitsForKolo`: the
+      team is in it (REGISTERED), not excluded, active, and a Kolo is still to come (`live_kolo ?? completed_kolos` <
+      rounds). Everyone else gets what a viewer who isn't playing gets: the next tournament coming up, or Nema
+      nadolazećih turnira. The tournament being played stays in the Uživo row. The player's open table still comes first.
+    - Početna's blue cards (their own states: excluded, left, done) and the computer's strip are unchanged.
+    - Test: unit `tournaments.test.ts` › the Turniri card shows a tournament being played only to a team still waiting
+      for its next Kolo (red before: no such rule).

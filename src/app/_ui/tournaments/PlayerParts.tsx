@@ -10,10 +10,11 @@ import {teamInitial} from "@/app/_lib/ui/profiles";
 import {formatChange} from "@/app/_lib/ui/ratings";
 import {count, NOUN, plural} from "@/app/_lib/ui/text";
 import {TransitionLink, useTransitionRouter} from "@/app/_lib/viewTransitions";
+import {leagueDateString} from "@/app/_lib/dates";
 import {color, font, shadow, tint} from "@/app/_styles/tokens";
 import {GatheringRow} from "@/app/_ui/home/HomeCards";
 import {mapLinkProps} from "@/app/_ui/gathering/Gathering";
-import {buttonBase, Card, ellipsis, InitialsAvatar, LiveDot, mergeSx} from "@/app/_ui/sp";
+import {buttonBase, Card, ellipsis, FitText, InitialsAvatar, LiveDot, mergeSx} from "@/app/_ui/sp";
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import EmojiEventsRoundedIcon from "@mui/icons-material/EmojiEventsRounded";
@@ -35,6 +36,7 @@ import ScheduleRoundedIcon from "@mui/icons-material/ScheduleRounded";
 import SensorsRoundedIcon from "@mui/icons-material/SensorsRounded";
 import SentimentSatisfiedRoundedIcon from "@mui/icons-material/SentimentSatisfiedRounded";
 import {Box, SxProps, Theme} from "@mui/material";
+import {InviteBox} from "@/app/_ui/home/InviteBox";
 import React, {useState} from "react";
 import {DateTile} from "./TournamentParts";
 import {ArrivalAction, BannedSignUp, HomeArrival} from "./DayParts";
@@ -557,7 +559,9 @@ export function MyMatchesCard({matches, tournamentId}: {matches: MyMatch[]; tour
 // (› in its head). Signed up: the team, where and when, and Potvrda dolaska with Tu smo on the day; waiting; or how many
 // have signed up (with Sakrij broj prijava, SeatsNote instead) and Stranica turnira across the card, for a guest too
 // (its sign-up is on the page).
-export function NextTournamentCard({t, arrival}: {t: TournamentCard; arrival?: {busy: ArrivalAction | null; onAction: (a: ArrivalAction) => void}}) {
+// invite: Pozovi društvo under the player's team (Početna's card, answer 32); before the tournament's day only (on the
+// day Potvrda dolaska is there)
+export function NextTournamentCard({t, arrival, invite = false}: {t: TournamentCard; arrival?: {busy: ArrivalAction | null; onAction: (a: ArrivalAction) => void}; invite?: boolean}) {
   const router = useTransitionRouter();
   const place = t.location.name ? {name: t.location.name, address: t.location.address, url: t.location.url} : null;
   const open = () => router.push(tournamentHref(t.id));
@@ -572,16 +576,13 @@ export function NextTournamentCard({t, arrival}: {t: TournamentCard; arrival?: {
     </Box>
   );
   return (
+    // the card is a region named by the tournament, and a tap anywhere on it opens the tournament; its name is the link
+    // (for the keyboard and screen readers), so the buttons inside (Tu smo, Pozovi društvo) stay buttons of their own
     <Box
       component="section"
-      role="link"
-      tabIndex={0}
-      aria-label={`Sljedeći turnir: ${t.name}`}
+      aria-label={t.name}
       onClick={open}
-      onKeyDown={(e: React.KeyboardEvent) => {
-        if (e.key === "Enter") open();
-      }}
-      sx={{flex: "none", borderRadius: "24px", background: color.navy, color: color.white, p: "18px", display: "flex", flexDirection: "column", gap: "12px", boxShadow: shadow.hero, cursor: "pointer", outlineOffset: "3px"}}
+      sx={{flex: "none", borderRadius: "24px", background: color.navy, color: color.white, p: "18px", display: "flex", flexDirection: "column", gap: "12px", boxShadow: shadow.hero, cursor: "pointer"}}
     >
       <Box sx={{display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px"}}>
         <Box component="h2" sx={{m: 0, ...eyebrowSx, color: color.cream, whiteSpace: "nowrap"}}>
@@ -600,7 +601,15 @@ export function NextTournamentCard({t, arrival}: {t: TournamentCard; arrival?: {
           {formatLabel(t.rounds, t.matches_per_round)}
           {t.declarations ? "" : " · bez zvanja"}
         </Box>
-        <Box sx={{fontFamily: font.display, fontSize: 30, fontWeight: 800, lineHeight: 1.02, overflowWrap: "anywhere"}}>{t.name}</Box>
+        <Box
+          component={TransitionLink}
+          href={tournamentHref(t.id)}
+          aria-label={`Sljedeći turnir: ${t.name}`}
+          onClick={(e: React.MouseEvent) => e.stopPropagation()}
+          sx={{fontFamily: font.display, fontSize: 30, fontWeight: 800, lineHeight: 1.02, overflowWrap: "anywhere", color: "inherit", textDecoration: "none", outlineOffset: "3px"}}
+        >
+          {t.name}
+        </Box>
       </Box>
       {t.me ? (
         <>
@@ -615,10 +624,11 @@ export function NextTournamentCard({t, arrival}: {t: TournamentCard; arrival?: {
           </Box>
           {place && t.me.status === "REGISTERED" && (
             <Box onClick={(e: React.MouseEvent) => e.stopPropagation()}>
-              <GatheringRow time={t.start_time} place={place} />
+              <GatheringRow time={t.start_time} place={place} label="Lokacija" />
             </Box>
           )}
           {arrival && <HomeArrival t={t} busy={arrival.busy} onAction={arrival.onAction} />}
+          {invite && t.date > leagueDateString() && <InviteBox path={tournamentHref(t.id)} what="turnir" title={t.name} text={`Turnir ${t.name}, ${nightLabel(t.date)}. Prijavi ekipu!`} />}
         </>
       ) : (
         // under the count, Stranica turnira across the card, as SignUpCard's Prijavi se
@@ -637,44 +647,67 @@ export function NextTournamentCard({t, arrival}: {t: TournamentCard; arrival?: {
   );
 }
 
-// On the day, between the player's tables (S4 without a table to play): the tournament, the team and what comes next
+// On the day, between the player's tables: the shape of Započni igru (StartCard) waiting for its table, as the canvas
+// "Turnir · čekanje stola" B draws it, restyled on the canvas Plave kartice (T13, 8. 12., DECISIONS 136). STOL ? and the
+// next Kolo with a cream chevron at the row's end (the card opens the tournament), the team and an opponent still to be
+// drawn, and "Kolo 2 uskoro" in 27 px like every table card; a line under it only when the team isn't simply waiting
+// for the next Kolo. The same card on Početna and on Turniri.
 export function TodayCard({t}: {t: TournamentCard}) {
+  const next = Math.min(t.me?.plays_from ?? (t.live_kolo ? t.live_kolo + 1 : t.completed_kolos + 1), t.rounds);
+  const line = todayLine(t);
   return (
     <Box
       component={TransitionLink}
       href={tournamentHref(t.id)}
-      aria-label={`Turnir danas: ${t.name}`}
-      sx={{flex: "none", borderRadius: "24px", background: color.navy, color: color.white, p: "18px", display: "flex", flexDirection: "column", gap: "8px", boxShadow: shadow.hero, textDecoration: "none"}}
+      aria-label={`${t.name}: Kolo ${next} uskoro`}
+      sx={{flex: "none", minHeight: 194, boxSizing: "border-box", borderRadius: "24px", background: color.navy, color: color.white, p: "20px 20px 22px 22px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "14px", boxShadow: shadow.hero, textDecoration: "none"}}
     >
-      <Box sx={{display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px"}}>
-        <Box component="span" sx={{...eyebrowSx, color: color.cream}}>
-          Turnir danas
+      <Box sx={{display: "flex", alignItems: "flex-start"}}>
+        {/* the card's width, so the team's name (FitText) has a width to fit to */}
+        <Box sx={{flex: 1, display: "flex", flexDirection: "column", gap: "18px", minWidth: 0}}>
+          <Box sx={{display: "flex", alignItems: "center", gap: "8px"}}>
+            <Box component="span" sx={{height: 24, px: "11px", borderRadius: "12px", background: color.cream, color: color.navy, fontSize: 11, fontWeight: 800, letterSpacing: ".08em", display: "flex", alignItems: "center", whiteSpace: "nowrap"}}>
+              STOL ?
+            </Box>
+            <Box component="span" sx={{fontSize: 13, fontWeight: 700, color: color.cream, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums"}}>
+              Kolo {next}/{t.rounds}
+            </Box>
+            <ChevronRightRoundedIcon aria-hidden sx={{ml: "auto", flex: "none", fontSize: 22, color: color.cream}} />
+          </Box>
+          <Box sx={{display: "flex", flexDirection: "column", gap: "16px", minWidth: 0, fontSize: 17, fontWeight: 600, lineHeight: 1.2}}>
+            <Box component="span" sx={{display: "flex", alignItems: "center", gap: "14px", minWidth: 0}}>
+              <InitialsAvatar name={t.me?.team_name ?? t.name} size={26} sx={{fontSize: 10, fontWeight: 800, boxShadow: `0 0 0 2px ${tint.white[90]}`}} />
+              <FitText sx={{flex: 1}}>{t.me?.team_name ?? t.name}</FitText>
+            </Box>
+            {t.me && (
+              <Box component="span" sx={{display: "flex", alignItems: "center", gap: "14px", minWidth: 0, color: tint.white[55]}}>
+                <Box component="span" aria-hidden sx={{width: 26, height: 26, flex: "none", boxSizing: "border-box", borderRadius: "50%", border: `1.5px dashed ${tint.creamOnNavy[55]}`, color: color.cream, fontSize: 13, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center"}}>
+                  ?
+                </Box>
+                <Box component="span" sx={ellipsis}>
+                  Protivnik nakon ždrijeba
+                </Box>
+              </Box>
+            )}
+          </Box>
         </Box>
-        {t.live_kolo && (
-          <Box component="span" sx={{display: "flex", alignItems: "center", gap: "6px", fontSize: 13, fontWeight: 700, color: color.white}}>
-            <LiveDot size={7} />
-            Kolo {t.live_kolo}
+      </Box>
+      <Box sx={{display: "flex", flexDirection: "column", gap: "8px"}}>
+        <Box component="span" sx={{fontFamily: font.display, fontSize: 27, fontWeight: 800, lineHeight: 1.02, whiteSpace: "nowrap"}}>
+          Kolo {next} uskoro
+        </Box>
+        {line && (
+          <Box component="span" sx={{fontSize: 14, lineHeight: 1.4, color: color.cream}}>
+            {line}
           </Box>
         )}
-      </Box>
-      <Box sx={{fontFamily: font.display, fontSize: 28, fontWeight: 800, lineHeight: 1.05, overflowWrap: "anywhere"}}>{t.name}</Box>
-      {t.me && (
-        <Box component="span" sx={{fontSize: 15}}>
-          Tvoja ekipa ·{" "}
-          <Box component="strong" sx={{fontWeight: 700}}>
-            {t.me.team_name}
-          </Box>
-        </Box>
-      )}
-      <Box component="span" sx={{fontSize: 14, lineHeight: 1.45, color: color.cream}}>
-        {todayLine(t)}
       </Box>
     </Box>
   );
 }
 
 // What the day card says under the team: watching (not in it), out of the tournament, not playing, waiting, joining, or the next Kolo
-function todayLine(t: TournamentCard): string {
+function todayLine(t: TournamentCard): string | null {
   const me = t.me;
   // a visitor or a player whose team isn't in it: the tournament is shown, Poredak i rezultati is under the card
   if (!me) return t.live_kolo ? `Igra se Kolo ${t.live_kolo}. Rezultati su u Poretku i rezultatima.` : "Turnir je u tijeku. Sljedeće kolo kreće kad svi stolovi završe.";
@@ -682,7 +715,8 @@ function todayLine(t: TournamentCard): string {
   if (me?.status === "WAITING") return `Na listi čekanja · ${me.position}. Ulazite čim se mjesto oslobodi.`;
   if (me && !me.active) return "Ekipa ne igra: niste potvrdili dolazak ili ste otišli. Na stranici turnira možete uskočiti.";
   if (me?.plays_from) return `Igrate od Kola ${me.plays_from}. Stol se pojavi kad organizator objavi kolo.`;
-  return t.live_kolo ? `Vaš stol u Kolu ${t.live_kolo} je odigran. Sljedeće kolo kreće kad svi stolovi završe.` : "Sljedeće kolo uskoro: stol će se pojaviti ovdje.";
+  // simply waiting for the next Kolo: the card says it all
+  return null;
 }
 
 // No tournament coming: what the Turniri tab says instead of the card

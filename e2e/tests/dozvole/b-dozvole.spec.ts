@@ -63,15 +63,15 @@ const hand = (matchId: number) => ({
 // organizer is refused by ownership, on their own they get what the admin gets
 function ownership(base: Omit<Row, "note" | "params" | "as">, params: (t: Ids["adminTournament"]) => Record<string, string | number>): Row[] {
   return [
-    {...base, note: "the admin's tournament", params: (i) => params(i.adminTournament), as: {organizer: NOT_MINE}},
-    {...base, note: "the organizer's own tournament", params: (i) => params(i.ownTournament)},
+    {...base, note: "adminov turnir", params: (i) => params(i.adminTournament), as: {organizer: NOT_MINE}},
+    {...base, note: "organizatorov turnir", params: (i) => params(i.ownTournament)},
   ];
 }
 
 // The same for a table or a hand of the scorepad: a league's (the admin's alone, league.manage), the admin's
 // tournament's, the organizer's own tournament's
 function scorepad(base: Omit<Row, "note" | "params" | "as">, league: (i: Ids) => Record<string, string | number>, tournament: (t: Ids["adminTournament"]) => Record<string, string | number>): Row[] {
-  return [{...base, note: "a league table", params: league, as: {organizer: DENIED}}, ...ownership(base, tournament)];
+  return [{...base, note: "stol lige", params: league, as: {organizer: DENIED}}, ...ownership(base, tournament)];
 }
 
 const ROWS: Row[] = [
@@ -79,7 +79,7 @@ const ROWS: Row[] = [
   {method: "GET", route: "/api/admin/bans", query: (i) => `team_id=${i.bannedTeam}`, guard: "admin", allowed: status(200)},
   {method: "POST", route: "/api/admin/bans", body: INVALID, guard: "admin", allowed: status(400)},
   {method: "PATCH", route: "/api/admin/bans/[id]", params: (i) => ({id: i.liftedBan}), body: INVALID, guard: "admin", allowed: status(400)},
-  {method: "DELETE", route: "/api/admin/bans/[id]", note: "a ban already lifted", params: (i) => ({id: i.liftedBan}), guard: "admin", allowed: status(204)},
+  {method: "DELETE", route: "/api/admin/bans/[id]", note: "već skinuta zabrana", params: (i) => ({id: i.liftedBan}), guard: "admin", allowed: status(204)},
 
   // ---------- the scorepad: the admin on a league night, the organizer on their own tournament ----------
   ...scorepad(
@@ -89,9 +89,9 @@ const ROWS: Row[] = [
   ),
   // deleting a real hand would go through for whoever owns it: the admin is SKIP there, and the owners' way through is
   // shown by a hand that isn't there
-  {method: "DELETE", route: "/api/admin/hands/[kind]/[resultId]", note: "a league table", params: (i) => ({kind: "ongoing", resultId: i.playerTable.hand}), guard: MANAGE, allowed: status(204), as: {organizer: DENIED, admin: SKIP}},
-  {method: "DELETE", route: "/api/admin/hands/[kind]/[resultId]", note: "the admin's tournament", params: (i) => ({kind: "finished", resultId: i.adminTournament.hand}), guard: MANAGE, allowed: status(204), as: {organizer: NOT_MINE, admin: SKIP}},
-  {method: "DELETE", route: "/api/admin/hands/[kind]/[resultId]", note: "a hand that isn't there", params: () => ({kind: "ongoing", resultId: NONE}), guard: MANAGE, allowed: refused(404, "Igra ne postoji.")},
+  {method: "DELETE", route: "/api/admin/hands/[kind]/[resultId]", note: "stol lige", params: (i) => ({kind: "ongoing", resultId: i.playerTable.hand}), guard: MANAGE, allowed: status(204), as: {organizer: DENIED, admin: SKIP}},
+  {method: "DELETE", route: "/api/admin/hands/[kind]/[resultId]", note: "adminov turnir", params: (i) => ({kind: "finished", resultId: i.adminTournament.hand}), guard: MANAGE, allowed: status(204), as: {organizer: NOT_MINE, admin: SKIP}},
+  {method: "DELETE", route: "/api/admin/hands/[kind]/[resultId]", note: "igra koja ne postoji", params: () => ({kind: "ongoing", resultId: NONE}), guard: MANAGE, allowed: refused(404, "Igra ne postoji.")},
   ...scorepad(
     {method: "GET", route: "/api/admin/tables/[roundId]", guard: MANAGE, allowed: status(200)},
     (i) => ({roundId: i.playerTable.round}),
@@ -103,9 +103,9 @@ const ROWS: Row[] = [
     (t) => ({roundId: t.table})
   ),
   // removing a real table would go through for its owner: the admin is SKIP there
-  {method: "DELETE", route: "/api/admin/tables/[roundId]", note: "a league table", params: (i) => ({roundId: i.playedTable}), guard: MANAGE, allowed: status(204), as: {organizer: DENIED, admin: SKIP}},
-  {method: "DELETE", route: "/api/admin/tables/[roundId]", note: "the admin's tournament", params: (i) => ({roundId: i.adminTournament.table}), guard: MANAGE, allowed: status(204), as: {organizer: NOT_MINE, admin: SKIP}},
-  {method: "DELETE", route: "/api/admin/tables/[roundId]", note: "a table that isn't there", params: () => ({roundId: NONE}), guard: MANAGE, allowed: refused(404, "Stol ne postoji.")},
+  {method: "DELETE", route: "/api/admin/tables/[roundId]", note: "stol lige", params: (i) => ({roundId: i.playedTable}), guard: MANAGE, allowed: status(204), as: {organizer: DENIED, admin: SKIP}},
+  {method: "DELETE", route: "/api/admin/tables/[roundId]", note: "adminov turnir", params: (i) => ({roundId: i.adminTournament.table}), guard: MANAGE, allowed: status(204), as: {organizer: NOT_MINE, admin: SKIP}},
+  {method: "DELETE", route: "/api/admin/tables/[roundId]", note: "stol koji ne postoji", params: () => ({roundId: NONE}), guard: MANAGE, allowed: refused(404, "Stol ne postoji.")},
   // Završi meč at a table where no match is being played
   ...scorepad(
     {method: "POST", route: "/api/admin/tables/[roundId]/finish", guard: MANAGE, allowed: refused(404, "Za ovim stolom se trenutno ne igra meč.")},
@@ -120,20 +120,22 @@ const ROWS: Row[] = [
   // Otključaj partiju reads no body (DECISIONS 102), so on a tournament's played table (locked: played out) it would go
   // through for whoever owns it: the admin is SKIP there, and the owners' way through is shown by a league table
   // (refused, unlocking is a tournament's) and a table that isn't there
-  {method: "PATCH", route: "/api/admin/tables/[roundId]/unlock", note: "a league table", params: (i) => ({roundId: i.playerTable.round}), guard: MANAGE, allowed: refused(400, "Otključavanje je za turnirske stolove."), as: {organizer: DENIED}},
-  {method: "PATCH", route: "/api/admin/tables/[roundId]/unlock", note: "the admin's tournament", params: (i) => ({roundId: i.adminTournament.table}), guard: MANAGE, allowed: status(200), as: {organizer: NOT_MINE, admin: SKIP}},
-  {method: "PATCH", route: "/api/admin/tables/[roundId]/unlock", note: "a table that isn't there", params: () => ({roundId: NONE}), guard: MANAGE, allowed: refused(404, "Stol ne postoji.")},
+  {method: "PATCH", route: "/api/admin/tables/[roundId]/unlock", note: "stol lige", params: (i) => ({roundId: i.playerTable.round}), guard: MANAGE, allowed: refused(400, "Otključavanje je za turnirske stolove."), as: {organizer: DENIED}},
+  {method: "PATCH", route: "/api/admin/tables/[roundId]/unlock", note: "adminov turnir", params: (i) => ({roundId: i.adminTournament.table}), guard: MANAGE, allowed: status(200), as: {organizer: NOT_MINE, admin: SKIP}},
+  {method: "PATCH", route: "/api/admin/tables/[roundId]/unlock", note: "stol koji ne postoji", params: () => ({roundId: NONE}), guard: MANAGE, allowed: refused(404, "Stol ne postoji.")},
 
   // ---------- Upravljanje ligom: the admin's ----------
   {method: "GET", route: "/api/admin/leagues/[leagueId]/rounds", params: (i) => ({leagueId: i.league}), guard: "admin", allowed: status(200)},
-  {method: "DELETE", route: "/api/admin/leagues/[leagueId]/rounds", note: "no Kolo named", params: (i) => ({leagueId: i.league}), guard: "admin", allowed: status(400)},
+  {method: "DELETE", route: "/api/admin/leagues/[leagueId]/rounds", note: "bez navedenog kola", params: (i) => ({leagueId: i.league}), guard: "admin", allowed: status(400)},
   {method: "POST", route: "/api/admin/leagues/[leagueId]/tables", params: (i) => ({leagueId: i.league}), body: INVALID, guard: "admin", allowed: status(400)},
   // Lokacije (DECISIONS #98): the tournament form picks and adds a place (the organizer too); changing and deleting one is
   // the admin's
   {method: "GET", route: "/api/locations", guard: {can: "location.create"}, allowed: status(200)},
   {method: "POST", route: "/api/locations", body: INVALID, guard: {can: "location.create"}, allowed: status(400)},
-  {method: "PATCH", route: "/api/locations/[id]", note: "not a place's id", params: () => ({id: "not-an-id"}), body: INVALID, guard: {can: "location.manage"}, allowed: status(404)},
-  {method: "DELETE", route: "/api/locations/[id]", note: "not a place's id", params: () => ({id: "not-an-id"}), guard: {can: "location.manage"}, allowed: status(404)},
+  // Karta (Zajednica): the places with coordinates, for anyone
+  {method: "GET", route: "/api/locations/map", guard: "public", allowed: status(200)},
+  {method: "PATCH", route: "/api/locations/[id]", note: "nije id mjesta", params: () => ({id: "not-an-id"}), body: INVALID, guard: {can: "location.manage"}, allowed: status(404)},
+  {method: "DELETE", route: "/api/locations/[id]", note: "nije id mjesta", params: () => ({id: "not-an-id"}), guard: {can: "location.manage"}, allowed: status(404)},
   {method: "GET", route: "/api/leagues", guard: "public", allowed: status(200)},
   {method: "POST", route: "/api/leagues", body: INVALID, guard: "admin", allowed: status(400)},
   {method: "PATCH", route: "/api/leagues/[id]", params: (i) => ({id: i.league}), body: INVALID, guard: "admin", allowed: status(400)},
@@ -143,15 +145,15 @@ const ROWS: Row[] = [
   {method: "PUT", route: "/api/leagues/[id]/create-round-draft", params: (i) => ({id: i.league}), body: INVALID, guard: "admin", allowed: status(400)},
   {method: "GET", route: "/api/leagues/[id]/nights", params: (i) => ({id: i.league}), guard: "public", allowed: status(200)},
   {method: "POST", route: "/api/leagues/[id]/nights", params: (i) => ({id: i.league}), body: INVALID, guard: "admin", allowed: status(400)},
-  {method: "PATCH", route: "/api/leagues/[id]/nights/[date]", note: "not a date", params: (i) => ({id: i.league, date: "not-a-date"}), body: INVALID, guard: "admin", allowed: status(400)},
-  {method: "DELETE", route: "/api/leagues/[id]/nights/[date]", note: "not a date", params: (i) => ({id: i.league, date: "not-a-date"}), guard: "admin", allowed: status(400)},
-  {method: "POST", route: "/api/leagues/[id]/nights/[date]/approve", note: "not a date", params: (i) => ({id: i.league, date: "not-a-date"}), guard: "admin", allowed: status(400)},
-  {method: "GET", route: "/api/leagues/[id]/nights/[date]/draft", note: "tonight's Skica", params: (i) => ({id: i.league, date: i.night}), guard: "admin", allowed: status(200)},
-  {method: "DELETE", route: "/api/leagues/[id]/nights/[date]/draft", note: "not a date", params: (i) => ({id: i.league, date: "not-a-date"}), guard: "admin", allowed: status(400)},
-  {method: "POST", route: "/api/leagues/[id]/nights/[date]/publish", note: "not a date", params: (i) => ({id: i.league, date: "not-a-date"}), guard: "admin", allowed: status(400)},
+  {method: "PATCH", route: "/api/leagues/[id]/nights/[date]", note: "nije datum", params: (i) => ({id: i.league, date: "not-a-date"}), body: INVALID, guard: "admin", allowed: status(400)},
+  {method: "DELETE", route: "/api/leagues/[id]/nights/[date]", note: "nije datum", params: (i) => ({id: i.league, date: "not-a-date"}), guard: "admin", allowed: status(400)},
+  {method: "POST", route: "/api/leagues/[id]/nights/[date]/approve", note: "nije datum", params: (i) => ({id: i.league, date: "not-a-date"}), guard: "admin", allowed: status(400)},
+  {method: "GET", route: "/api/leagues/[id]/nights/[date]/draft", note: "večerašnja Skica", params: (i) => ({id: i.league, date: i.night}), guard: "admin", allowed: status(200)},
+  {method: "DELETE", route: "/api/leagues/[id]/nights/[date]/draft", note: "nije datum", params: (i) => ({id: i.league, date: "not-a-date"}), guard: "admin", allowed: status(400)},
+  {method: "POST", route: "/api/leagues/[id]/nights/[date]/publish", note: "nije datum", params: (i) => ({id: i.league, date: "not-a-date"}), guard: "admin", allowed: status(400)},
   // Podjela of a night on two places (DECISIONS #98): the admin's
-  {method: "GET", route: "/api/leagues/[id]/nights/[date]/split", note: "tonight's", params: (i) => ({id: i.league, date: i.night}), guard: "admin", allowed: status(200)},
-  {method: "PUT", route: "/api/leagues/[id]/nights/[date]/split", note: "not a date", params: (i) => ({id: i.league, date: "not-a-date"}), body: INVALID, guard: "admin", allowed: status(400)},
+  {method: "GET", route: "/api/leagues/[id]/nights/[date]/split", note: "večerašnja", params: (i) => ({id: i.league, date: i.night}), guard: "admin", allowed: status(200)},
+  {method: "PUT", route: "/api/leagues/[id]/nights/[date]/split", note: "nije datum", params: (i) => ({id: i.league, date: "not-a-date"}), body: INVALID, guard: "admin", allowed: status(400)},
   {method: "GET", route: "/api/leagues/[id]/notes", params: (i) => ({id: i.league}), guard: "admin", allowed: status(200)},
   {method: "PUT", route: "/api/leagues/[id]/notes", params: (i) => ({id: i.league}), body: INVALID, guard: "admin", allowed: status(400)},
   {method: "GET", route: "/api/leagues/[id]/smoking", params: (i) => ({id: i.league}), guard: "admin", allowed: status(200)},
@@ -160,56 +162,58 @@ const ROWS: Row[] = [
   {method: "GET", route: "/api/leagues/[id]/teams", params: (i) => ({id: i.league}), guard: "admin", allowed: status(200)},
   {method: "POST", route: "/api/leagues/[id]/teams", params: (i) => ({id: i.league}), body: INVALID, guard: "admin", allowed: status(400)},
   {method: "PATCH", route: "/api/leagues/[id]/teams/[teamId]", params: (i) => ({id: i.league, teamId: i.otherLeagueTeam}), body: INVALID, guard: "admin", allowed: status(400)},
-  {method: "DELETE", route: "/api/leagues/[id]/teams/[teamId]", note: "a team not in the league", params: (i) => ({id: i.league, teamId: NONE}), guard: "admin", allowed: refused(404, "Ekipa nije u ovoj ligi.")},
+  {method: "DELETE", route: "/api/leagues/[id]/teams/[teamId]", note: "ekipa koja nije u ligi", params: (i) => ({id: i.league, teamId: NONE}), guard: "admin", allowed: refused(404, "Ekipa nije u ovoj ligi.")},
   {method: "POST", route: "/api/rounds/generate-multiple", body: INVALID, guard: "admin", allowed: status(400)},
   // Odobri / Poništi odobrenje of a round already published: it can't change
-  {method: "PATCH", route: "/api/rounds/[id]/approve", note: "a published round", params: (i) => ({id: i.playerTable.round}), guard: "admin", allowed: status(400)},
-  {method: "PATCH", route: "/api/rounds/[id]/unapprove", note: "a published round", params: (i) => ({id: i.playerTable.round}), guard: "admin", allowed: status(400)},
-  {method: "GET", route: "/api/matches", guard: "admin", allowed: status(200)},
+  {method: "PATCH", route: "/api/rounds/[id]/approve", note: "objavljena runda", params: (i) => ({id: i.playerTable.round}), guard: "admin", allowed: status(400)},
+  {method: "PATCH", route: "/api/rounds/[id]/unapprove", note: "objavljena runda", params: (i) => ({id: i.playerTable.round}), guard: "admin", allowed: status(400)},
 
   // ---------- the league for the players: a login ----------
-  {method: "GET", route: "/api/leagues/[id]/standings", params: (i) => ({id: i.league}), guard: "user", allowed: status(200)},
+  {method: "GET", route: "/api/leagues/[id]/standings", params: (i) => ({id: i.league}), guard: "public", allowed: status(200)},
   {method: "GET", route: "/api/leagues/[id]/daily-standings", params: (i) => ({id: i.league}), query: (i) => `date=${i.night}`, guard: "user", allowed: status(200)},
   {method: "GET", route: "/api/leagues/[id]/round-dates", params: (i) => ({id: i.league}), guard: "user", allowed: status(200)},
   {method: "POST", route: "/api/leagues/[id]/arrival", params: (i) => ({id: i.league}), body: INVALID, guard: "user", allowed: status(400)},
   // Tu smo is a team's own: for a team you don't play in, nobody (the admin's switch is /arrivals)
-  {method: "POST", route: "/api/leagues/[id]/arrival", note: "someone else's team", params: (i) => ({id: i.league}), body: (i: Ids) => ({team_id: i.otherLeagueTeam, action: "confirm"}), guard: "user", allowed: refused(404, "Tvoja ekipa nije u ovoj ligi.")},
+  {method: "POST", route: "/api/leagues/[id]/arrival", note: "tuđa ekipa", params: (i) => ({id: i.league}), body: (i: Ids) => ({team_id: i.otherLeagueTeam, action: "confirm"}), guard: "user", allowed: refused(404, "Tvoja ekipa nije u ovoj ligi.")},
   {method: "GET", route: "/api/rounds", query: (i) => `round_date=${i.night}&league_id=${i.league}`, guard: "user", allowed: status(200)},
-  {method: "GET", route: "/api/rounds/[id]", note: "a published table", params: (i) => ({id: i.playerTable.round}), guard: "user", allowed: status(200)},
+  // without a night, a league or a team it would load every round of every season (#97)
+  {method: "GET", route: "/api/rounds", note: "bez filtra", guard: "user", allowed: refused(400, "Kola se traže za večer, ligu ili ekipu.")},
+  {method: "GET", route: "/api/rounds/[id]", note: "objavljen stol", params: (i) => ({id: i.playerTable.round}), guard: "user", allowed: status(200)},
   // a round not published yet is the admin's alone (Upravljanje ligom · Skica); anyone else: as if it weren't there
-  {method: "GET", route: "/api/rounds/[id]", note: "a Skica table", params: (i) => ({id: i.draftTable}), guard: "user", allowed: refused(404, "Runda ne postoji."), as: {admin: status(200)}},
-  {method: "GET", route: "/api/rounds/[id]/matches", note: "a published table", params: (i) => ({id: i.playerTable.round}), guard: "user", allowed: status(200)},
-  {method: "GET", route: "/api/rounds/[id]/matches", note: "a Skica table", params: (i) => ({id: i.draftTable}), guard: "user", allowed: refused(404, "Runda ne postoji."), as: {admin: status(200)}},
-  {method: "GET", route: "/api/rounds/[id]/overview", note: "a published table", params: (i) => ({id: i.playerTable.round}), guard: "user", allowed: status(200)},
-  {method: "GET", route: "/api/rounds/[id]/overview", note: "a Skica table", params: (i) => ({id: i.draftTable}), guard: "user", allowed: refused(404, "Stol ne postoji."), as: {admin: status(200)}},
+  {method: "GET", route: "/api/rounds/[id]", note: "stol iz Skice", params: (i) => ({id: i.draftTable}), guard: "user", allowed: refused(404, "Runda ne postoji."), as: {admin: status(200)}},
+  {method: "GET", route: "/api/rounds/[id]/matches", note: "objavljen stol", params: (i) => ({id: i.playerTable.round}), guard: "user", allowed: status(200)},
+  {method: "GET", route: "/api/rounds/[id]/matches", note: "stol iz Skice", params: (i) => ({id: i.draftTable}), guard: "user", allowed: refused(404, "Runda ne postoji."), as: {admin: status(200)}},
+  {method: "GET", route: "/api/rounds/[id]/overview", note: "objavljen stol", params: (i) => ({id: i.playerTable.round}), guard: "user", allowed: status(200)},
+  {method: "GET", route: "/api/rounds/[id]/overview", note: "stol iz Skice", params: (i) => ({id: i.draftTable}), guard: "user", allowed: refused(404, "Stol ne postoji."), as: {admin: status(200)}},
   // the round the player plays now; the organizer and the admin play at no table tonight
   {method: "GET", route: "/api/rounds/open", guard: "user", allowed: refused(404, "Trenutno nemaš otvorenu rundu."), as: {player: status(200)}},
   {method: "GET", route: "/api/schedule", guard: "user", allowed: status(200)},
+  {method: "GET", route: "/api/schedule/places", guard: "user", allowed: status(200)},
   {method: "GET", route: "/api/ratings", guard: "user", allowed: status(200)},
   {method: "GET", route: "/api/ratings/[playerId]", params: (i) => ({playerId: i.partner}), guard: "user", allowed: status(200)},
 
   // ---------- at the table: the round's players (canPlayRound), and the admin ----------
   // Tko igra: the players of the table and the admin
-  {method: "GET", route: "/api/rounds/[id]/lineup", note: "the player's table", params: (i) => ({id: i.playerTable.round}), guard: "user", allowed: status(200), as: {organizer: NOT_MY_ROUND}},
-  {method: "GET", route: "/api/rounds/[id]/lineup", note: "someone else's table", params: (i) => ({id: i.otherTable.round}), guard: "user", allowed: status(200), as: {player: NOT_MY_ROUND, organizer: NOT_MY_ROUND}},
+  {method: "GET", route: "/api/rounds/[id]/lineup", note: "igračev stol", params: (i) => ({id: i.playerTable.round}), guard: "user", allowed: status(200), as: {organizer: NOT_MY_ROUND}},
+  {method: "GET", route: "/api/rounds/[id]/lineup", note: "tuđi stol", params: (i) => ({id: i.otherTable.round}), guard: "user", allowed: status(200), as: {player: NOT_MY_ROUND, organizer: NOT_MY_ROUND}},
   // the organizer runs their own tournament's tables as the admin does (#86; #83, fixed by f0a8b44), a finished one too
   // (the world's only table of the organizer's): canPlayRound, lineupVisible and saveLineup let them past
   {
     method: "GET",
     route: "/api/rounds/[id]/lineup",
-    note: "a finished table of the organizer's own tournament",
+    note: "završen stol organizatorova turnira",
     params: (i) => ({id: i.ownTournament.table}),
     guard: "user",
     allowed: status(200),
     as: {player: NOT_MY_ROUND},
   },
-  {method: "PUT", route: "/api/rounds/[id]/lineup", note: "the player's table", params: (i) => ({id: i.playerTable.round}), body: INVALID, guard: "user", allowed: status(400), as: {organizer: NOT_MY_ROUND}},
-  {method: "PUT", route: "/api/rounds/[id]/lineup", note: "someone else's table", params: (i) => ({id: i.otherTable.round}), body: INVALID, guard: "user", allowed: status(400), as: {player: NOT_MY_ROUND, organizer: NOT_MY_ROUND}},
+  {method: "PUT", route: "/api/rounds/[id]/lineup", note: "igračev stol", params: (i) => ({id: i.playerTable.round}), body: INVALID, guard: "user", allowed: status(400), as: {organizer: NOT_MY_ROUND}},
+  {method: "PUT", route: "/api/rounds/[id]/lineup", note: "tuđi stol", params: (i) => ({id: i.otherTable.round}), body: INVALID, guard: "user", allowed: status(400), as: {player: NOT_MY_ROUND, organizer: NOT_MY_ROUND}},
   // as above, Potvrdi i počni. INVALID fails before saveLineup, so this row sees canPlayRound alone
   {
     method: "PUT",
     route: "/api/rounds/[id]/lineup",
-    note: "a finished table of the organizer's own tournament",
+    note: "završen stol organizatorova turnira",
     params: (i) => ({id: i.ownTournament.table}),
     body: INVALID,
     guard: "user",
@@ -219,21 +223,21 @@ const ROWS: Row[] = [
   {method: "POST", route: "/api/rounds/[id]/attendance", params: (i) => ({id: i.playerTable.round}), body: INVALID, guard: "user", allowed: status(400)},
   // Jesu li … za stolom? is the question of the table's players alone, the admin's neither (they have Uredi ishod):
   // refused before anything is written
-  {method: "POST", route: "/api/rounds/[id]/attendance", note: "someone else's tournament table", params: (i) => ({id: i.adminTournament.table}), body: {answer: "PRESENT"}, guard: "user", allowed: refused(400, "Ovo pitanje je za igrače tog stola.")},
+  {method: "POST", route: "/api/rounds/[id]/attendance", note: "stol tuđeg turnira", params: (i) => ({id: i.adminTournament.table}), body: {answer: "PRESENT"}, guard: "user", allowed: refused(400, "Ovo pitanje je za igrače tog stola.")},
   // a valid match, hand or table of someone else's round: refused to the player and the organizer; the admin's would
   // go through (Završi meč, a hand saved, a match started), so the admin is SKIP there
   {method: "POST", route: "/api/ongoing-matches", body: INVALID, guard: "user", allowed: status(400)},
-  {method: "POST", route: "/api/ongoing-matches", note: "someone else's table", body: (i: Ids) => ({round_id: i.otherTable.round, score_threshold: 1001}), guard: "user", allowed: NOT_MY_ROUND, as: {admin: SKIP}},
+  {method: "POST", route: "/api/ongoing-matches", note: "tuđi stol", body: (i: Ids) => ({round_id: i.otherTable.round, score_threshold: 1001}), guard: "user", allowed: NOT_MY_ROUND, as: {admin: SKIP}},
   // a match and its hands only to who may play its table, as Tko igra above: its two teams' players and the admin (#88)
-  {method: "GET", route: "/api/ongoing-matches/[id]", note: "the player's table", params: (i) => ({id: i.playerTable.match}), guard: "user", allowed: status(200), as: {organizer: NOT_MY_ROUND}},
-  {method: "GET", route: "/api/ongoing-matches/[id]", note: "someone else's table", params: (i) => ({id: i.otherTable.match}), guard: "user", allowed: status(200), as: {player: NOT_MY_ROUND, organizer: NOT_MY_ROUND}},
+  {method: "GET", route: "/api/ongoing-matches/[id]", note: "igračev stol", params: (i) => ({id: i.playerTable.match}), guard: "user", allowed: status(200), as: {organizer: NOT_MY_ROUND}},
+  {method: "GET", route: "/api/ongoing-matches/[id]", note: "tuđi stol", params: (i) => ({id: i.otherTable.match}), guard: "user", allowed: status(200), as: {player: NOT_MY_ROUND, organizer: NOT_MY_ROUND}},
   {method: "POST", route: "/api/ongoing-bela-result", body: INVALID, guard: "user", allowed: status(400)},
-  {method: "POST", route: "/api/ongoing-bela-result", note: "someone else's table", body: (i: Ids) => hand(i.otherTable.match), guard: "user", allowed: NOT_MY_ROUND, as: {admin: SKIP}},
+  {method: "POST", route: "/api/ongoing-bela-result", note: "tuđi stol", body: (i: Ids) => hand(i.otherTable.match), guard: "user", allowed: NOT_MY_ROUND, as: {admin: SKIP}},
   {method: "GET", route: "/api/ongoing-bela-result/[id]", params: (i) => ({id: i.playerTable.hand}), guard: "user", allowed: status(200)},
   {method: "PUT", route: "/api/ongoing-bela-result/[id]", params: (i) => ({id: i.playerTable.hand}), body: INVALID, guard: "user", allowed: status(400)},
-  {method: "PUT", route: "/api/ongoing-bela-result/[id]", note: "someone else's table", params: (i) => ({id: i.otherTable.hand}), body: (i: Ids) => hand(i.otherTable.match), guard: "user", allowed: NOT_MY_ROUND, as: {admin: SKIP}},
+  {method: "PUT", route: "/api/ongoing-bela-result/[id]", note: "tuđi stol", params: (i) => ({id: i.otherTable.hand}), body: (i: Ids) => hand(i.otherTable.match), guard: "user", allowed: NOT_MY_ROUND, as: {admin: SKIP}},
   {method: "POST", route: "/api/matches", body: INVALID, guard: "user", allowed: status(400)},
-  {method: "POST", route: "/api/matches", note: "someone else's table", body: (i: Ids) => i.otherTable.match, guard: "user", allowed: NOT_MY_ROUND, as: {admin: SKIP}},
+  {method: "POST", route: "/api/matches", note: "tuđi stol", body: (i: Ids) => i.otherTable.match, guard: "user", allowed: NOT_MY_ROUND, as: {admin: SKIP}},
 
   // ---------- tournaments: the admin's Upravljanje turnirom, and the organizer's own (tournament.manage.own) ----------
   {method: "GET", route: "/api/admin/tournaments", guard: MANAGE, allowed: status(200)},
@@ -241,13 +245,13 @@ const ROWS: Row[] = [
   ...ownership({method: "GET", route: "/api/admin/tournaments/[id]", guard: MANAGE, allowed: status(200)}, (t) => ({id: t.id})),
   ...ownership({method: "PATCH", route: "/api/admin/tournaments/[id]", body: INVALID, guard: MANAGE, allowed: status(400)}, (t) => ({id: t.id})),
   // Obriši turnir is the admin's alone, the organizer's own tournament too (as Otkaži); a started one can't go
-  {method: "DELETE", route: "/api/admin/tournaments/[id]", note: "the admin's tournament, started", params: (i) => ({id: i.adminTournament.id}), guard: "admin", allowed: status(400)},
-  {method: "DELETE", route: "/api/admin/tournaments/[id]", note: "the organizer's own tournament, started", params: (i) => ({id: i.ownTournament.id}), guard: "admin", allowed: status(400)},
+  {method: "DELETE", route: "/api/admin/tournaments/[id]", note: "adminov turnir, počeo", params: (i) => ({id: i.adminTournament.id}), guard: "admin", allowed: status(400)},
+  {method: "DELETE", route: "/api/admin/tournaments/[id]", note: "organizatorov turnir, počeo", params: (i) => ({id: i.ownTournament.id}), guard: "admin", allowed: status(400)},
   // Otkaži a started tournament: refused; Vrati turnir one that isn't cancelled: nothing to do
-  {method: "POST", route: "/api/admin/tournaments/[id]/cancel", note: "the admin's tournament", params: (i) => ({id: i.adminTournament.id}), guard: CANCEL, allowed: refused(400, "Turnir je već počeo i ne može se otkazati.")},
-  {method: "POST", route: "/api/admin/tournaments/[id]/cancel", note: "the organizer's own tournament", params: (i) => ({id: i.ownTournament.id}), guard: CANCEL, allowed: refused(400, "Turnir je već počeo i ne može se otkazati.")},
-  {method: "DELETE", route: "/api/admin/tournaments/[id]/cancel", note: "the admin's tournament", params: (i) => ({id: i.adminTournament.id}), guard: CANCEL, allowed: status(200)},
-  {method: "DELETE", route: "/api/admin/tournaments/[id]/cancel", note: "the organizer's own tournament", params: (i) => ({id: i.ownTournament.id}), guard: CANCEL, allowed: status(200)},
+  {method: "POST", route: "/api/admin/tournaments/[id]/cancel", note: "adminov turnir", params: (i) => ({id: i.adminTournament.id}), guard: CANCEL, allowed: refused(400, "Turnir je već počeo i ne može se otkazati.")},
+  {method: "POST", route: "/api/admin/tournaments/[id]/cancel", note: "organizatorov turnir", params: (i) => ({id: i.ownTournament.id}), guard: CANCEL, allowed: refused(400, "Turnir je već počeo i ne može se otkazati.")},
+  {method: "DELETE", route: "/api/admin/tournaments/[id]/cancel", note: "adminov turnir", params: (i) => ({id: i.adminTournament.id}), guard: CANCEL, allowed: status(200)},
+  {method: "DELETE", route: "/api/admin/tournaments/[id]/cancel", note: "organizatorov turnir", params: (i) => ({id: i.ownTournament.id}), guard: CANCEL, allowed: status(200)},
   ...ownership({method: "GET", route: "/api/admin/tournaments/[id]/candidates", guard: MANAGE, allowed: status(200)}, (t) => ({id: t.id})),
   ...ownership({method: "POST", route: "/api/admin/tournaments/[id]/kola", body: INVALID, guard: MANAGE, allowed: status(400)}, (t) => ({id: t.id})),
   // Kolo 99: Dodaj kolo refuses it (not the next one), Obriši kolo finds nothing, Objavi kolo has no Skica of it
@@ -262,21 +266,17 @@ const ROWS: Row[] = [
   ...ownership({method: "POST", route: "/api/admin/tournaments/[id]/teams", body: INVALID, guard: MANAGE, allowed: refused(400, "Turnir je završen: prijave i lista čekanja se više ne mijenjaju.")}, (t) => ({id: t.id})),
   ...ownership({method: "PATCH", route: "/api/admin/tournaments/[id]/teams/[teamId]", body: INVALID, guard: MANAGE, allowed: refused(400, "Turnir je završen: prijave i lista čekanja se više ne mijenjaju.")}, (t) => ({id: t.id, teamId: t.team})),
   ...ownership({method: "DELETE", route: "/api/admin/tournaments/[id]/teams/[teamId]", guard: MANAGE, allowed: refused(400, "Turnir je završen: prijave i lista čekanja se više ne mijenjaju.")}, (t) => ({id: t.id, teamId: t.team})),
-  // BUG #84: Makni ekipu on the organizer's own tournament before its start, which DECISIONS #86 gives them (sign-ups)
+  // Makni ekipu on the organizer's own tournament before its start, which DECISIONS #86 gives them (sign-ups; #84)
   {
     method: "DELETE",
     route: "/api/admin/tournaments/[id]/teams/[teamId]",
-    note: "the organizer's own tournament before its start",
+    note: "organizatorov turnir prije početka",
     params: (i) => ({id: i.upcomingOwnTournament.id, teamId: i.upcomingOwnTournament.team}),
     guard: MANAGE,
     allowed: status(200),
     // the admin's would take the team out too
     as: {admin: SKIP},
-    bug: {
-      role: "organizer",
-      text: "#84: signOff lets only the ADMIN role remove a team they don't play in, so the organizer's Makni ekipu on their own tournament is 400 Možeš odjaviti samo ekipu u kojoj igraš.",
-    },
-    // once it works the team is out: back in, as it was
+    // the team is out: back in, as it was
     keep: async (db, i) => {
       const key = {tournament_id_team_id: {tournament_id: i.upcomingOwnTournament.id, team_id: i.upcomingOwnTournament.team}};
       const entry = await db.tournamentTeam.findUniqueOrThrow({where: key});
@@ -294,9 +294,35 @@ const ROWS: Row[] = [
   {method: "GET", route: "/api/tournaments/attention", guard: "user", allowed: status(200)},
   {method: "POST", route: "/api/tournaments/[id]/arrival", params: (i) => ({id: i.openTournament.id}), body: INVALID, guard: "user", allowed: status(400)},
   {method: "POST", route: "/api/tournaments/[id]/registrations", params: (i) => ({id: i.openTournament.id}), body: INVALID, guard: "user", allowed: status(400)},
-  {method: "DELETE", route: "/api/tournaments/[id]/registrations/[teamId]", note: "a started tournament", params: (i) => ({id: i.adminTournament.id, teamId: i.adminTournament.team}), guard: "user", allowed: refused(400, "Turnir je već počeo.")},
+  {method: "DELETE", route: "/api/tournaments/[id]/registrations/[teamId]", note: "turnir koji je počeo", params: (i) => ({id: i.adminTournament.id, teamId: i.adminTournament.team}), guard: "user", allowed: refused(400, "Turnir je već počeo.")},
   // Odjavi se s turnira is a team's own; the admin's would sign the team off (it is Makni ekipu for them)
-  {method: "DELETE", route: "/api/tournaments/[id]/registrations/[teamId]", note: "someone else's team", params: (i) => ({id: i.openTournament.id, teamId: i.openTournament.team}), guard: "user", allowed: refused(400, "Možeš odjaviti samo ekipu u kojoj igraš."), as: {admin: SKIP}},
+  {method: "DELETE", route: "/api/tournaments/[id]/registrations/[teamId]", note: "tuđa ekipa", params: (i) => ({id: i.openTournament.id, teamId: i.openTournament.team}), guard: "user", allowed: refused(400, "Možeš odjaviti samo ekipu u kojoj igraš."), as: {admin: SKIP}},
+
+  // ---------- Bela blok (REDESIGN_PLAN.md package 5): a logged-in player's serije, partije and teams; the result pages and
+  // Izreka dana are public; Izreke are the admin's. Nobody in this world has a Blok serija, so a partija or a Mi · Vi
+  // to change isn't there (404) and a body fails validation (400) ----------
+  {method: "GET", route: "/api/blok/series", guard: "user", allowed: status(200)},
+  {method: "POST", route: "/api/blok/series", body: INVALID, guard: "user", allowed: status(400)},
+  {method: "POST", route: "/api/blok/series/[id]/games", params: () => ({id: NONE}), body: INVALID, guard: "user", allowed: status(400)},
+  {method: "GET", route: "/api/blok/games/[id]", params: () => ({id: NONE}), guard: "user", allowed: refused(404, "Partija ne postoji.")},
+  {method: "POST", route: "/api/blok/games/[id]/hands", params: () => ({id: NONE}), body: INVALID, guard: "user", allowed: status(400)},
+  {method: "POST", route: "/api/blok/games/[id]/finish", params: () => ({id: NONE}), guard: "user", allowed: refused(404, "Partija ne postoji.")},
+  {method: "PUT", route: "/api/blok/hands/[id]", params: () => ({id: NONE}), body: INVALID, guard: "user", allowed: status(400)},
+  {method: "GET", route: "/api/blok/mi-vi", guard: "user", allowed: status(200)},
+  {method: "POST", route: "/api/blok/mi-vi", body: INVALID, guard: "user", allowed: status(400)},
+  {method: "POST", route: "/api/blok/mi-vi/restart", guard: "user", allowed: refused(404, "Još nemaš Mi · Vi.")},
+  {method: "POST", route: "/api/blok/mi-vi/next", guard: "user", allowed: refused(404, "Još nemaš Mi · Vi.")},
+  {method: "POST", route: "/api/blok/mi-vi/import", body: INVALID, guard: "user", allowed: status(400)},
+  {method: "GET", route: "/api/blok/teams", guard: "user", allowed: status(200)},
+  {method: "POST", route: "/api/blok/teams", body: INVALID, guard: "user", allowed: status(400)},
+  {method: "GET", route: "/api/blok/lineup", note: "bez ekipa", guard: "user", allowed: refused(404, "Ekipa ne postoji.")},
+  {method: "GET", route: "/api/blok/history", guard: "user", allowed: status(200)},
+  {method: "GET", route: "/api/blok/public/games/[publicId]", params: () => ({publicId: NONE}), guard: "public", allowed: refused(404, "Partija ne postoji.")},
+  {method: "GET", route: "/api/blok/public/series/[publicId]", params: () => ({publicId: NONE}), guard: "public", allowed: refused(404, "Serija ne postoji.")},
+  {method: "GET", route: "/api/sayings/today", guard: "public", allowed: status(200)},
+  {method: "POST", route: "/api/sayings", body: INVALID, guard: "user", allowed: status(400)},
+  {method: "GET", route: "/api/admin/sayings", guard: {can: "saying.manage"}, allowed: status(200)},
+  {method: "PATCH", route: "/api/admin/sayings/[id]", params: () => ({id: NONE}), body: INVALID, guard: {can: "saying.manage"}, allowed: status(400)},
 
   // ---------- teams: Nova ekipa and its players for the admin and the organizer (team.create, team.edit) ----------
   {method: "GET", route: "/api/teams", guard: "user", allowed: status(200)},
@@ -304,15 +330,19 @@ const ROWS: Row[] = [
   {method: "GET", route: "/api/teams/[id]", params: (i) => ({id: i.playerTeam.id}), guard: "user", allowed: status(200)},
   {method: "PATCH", route: "/api/teams/[id]", params: (i) => ({id: i.playerTeam.id}), body: INVALID, guard: "user", allowed: status(400)},
   // renaming is team.edit (to the name it has: nothing changes)
-  {method: "PATCH", route: "/api/teams/[id]", note: "rename to its own name", params: (i) => ({id: i.playerTeam.id}), body: (i: Ids) => ({team_name: i.playerTeam.name}), guard: "user", allowed: status(200), as: {player: refused(403, "Ime ekipe mijenja admin.")}, keep: keepTeam((i) => i.playerTeam.id)},
+  {method: "PATCH", route: "/api/teams/[id]", note: "preimenovanje u isto ime", params: (i) => ({id: i.playerTeam.id}), body: (i: Ids) => ({team_name: i.playerTeam.name}), guard: "user", allowed: status(200), as: {player: refused(403, "Ime ekipe mijenja admin.")}, keep: keepTeam((i) => i.playerTeam.id)},
   // Zabrani novu sliku is team.moderate, the admin's alone (to what it is: nothing changes)
   {method: "PATCH", route: "/api/teams/[id]", note: "Zabrani novu sliku", params: (i) => ({id: i.playerTeam.id}), body: {photo_blocked: false}, guard: "user", allowed: refused(403, "Samo admin može zabraniti sliku."), as: {admin: status(200)}, keep: keepTeam((i) => i.playerTeam.id)},
   // who sees the photo is the team's players' choice, not the admin's (to what it is: nothing changes)
-  {method: "PATCH", route: "/api/teams/[id]", note: "who sees the photo", params: (i) => ({id: i.playerTeam.id}), body: {photo_visibility: "ALL"}, guard: "user", allowed: refused(403, "Tko vidi sliku ekipe biraju njezini igrači."), as: {player: status(200)}, keep: keepTeam((i) => i.playerTeam.id)},
-  {method: "DELETE", route: "/api/teams/[id]", note: "a team that has played", params: (i) => ({id: i.playerTeam.id}), guard: "admin", allowed: status(400)},
+  {method: "PATCH", route: "/api/teams/[id]", note: "tko vidi sliku", params: (i) => ({id: i.playerTeam.id}), body: {photo_visibility: "ALL"}, guard: "user", allowed: refused(403, "Tko vidi sliku ekipe biraju njezini igrači."), as: {player: status(200)}, keep: keepTeam((i) => i.playerTeam.id)},
+  {method: "DELETE", route: "/api/teams/[id]", note: "ekipa koja je igrala", params: (i) => ({id: i.playerTeam.id}), guard: "admin", allowed: status(400)},
   {method: "GET", route: "/api/teams/[id]/overview", params: (i) => ({id: i.playerTeam.id}), guard: "user", allowed: status(200)},
-  {method: "POST", route: "/api/teams/[id]/players", params: (i) => ({id: i.playerTeam.id}), body: INVALID, guard: {can: "team.edit"}, allowed: status(400)},
-  {method: "DELETE", route: "/api/teams/[id]/players/[playerId]", note: "a player not in the team", params: (i) => ({id: i.playerTeam.id, playerId: NONE}), guard: {can: "team.edit"}, allowed: refused(404, "Igrač nije u ovoj ekipi.")},
+  // a player adds a teammate to their own team (REDESIGN_PLAN.md answer 16), not to another team
+  {method: "POST", route: "/api/teams/[id]/players", params: (i) => ({id: i.playerTeam.id}), body: INVALID, guard: "user", allowed: status(400)},
+  {method: "POST", route: "/api/teams/[id]/players", note: "tuđa ekipa", params: (i) => ({id: i.bannedTeam}), body: INVALID, guard: "user", allowed: status(400), as: {player: refused(403, "Igrače u ekipu dodaju njezini igrači.")}},
+  // an admin or organizer takes anyone out of a team (team.edit), a player only themselves: Izađi iz ekipe (#119)
+  {method: "DELETE", route: "/api/teams/[id]/players/[playerId]", note: "igrač koji nije u ekipi", params: (i) => ({id: i.playerTeam.id, playerId: NONE}), guard: "user", allowed: refused(404, "Igrač nije u ovoj ekipi."), as: {player: DENIED}},
+  {method: "DELETE", route: "/api/teams/[id]/players/[playerId]", note: "sebe iz ekipe u kojoj nije", params: (i, me) => ({id: i.bannedTeam, playerId: me}), guard: "user", allowed: refused(404, "Igrač nije u ovoj ekipi.")},
   {method: "GET", route: "/api/teams/[id]/photo", params: (i) => ({id: i.teamPhotoForAll}), guard: "user", allowed: status(200)},
   // a team's photo is set by its players alone, the admin included
   {method: "PUT", route: "/api/teams/[id]/photo", params: (i) => ({id: i.playerTeam.id}), body: INVALID, guard: "user", allowed: refused(403, "Sliku ekipe mogu mijenjati samo njezini igrači."), as: {player: status(400)}},
@@ -320,7 +350,7 @@ const ROWS: Row[] = [
   {
     method: "DELETE",
     route: "/api/teams/[id]/photo",
-    note: "a team without a photo",
+    note: "ekipa bez slike",
     params: (i) => ({id: i.playerTeam.id}),
     guard: "user",
     allowed: status(200),
@@ -331,27 +361,28 @@ const ROWS: Row[] = [
   // ---------- players: Igrači for the admin and the organizer (player.directory); a profile is its player's ----------
   {method: "GET", route: "/api/admin/players", guard: {can: "player.directory"}, allowed: status(200)},
   {method: "PATCH", route: "/api/admin/players/[id]", params: (i) => ({id: i.partner}), body: INVALID, guard: "admin", allowed: status(400)},
-  {method: "DELETE", route: "/api/admin/players/[id]", note: "a player who isn't there", params: () => ({id: NONE}), guard: "admin", allowed: refused(404, "Igrač ne postoji.")},
+  {method: "DELETE", route: "/api/admin/players/[id]", note: "igrač koji ne postoji", params: () => ({id: NONE}), guard: "admin", allowed: refused(404, "Igrač ne postoji.")},
   {method: "PATCH", route: "/api/admin/players/[id]/active", params: (i) => ({id: i.partner}), body: INVALID, guard: "admin", allowed: status(400)},
+  {method: "GET", route: "/api/players", guard: "user", allowed: status(200)},
   {method: "GET", route: "/api/players/search", query: "q=an", guard: "user", allowed: status(200)},
   {method: "GET", route: "/api/players/[id]", params: (i) => ({id: i.partner}), guard: "user", allowed: status(200)},
-  {method: "PATCH", route: "/api/players/[id]", note: "one's own profile", params: (_, me) => ({id: me}), body: INVALID, guard: "user", allowed: status(400)},
+  {method: "PATCH", route: "/api/players/[id]", note: "svoj profil", params: (_, me) => ({id: me}), body: INVALID, guard: "user", allowed: status(400)},
   // someone else's profile: the admin's alone
-  {method: "PATCH", route: "/api/players/[id]", note: "someone else's profile", params: (i) => ({id: i.partner}), body: INVALID, guard: "user", allowed: refused(403, "Možeš mijenjati samo svoj profil."), as: {admin: status(400)}},
+  {method: "PATCH", route: "/api/players/[id]", note: "tuđi profil", params: (i) => ({id: i.partner}), body: INVALID, guard: "user", allowed: refused(403, "Možeš mijenjati samo svoj profil."), as: {admin: status(400)}},
   // Zabrani novu sliku is the admin's (on their own profile, to what it is: nothing changes)
-  {method: "PATCH", route: "/api/players/[id]", note: "Zabrani novu sliku on one's own profile", params: (_, me) => ({id: me}), body: {photo_blocked: false}, guard: "user", allowed: refused(403, "Samo admin može zabraniti sliku."), as: {admin: status(200)}, keep: keepPlayer((i) => i.me.admin)},
+  {method: "PATCH", route: "/api/players/[id]", note: "Zabrani novu sliku na svom profilu", params: (_, me) => ({id: me}), body: {photo_blocked: false}, guard: "user", allowed: refused(403, "Samo admin može zabraniti sliku."), as: {admin: status(200)}, keep: keepPlayer((i) => i.me.admin)},
   // who sees the photo is the player's own choice, not the admin's
-  {method: "PATCH", route: "/api/players/[id]", note: "who sees someone else's photo", params: (i) => ({id: i.partner}), body: {photo_visibility: "ALL"}, guard: "user", allowed: refused(403, "Možeš mijenjati samo svoj profil."), as: {admin: refused(403, "Tko vidi sliku bira sam igrač.")}},
+  {method: "PATCH", route: "/api/players/[id]", note: "tko vidi tuđu sliku", params: (i) => ({id: i.partner}), body: {photo_visibility: "ALL"}, guard: "user", allowed: refused(403, "Možeš mijenjati samo svoj profil."), as: {admin: refused(403, "Tko vidi sliku bira sam igrač.")}},
   {method: "GET", route: "/api/players/[id]/overview", params: (i) => ({id: i.partner}), guard: "user", allowed: status(200)},
-  {method: "GET", route: "/api/players/[id]/photo", note: "a photo for everyone", params: (i) => ({id: i.photoForAll}), guard: "user", allowed: status(200)},
+  {method: "GET", route: "/api/players/[id]/photo", note: "slika za sve", params: (i) => ({id: i.photoForAll}), guard: "user", allowed: status(200)},
   // a photo for teammates: the player and the admin see it, the organizer (no teammate) gets no photo
-  {method: "GET", route: "/api/players/[id]/photo", note: "a photo for teammates", params: (i) => ({id: i.photoForTeammates}), guard: "user", allowed: status(200), as: {organizer: status(404)}},
-  {method: "PUT", route: "/api/players/[id]/photo", note: "one's own", params: (_, me) => ({id: me}), body: INVALID, guard: "user", allowed: status(400)},
+  {method: "GET", route: "/api/players/[id]/photo", note: "slika za suigrače", params: (i) => ({id: i.photoForTeammates}), guard: "user", allowed: status(200), as: {organizer: status(404)}},
+  {method: "PUT", route: "/api/players/[id]/photo", note: "svoja", params: (_, me) => ({id: me}), body: INVALID, guard: "user", allowed: status(400)},
   // only the player sets their photo, the admin included
-  {method: "PUT", route: "/api/players/[id]/photo", note: "someone else's", params: (i) => ({id: i.partner}), body: INVALID, guard: "user", allowed: refused(403, "Sliku može postaviti samo igrač na svom profilu.")},
+  {method: "PUT", route: "/api/players/[id]/photo", note: "tuđa", params: (i) => ({id: i.partner}), body: INVALID, guard: "user", allowed: refused(403, "Sliku može postaviti samo igrač na svom profilu.")},
   // …and the player or the admin removes it (a player without a photo: nothing to remove)
-  {method: "DELETE", route: "/api/players/[id]/photo", note: "someone else's, without a photo", params: (i) => ({id: i.partner}), guard: "user", allowed: refused(403, "Sliku može postaviti samo igrač na svom profilu."), as: {admin: status(200)}, keep: keepPlayer((i) => i.partner)},
-  {method: "GET", route: "/api/players/me/google-photo", note: "no Google picture", guard: "user", allowed: status(404)},
+  {method: "DELETE", route: "/api/players/[id]/photo", note: "tuđa, bez slike", params: (i) => ({id: i.partner}), guard: "user", allowed: refused(403, "Sliku može postaviti samo igrač na svom profilu."), as: {admin: status(200)}, keep: keepPlayer((i) => i.partner)},
+  {method: "GET", route: "/api/players/me/google-photo", note: "bez Google slike", guard: "user", allowed: status(404)},
   // who is logged in: the route answers nobody itself, 401 {user: null} without a message (the app then shows Prijava)
   {method: "GET", route: "/api/auth/me", guard: "public", allowed: status(200), as: {guest: status(401)}},
 
@@ -359,7 +390,7 @@ const ROWS: Row[] = [
   {method: "GET", route: "/api/admin/sponsors", guard: "admin", allowed: status(200)},
   {method: "POST", route: "/api/admin/sponsors", body: INVALID, guard: "admin", allowed: status(400)},
   {method: "PATCH", route: "/api/admin/sponsors/[id]", params: (i) => ({id: i.sponsor}), body: INVALID, guard: "admin", allowed: status(400)},
-  {method: "DELETE", route: "/api/admin/sponsors/[id]", note: "a sponsor who isn't there", params: () => ({id: NONE}), guard: "admin", allowed: status(404)},
+  {method: "DELETE", route: "/api/admin/sponsors/[id]", note: "sponzor koji ne postoji", params: () => ({id: NONE}), guard: "admin", allowed: status(404)},
   {method: "GET", route: "/api/sponsors/[id]/logo", params: (i) => ({id: i.sponsor}), guard: "public", allowed: status(200)},
   {method: "POST", route: "/api/sponsors/events", body: INVALID, guard: "user", allowed: status(400)},
 
@@ -369,20 +400,20 @@ const ROWS: Row[] = [
   {method: "GET", route: "/api/burza/[id]", params: (i) => ({id: i.openAd}), guard: "public", allowed: status(200)},
   {method: "PATCH", route: "/api/burza/[id]", params: (i) => ({id: i.closedAd}), body: INVALID, guard: "user", allowed: status(400)},
   // Zatvori someone else's ad: the admin may (one already closed: nothing changes)
-  {method: "PATCH", route: "/api/burza/[id]", note: "someone else's closed ad", params: (i) => ({id: i.closedAd}), body: {closed: true}, guard: "user", allowed: refused(403, "Možeš zatvoriti samo svoj oglas."), as: {admin: status(200)}},
+  {method: "PATCH", route: "/api/burza/[id]", note: "tuđi zatvoreni oglas", params: (i) => ({id: i.closedAd}), body: {closed: true}, guard: "user", allowed: refused(403, "Možeš zatvoriti samo svoj oglas."), as: {admin: status(200)}},
   {method: "POST", route: "/api/burza/[id]/repost", params: (i) => ({id: i.closedAd}), body: INVALID, guard: "user", allowed: status(400)},
   // Objavi ponovno is the author's alone, the admin included
-  {method: "POST", route: "/api/burza/[id]/repost", note: "someone else's closed ad", params: (i) => ({id: i.closedAd}), body: {}, guard: "user", allowed: refused(403, "Možeš ponovno objaviti samo svoj oglas.")},
+  {method: "POST", route: "/api/burza/[id]/repost", note: "tuđi zatvoreni oglas", params: (i) => ({id: i.closedAd}), body: {}, guard: "user", allowed: refused(403, "Možeš ponovno objaviti samo svoj oglas.")},
   {method: "GET", route: "/api/burza/mine", guard: "user", allowed: status(200)},
   {method: "GET", route: "/api/burza/availability", guard: "user", allowed: status(200)},
 
   // ---------- the session itself, and the clock ----------
-  {method: "POST", route: "/api/login", note: "nothing typed", body: INVALID, guard: "public", allowed: refused(400, "Upiši korisničko ime i lozinku.")},
+  {method: "POST", route: "/api/login", note: "ništa upisano", body: INVALID, guard: "public", allowed: refused(400, "Upiši korisničko ime i lozinku.")},
   // ends this row's own session only (every test logs its roles in afresh)
   {method: "POST", route: "/api/logout", guard: "public", allowed: status(200)},
   {method: "POST", route: "/api/signup", body: INVALID, guard: "public", allowed: status(400)},
   // the scheduler's secret, not a role: no session gets in, the admin's neither
-  {method: "GET", route: "/api/cron/tick", note: "without the scheduler's secret", guard: "cron", allowed: status(200)},
+  {method: "GET", route: "/api/cron/tick", note: "bez tajne crona", guard: "cron", allowed: status(200)},
 ];
 
 // Handlers with no row, and why
@@ -394,7 +425,9 @@ const UNCOVERED: Record<string, string> = {
 // A row's name says the route, whom its guard lets through, and which piece of the world it aims at
 const title = (row: Row) => `${row.method} ${row.route} · ${guardLabel(row.guard)}${row.note ? ` · ${row.note}` : ""}`;
 // the test of a bug's role alone
-const bugTitle = (row: Row) => `${title(row)} · ${row.bug!.role}`;
+const bugTitle = (row: Row) => `${title(row)} · ${ROLE_NAME[row.bug!.role]}`;
+// how a test's name says the role
+const ROLE_NAME: Record<Role, string> = {guest: "gost", player: "igrač", organizer: "organizator", admin: "admin"};
 
 type Fixtures = Parameters<Parameters<typeof test>[2]>[0];
 
@@ -435,7 +468,7 @@ for (const row of ROWS) {
   }
 }
 
-test("/api/auth/me tells each role what the capability map lets it do", async ({api, ids}) => {
+test("/api/auth/me kaže svakoj roli što joj mapa ovlasti dopušta", async ({api, ids}) => {
   for (const role of ["player", "organizer", "admin"] as const) {
     const res = await (await api(role)).get("/api/auth/me");
     expect(res.status(), role).toBe(200);
@@ -444,7 +477,7 @@ test("/api/auth/me tells each role what the capability map lets it do", async ({
   }
 });
 
-test("every handler of src/app/api has a row in the table, and every row a handler", () => {
+test("svaki handler u src/app/api ima redak u tablici, a svaki redak handler", () => {
   const handlers = appHandlers();
   const rows = new Set(ROWS.map((r) => `${r.method} ${r.route}`));
   expect(handlers.length, "the scan found no handlers").toBeGreaterThan(100);

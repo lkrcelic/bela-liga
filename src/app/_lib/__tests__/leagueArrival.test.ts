@@ -47,7 +47,7 @@ test("a team is here while it has come and hasn't left", () => {
   assert.equal(isHere({left_at: "2026-11-04T21:10:00.000Z"}), false);
 });
 
-test("Tu smo works once the window is open; leaving is Ipak otkazujemo before the start and Odlazimo after it", () => {
+test("Tu smo works once the window is open; leaving is Ipak otkazujemo before the start while no Kolo is out, Odlazimo after the start or once a Kolo is out (DECISIONS 119.8)", () => {
   assert.equal(arrivalEffect("before", "confirm", false), "not_open");
   assert.equal(arrivalEffect("open", "confirm", false), "arrive");
   assert.equal(arrivalEffect("open", "confirm", true), "none");
@@ -57,6 +57,9 @@ test("Tu smo works once the window is open; leaving is Ipak otkazujemo before th
   // switched on by the admin before the window opened
   assert.equal(arrivalEffect("before", "leave", true), "withdraw");
   assert.equal(arrivalEffect("started", "leave", true), "leave");
+  // a Kolo out before the start time (published early): the night has begun, Odlazimo leaves (the user, 30.11.)
+  assert.equal(arrivalEffect("open", "leave", true, false, false, true), "leave");
+  assert.equal(arrivalEffect("open", "leave", true, false, false, false), "withdraw");
   assert.equal(arrivalEffect("started", "leave", false), "none");
   assert.equal(arrivalEffect("over", "leave", true), "over");
 });

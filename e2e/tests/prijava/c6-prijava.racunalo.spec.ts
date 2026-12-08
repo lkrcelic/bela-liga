@@ -3,7 +3,7 @@
 import {PASSWORD} from "../../helpers/fixtures";
 import {expect, logIn, openLogin, test, whoIsLoggedIn} from "../../helpers/c6";
 
-test("on the computer, logging in opens Početna with the player in the menu, and the menu's Odjava ends the session", async ({as, world, healthy}) => {
+test("na računalu prijava otvara Početnu s igračem u izborniku, a Odjava iz izbornika završava sesiju", async ({as, world, healthy}) => {
   const {username} = world.accounts.noTeam;
   const page = await as("guest");
   await openLogin(page);

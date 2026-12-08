@@ -18,7 +18,7 @@ import {
   START_TIME_ERROR,
 } from "../../_interfaces/league";
 import {LOCATION_NOT_FOUND, LocationCreateValidation, LocationUpdateValidation} from "../../_interfaces/location";
-import {leagueDateString} from "../dates";
+import {leagueNightString} from "../dates";
 import {
   effectiveLocation,
   effectiveTime,
@@ -26,6 +26,8 @@ import {
   gatheringLabel,
   isSafeUrl,
   isStartTime,
+  nightRemovalAsks,
+  nightRemovalQuestion,
   nightTimeLabel,
   ownTimeOf,
   playedNightRemovalText,
@@ -250,6 +252,8 @@ const shared = {
   marketPost: {updateMany: (args: Update) => current.marketPost.updateMany(args)},
   leagueNightTeam: {deleteMany: (args: unknown) => current.leagueNightTeam.deleteMany(args)},
   league: {findUnique: () => current.league.findUnique()},
+  // the moved or changed night's teams already in (Tu smo): none here
+  leagueArrival: {count: async () => 0},
   $executeRaw: async () => 0,
   $transaction: <T,>(run: (tx: typeof shared) => Promise<T>) => run(shared),
 };
@@ -273,7 +277,8 @@ test("a night that has passed or has rounds keeps its time and place", async () 
     await assert.rejects(updateLeagueNight(1, FUTURE, {location_id: null}), {message: PAST_NIGHT_ERROR});
     assert.equal(updates.length, 0);
   });
-  const yesterday = new Date(Date.parse(`${leagueDateString()}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+  // the night before tonight's league night has passed (tonight's lasts until 08:00, DECISIONS 104, 118)
+  const yesterday = new Date(Date.parse(`${leagueNightString()}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
   const {db: past} = fakeDb(0, [yesterday]);
   await withDb(past, async () => {
     const {updateLeagueNight} = await import("../service/league/nights");
@@ -450,6 +455,25 @@ test("removing a played night says how many rounds go with it", () => {
   assert.match(playedNightRemovalText("2026-10-29", 1), /ima 1 odigrano kolo\. Uz večer se brišu i to kolo /);
 });
 
+test("removing a night teams already said Tu smo for asks first, with how many are in; an empty night goes at once (#113)", () => {
+  assert.equal(nightRemovalAsks({played: false, arrivals: 0}), false);
+  assert.equal(nightRemovalAsks({played: false, arrivals: 3}), true);
+  assert.equal(nightRemovalAsks({played: true, arrivals: 0}), true);
+  assert.deepEqual(nightRemovalQuestion({date: "2026-11-30", played: false, rounds: 0, arrivals: 3}), {
+    title: "Maknuti večer?",
+    text: "3 ekipe su potvrdile dolazak na večer pon 30. 11. 2026. Ako je makneš, igrači je više neće vidjeti na Početnoj ni u Rasporedu.",
+    action: "Makni večer",
+  });
+  assert.match(nightRemovalQuestion({date: "2026-11-30", played: false, rounds: 0, arrivals: 1}).text, /^1 ekipa je potvrdila dolazak /);
+  assert.match(nightRemovalQuestion({date: "2026-11-30", played: false, rounds: 0, arrivals: 5}).text, /^5 ekipa je potvrdilo dolazak /);
+  // a played night is asked about its rounds, whoever is in
+  assert.deepEqual(nightRemovalQuestion({date: "2026-10-21", played: true, rounds: 4, arrivals: 2}), {
+    title: "Obrisati odigranu večer?",
+    text: playedNightRemovalText("2026-10-21", 4),
+    action: "Obriši večer i kola",
+  });
+});
+
 test("a night with its own time or place is marked, and says which", () => {
   assert.equal(exceptionLabel(true, true), "Drugo vrijeme i mjesto");
   assert.equal(exceptionLabel(true, false), "Drugo vrijeme");
@@ -486,4 +510,15 @@ test("a guest's Liga: the season's next night, tonight included, and its number"
   assert.deepEqual(seasonGlance(nights, "2026-10-30"), {label: "Večer 3 od 3", next: {date: "2026-11-03", time: "19:30"}});
   assert.deepEqual(seasonGlance(nights, "2026-11-04"), {label: "Sezona je završila", next: null});
   assert.deepEqual(seasonGlance([], "2026-11-04"), {label: "Još nema večeri", next: null});
+});
+
+test("Datumi after midnight (the user, 30.11.): tonight's night is still tonight's until 08:00, editable and not past", async () => {
+  const {datesToday, nightEditable} = await import("../nights");
+  // 01:00 in Zagreb on 30.11.: the night of 29.11. is on
+  const at1 = datesToday(new Date("2026-11-30T00:00:00.000Z"));
+  assert.equal(at1, "2026-11-29");
+  assert.equal(nightEditable({played: false, date: "2026-11-29"}, at1), true);
+  // 08:30: it has passed
+  const at830 = datesToday(new Date("2026-11-30T07:30:00.000Z"));
+  assert.equal(nightEditable({played: false, date: "2026-11-29"}, at830), false);
 });

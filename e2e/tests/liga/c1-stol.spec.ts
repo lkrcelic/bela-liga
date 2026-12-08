@@ -31,7 +31,7 @@ function sides(table: Table, home: Side) {
   };
 }
 
-test("Tko igra starts the table, and the hands entered on the scorepad are listed with their totals", async ({as, db, night, healthy}) => {
+test("Tko igra pokreće stol, a igre upisane na semaforu nabrojane su sa zbrojevima", async ({as, db, night, healthy}) => {
   const {home, away, phone} = await pickTeams(db, night.league.id);
   const table = await publishTable(night.admin, db, night.league.id, night.night, [home.id, away.id]);
   const {byTeam, homeSide} = sides(table, home);
@@ -85,9 +85,15 @@ test("Tko igra starts the table, and the hands entered on the scorepad are liste
     {totals: [272, 0], caller: homeSide, pass: true, stiglja: true, zvanja: ["home TWENTY"]},
   ]);
   await healthy(page);
+
+  // the board's top row (DECISIONS 108): the match, Natrag and Početna; Natrag after saved hands goes to Početna
+  await expect(page.getByRole("button", {name: "Početna"})).toBeVisible();
+  await page.getByRole("button", {name: "Natrag"}).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("navigation", {name: "Glavna"})).toBeVisible();
 });
 
-test("a saved hand corrected on the phone is still one hand, with the new points in the list, the score and the database (1bb39ea)", async ({
+test("spremljena igra ispravljena na mobitelu ostaje jedna igra, s novim bodovima u popisu, rezultatu i bazi (1bb39ea)", async ({
   as,
   api,
   db,
@@ -147,7 +153,7 @@ async function playToTheLastHand(page: Page, matchId: number, home: Side, hands:
   await expect(page.getByRole("button", {name: "Završi meč"})).toBeVisible();
 }
 
-test("Završi meč tapped twice opens Meč 2 and no new hand (#74); Meč 2 ends the Kolo, and the standings and ratings follow", async ({
+test("Završi meč dodirnut dvaput otvara Meč 2 bez nove igre (#74); Meč 2 završava kolo, a poreci i rejting slijede", async ({
   as,
   api,
   db,
@@ -219,6 +225,9 @@ test("Završi meč tapped twice opens Meč 2 and no new hand (#74); Meč 2 ends 
   await expect(page.getByRole("heading", {name: "Kraj kola"})).toBeVisible();
   await expect(page.getByRole("main")).toContainText(new RegExp(`${escape(home.name)}\\s*2 pobjede\\s*${escape(away.name)}\\s*0 pobjeda`));
   await expect(page.getByRole("list", {name: "Mečevi"}).getByRole("listitem")).toHaveText([/^Meč 1\s*1014\s*120$/, /^Meč 2\s*1014\s*120$/]);
+  // the phone's Kraj kola ends with Gotovo (its top row has Početna; DECISIONS 108), not a second "Početni zaslon"
+  await expect(page.getByRole("button", {name: "Gotovo"})).toBeVisible();
+  await expect(page.getByRole("button", {name: "Početni zaslon"})).toHaveCount(0);
   await healthy(page);
 
   // the table is closed 2 : 0 for home, by 2 × 894 points

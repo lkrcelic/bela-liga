@@ -26,10 +26,11 @@ test("only the app's own code means a deactivated account", () => {
 });
 
 test("public pages aren't sent to Prijava", () => {
-  for (const path of ["/", "/login", "/signup", "/burza", "/burza/12", "/turniri", "/turniri/uzivo", "/turniri/nadolazeci", "/turniri/zavrseni", "/turniri/7", "/turniri/7/poredak", "/turniri/7/ekipe"]) {
+  // a league's Ukupni poredak too (the user, 30.11.)
+  for (const path of ["/", "/login", "/signup", "/burza", "/burza/12", "/turniri", "/turniri/uzivo", "/turniri/nadolazeci", "/turniri/zavrseni", "/turniri/7", "/turniri/7/poredak", "/turniri/7/ekipe", "/league/2/standings", "/league/current/standings"]) {
     assert.equal(isPublicPagePath(path), true, path);
   }
-  for (const path of ["/league/2/standings", "/league/current/standings", "/ratings", "/raspored", "/profile", "/burza/moji", "/burza/novi/zamjena", "/league/2/daily-standings", "/turniri/novi", "/turniri/upravljanje", "/turniri/7/upravljanje", "/turniri/7/stol/12"]) {
+  for (const path of ["/ratings", "/raspored", "/profile", "/burza/moji", "/burza/novi/zamjena", "/league/2/daily-standings", "/turniri/novi", "/turniri/upravljanje", "/turniri/7/upravljanje", "/turniri/7/stol/12"]) {
     assert.equal(isPublicPagePath(path), false, path);
   }
 });

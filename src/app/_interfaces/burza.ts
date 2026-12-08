@@ -140,6 +140,8 @@ export type MyLeague = {
   // the team's evening so far at its place, for Početna's cards (Sljedeći stol, Pauza, Kraj večeri); absent when the
   // league doesn't play tonight (until 08:00 the evening's night)
   tonight?: MyLeagueTonight;
+  // tonight's night (until 08:00 the evening's) is played out: Trebam zamjenu no longer offers it (#75)
+  tonightPlayedOut?: boolean;
 };
 
 // The team's evening at its place (LOCATIONS_PLAN.md, decision 21): its latest closed table of the published Kola, a
@@ -152,6 +154,12 @@ export type MyLeagueTonight = {
   lastKoloOut: boolean;
   // how many Kola the place has published tonight
   kola: number;
+  // once the team's evening is over (Kraj večeri, eveningOver): its row of the night's Dnevni poredak and the player's
+  // rating change over the night (null until the night's rating history has it); absent before
+  end?: {wins: number; draws: number; losses: number; point_difference: number; rating_change: number | null} | null;
 };
 
 export type MySchedule = {today: string; leagues: MyLeague[]};
+
+// the player's team's place on a past league night it played (GET /api/schedule/places, Natjecanja · Završeno)
+export type MyNightPlace = {league_id: number; date: string; place: number};

@@ -11,8 +11,11 @@ const NOT_YOURS = "Ovo nije tvoj turnir.";
 // requireAdmin's and requireCan's refusal (_lib/auth/forbidden.ts)
 const FORBIDDEN = "Nemaš ovlasti za ovu radnju.";
 
+// how a test's name says which of the admin's tournaments it is
+const STATE = {open: "prijave otvorene", live: "igra se"} as const;
+
 for (const key of ["open", "live"] as const) {
-  test(`the admin's tournament (${key}) is not in the organizer's Turniri, and its Upravljanje turnirom says it isn't theirs`, async ({as, world, healthy}) => {
+  test(`adminov turnir (${STATE[key]}) nije u organizatorovim Turnirima, a njegovo Upravljanje turnirom kaže da nije njegov`, async ({as, world, healthy}) => {
     const {id, name} = world.tournaments[key];
     const page = await as("organizer");
     await page.goto("/turniri/upravljanje");
@@ -46,7 +49,7 @@ async function liveTable(db: Db, tournamentId: number) {
   return round;
 }
 
-test("a table of the admin's live tournament shows the organizer no scorepad, and Tko igra refuses them", async ({as, db, world, healthy}) => {
+test("stol adminova turnira koji se igra ne pokazuje organizatoru semafor, a Tko igra ga odbija", async ({as, db, world, healthy}) => {
   const {id} = world.tournaments.live;
   const table = await liveTable(db, id);
   const before = await tournamentState(db, id);
@@ -65,7 +68,7 @@ test("a table of the admin's live tournament shows the organizer no scorepad, an
   await healthy(page);
 });
 
-test("a table of the admin's live tournament tells the organizer it isn't theirs, not to check their connection", async ({as, db, world}) => {
+test("stol adminova turnira koji se igra kaže organizatoru da nije njegov, a ne da provjeri vezu", async ({as, db, world}) => {
   // BUG #86: the phone scorepad (TablePhone) drops the server's 403 "Ovo nije tvoj turnir." and shows "Stol se nije učitao ·
   // Provjeri vezu i pokušaj ponovno.", as if the connection had failed; Upravljanje turnirom says "Ovo nije tvoj turnir."
   test.fail();
@@ -109,14 +112,14 @@ const MANUAL_HAND = {manual: true, points1: 100, points2: 62};
 
 // every organizer action on a tournament, by the route it sends (src/app/api/admin/tournaments, admin/tables, admin/hands)
 const ACTIONS: Action[] = [
-  {name: "Upravljanje turnirom (read)", method: "get", path: T},
+  {name: "Upravljanje turnirom (čitanje)", method: "get", path: T},
   {name: "Podaci · Spremi promjene", method: "patch", path: T, data: (c) => ({...c.body, name: `${c.body.name} (organizator)`, entry_fee: c.body.entry_fee + 1})},
   {name: "Obriši turnir", method: "delete", path: T, error: FORBIDDEN},
   // the admin's alone, like Obriši (16.11.2026): refused before whose tournament it is
   {name: "Otkaži turnir", method: "post", path: (c) => `${T(c)}/cancel`, error: FORBIDDEN},
   {name: "Vrati turnir", method: "delete", path: (c) => `${T(c)}/cancel`, error: FORBIDDEN},
   {name: "Prijave otvorene / zatvorene", method: "patch", path: (c) => `${T(c)}/registrations`, data: () => ({open: false})},
-  {name: "Dodaj ekipu · search", method: "get", path: (c) => `${T(c)}/candidates?q=Br`},
+  {name: "Dodaj ekipu · pretraga", method: "get", path: (c) => `${T(c)}/candidates?q=Br`},
   {name: "Dodaj ekipu", method: "post", path: (c) => `${T(c)}/teams`, data: (c) => ({team_id: c.free})},
   {name: "Makni ekipu", method: "delete", path: (c) => `${T(c)}/teams/${c.entry}`},
   {name: "Označi dolazak", method: "patch", path: (c) => `${T(c)}/teams/${c.entry}`, data: () => ({arrived: true})},
@@ -130,16 +133,16 @@ const ACTIONS: Action[] = [
   {name: "Novi stol", method: "post", path: (c) => `${T(c)}/kola/1/tables`, data: (c) => ({team1_id: c.entry, team2_id: c.free})},
   {name: "Uredi ishod", method: "post", path: (c) => `${T(c)}/tables/${c.skipped}/outcome`, data: () => ({outcome: "TEAM2"}), tables: true},
   {name: "Vrati stol", method: "post", path: (c) => `${T(c)}/tables/${c.skipped}/restore`, tables: true},
-  {name: "the table's scorepad (read)", method: "get", path: (c) => `/api/admin/tables/${c.table!.id}`, tables: true},
+  {name: "semafor stola (čitanje)", method: "get", path: (c) => `/api/admin/tables/${c.table!.id}`, tables: true},
   {name: "Uredi par", method: "patch", path: (c) => `/api/admin/tables/${c.table!.id}`, data: (c) => ({team1_id: c.table!.team2, team2_id: c.table!.team1}), tables: true},
   {name: "Ukloni stol", method: "delete", path: (c) => `/api/admin/tables/${c.table!.id}`, tables: true},
   {name: "Upiši igru", method: "post", path: (c) => `/api/admin/tables/${c.table!.id}/hands`, data: () => ({target: {kind: "ongoing"}, hand: MANUAL_HAND}), tables: true},
   {name: "Završi meč", method: "post", path: (c) => `/api/admin/tables/${c.table!.id}/finish`, tables: true},
   {name: "Otključaj partiju", method: "patch", path: (c) => `/api/admin/tables/${c.table!.id}/unlock`, tables: true},
-  {name: "Ispravi igru (match being played)", method: "put", path: (c) => `/api/admin/hands/ongoing/${c.hand}`, data: () => MANUAL_HAND, tables: true},
-  {name: "Obriši igru (match being played)", method: "delete", path: (c) => `/api/admin/hands/ongoing/${c.hand}`, tables: true},
-  {name: "Ispravi igru (played match)", method: "put", path: (c) => `/api/admin/hands/finished/${c.playedHand}?allow_no_winner=1`, data: () => MANUAL_HAND, tables: true},
-  {name: "Obriši igru (played match)", method: "delete", path: (c) => `/api/admin/hands/finished/${c.playedHand}?allow_no_winner=1`, tables: true},
+  {name: "Ispravi igru (meč koji se igra)", method: "put", path: (c) => `/api/admin/hands/ongoing/${c.hand}`, data: () => MANUAL_HAND, tables: true},
+  {name: "Obriši igru (meč koji se igra)", method: "delete", path: (c) => `/api/admin/hands/ongoing/${c.hand}`, tables: true},
+  {name: "Ispravi igru (odigran meč)", method: "put", path: (c) => `/api/admin/hands/finished/${c.playedHand}?allow_no_winner=1`, data: () => MANUAL_HAND, tables: true},
+  {name: "Obriši igru (odigran meč)", method: "delete", path: (c) => `/api/admin/hands/finished/${c.playedHand}?allow_no_winner=1`, tables: true},
 ];
 
 async function contextOf(db: Db, id: number, live: boolean): Promise<Ctx> {
@@ -162,7 +165,7 @@ async function contextOf(db: Db, id: number, live: boolean): Promise<Ctx> {
 
 for (const key of ["open", "live"] as const) {
   for (const action of ACTIONS.filter((a) => key === "live" || !a.tables)) {
-    test(`on the admin's tournament (${key}) the organizer's ${action.name} is refused with 403 and changes nothing`, async ({organizer, db, world}) => {
+    test(`na adminovu turniru (${STATE[key]}) organizatorov ${action.name} odbija se s 403 i ništa ne mijenja`, async ({organizer, db, world}) => {
       const id = world.tournaments[key].id;
       const c = await contextOf(db, id, key === "live");
       const before = await tournamentState(db, id);
@@ -175,7 +178,7 @@ for (const key of ["open", "live"] as const) {
 }
 
 // the same routes are the organizer's own on their tournament: the refusal above is about whose it is, not the role
-test("the organizer's own tournaments answer the same reads: Upravljanje, Dodaj ekipu's search and a table's scorepad", async ({organizer, db, world}) => {
+test("organizatorovi turniri odgovaraju na ista čitanja: Upravljanje, pretraga Dodaj ekipu i semafor stola", async ({organizer, db, world}) => {
   // a C7 tournament a killed run left behind would be in the list too
   await removeOwnTournaments(db);
   const upcoming = world.tournaments.organizer.id;

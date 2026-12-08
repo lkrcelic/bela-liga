@@ -39,7 +39,7 @@ The chain hands off with the scheduled-tasks tool `run_scheduled_task`. The fall
 
 GitHub issues are the team's work queue. Labels:
 - **source:** `auto-scan` (scan), `mobile-ux-scan` (UX patrol), `e2e` (a red Playwright test), `flaky` (passed only on retry), `user` (filed by the user);
-- **state:** `fixer-radi` (the fixer is on it, nobody else touches it), `na-developmentu` (fixed on development, waiting for the deploy that closes it through `fixes #N`), `treba-korisnika` (a question for the user; the fixer skips it until the user answers);
+- **state:** `fixer-radi` (the fixer is on it, nobody else touches it), `na-developmentu` (fixed on development, waiting for the deploy that closes it through `fixes #N`), `treba-korisnika` (a question for the user; the fixer skips it until the user answers), `redizajn` (the player redesign in REDESIGN_PLAN.md fixes it; the fixer skips it);
 - and the existing `type: …`, `priority: …`, `effort: …`, `area: …`.
 
 Before opening an issue, search the open ones and the ones closed in the last 7 days for the same problem (and for the commit sha, when the issue is about a commit). Comment on the existing one instead of opening a second.

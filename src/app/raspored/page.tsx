@@ -5,7 +5,9 @@ import useIsDesktop from "@/app/_hooks/useIsDesktop";
 import useLeagueNights from "@/app/_hooks/useLeagueNights";
 import useLeagues, {useSelectedLeagueId} from "@/app/_hooks/useLeagues";
 import useMySchedule from "@/app/_hooks/useMySchedule";
+import useNavStack from "@/app/_hooks/useNavStack";
 import {leagueNightString} from "@/app/_lib/dates";
+import {askableNights} from "@/app/_lib/burzaStatus";
 import {
   gatheringLabel,
   isSafeUrl,
@@ -22,7 +24,7 @@ import {
 import {TransitionLink, useTransitionRouter} from "@/app/_lib/viewTransitions";
 import {color, font, shadow, tint} from "@/app/_styles/tokens";
 import {GatheringLine, mapLinkProps, MapButton} from "@/app/_ui/gathering/Gathering";
-import {buttonBase, Card, CenteredSpinner, DesktopShell, ellipsis, EmptyState, ErrorNote, InitialsAvatar, PillTabs, Screen, Segmented, tabPanelProps, tabular, TopBar} from "@/app/_ui/sp";
+import {buttonBase, Card, CenteredSpinner, DesktopShell, ellipsis, EmptyState, ErrorNote, InitialsAvatar, PillTabs, Screen, Segmented, tabPanelProps, tabular, ActionBar, PageBar} from "@/app/_ui/sp";
 import EventRoundedIcon from "@mui/icons-material/EventRounded";
 import PersonSearchRoundedIcon from "@mui/icons-material/PersonSearchRounded";
 import PlaceRoundedIcon from "@mui/icons-material/PlaceRounded";
@@ -52,8 +54,8 @@ type Shown = {
   slots: Record<string, Slot>;
   // the nights with their own time or place (marked with "!")
   own: Set<string>;
-  // the team's next night can get a substitute
-  canAsk: boolean;
+  // the night Nađi zamjenu asks for: the team's next night, the one after once tonight is played out (#75); null: none
+  askNight: string | null;
 };
 
 // A league tab's name: up to two lines, centred, then "…" (the whole name is its title)
@@ -78,6 +80,7 @@ const PILL: Record<RasporedPill, {bg: string; ink: string}> = {
 
 export default function RasporedPage() {
   const router = useTransitionRouter();
+  const nav = useNavStack("Raspored", "/");
   const isDesktop = useIsDesktop();
   const params = useSearchParams();
   // the night being played (until 08:00 still last evening's), so tonight's pill is Večeras and not Odigrano (#19)
@@ -113,7 +116,7 @@ export default function RasporedPage() {
       secondPlaces: current.secondPlaces ?? {},
       slots: current.slots ?? {},
       own: new Set(current.ownPlace ?? []),
-      canAsk: current.active,
+      askNight: current.active ? askableNights(current.nights, today, current.tonightPlayedOut === true)[0] ?? null : null,
     };
   } else if (otherId != null && other.nights) {
     shown = {
@@ -130,7 +133,7 @@ export default function RasporedPage() {
       secondPlaces: {},
       slots: {},
       own: new Set(other.nights.filter((n) => n.start_time || n.gathering_time || n.location).map((n) => n.date)),
-      canAsk: false,
+      askNight: null,
     };
   }
 
@@ -201,7 +204,10 @@ export default function RasporedPage() {
 
   return (
     <Screen fill>
-      <TopBar eyebrow={eyebrow} title="Raspored" onBack={() => router.push("/", "back")} />
+      <PageBar title="Raspored" nav={nav} />
+      <Box sx={{flex: "none", px: "4px", mt: "-4px", fontSize: 12.5, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: color.navy, ...ellipsis}}>
+        {eyebrow}
+      </Box>
       {tabs}
       <Box {...(tabs ? tabPanelProps("raspored", current!.league_id) : {})} sx={{flex: 1, minHeight: 0, display: "flex", flexDirection: "column", gap: "14px"}}>
         {body}
@@ -306,10 +312,10 @@ function Schedule({shown, today, desktop}: {shown: Shown; today: string; desktop
     </Box>
   );
 
-  const ask = shown.canAsk && next && (
+  const ask = shown.askNight && (
     <Box
       component={TransitionLink}
-      href={`/burza/novi/zamjena?league=${shown.leagueId}&night=${next}`}
+      href={`/burza/novi/zamjena?league=${shown.leagueId}&night=${shown.askNight}`}
       sx={{...buttonBase, flex: "none", height: 52, borderRadius: "16px", border: `1.5px solid ${color.borderControl}`, background: color.white, color: color.navy, display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", fontSize: 16, fontWeight: 600, textDecoration: "none", "& svg": {fontSize: 22}}}
     >
       <PersonSearchRoundedIcon aria-hidden />
@@ -442,8 +448,9 @@ function Schedule({shown, today, desktop}: {shown: Shown; today: string; desktop
       {nextCard}
       <Box sx={{flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", display: "flex", flexDirection: "column", gap: "10px", mx: "-20px", px: "20px", pb: "4px", "& > *": {flexShrink: 0}}}>
         {list}
-        {ask}
       </Box>
+      {/* the page's one action at the bottom (package 1b) */}
+      {ask && <ActionBar>{ask}</ActionBar>}
     </>
   );
 }

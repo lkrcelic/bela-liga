@@ -16,7 +16,7 @@ import {
 import {Side} from "@/app/_lib/bela/scoring";
 import {count, NOUN} from "@/app/_lib/ui/text";
 import {color, font, shadow, teamColor, tint} from "@/app/_styles/tokens";
-import {buttonBase, Card, ErrorNote, PrimaryButton, SHORT_WINDOW, tabular} from "@/app/_ui/sp";
+import {buttonBase, Card, ErrorNote, FitText, PrimaryButton, SHORT_WINDOW, tabular} from "@/app/_ui/sp";
 import AddCircleRoundedIcon from "@mui/icons-material/AddCircleRounded";
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import DeleteRoundedIcon from "@mui/icons-material/DeleteRounded";
@@ -216,9 +216,8 @@ export default function AdminEntryPanel({
                   }}
                 >
                   {on && <CheckCircleRoundedIcon sx={{fontSize: 22}} />}
-                  <Box component="span" sx={{overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>
-                    {names[i]}
-                  </Box>
+                  {/* the name in three steps (FitText), as in Blok's Tko je zvao; centred with the check mark */}
+                  <FitText sx={{flex: "0 1 auto", textAlign: "center"}}>{names[i]}</FitText>
                 </Box>
               );
             })}

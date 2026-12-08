@@ -1,6 +1,7 @@
+import {leagueNightString} from "@/app/_lib/dates";
 // League nights (Upravljanje ligom · Datumi, Nova liga, Raspored, Burza igrača). Framework free so they can be unit
 // tested.
-import {count, NOUN} from "@/app/_lib/ui/text";
+import {count, NOUN, plural} from "@/app/_lib/ui/text";
 
 // The most nights a league can have: a weekly league over two seasons, so a mistyped year can't fill thousands
 export const MAX_NIGHTS = 120;
@@ -182,6 +183,24 @@ export function playedNightRemovalText(iso: string, rounds: number): string {
   return `Večer ${nightLabelLong(iso)} ima ${count(rounds, NOUN.odigranoKolo)}. Uz večer se brišu i ${rounds === 1 ? "to kolo" : "sva ta kola"} sa svim upisanim rezultatima, a poredak lige i rejting igrača računaju se ponovno. Ovo se ne može poništiti.`;
 }
 
+// Maknuti večer? for a night teams have already said Tu smo for (and not left): it is gone from their Početna;
+// the long label ends the sentence with its own full stop
+export function arrivalsNightRemovalText(iso: string, arrivals: number): string {
+  return `${count(arrivals, NOUN.ekipa)} ${plural(arrivals, "je potvrdila", "su potvrdile", "je potvrdilo")} dolazak na večer ${nightLabelLong(iso)} Ako je makneš, igrači je više neće vidjeti na Početnoj ni u Rasporedu.`;
+}
+
+// Removing a night asks first when it isn't empty: its published rounds go with it, or teams have already said Tu smo
+// for it. An empty night goes at once (DECISIONS: Upravljanje ligom on the phone).
+export function nightRemovalAsks(night: {played: boolean; arrivals: number}): boolean {
+  return night.played || night.arrivals > 0;
+}
+
+// What Datumi asks before removing a night that isn't empty: the title, the warning and the red action
+export function nightRemovalQuestion(night: {date: string; played: boolean; rounds: number; arrivals: number}): {title: string; text: string; action: string} {
+  if (night.played) return {title: "Obrisati odigranu večer?", text: playedNightRemovalText(night.date, night.rounds), action: "Obriši večer i kola"};
+  return {title: "Maknuti večer?", text: arrivalsNightRemovalText(night.date, night.arrivals), action: "Makni večer"};
+}
+
 // The next night (tonight counts as next), or -1 when the season is over; nights are in date order
 export function nextNightIndex(nights: string[], today: string): number {
   return nights.findIndex((n) => n >= today);
@@ -251,3 +270,12 @@ export function seasonGlance(nights: {date: string; time: string | null}[], toda
   if (i < 0) return {label: "Sezona je završila", next: null};
   return {label: `Večer ${i + 1} od ${nights.length}`, next: nights[i]};
 }
+
+// Datumi's "today": the league night, not the calendar day, so tonight's night is still tonight's until 08:00 (DECISIONS
+// 104; the user, 30.11.: after midnight it isn't Prošla)
+export function datesToday(now: Date = new Date()): string {
+  return leagueNightString(now);
+}
+
+// Whether a night's time and place can still change in Datumi: one with rounds or one that has passed keeps them
+export const nightEditable = (n: {played: boolean; date: string}, today: string) => !n.played && n.date >= today;

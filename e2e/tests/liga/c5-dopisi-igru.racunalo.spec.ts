@@ -57,7 +57,7 @@ const test = base.extend<{noWinner: NoWinner}>({
   },
 });
 
-test("the admin adds the hand that was played to Meč 1 left without a winner: Meč 1 is won again, and the table's wins and the standings are as before", async ({
+test("admin dopisuje odigranu igru Meču 1 ostalom bez pobjednika: Meč 1 je opet dobiven, a pobjede stola i poredak su kao prije", async ({
   as,
   db,
   noWinner: {leagueId, roundId, names, teamIds, hand, played, wins, standingsBefore},

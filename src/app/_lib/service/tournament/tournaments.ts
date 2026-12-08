@@ -20,6 +20,7 @@ import {lockTournament} from "./lock";
 import {fillPlaces} from "./day";
 import {loadSnapshot, loadSnapshots, Snapshot} from "./load";
 import {adminView, cardView, entriesList, myEntryOf, myMatches, resultsView} from "./views";
+import {ratingChangeOn} from "@/app/_lib/service/ratings/dayChange";
 
 // Creating, changing, cancelling and deleting a tournament (the admin's Turniri), and what its pages read.
 
@@ -50,7 +51,6 @@ function fields(r: TournamentRequest) {
     open_signups: r.open_signups,
     hide_entries: r.hide_entries,
     organizer_phone: normalizePhone(r.organizer_phone),
-    smoking_tables: Array.from(new Set(r.smoking_tables ?? [])).sort((a, b) => a - b),
   };
 }
 
@@ -89,7 +89,7 @@ export async function dropDrafts(tx: Tx, tournamentId: number, above = 0) {
 
 // Podaci · Spremi promjene. Before the start everything changes (a lower limit sends the last teams to sign up to the
 // waiting list, a higher one lets teams in, a new number of matches per table drops a Kolo 1 draft, which is made
-// again). New Pušački stolovi drop the waiting draft at any time, so the next Kolo is seated with them. Once it has started, and after it is over, everything but the date: Partija po kolu, Zvanja and Vrijeme
+// again). Once it has started, and after it is over, everything but the date: Partija po kolu, Zvanja and Vrijeme
 // partije hold for the Kolos made from then on (the next Kolo's draft is made again), Broj kola goes down only to the
 // Kolos already published (so the admin can end it early), and a higher limit lets confirmed waiting teams in. A
 // phone once given can't be emptied.
@@ -101,8 +101,6 @@ export async function updateTournament(id: number, request: TournamentRequest): 
     if (t.cancelled_at) throw new InvalidResultError("Turnir je otkazan.");
     const next = fields(request);
     if (t.organizer_phone && !next.organizer_phone) throw new InvalidResultError(ORGANIZER_PHONE_REQUIRED);
-    // the waiting draft was seated at the old smoking tables: it is made again (the published Kolos keep theirs)
-    if (next.smoking_tables.join(",") !== [...t.smoking_tables].sort((a, b) => a - b).join(",")) await dropDrafts(tx, id);
 
     if (t.started_at) {
       if (next.date.getTime() !== t.date.getTime()) throw new InvalidResultError(STARTED_LOCKED);
@@ -336,7 +334,11 @@ export async function getTournamentDetail(id: number, viewer: Viewer | null): Pr
 
 // Poredak i rezultati (public)
 export async function getTournamentResults(id: number, viewer: Viewer | null): Promise<TournamentResults> {
-  return resultsView(await snapshotOrThrow(id, viewer), viewer);
+  const s = await snapshotOrThrow(id, viewer);
+  const view = resultsView(s, viewer);
+  // Početna's Kraj turnira: the viewer's rating change over the day, for a viewer whose team is in it
+  if (viewer && view.my_team_id != null) view.my_rating_change = await ratingChangeOn(viewer.id, s.tournament.date);
+  return view;
 }
 
 // Upravljanje turnirom. Only whoever runs this tournament reads it: an admin any tournament, an organizer the one they

@@ -29,7 +29,7 @@ async function fillSignup(page: Page, v: {username: string; password: string; co
   await field(page, "Datum rođenja").fill(v.birth);
 }
 
-test("Registracija checks every field in Croatian before sending, and the server refuses a username and an email already taken", async ({
+test("Registracija provjerava svako polje na hrvatskom prije slanja, a poslužitelj odbija zauzeto korisničko ime i e-poštu", async ({
   as,
   db,
   world,
@@ -96,7 +96,7 @@ test("Registracija checks every field in Croatian before sending, and the server
   await healthy(page);
 });
 
-test("a refused Registriraj se brings the first wrong field into view with its message and focuses it, on a small phone (#62)", async ({
+test("odbijeni Registriraj se dovodi prvo krivo polje na zaslon s porukom i fokusira ga, na malom mobitelu (#62)", async ({
   as,
   db,
   world,
@@ -137,7 +137,7 @@ test("a refused Registriraj se brings the first wrong field into view with its m
   await healthy(page);
 });
 
-test("a new account with long Croatian names: Registracija, then Prijava, Početna with nothing to ask, and the whole name on Moj profil", async ({
+test("nov račun s dugim hrvatskim imenima: Registracija, pa Prijava, Početna bez pitanja i cijelo ime na Mojem profilu", async ({
   as,
   db,
   signups,
@@ -188,7 +188,7 @@ test("a new account with long Croatian names: Registracija, then Prijava, Počet
   await healthy(page);
 });
 
-test("novi.igrac logs in to Datum rođenja and then Pušiš li?; both answers are saved and not asked again", async ({as, db, newcomer, healthy}) => {
+test("novi.igrac se prijavi na Datum rođenja pa Pušiš li?; oba odgovora se spremaju i više se ne pitaju", async ({as, db, newcomer, healthy}) => {
   const page = await as("guest");
   await openLogin(page);
   expect((await logIn(page, newcomer.username, PASSWORD)).status()).toBe(200);
@@ -218,7 +218,7 @@ test("novi.igrac logs in to Datum rođenja and then Pušiš li?; both answers ar
   await healthy(page);
 });
 
-test("Kasnije puts Datum rođenja off until the app opens again; Preskoči answers Pušiš li? with Ne, for good (DECISIONS #38)", async ({
+test("Kasnije odgađa Datum rođenja do sljedećeg otvaranja aplikacije; Preskoči odgovara na Pušiš li? s Ne, zauvijek (DECISIONS #38)", async ({
   as,
   db,
   newcomer,
@@ -239,7 +239,8 @@ test("Kasnije puts Datum rođenja off until the app opens again; Preskoči answe
   await expect(page).toHaveURL(/\/profile$/);
   await expect(page.getByRole("button", {name: "Odjava"})).toBeVisible();
   await expect(birth).toBeHidden();
-  await page.getByRole("button", {name: "Početni zaslon"}).click();
+  // Moj profil goes home with the top row's Početna (REDESIGN_PLAN.md package 1b; it was "Početni zaslon" at the bottom)
+  await page.getByRole("button", {name: "Početna"}).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("button", {name: "Moj profil"})).toBeVisible();
   await expect(birth).toBeHidden();

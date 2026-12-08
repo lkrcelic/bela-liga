@@ -20,7 +20,7 @@ const test = base.extend<{dropNight: (night: string) => Promise<void>}>({
   },
 });
 
-test("Trebam zamjenu: Objavi oglas waits for a whole number, then the ad goes up for the picked night and teammate and the number goes on the profile", async ({
+test("Trebam zamjenu: Objavi oglas čeka cijeli broj, onda se oglas objavljuje za odabranu večer i suigrača, a broj ide na profil", async ({
   as,
   db,
   me,
@@ -91,7 +91,7 @@ test("Trebam zamjenu: Objavi oglas waits for a whole number, then the ad goes up
   await healthy(page);
 });
 
-test("Trebam zamjenu: a night the league stopped playing while the form was open is refused with the server's words, and nothing goes up", async ({
+test("Trebam zamjenu: večer koju liga prestane igrati dok je obrazac otvoren odbija se riječima poslužitelja i ništa se ne objavljuje", async ({
   as,
   db,
   me,
@@ -114,7 +114,7 @@ test("Trebam zamjenu: a night the league stopped playing while the form was open
   expect((await db.player.findUniqueOrThrow({where: {id: me.id}})).phone).toBeNull();
 });
 
-test("Tražim partnera: the profile's number is filled in, a new one asks before replacing it, and the ad goes up for the league", async ({
+test("Tražim partnera: broj s profila je upisan, novi broj pita prije nego zamijeni stari, a oglas se objavljuje za ligu", async ({
   as,
   db,
   me,
@@ -169,7 +169,7 @@ test("Tražim partnera: the profile's number is filled in, a new one asks before
   await healthy(page);
 });
 
-test("Dostupan sam: Objavi oglas needs at least one of Zamjena and Novi partner, and the ad shows the profile's number, also once it changes", async ({
+test("Dostupan sam: Objavi oglas traži barem jedno od Zamjena i Novi partner, a oglas pokazuje broj s profila, i kad se promijeni", async ({
   as,
   db,
   me,

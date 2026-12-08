@@ -34,7 +34,7 @@ async function publish(api: APIRequestContext, id: number, n: number) {
 // a 1080p TV as an Android TV browser gives it to the page (devicePixelRatio 2)
 const TV = {width: 960, height: 540};
 
-test("Kolo preko cijelog ekrana stays open and fills the screen when the page narrows to a TV's 960 px, as a TV browser's full screen does, and after a reload", async ({as, own, healthy}) => {
+test("Kolo preko cijelog ekrana ostaje otvoreno i puni zaslon kad se stranica suzi na 960 px televizora, kao preko cijelog zaslona u pregledniku televizora, i nakon ponovnog učitavanja", async ({as, own, healthy}) => {
   const t = await own({teams: 4, kolo1: true});
   const page = await as("organizer");
   await page.goto(`/turniri/${t.id}/upravljanje?view=kola&kolo=1`);
@@ -73,7 +73,7 @@ test("Kolo preko cijelog ekrana stays open and fills the screen when the page na
   await healthy(page);
 });
 
-test("Kolo preko cijelog ekrana moves on to Kolo 2 by itself once it is out, and closed leaves the Kola tab on it", async ({as, own, organizer, db, healthy}) => {
+test("Kolo preko cijelog ekrana samo prelazi na Kolo 2 kad je objavljeno, a zatvoreno ostavlja karticu Kola na njemu", async ({as, own, organizer, db, healthy}) => {
   const t = await own({teams: 4, rounds: 2, kolo1: true});
   const page = await as("organizer");
   // nobody touches the screen: the page reads the tournament again every 15 s while it is played, on a clock the test
@@ -106,7 +106,7 @@ test("Kolo preko cijelog ekrana moves on to Kolo 2 by itself once it is out, and
   await healthy(page);
 });
 
-test("a Kolo published takes the Kola tab picked on another Kolo to it, also from Poredak, and its draft doesn't", async ({as, own, organizer, db, healthy}) => {
+test("objavljeno kolo prebacuje karticu Kola otvorenu na drugom kolu na sebe, i s Poretka, a njegova skica ne", async ({as, own, organizer, db, healthy}) => {
   const t = await own({teams: 4, rounds: 3, kolo1: true});
   const page = await as("organizer");
   // the page reads the tournament again every 15 s while it is played, on a clock the test moves
@@ -144,7 +144,7 @@ test("a Kolo published takes the Kola tab picked on another Kolo to it, also fro
   await healthy(page);
 });
 
-test("the arrows of Kolo preko cijelog ekrana go through the Kolos out, and the next Kolo published still takes the screen", async ({as, own, organizer, db, healthy}) => {
+test("strelice Kola preko cijelog ekrana idu kroz objavljena kola, a sljedeće objavljeno kolo i dalje preuzima zaslon", async ({as, own, organizer, db, healthy}) => {
   const t = await own({teams: 4, rounds: 3, kolo1: true});
   // Kolo 1 played and Kolo 2 out before the screen is on
   await playAndDraft(organizer, db, t.id, 1);

@@ -87,6 +87,20 @@ export function mainTournament<T extends {phase: TournamentPhase; date: string; 
   return list.find((t) => t.phase === "active" && t.me?.status === "REGISTERED") ?? upcomingTournaments(list, today)[0] ?? null;
 }
 
+// The card on top of the Turniri tab on the phone (the user, 8.12., DECISIONS 139): a tournament being played only for a
+// team that still plays in it, waiting for its next Kolo. A team that is excluded, didn't confirm or left (not active),
+// or has played its last Kolo (the last Kolo is out and its table isn't open any more) gets what someone not playing
+// gets: the next tournament coming up, or none. It follows the one being played from the Uživo row.
+export function waitsForKolo(t: {phase: TournamentPhase; rounds: number; live_kolo: number | null; completed_kolos: number; me: {status: "REGISTERED" | "WAITING"; active: boolean; excluded: unknown} | null}): boolean {
+  const me = t.me;
+  if (t.phase !== "active" || me?.status !== "REGISTERED" || me.excluded || !me.active) return false;
+  return (t.live_kolo ?? t.completed_kolos) < t.rounds;
+}
+
+export function turniriTopTournament<T extends Parameters<typeof waitsForKolo>[0] & {date: string}>(list: T[], today: string): T | null {
+  return mainTournament(list.filter((t) => t.phase !== "active" || waitsForKolo(t)), today);
+}
+
 type Listed = {phase: TournamentPhase; date: string; me: {status: "REGISTERED" | "WAITING"} | null};
 
 // Uživo (Početna's row and /turniri/uzivo): every tournament being played, for anyone, not only its players. The
@@ -313,6 +327,18 @@ export function draftIsStale(draft: {team1Id: number; team2Id: number}[], playin
   if (draft.length === 0) return false;
   const seated = new Set(draft.flatMap((t) => [t.team1Id, t.team2Id]).filter((id) => !isByeTeam(id)));
   return seated.size !== new Set(playing).size || playing.some((id) => !seated.has(id));
+}
+
+// The draft's smokers for Skica kola's Pušački stolovi card: each team's smokers as its table was seated, added up, and
+// the teams with at least one. A team is counted once, the bye never.
+export function draftSmokers(tables: {team1_id: number; team2_id: number; team1_smokers: number; team2_smokers: number}[]): {smokers: number; teams: number} {
+  const byTeam = new Map<number, number>();
+  for (const t of tables) {
+    if (!isByeTeam(t.team1_id)) byTeam.set(t.team1_id, t.team1_smokers);
+    if (!isByeTeam(t.team2_id)) byTeam.set(t.team2_id, t.team2_smokers);
+  }
+  const counts = Array.from(byTeam.values()).filter((n) => n > 0);
+  return {smokers: counts.reduce((sum, n) => sum + n, 0), teams: counts.length};
 }
 
 // ---------- standings ----------

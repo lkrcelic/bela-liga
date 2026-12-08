@@ -5,7 +5,7 @@
 // 00:00 and Početak 23:59, so the window is open whenever the test runs; the start time comes by moving it to 00:00.
 import {addTeams, clock, day, escape, expect, markArrived, pickTeams, removeTournament, test} from "../../helpers/c3";
 
-test("Tu smo, the admin's arrival screen and the start time: the unconfirmed team is inactive and the confirmed waiting team comes in", async ({
+test("Tu smo, adminov zaslon dolazaka i vrijeme početka: nepotvrđena ekipa je neaktivna, a potvrđena ekipa s liste čekanja ulazi", async ({
   as,
   db,
   admin,
@@ -97,7 +97,7 @@ test("Tu smo, the admin's arrival screen and the start time: the unconfirmed tea
 
 // Every tournament has Okupljanje and Početak, the gathering first (the user, 16.11.2026), so every tournament has
 // Potvrda dolaska and no team is told "Prvo kolo počinje u ." of a tournament without a start
-test("Novi turnir asks for Okupljanje and Početak, the gathering before the start, and the server refuses a tournament without them", async ({as, db, admin, tournaments}) => {
+test("Novi turnir traži Okupljanje i Početak, okupljanje prije početka, a poslužitelj odbija turnir bez njih", async ({as, db, admin, tournaments}) => {
   // the fixture removes a "C3 · " tournament a run that died here left behind
   void tournaments;
   const name = "C3 · Turnir s vremenima";

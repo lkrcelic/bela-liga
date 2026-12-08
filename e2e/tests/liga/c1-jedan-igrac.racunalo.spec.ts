@@ -4,7 +4,7 @@ import {expect, pickTeams, test} from "../../helpers/c1";
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-test("Ekipe on the computer marks a team with one active player", async ({as, db, night, healthy}) => {
+test("Ekipe na računalu označavaju ekipu s jednim aktivnim igračem", async ({as, db, night, healthy}) => {
   const leagueId = night.league.id;
   const {home, away} = await pickTeams(db, leagueId);
   const gone = away.players[1];

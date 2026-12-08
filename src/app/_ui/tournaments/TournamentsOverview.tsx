@@ -8,13 +8,13 @@ import useStartGame from "@/app/_hooks/useStartGame";
 import {useTournaments} from "@/app/_hooks/useTournaments";
 import {TournamentCard} from "@/app/_interfaces/tournament";
 import {leagueDateString} from "@/app/_lib/dates";
-import {liveTournaments, mainTournament as pickMainTournament, upcomingTournaments} from "@/app/_lib/tournaments";
+import {liveTournaments, mainTournament as pickMainTournament, turniriTopTournament, upcomingTournaments} from "@/app/_lib/tournaments";
 import {BurzaHomeCard, NextNightPlaceholder} from "@/app/_ui/home/HomeCards";
 import {StartCard} from "@/app/_ui/home/StartCard";
 import {ErrorNote, SectionLabel} from "@/app/_ui/sp";
 import {Box} from "@mui/material";
 import React, {useState} from "react";
-import {ArrivalAction, LeaveRow} from "./DayParts";
+import {ArrivalAction, LEAVE_AT_TABLE, LeaveRow} from "./DayParts";
 import {FinishedRow, LiveRow, NextTournamentCard, NoTournamentCard, ResultsButton, TodayCard, UpcomingRow} from "./PlayerParts";
 
 // Početna · Turniri (Claude Design "Natjecanja" S2–S4), also /turniri on its own: the card on top (the player's table
@@ -40,7 +40,8 @@ export default function TournamentsOverview({withBurza = false}: {withBurza?: bo
   const game = useStartGame({scope: "tournament"});
   const {posts} = useBurza();
   const list = tournaments ?? [];
-  const main = mainTournament(list);
+  // the card on top: a tournament being played only for a team still waiting for its next Kolo (DECISIONS 139)
+  const main = turniriTopTournament(list, leagueDateString());
   // every one, for anyone: the rows open /turniri/uzivo and /turniri/nadolazeci, the card on top's one included
   const live = liveTournaments(list);
   const upcoming = upcomingTournaments(list, leagueDateString());
@@ -70,8 +71,7 @@ export default function TournamentsOverview({withBurza = false}: {withBurza?: bo
           {liveOfTable && <ResultsButton t={liveOfTable} />}
           {liveOfTable?.phase === "active" && liveOfTable.me?.status === "REGISTERED" && (
             <LeaveRow
-              title="Odlazite s turnira?"
-              text="Ekipa postaje Neaktivna i ne igra sljedeća kola. Odigrana kola ostaju u poretku."
+              {...LEAVE_AT_TABLE}
               onLeave={async () => {
                 await arrivalAPI(liveOfTable.id, "leave");
                 reload();

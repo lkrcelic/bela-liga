@@ -7,7 +7,7 @@ import {PASSWORD} from "../../helpers/fixtures";
 
 type Post = {id: number; phone: string | null; phone_hidden: boolean};
 
-test("a guest reads every open ad of the public Burza, has no Moji oglasi, and is sent to Prijava to publish", async ({as, world, healthy}) => {
+test("gost čita svaki otvoreni oglas javne Burze, nema Moje oglase, a za objavu ide na Prijavu", async ({as, world, healthy}) => {
   const open = Object.values(world.ads)
     .filter((a) => a.open)
     .map((a) => `/burza/${a.id}`)
@@ -28,7 +28,7 @@ test("a guest reads every open ad of the public Burza, has no Moji oglasi, and i
 
 // #79: Objavi opens the form by a client-side navigation, which the middleware answers with a redirect to Prijava, and
 // the router keeps that answer for 30 s. Logging in within them used to replay it: Prijava again, Prijavi se spinning.
-test("a guest sent to Prijava from Objavi comes back to the form once logged in (#79)", async ({as, world, healthy}) => {
+test("gost poslan na Prijavu s Objavi nakon prijave se vraća na obrazac (#79)", async ({as, world, healthy}) => {
   const page = await as("guest");
   await page.goto("/burza");
   await page.getByRole("button", {name: "Objavi", exact: true}).click();
@@ -46,7 +46,7 @@ test("a guest sent to Prijava from Objavi comes back to the form once logged in 
   await healthy(page);
 });
 
-test("a guest gets no phone number, and logging in from an ad brings its number back to the ad (#11)", async ({as, api, db, world, healthy}) => {
+test("gost ne dobiva broj mobitela, a prijava s oglasa vraća ga na oglas s brojem (#11)", async ({as, api, db, world, healthy}) => {
   // the seeded availability ad with a number of its own
   const ad = world.ads.availablePartner;
   const row = await db.marketPost.findUniqueOrThrow({where: {id: ad.id}, include: {player: true}});

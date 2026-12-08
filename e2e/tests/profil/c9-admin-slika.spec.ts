@@ -26,7 +26,7 @@ async function stored(db: Db, me: Me) {
   return {photo: p.photo != null && p.photo_updated_at != null, blocked: p.photo_blocked};
 }
 
-test("Makni sliku: asked first, then the photo is gone for everyone, and the player may still add a new one", async ({as, api, db, me, healthy}) => {
+test("Makni sliku: prvo pita, onda slike nema ni za koga, a igrač i dalje smije dodati novu", async ({as, api, db, me, healthy}) => {
   const admin = await as("admin");
   const card = await adminCard(admin, me);
   await expect(card).toContainText("Ima sliku");
@@ -77,7 +77,7 @@ test("Makni sliku: asked first, then the photo is gone for everyone, and the pla
   expect(await stored(db, me)).toEqual({photo: true, blocked: false});
 });
 
-test("Zabrani novu sliku: the photo stays, but the player can't put up another until the admin switches it off", async ({as, api, db, me, healthy}) => {
+test("Zabrani novu sliku: slika ostaje, ali igrač ne može staviti drugu dok admin to ne isključi", async ({as, api, db, me, healthy}) => {
   const url = (await me.photoUrl())!;
   const admin = await as("admin");
   const card = await adminCard(admin, me);
@@ -125,7 +125,7 @@ test("Zabrani novu sliku: the photo stays, but the player can't put up another u
   expect((await accepted.json()).photo_url).toBe(await me.photoUrl());
 });
 
-test("Makni sliku with Zabrani i novu sliku: the photo is gone and the player has no way to add one", async ({as, api, db, me, healthy}) => {
+test("Makni sliku sa Zabrani i novu sliku: slike nema i igrač je nikako ne može dodati", async ({as, api, db, me, healthy}) => {
   const admin = await as("admin");
   const card = await adminCard(admin, me);
   await card.getByRole("button", {name: "Makni sliku"}).click();

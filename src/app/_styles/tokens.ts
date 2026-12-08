@@ -42,10 +42,12 @@ export const tint = {
   // cream on the navy cards
   creamOnNavy: {
     10: "rgba(237,224,191,.1)",
+    12: "rgba(237,224,191,.12)",
     16: "rgba(237,224,191,.16)",
     24: "rgba(237,224,191,.24)",
     45: "rgba(237,224,191,.45)",
     55: "rgba(237,224,191,.55)",
+    80: "rgba(237,224,191,.8)", // Bela blok's navy card: its settings line
   },
   white: {
     8: "rgba(255,255,255,.08)",
@@ -54,7 +56,10 @@ export const tint = {
     55: "rgba(255,255,255,.55)",
     62: "rgba(255,255,255,.62)",
     70: "rgba(255,255,255,.7)",
+    90: "rgba(255,255,255,.9)",
   },
+  // Bela blok's Upis igre: the strip at the foot of the picked side's box, on the team's colour
+  black: {14: "rgba(0,0,0,.14)"},
   // backdrops behind sheets, dialogs and the nav drawer
   scrim: {
     28: "rgba(21,24,31,.28)",
@@ -74,6 +79,7 @@ export const color = {
   paper2: "#FAF8F3", // inset rows, table headers, input fill
   lineFill: "#EFEBE1", // segmented tracks, rank circles, pressed keys
   cream: "#EDE0BF", // header cards
+  creamPressed: "#E2D3AE", // the blue card's white button while it is pressed (01 A, Liga 5b)
   cream2: "#F7F0DC", // "my row" highlight
   rule: "#B8B2A4", // dashed chart line
   hairline: "#D8D4CA", // grab handles, avatar bubbles
@@ -82,6 +88,10 @@ export const color = {
   white: "#FFFFFF", // cards; text and icons on navy, green and red
   logoPlate: "#15181F", // the dark plate under a light sponsor logo without a background
   gold: "#D4A82C", // a count that needs the admin (Podjela's teams without a place)
+  sideGreen: "#E1E8E3", // Bela blok: the viewer's side's initials circle, solid (on the navy card, the scorepad's sheets)
+  sideRed: "#F7E9E9", // and the other side's
+  ochre: "#93590F", // Natjecanja's Čekanje and a first place: the word and its icon (the canvas's #A86A14, darkened to 4.5:1 on white)
+  ochreLine: "#D9A441", // and its outline
   medal: ["#B8901C", "#8A9099", "#A0643A"],
   medalBg: ["rgba(212,168,44,.26)", "rgba(160,166,176,.26)", "rgba(176,112,64,.24)"],
   // lines and borders (navy alphas)
@@ -90,6 +100,26 @@ export const color = {
   border: tint.navy[18], // inputs
   borderControl: tint.navy[20], // 1.5px control borders, a switch that is off
   borderStrong: tint.navy[30],
+} as const;
+
+// Karta's map (DECISIONS 116): OpenFreeMap's Positron, repainted in the canvas's warm paper (ZajKarta) so the map
+// stays quiet under the pins: beige land, white streets, soft green parks, grey-blue water, muted names.
+export const mapPaint = {
+  land: "#ECE7DC",
+  residential: "#E8E2D5",
+  building: "#E0D8C8",
+  buildingLine: "#D5CCBA",
+  park: "#DDE2CF",
+  wood: "#D6DCC6",
+  water: "#C8D4D8",
+  waterLine: "#B9C7CC",
+  street: "#FFFFFF",
+  path: "#F6F3EC",
+  casing: "#DCD4C3",
+  rail: "#D2CABA",
+  label: "#7A7466",
+  place: "#5E6577",
+  halo: "#F5F2EA",
 } as const;
 
 // The logo cropper (Claude Design "Profilna slika · dijalog", for sponsor logos): the black stage on the phone and the
@@ -152,6 +182,7 @@ export const shadow = {
   knob: "0 1px 3px rgba(21,24,31,.25)", // the knob of a switch
   sticky: "0 6px 12px -8px rgba(31,36,51,.25)", // under a sticky header once the list scrolls
   photo: "0 6px 16px rgba(31,36,51,.12)", // a team's photo on a desktop podium card
+  floatingRow: "0 6px 16px rgba(31,36,51,.14)", // Vaše mjesto floating over Početna's standings
   playingCard: "0 8px 18px rgba(0,0,0,.25)", // the four suits on the navy "Sjedni za stol." sheet
   focus: `0 0 0 3px ${tint.navy[18]}`, // focus ring of an input
   // my team: a navy bar on the left of a row, a navy ring around a podium card; selectRing marks the selected row

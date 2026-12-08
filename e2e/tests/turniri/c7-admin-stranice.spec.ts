@@ -9,7 +9,7 @@ import type {Db} from "../../helpers/db";
 // requireAdmin's and requireCan's refusal (_lib/auth/forbidden.ts)
 const FORBIDDEN = "Nemaš ovlasti za ovu radnju.";
 
-test("on the phone the league's management and Nova liga stay the admin's, and Sponzori sends the organizer to their Turniri", async ({as, world, healthy}) => {
+test("na mobitelu upravljanje ligom i Nova liga ostaju adminovi, a Sponzori šalju organizatora na njegove Turnire", async ({as, world, healthy}) => {
   const page = await as("organizer");
   for (const path of [`/league/${world.leagues.current.id}/manage`, "/league/new"]) {
     await page.goto(path);
@@ -27,7 +27,7 @@ test("on the phone the league's management and Nova liga stay the admin's, and S
 const fullPlayer = (db: Db) =>
   db.player.findFirstOrThrow({where: {player_role: "PLAYER", active: true, phone: {not: null}, birth_date: {not: null}, smoker_answered: true}, orderBy: {id: "asc"}});
 
-test("a player's page shows the organizer none of the admin's controls and none of the player's private data", async ({as, db, healthy}) => {
+test("stranica igrača organizatoru ne pokazuje ni jednu adminovu kontrolu ni igračeve privatne podatke", async ({as, db, healthy}) => {
   const player = await fullPlayer(db);
   const page = await as("organizer");
   await page.goto(`/players/${player.id}`);
@@ -45,7 +45,7 @@ test("a player's page shows the organizer none of the admin's controls and none 
   await healthy(page);
 });
 
-test("a player's overview sends the organizer the phone number and nothing else private", async ({organizer, db}) => {
+test("pregled igrača šalje organizatoru broj mobitela i ništa drugo privatno", async ({organizer, db}) => {
   // DECISIONS #86/#88: the phone for the player, admins and an organizer; email, birth date and Pušač for the first two
   const player = await fullPlayer(db);
   const overview = await organizer.get(`/api/players/${player.id}/overview`);
@@ -57,7 +57,7 @@ test("a player's overview sends the organizer the phone number and nothing else 
 
 // the organizer calls the teams of their tournament (DECISIONS #86; the user, 16.11.2026: "Organizator vidi brojeve
 // mobitela"), and the note under the rows no longer calls the phone private
-test("a player's page shows the organizer the player's phone number", async ({as, db}) => {
+test("stranica igrača pokazuje organizatoru igračev broj mobitela", async ({as, db}) => {
   const player = await fullPlayer(db);
   const page = await as("organizer");
   await page.goto(`/players/${player.id}`);
@@ -76,23 +76,23 @@ type Action = {name: string; method: "get" | "post" | "patch" | "delete"; path: 
 
 // what the admin does to the league and to players, by the route it sends
 const ACTIONS: Action[] = [
-  {name: "Rola · the organizer makes themselves an admin", method: "patch", path: (c) => `/api/admin/players/${c.organizer}`, data: () => ({role: "ADMIN"})},
-  {name: "Uredi podatke of a player", method: "patch", path: (c) => `/api/admin/players/${c.player}`, data: () => ({first_name: "Preimenovan"})},
+  {name: "Rola · organizator sebe čini adminom", method: "patch", path: (c) => `/api/admin/players/${c.organizer}`, data: () => ({role: "ADMIN"})},
+  {name: "Uredi podatke igrača", method: "patch", path: (c) => `/api/admin/players/${c.player}`, data: () => ({first_name: "Preimenovan"})},
   {name: "Deaktiviraj račun", method: "patch", path: (c) => `/api/admin/players/${c.player}/active`, data: () => ({active: false})},
   {name: "Obriši igrača", method: "delete", path: (c) => `/api/admin/players/${c.player}`},
-  {name: "Zabrana prijava (list)", method: "get", path: () => "/api/admin/bans"},
+  {name: "Zabrana prijava (popis)", method: "get", path: () => "/api/admin/bans"},
   {name: "Zabrani prijave ekipi", method: "post", path: () => "/api/admin/bans", data: (c) => ({team_id: c.team, until: null, reason: "organizator"})},
   {name: "Nova liga", method: "post", path: () => "/api/leagues", data: () => ({league_name: "Organizatorova liga", season: "2026"})},
   {name: "Podaci lige · Spremi promjene", method: "patch", path: (c) => `/api/leagues/${c.league}`, data: () => ({league_name: "Preimenovana liga"})},
-  {name: "Ekipe lige (list)", method: "get", path: (c) => `/api/leagues/${c.league}/teams`},
+  {name: "Ekipe lige (popis)", method: "get", path: (c) => `/api/leagues/${c.league}/teams`},
   {name: "Dodaj ekipu u ligu", method: "post", path: (c) => `/api/leagues/${c.league}/teams`, data: (c) => ({team_id: c.team})},
   {name: "Dodaj večer", method: "post", path: (c) => `/api/leagues/${c.league}/nights`, data: () => ({date: "2026-12-31"})},
   {name: "Novo kolo", method: "post", path: () => "/api/rounds/generate-multiple", data: (c) => ({league_id: c.league, present_teams: [], numberOfRounds: 1, windowSize: 2, allowRepeats: true})},
   {name: "Objavi kola večeri", method: "post", path: (c) => `/api/leagues/${c.league}/nights/${c.tonight}/publish`},
-  {name: "Kola lige (list)", method: "get", path: (c) => `/api/admin/leagues/${c.league}/rounds`},
+  {name: "Kola lige (popis)", method: "get", path: (c) => `/api/admin/leagues/${c.league}/rounds`},
   {name: "Obriši kolo lige", method: "delete", path: (c) => `/api/admin/leagues/${c.league}/rounds?date=${c.tonight}&round_number=1`},
-  {name: "a league table's scorepad (read)", method: "get", path: (c) => `/api/admin/tables/${c.leagueTable}`},
-  {name: "Upiši igru on a league table", method: "post", path: (c) => `/api/admin/tables/${c.leagueTable}/hands`, data: () => ({target: {kind: "ongoing"}, hand: {manual: true, points1: 100, points2: 62}})},
+  {name: "semafor stola lige (čitanje)", method: "get", path: (c) => `/api/admin/tables/${c.leagueTable}`},
+  {name: "Upiši igru na stolu lige", method: "post", path: (c) => `/api/admin/tables/${c.leagueTable}/hands`, data: () => ({target: {kind: "ongoing"}, hand: {manual: true, points1: 100, points2: 62}})},
 ];
 
 // what any of those requests could change
@@ -109,7 +109,7 @@ async function leagueState(db: Db, c: Ctx) {
 }
 
 for (const action of ACTIONS) {
-  test(`the organizer's ${action.name} is refused with 403 and changes nothing`, async ({organizer, db, world}) => {
+  test(`organizatorov ${action.name} odbija se s 403 i ništa ne mijenja`, async ({organizer, db, world}) => {
     const league = world.leagues.current;
     const table = world.tables.correction;
     const c: Ctx = {

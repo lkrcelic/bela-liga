@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {afterEach, test} from "node:test";
 import {Cookie} from "lucia";
 import {hasLoginCookie, isOpenPath, isPlausibleGoogleToken, loginUrl} from "@/app/_lib/pageGate";
+import {isPublicPagePath} from "@/app/_lib/publicPaths";
 import {extractCookieWithoutSignature, signCookie, verifyCookie} from "@/app/_lib/service/auth/signCookie";
 
 // The middleware's page gate and the signed password-login cookie behind it: the only thing between a visitor and the
@@ -76,6 +77,8 @@ test("the open paths need no login, every other page does", () => {
     "/turniri/nadolazeci",
     "/turniri/zavrseni",
     "/turniri/7",
+    // a league's Ukupni poredak (the user, 30.11.)
+    "/league/2/standings",
     "/turniri/7/poredak",
     "/turniri/7/ekipe",
     "/_next/static/chunks/main.js",
@@ -87,8 +90,7 @@ test("the open paths need no login, every other page does", () => {
     assert.equal(isOpenPath(path), true, path);
   }
   for (const path of [
-    "/league/2/standings",
-    "/league/current/standings",
+    "/league/2/daily-standings",
     "/league/2/manage",
     "/admin",
     "/ratings",
@@ -101,6 +103,28 @@ test("the open paths need no login, every other page does", () => {
     "/turniri/7/stol/12",
   ]) {
     assert.equal(isOpenPath(path), false, path);
+  }
+});
+
+test("the player's tabs (Natjecanja, Blok, Zajednica) and Zajednica's Karta open without a login, as Početna does; a longer or prefixed path doesn't", () => {
+  for (const path of ["/natjecanja", "/blok", "/zajednica", "/natjecanja/", "/blok/", "/zajednica/", "/zajednica/karta", "/zajednica/karta/"]) {
+    assert.equal(isOpenPath(path), true, path);
+    assert.equal(isPublicPagePath(path), true, path);
+  }
+  for (const path of ["/natjecanja/7", "/blokovi", "/natjecanjax", "/zajednicax", "/x/blok", "/zajednica/kartax", "/zajednica/karta/1", "/karta"]) {
+    assert.equal(isOpenPath(path), false, path);
+    assert.equal(isPublicPagePath(path), false, path);
+  }
+});
+
+test("Bela blok's guest pages and its public results open without a login; teams, Povijest and Nova izreka need one", () => {
+  for (const path of ["/blok/nova", "/blok/mi-vi", "/blok/mi-vi/", "/blok/mi-vi/nova", "/blok/mi-vi/igra", "/blok/mi-vi/rezultat", "/blok/r/Ab3-x_9", "/blok/u/Ab3-x_9"]) {
+    assert.equal(isOpenPath(path), true, path);
+    assert.equal(isPublicPagePath(path), true, path);
+  }
+  for (const path of ["/blok/ekipe", "/blok/partija/4", "/blok/partija/4/igra", "/blok/serija/2", "/blok/povijest", "/blok/izreka", "/blok/r/a/b", "/blok/mi-vi/x", "/izreke"]) {
+    assert.equal(isOpenPath(path), false, path);
+    assert.equal(isPublicPagePath(path), false, path);
   }
 });
 

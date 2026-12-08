@@ -66,7 +66,7 @@ const test = base.extend<{seeded: Seeded}>({
   },
 });
 
-test("Obriši igru on the deciding hand of tonight's last match puts it back in play with the time it had left, and the table leaves the standings and ratings until the players close it again", async ({
+test("Obriši igru na odlučujućoj igri večerašnjeg zadnjeg meča vraća ga u igru s vremenom koje je imao, a stol izlazi iz poretka i rejtinga dok ga igrači ponovno ne zatvore", async ({
   as,
   db,
   world,
@@ -147,8 +147,9 @@ test("Obriši igru on the deciding hand of tonight's last match puts it back in 
   await player.goto("/");
   await expect(player.getByRole("link", {name: `Rejting ${ratingsOpen[phoneId].rating}`})).toBeVisible();
   await player
-    // the card names the Kolo of the place's night before the score (Kolo 2/3, DECISIONS #98)
-    .getByRole("button", {name: new RegExp(`^STOL ${table}\\s*Kolo \\d+/\\d+ · ${without[0]} : ${without[1]}\\s*${escape(names[0])}\\s*${escape(names[1])}\\s*Nastavi igru$`)})
+    // the card names the Kolo of the place's night, no score on the phone (canvas Plave kartice, DECISIONS 136: the
+    // running match's points are the computer's); the phone's team is team1, on the left
+    .getByRole("button", {name: new RegExp(`^STOL ${table}\\s*Kolo \\d+/\\d+\\s*${escape(names[0])}\\s*${escape(names[1])}\\s*Nastavi igru$`)})
     .click();
   await expect(player).toHaveURL(new RegExp(`/ongoing-match/${reopened.id}$`));
   await expect(player.getByText("Meč 2 od 2")).toBeVisible();
@@ -215,7 +216,7 @@ const own = base.extend<{own: Own}>({
   },
 });
 
-own("Ispravi korak po korak on Meč 1 right after Završi meč puts Meč 1 back in play with the time it had left: the empty Meč 2 is gone and the players' board follows", async ({
+own("Ispravi korak po korak na Meču 1 odmah nakon Završi meč vraća Meč 1 u igru s vremenom koje je imao: prazni Meč 2 nestaje, a ploča igrača slijedi", async ({
   as,
   db,
   own: {leagueId, roundId, table, matchTwo, phone},

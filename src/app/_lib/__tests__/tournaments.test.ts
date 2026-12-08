@@ -8,6 +8,7 @@ import {
   completedKolos,
   daysUntilLabel,
   draftIsStale,
+  draftSmokers,
   isComingUp,
   feeLabel,
   formatLabel,
@@ -557,6 +558,14 @@ test("a draft of any Kolo is stale once the teams that play are not the ones at 
   assert.equal(draftIsStale([], [1, 2]), false, "no draft");
 });
 
+test("Skica kola's Pušački stolovi count the draft's smokers as its tables were seated: each team once, never the bye", () => {
+  const table = (team1_id: number, team2_id: number, team1_smokers: number, team2_smokers: number) => ({team1_id, team2_id, team1_smokers, team2_smokers});
+  assert.deepEqual(draftSmokers([table(1, 2, 2, 0), table(3, 4, 1, 1), table(5, BYE_TEAM_ID, 0, 0)]), {smokers: 4, teams: 3});
+  // a team the admin seated twice (Uredi stolove) is still one team
+  assert.deepEqual(draftSmokers([table(1, 2, 2, 0), table(1, 3, 2, 0)]), {smokers: 2, teams: 1});
+  assert.deepEqual(draftSmokers([]), {smokers: 0, teams: 0});
+});
+
 test("a tournament whose day passed without starting isn't coming up for the players", () => {
   assert.equal(isComingUp({phase: "upcoming", date: "2026-10-31"}, "2026-10-30"), true);
   assert.equal(isComingUp({phase: "upcoming", date: "2026-10-30"}, "2026-10-30"), true, "today still counts");
@@ -754,4 +763,26 @@ test("a played Kolo whose tables don't say when they closed shows no timer", () 
   // e.g. rounds from before, or only a close from before its publishing (a draft's bye)
   assert.deepEqual(koloTimes([{published_at: at("19:00"), open: false, closed_at: null}]), {started_at: null, ended_at: null});
   assert.deepEqual(koloTimes([{published_at: at("19:00"), open: false, closed_at: at("18:30")}]), {started_at: null, ended_at: null});
+});
+
+// The Turniri tab's card on top (the user, 8.12.: "Only playing teams", DECISIONS 139): STOL ? · Kolo n uskoro only for
+// a team that still plays a Kolo of the tournament being played; everyone else gets the next one coming up
+test("the Turniri card shows a tournament being played only to a team still waiting for its next Kolo", async () => {
+  const {turniriTopTournament, waitsForKolo} = await import("@/app/_lib/tournaments");
+  const today = "2026-12-08";
+  const me = {status: "REGISTERED" as const, active: true, excluded: null as unknown};
+  const live = {id: 1, phase: "active" as const, date: today, rounds: 5, live_kolo: 2 as number | null, completed_kolos: 1, me: me as typeof me | null};
+  const next = {...live, id: 2, phase: "upcoming" as const, date: "2026-12-15", live_kolo: null, completed_kolos: 0, me: null};
+  // a team in it, between its tables: the card
+  assert.equal(turniriTopTournament([next, live], today)?.id, 1);
+  assert.equal(waitsForKolo({...live, live_kolo: null, completed_kolos: 3}), true);
+  // excluded, didn't confirm or left: the next tournament instead
+  assert.equal(turniriTopTournament([live, next].map((t) => (t.id === 1 ? {...t, me: {...me, excluded: {reason: "x"}}} : t)), today)?.id, 2);
+  assert.equal(turniriTopTournament([{...live, me: {...me, active: false}}, next], today)?.id, 2);
+  // done: the last Kolo is out (its table no longer open) or every Kolo is done
+  assert.equal(turniriTopTournament([{...live, live_kolo: 5, completed_kolos: 4}, next], today)?.id, 2);
+  assert.equal(waitsForKolo({...live, live_kolo: null, completed_kolos: 5}), false);
+  // a guest, or a team on the waiting list, and nothing coming up: no card
+  assert.equal(turniriTopTournament([{...live, me: null}], today), null);
+  assert.equal(turniriTopTournament([{...live, me: {...me, status: "WAITING" as const}}], today), null);
 });

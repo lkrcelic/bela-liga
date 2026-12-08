@@ -189,7 +189,9 @@ function useRovingKeys<K extends string | number>(items: TabItem<K>[], value: K,
   return {refs, onKeyDown};
 }
 
-// Scrollable pill tabs on phone (Tablica okupljanja / Round 1 / ...)
+// Scrollable pill tabs on phone (Tablica okupljanja / Round 1 / ...). size "small": Početna's Poredak i kola
+// ("Belatronika — navigacija" PocS3*): 36 px pills, 14 px text, the live dot before the name; "list": Natjecanja's
+// tabs (N1*): 40 px, 15 px, the dot before the name
 export function PillTabs<K extends string | number>({
   items,
   value,
@@ -197,6 +199,7 @@ export function PillTabs<K extends string | number>({
   label,
   sx,
   idPrefix,
+  size = "medium",
 }: {
   items: TabItem<K>[];
   value: K;
@@ -205,12 +208,25 @@ export function PillTabs<K extends string | number>({
   sx?: SxProps<Theme>;
   // gives the tabs ids and points them at `${idPrefix}-panel` (see tabPanelProps)
   idPrefix?: string;
+  size?: "medium" | "small" | "list";
 }) {
+  const small = size === "small";
+  const dotFirst = size !== "medium";
   const {refs, onKeyDown} = useRovingKeys(items, value, onChange);
-  // the picked tab scrolls into view, also when it was picked elsewhere (an address, a long name off the edge)
+  // the picked tab scrolls into view, also when it was picked elsewhere (an address, a long name off the edge). Only the
+  // strip scrolls, sideways: scrollIntoView would also scroll the page to a strip lower on it (Početna's Poredak i kola,
+  // whose open Kolo changes by itself when the next one is published)
   const index = items.findIndex((t) => t.key === value);
   useEffect(() => {
-    refs.current[index]?.scrollIntoView({block: "nearest", inline: "nearest"});
+    const tab = refs.current[index];
+    const strip = tab?.parentElement;
+    if (!tab || !strip) return;
+    const t = tab.getBoundingClientRect();
+    const s = strip.getBoundingClientRect();
+    // inside the strip's padding (the page's gutter it bleeds into), not against the screen's edge
+    const pad = parseFloat(getComputedStyle(strip).paddingLeft) || 0;
+    if (t.left < s.left + pad) strip.scrollLeft -= s.left + pad - t.left;
+    else if (t.right > s.right - pad) strip.scrollLeft += t.right - (s.right - pad);
   }, [index, refs]);
   return (
     <Box
@@ -218,7 +234,7 @@ export function PillTabs<K extends string | number>({
       aria-label={label}
       onKeyDown={onKeyDown}
       sx={mergeSx(
-        {display: "flex", gap: "8px", overflowX: "auto", mx: "-20px", px: "20px", pb: "2px", flex: "none", scrollbarWidth: "none"},
+        {display: "flex", gap: size === "list" ? "6px" : "8px", overflowX: "auto", mx: "-20px", px: "20px", pb: "2px", flex: "none", scrollbarWidth: "none"},
         sx
       )}
     >
@@ -241,23 +257,25 @@ export function PillTabs<K extends string | number>({
             sx={{
               ...buttonBase,
               flex: "none",
-              height: 44,
-              px: "16px",
-              borderRadius: "22px",
+              height: small ? 36 : size === "list" ? 40 : 44,
+              // the list's four tabs fit a 390 px phone with the app's 20 px gutters (the canvas has 16)
+              px: small && !on ? "14px" : size === "list" ? "15px" : "16px",
+              borderRadius: small ? "18px" : "22px",
               background: on ? color.navy : color.white,
-              color: on ? color.white : color.ink,
-              fontSize: 15,
-              fontWeight: 600,
+              color: on ? color.white : size === "list" ? color.ink2 : color.ink,
+              fontSize: small ? 14 : 15,
+              fontWeight: small && on ? 700 : 600,
               whiteSpace: "nowrap",
               display: "flex",
               alignItems: "center",
-              gap: "8px",
-              boxShadow: shadow.card,
+              gap: small ? "6px" : "8px",
+              boxShadow: small && on ? "none" : shadow.card,
               transition: "background 200ms ease, color 200ms ease",
             }}
           >
             {t.label}
-            {t.live && <LiveDot pulse={false} label="uživo" />}
+            {/* the small and list pills show the dot before the name; it stays after it for screen readers ("Kolo 3 uživo") */}
+            {t.live && <LiveDot pulse={false} label="uživo" size={small ? 7 : 8} sx={dotFirst ? {order: -1} : undefined} />}
           </Box>
         );
       })}

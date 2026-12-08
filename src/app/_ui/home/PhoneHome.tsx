@@ -1,263 +1,339 @@
 "use client";
 
-import useBurza from "@/app/_hooks/useBurza";
-import {useManages} from "@/app/_hooks/useCan";
-import useAdminViewStore from "@/app/_store/adminViewStore";
-import {useLeagueFor} from "@/app/_hooks/useLeagues";
+import {getLeagueNightsAPI} from "@/app/_fetchers/league/nights";
+import useLeagues from "@/app/_hooks/useLeagues";
 import useMySchedule from "@/app/_hooks/useMySchedule";
 import useOpenTable from "@/app/_hooks/useOpenTable";
-import useStartGame from "@/app/_hooks/useStartGame";
-import {currentLeagueHref, ownLeagueId} from "@/app/_lib/league";
-import {color, shadow} from "@/app/_styles/tokens";
-import {Brand} from "@/app/_ui/auth/AuthFrame";
-import {BurzaHomeCard, HomeTile, NextNightCard, NextNightPlaceholder, nextNight} from "@/app/_ui/home/HomeCards";
-import {StartCard} from "@/app/_ui/home/StartCard";
-import {ByeCard, NextTableCard, NoNightCard} from "@/app/_ui/home/TonightCards";
-import {homeCard} from "@/app/_lib/homeCard";
-import {placeOfTeam} from "@/app/_lib/nights";
-import {useNow} from "@/app/_ui/home/LeagueArrival";
-import {LeaveRow} from "@/app/_ui/tournaments/DayParts";
-import {leagueArrivalAPI} from "@/app/_fetchers/league/arrival";
-import {leagueArrivalPhase} from "@/app/_lib/leagueArrival";
-import HomeSponsors from "@/app/_ui/home/HomeSponsors";
-import InstallSheet from "@/app/_ui/install/InstallSheet";
-import {buttonBase, ErrorNote, IconCircleButton, InitialsAvatar, Screen, Segmented, tabPanelProps, visuallyHidden} from "@/app/_ui/sp";
+import useEvery from "@/app/_hooks/useEvery";
+import {useTournamentResults, useTournaments} from "@/app/_hooks/useTournaments";
+import type {MyLeague} from "@/app/_interfaces/burza";
+import type {LeagueNightRow} from "@/app/_interfaces/league";
+import type {TournamentCard} from "@/app/_interfaces/tournament";
+import {leagueDateString, leagueNightString} from "@/app/_lib/dates";
+import {dateTile, nightLabel} from "@/app/_lib/nights";
+import {homeState, nextCompetitions, nightForList, readsEvery30s, type HomeItem, type NextCompetition} from "@/app/_lib/ui/homeStatus";
+import {TransitionLink} from "@/app/_lib/viewTransitions";
 import useAuthStore from "@/app/_store/authStore";
-import AccountCircleRoundedIcon from "@mui/icons-material/AccountCircleRounded";
-import AdminPanelSettingsRoundedIcon from "@mui/icons-material/AdminPanelSettingsRounded";
-import CalendarMonthRoundedIcon from "@mui/icons-material/CalendarMonthRounded";
-import EventRoundedIcon from "@mui/icons-material/EventRounded";
+import {color, font, shadow, tint} from "@/app/_styles/tokens";
+import {LeagueBlueCard, TournamentBlueCard} from "@/app/_ui/home/BlueCard";
+import {NextNightPlaceholder} from "@/app/_ui/home/HomeCards";
+import {LeagueLivePanel, TournamentLivePanel} from "@/app/_ui/home/LivePanels";
+import InstallSheet from "@/app/_ui/install/InstallSheet";
+import {PlayerHeader} from "@/app/_ui/shell/PlayerHeader";
+import {PlayerTabBar} from "@/app/_ui/shell/PlayerTabBar";
+import useLiveNowStore from "@/app/_store/liveNowStore";
+import {buttonBase, Card, ellipsis, ErrorNote, Screen, SectionLabel} from "@/app/_ui/sp";
+import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import EmojiEventsRoundedIcon from "@mui/icons-material/EmojiEventsRounded";
-import LeaderboardRoundedIcon from "@mui/icons-material/LeaderboardRounded";
 import {Box} from "@mui/material";
-import {TransitionLink, useTransitionRouter} from "@/app/_lib/viewTransitions";
-import {useMyRating} from "@/app/_hooks/useRatings";
-import {useTournaments} from "@/app/_hooks/useTournaments";
-import TournamentsOverview, {playingToday} from "@/app/_ui/tournaments/TournamentsOverview";
-import EventRepeatRoundedIcon from "@mui/icons-material/EventRepeatRounded";
-import MilitaryTechRoundedIcon from "@mui/icons-material/MilitaryTechRounded";
-import {useState} from "react";
+import React, {useEffect, useMemo, useRef, useState} from "react";
 
-// under 400 px the header holds a smaller brand next to an admin's Admin button only as an icon
-const narrowPhone = "@media (max-width: 399.98px)";
-
-// Početna on the phone, the only Home (handoff §2; Claude Design "Burza v2" screen "home", and "Natjecanja" S1–S4):
-// the header with the rating chip, the switch Turniri · Liga (remembered on the phone), and under it the league's Home
-// (the top card, the Burza igrača card, the 2×2 tiles and the league's sponsors) or the tournaments' (TournamentsOverview).
-// Nothing is edited here. An admin sees it after "Prikaz igrača" on Večer lige (admin-mobile 04), with an Admin button
-// next to Moj profil that switches back.
+// Početna on the phone ("Belatronika — navigacija" PocS1a, PocS2, PocS2b, PocS3*; REDESIGN_PLAN.md package 2), for a
+// player and for a guest (who always has status 1). homeState (_lib/ui/homeStatus.ts) picks the status:
+// 1 · signed up for nothing: Bela blok, Natjecanja and Sljedeća natjecanja
+// 2 · signed up: a blue card per competition, swiped sideways, nearest first, then Sljedeća natjecanja
+// 3 · a competition of the player's is being played: its blue box (Započni igru, Sljedeći stol, Ovo kolo pauzirate…)
+// and its standings and Kola under it
+// The blue card is one component for a league and a tournament (BlueCard.tsx, Claude Design 01 A, DECISIONS 117).
+// Under it the player's bottom bar. The computer keeps DesktopHome and a guest's GuestHome. An admin sees this after
+// "Prikaz igrača", with Admin in the header (PlayerHeader). No sponsors on the phone any more (answer 3).
 export default function PhoneHome() {
-  const router = useTransitionRouter();
-  // the profile button shows the player's photo, when there is one
-  const me = useAuthStore((s) => s.user);
-  const isAdmin = useManages();
-  const setAdminView = useAdminViewStore((st) => st.setView);
-  const {me: myRating} = useMyRating();
-  const {schedule} = useMySchedule();
-  const {tournaments} = useTournaments();
-  const [tab, setTab] = useState<HomeTab | null>(readHomeTab);
-  const playing = playingToday(tournaments);
-  // the first time: Liga, or Turniri for a player in no league or whose tournament is being played today
-  const shown: HomeTab = tab ?? (playing || (schedule != null && schedule.leagues.length === 0) ? "turniri" : "liga");
-  const pick = (t: HomeTab) => {
-    setTab(t);
-    saveHomeTab(t);
-  };
+  const signedIn = useAuthStore((s) => s.user != null);
+  const {schedule, error: scheduleError, reload: reloadSchedule} = useMySchedule();
+  // the calendar day for tournaments, the league night (until 08:00, DECISIONS 104) for leagues
+  const today = leagueDateString();
+  const night = schedule?.today ?? leagueNightString();
+  const {tournaments, error: tournamentsError, reload: reloadTournaments, refresh: refreshTournaments} = useTournaments();
+  const leagueTable = useOpenTable("league");
+  const tournamentTable = useOpenTable("tournament");
+
+  const state = homeState<MyLeague, TournamentCard>({
+    signedIn,
+    today,
+    night,
+    leagues: schedule?.leagues ?? [],
+    tournaments: tournaments ?? [],
+    openTable: leagueTable.table ? "league" : tournamentTable.table ? "tournament" : null,
+  });
+  // the tournament being played: its Poredak i rezultati, read once for the blue box on top (the table just played,
+  // Sljedeći stol) and the standings and Kola under it
+  const liveTournament = state.status === 3 && state.live?.kind === "tournament" ? state.live.tournament : null;
+  // the Natjecanja tab's red dot while the player's competition is played (status 3), once the reads are in
+  const userId = useAuthStore((s) => s.user?.id ?? null);
+  const setLiveNow = useLiveNowStore((s) => s.set);
+  const known = schedule != null && tournaments != null;
+  useEffect(() => {
+    if (userId != null && known) setLiveNow(userId, state.status === 3);
+  }, [userId, known, state.status, setLiveNow]);
+  const results = useTournamentResults(liveTournament?.id ?? null);
+  // while one of the player's competitions is today (or played), everything Početna reads comes in again every 30 s:
+  // the tournaments, the leagues' evenings, the player's tables (#85) and the tournament's results, so a published
+  // Kolo turns it to status 3 and brings its table up; on other days nothing is read again
+  useEvery(signedIn && readsEvery30s(state, today, night) ? 30_000 : undefined, () => {
+    refreshTournaments();
+    reloadSchedule();
+    leagueTable.reload();
+    tournamentTable.reload();
+    if (liveTournament) results.refresh();
+  });
+  // the guest has nothing to wait for; a player waits for both lists before choosing a status, so it doesn't jump
+  const loading = signedIn && ((!schedule && !scheduleError) || (!tournaments && !tournamentsError) || leagueTable.loading || tournamentTable.loading);
 
   return (
     <Screen gap={12}>
-      {/* 4 px more under the header than between the cards, as designed */}
-      <Box component="header" sx={{display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", px: "4px", pb: "4px"}}>
-        <Box component="h1" sx={{m: 0, fontWeight: "inherit", minWidth: 0, [narrowPhone]: {"& > div": {fontSize: 27}}}}>
-          <Brand variant="home" />
+      <PlayerHeader />
+      {loading ? (
+        <Box sx={{flex: "none", borderRadius: "24px", viewTransitionName: "table"}}>
+          <NextNightPlaceholder />
         </Box>
-        <Box sx={{flex: "none", display: "flex", alignItems: "center", gap: "8px"}}>
-          {isAdmin && (
-            <Box
-              component="button"
-              type="button"
-              onClick={() => setAdminView("admin")}
-              title="Natrag na admin"
-              sx={{
-                ...buttonBase,
-                height: 44,
-                display: "flex",
-                alignItems: "center",
-                gap: "6px",
-                p: "0 14px 0 11px",
-                borderRadius: "22px",
-                background: color.navy,
-                color: color.white,
-                fontSize: 14,
-                fontWeight: 700,
-                boxShadow: shadow.raised,
-                "& svg": {fontSize: 20},
-                // a phone under 400 px has no room for the label next to the brand: the icon alone
-                [narrowPhone]: {width: 44, p: 0, justifyContent: "center"},
-              }}
-            >
-              <AdminPanelSettingsRoundedIcon aria-hidden />
-              <Box component="span" sx={{[narrowPhone]: visuallyHidden}}>
-                Admin
-              </Box>
-            </Box>
-          )}
-          {myRating && <RatingChip rating={myRating.rating} />}
-          <IconCircleButton label="Moj profil" onClick={() => router.push("/profile")}>
-            {me?.photo_url ? <InitialsAvatar name={me.username} src={me.photo_url} size={40} variant="navy" /> : <AccountCircleRoundedIcon />}
-          </IconCircleButton>
-        </Box>
-      </Box>
-
-      <Segmented<HomeTab>
-        items={[
-          {key: "turniri", label: <><MilitaryTechRoundedIcon aria-hidden sx={{fontSize: 20}} />Turniri</>, live: shown === "liga" && playing},
-          {key: "liga", label: <><EventRepeatRoundedIcon aria-hidden sx={{fontSize: 20}} />Liga</>},
-        ]}
-        value={shown}
-        onChange={pick}
-        label="Početna"
-        variant="track"
-        size={48}
-        idPrefix="home"
-      />
-
-      <Box {...tabPanelProps("home", shown)} sx={{display: "flex", flexDirection: "column", gap: "12px"}}>
-        {shown === "liga" ? <LeagueHome /> : <TournamentsOverview withBurza />}
-      </Box>
-
+      ) : state.status === 3 && state.live ? (
+        // the blue box on top (homeState chose what is played; the card's state is the blue card's own pick), and the
+        // standings and Kola under it (package 2b)
+        state.live.kind === "league" ? (
+          <>
+            <LeagueBlueCard league={state.live.league} night={state.live.night} today={state.live.night} openTable={leagueTable.table} onChanged={reloadSchedule} />
+            <LeagueLivePanel league={state.live.league} night={state.live.night} openTable={leagueTable.table} />
+          </>
+        ) : (
+          <>
+            <TournamentBlueCard t={state.live.tournament} today={today} openTable={tournamentTable.table} results={results.results?.id === state.live.tournament.id ? results.results : null} live onChanged={reloadTournaments} />
+            <TournamentLivePanel results={results} openTable={tournamentTable.table} />
+          </>
+        )
+      ) : state.status === 2 ? (
+        <Cards items={state.cards} today={today} night={night} onLeagueChanged={reloadSchedule} onTournamentChanged={reloadTournaments} />
+      ) : (
+        <Welcome />
+      )}
+      {(scheduleError || tournamentsError) && !loading && (
+        <ErrorNote
+          onRetry={() => {
+            reloadSchedule();
+            reloadTournaments();
+          }}
+        >
+          {scheduleError ?? tournamentsError}
+        </ErrorNote>
+      )}
+      {!loading && state.status !== 3 && <NextList tournaments={tournaments ?? []} mineLeagues={(schedule?.leagues ?? []).map((l) => l.league_id)} today={today} night={night} />}
       <InstallSheet />
+      <PlayerTabBar active="pocetna" />
     </Screen>
   );
 }
 
-export type HomeTab = "turniri" | "liga";
-const HOME_TAB_KEY = "bela.homeTab";
+// ---------- status 1 ----------
 
-// the tab picked last on this phone (none the first time, or where storage isn't available)
-export function readHomeTab(): HomeTab | null {
-  try {
-    const v = window.localStorage.getItem(HOME_TAB_KEY);
-    return v === "turniri" || v === "liga" ? v : null;
-  } catch {
-    return null;
-  }
-}
-
-export function saveHomeTab(t: HomeTab) {
-  try {
-    window.localStorage.setItem(HOME_TAB_KEY, t);
-  } catch {
-    // not remembered: the next visit picks the tab again
-  }
-}
-
-// The rating next to the profile (as chess apps have it), for every league and tournament: opens Rejting
-function RatingChip({rating}: {rating: number}) {
-  return (
-    <Box
-      component={TransitionLink}
-      href="/ratings"
-      aria-label={`Rejting ${rating}`}
-      sx={{...buttonBase, height: 40, display: "flex", alignItems: "center", gap: "5px", pl: "10px", pr: "12px", borderRadius: "20px", background: color.white, color: color.ink, fontSize: 16, fontWeight: 800, textDecoration: "none", boxShadow: shadow.pill, fontVariantNumeric: "tabular-nums", "& svg": {fontSize: 19, color: color.navy}}}
-    >
-      <LeaderboardRoundedIcon aria-hidden />
-      {rating}
-    </Box>
-  );
-}
-
-// Početna · Liga: the league's Home as it was before the tournaments (only a league's table on the top card)
-function LeagueHome() {
-  const {table: openTable, loading: openTableLoading} = useOpenTable("league");
-  const {start, starting, error} = useStartGame({scope: "league"});
-  const {schedule, error: scheduleError, reload: reloadSchedule} = useMySchedule();
-  const next = nextNight(schedule);
-  // Dnevni i Ukupni poredak and Sponzori lige: the picked league, else the one on the night card (#29)
-  const leagueId = useLeagueFor(ownLeagueId(schedule, scheduleError));
-  const {posts} = useBurza();
-  const now = useNow();
-  // the team at the table tonight that is here (Tu smo): Odlazimo under Započni igru
-  const here = schedule?.leagues.find((l) => l.arrival?.night === schedule.today && l.arrival.arrival?.here && !l.arrival.ban && leagueArrivalPhase(l.arrival, now) !== "over");
-  // which card is on top (LOCATIONS_PLAN.md, decisions 20–21): the table, Kraj večeri, Pauza, Sljedeći stol, the
-  // night's card or Nema zakazane večeri. The team's evening counts while its night is the day's (until midnight).
-  const evening = next && next.league.tonight?.night === next.night ? next.league.tonight : null;
-  const arrival = next && next.league.arrival?.night === next.night ? next.league.arrival : null;
-  const card = homeCard({
-    openTable: openTable != null,
-    tonight: evening
-      ? {
-          // without Potvrda dolaska (no start time) the night is on once its place has a Kolo, and every team is here
-          started: arrival ? leagueArrivalPhase(arrival, now) === "started" : evening.kola > 0,
-          here: arrival ? arrival.arrival?.here === true : true,
-          lastTable: evening.lastTable && {kolo: evening.lastTable.kolo, bye: evening.lastTable.bye},
-          lastKoloOut: evening.lastKoloOut,
-        }
-      : null,
-    nextNight: next != null,
-  });
-  // the team's place on a two-place night (Pauza says where the number of teams is odd)
-  const placeName = next?.league.secondPlaces[next.night] ? placeOfTeam(next.league, next.night)?.name ?? null : null;
-  const leave = here && (
-    <LeaveRow
-      title="Odlazite?"
-      text="Ekipa ne ulazi u iduće novo kolo. Kola koja su već objavljena ostaju kakva jesu."
-      onLeave={async () => {
-        await leagueArrivalAPI(here.league_id, here.team_id, "leave");
-        reloadSchedule();
-      }}
-    />
-  );
-
+// Bela blok first (PocS1a: "Igraš doma? Blok broji umjesto tebe."), then Natjecanja: the leagues and tournaments, a
+// link to the Natjecanja tab (the user, 30.11.: "da piše Natjecanja … i da vodi na natjecanja")
+function Welcome() {
   return (
     <>
-      {/* the table to play tonight; the rest of the week, the team's next night. While the open round loads, the
-          neutral frame (named like the Start card, so the scoreboard still shrinks into it on the way back) */}
-      {openTable ? (
-        <>
-          <StartCard table={openTable} starting={starting} onStart={start} errorId={error ? "start-error" : undefined} />
-          {leave}
-        </>
-      ) : openTableLoading ? (
-        <Box sx={{flex: "none", borderRadius: "24px", viewTransitionName: "table"}}>
-          <NextNightPlaceholder />
+      <Box
+        component={TransitionLink}
+        href="/blok"
+        aria-label="Bela blok"
+        sx={{...buttonBase, flex: "none", borderRadius: "24px", background: color.navy, color: color.white, p: "18px 20px", display: "flex", flexDirection: "column", gap: "10px", textAlign: "left", textDecoration: "none", boxShadow: shadow.hero}}
+      >
+        <Box component="span" sx={{fontSize: 12, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: color.cream}}>
+          Bela blok
         </Box>
-      ) : next && evening && card === "end" ? (
-        <NextNightCard league={next.league} night={next.night} today={schedule!.today} end={{kola: evening.kola, next: next.league.nights.find((n) => n > next.night) ?? null}} />
-      ) : next && evening?.lastTable && card === "bye" ? (
-        <>
-          <ByeCard kolo={evening.lastTable.kolo} place={placeName} />
-          {leave}
-        </>
-      ) : next && evening?.lastTable && card === "next" ? (
-        <>
-          <NextTableCard league={next.league} last={evening.lastTable} />
-          {leave}
-        </>
-      ) : next ? (
-        <NextNightCard league={next.league} night={next.night} today={schedule!.today} onArrivalChanged={reloadSchedule} />
-      ) : schedule || scheduleError ? (
-        <NoNightCard />
-      ) : (
-        <NextNightPlaceholder />
-      )}
-      {error && (
-        <Box id="start-error">
-          <ErrorNote>{error}</ErrorNote>
+        <Box component="span" sx={{fontFamily: font.display, fontWeight: 800, fontSize: 26, lineHeight: 1.1}}>
+          Igraš doma? Blok broji umjesto tebe.
         </Box>
-      )}
-
-      <BurzaHomeCard posts={posts} />
-
-      <Box component="nav" aria-label="Izbornik" sx={{display: "grid", gridTemplateColumns: "repeat(2, minmax(0,1fr))", gap: "8px"}}>
-        <HomeTile href={next ? `/raspored?league=${next.league.league_id}` : "/raspored"} icon={<EventRoundedIcon />} label="Raspored" />
-        <HomeTile href={currentLeagueHref("daily-standings", leagueId)} icon={<CalendarMonthRoundedIcon />} label="Dnevni poredak" />
-        <HomeTile href={currentLeagueHref("standings", leagueId)} icon={<EmojiEventsRoundedIcon />} label="Ukupni poredak" />
-        <HomeTile href="/ratings" icon={<LeaderboardRoundedIcon />} label="Rejting" />
+        <Box component="span" sx={{fontSize: 14, lineHeight: 1.4, color: tint.white[70]}}>
+          Upiši igre, zvanja i štiglje. Serije s ekipama pamte se zauvijek.
+        </Box>
+        {/* as the blue cards' box buttons (46 px, radius 14, navy; canvas Plave kartice O01) */}
+        <Box component="span" sx={{height: 46, borderRadius: "14px", background: color.white, color: color.navy, display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", fontSize: 15, fontWeight: 700, "& svg": {fontSize: 20}}}>
+          Otvori Blok
+          <ChevronRightRoundedIcon aria-hidden />
+        </Box>
       </Box>
-
-      <HomeSponsors leagueId={leagueId} />
+      <Card component={TransitionLink} href="/natjecanja" sx={{p: "16px 18px", display: "flex", alignItems: "center", gap: "14px", color: color.ink, textDecoration: "none"}}>
+        <Box component="span" aria-hidden sx={{width: 48, height: 48, flex: "none", borderRadius: "14px", background: tint.green[12], color: color.green, display: "flex", alignItems: "center", justifyContent: "center", "& svg": {fontSize: 24}}}>
+          <EmojiEventsRoundedIcon />
+        </Box>
+        <Box component="span" sx={{flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "2px"}}>
+          <Box component="strong" sx={{fontSize: 16}}>
+            Natjecanja
+          </Box>
+          <Box component="span" sx={{fontSize: 13, color: color.muted}}>
+            Igraj za rejting na turnirima i u ligama.
+          </Box>
+        </Box>
+        <ChevronRightRoundedIcon aria-hidden sx={{fontSize: 22, color: color.faint}} />
+      </Card>
     </>
   );
 }
 
+// ---------- status 2 ----------
+
+// The player's competitions as blue cards, swiped sideways with the next one's edge showing and dots under them
+// (PocS2); one card fills the width without dots (PocS2b). A card of the table's shape (Krećemo uskoro) has Odlazimo
+// under it, in the same slide. today: the calendar day (tournaments); night: the league night (until 08:00)
+function Cards({items, today, night, onLeagueChanged, onTournamentChanged}: {items: HomeItem<MyLeague, TournamentCard>[]; today: string; night: string; onLeagueChanged: () => void; onTournamentChanged: () => void}) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(0);
+  const many = items.length > 1;
+  return (
+    <Box component="section" aria-label="Tvoja natjecanja" sx={{flex: "none", display: "flex", flexDirection: "column", gap: "10px"}}>
+      <Box
+        ref={scroller}
+        onScroll={() => {
+          const el = scroller.current;
+          if (!el || !el.firstElementChild) return;
+          const step = (el.firstElementChild as HTMLElement).offsetWidth + 10;
+          setShown(Math.min(items.length - 1, Math.round(el.scrollLeft / step)));
+        }}
+        sx={{
+          display: "flex",
+          gap: "10px",
+          overflowX: many ? "auto" : "visible",
+          scrollSnapType: "x mandatory",
+          scrollPaddingInline: "20px",
+          mx: "-20px",
+          px: "20px",
+          // a row that scrolls sideways clips what sticks out below it too: the cards' shadow (14 px down, 30 px blur)
+          // was cut 6 px under them into a grey band with a hard edge (the user, 8.12.: "maglica iza" with two cards).
+          // The padding holds the whole shadow, so it fades out as under a single card, and the margin gives the room
+          // back (6 px stay)
+          pb: "44px",
+          mb: "-38px",
+          scrollbarWidth: "none",
+          "&::-webkit-scrollbar": {display: "none"},
+          "& > *": {flex: "none", width: many ? "calc(100% - 24px)" : "100%", scrollSnapAlign: "start", display: "flex", flexDirection: "column", gap: "10px"},
+        }}
+      >
+        {items.map((item) => (
+          <Box key={item.kind === "league" ? `l${item.league.league_id}` : `t${item.tournament.id}`}>
+            {item.kind === "league" ? (
+              <LeagueBlueCard league={item.league} night={item.night} today={night} openTable={null} onChanged={onLeagueChanged} />
+            ) : (
+              <TournamentBlueCard t={item.tournament} today={today} openTable={null} onChanged={onTournamentChanged} />
+            )}
+          </Box>
+        ))}
+      </Box>
+      {many && (
+        <Box aria-hidden sx={{display: "flex", justifyContent: "center", gap: "6px"}}>
+          {items.map((_, i) => (
+            <Box key={i} component="i" sx={{width: i === shown ? 18 : 6, height: 6, borderRadius: "3px", background: i === shown ? color.navy : tint.navy[25], transition: "width 200ms ease, background 200ms ease"}} />
+          ))}
+        </Box>
+      )}
+    </Box>
+  );
+}
+
+// ---------- Sljedeća natjecanja ----------
+
+// Under the cards (answers 30, 33): tournaments with open sign-ups the player isn't in (Prijavi) and every coming night
+// with its time and place of the leagues the player isn't in, nearest first, three at most. A league's row opens its standings for now: there is no
+// league sign-up yet (answer 21; TEMPORARY until the league sign-up flow is designed). Sva opens Natjecanja.
+function NextList({tournaments, mineLeagues, today, night}: {tournaments: TournamentCard[]; mineLeagues: number[]; today: string; night: string}) {
+  const leagues = useLeagues();
+  // a league whose last night is past has nothing to list
+  const others = useMemo(
+    () => leagues.filter((l) => !mineLeagues.includes(l.id) && !(l.lastNight && l.lastNight < night)).map((l) => ({league_id: l.id, league_name: l.name})),
+    [leagues, mineLeagues, night],
+  );
+  const nights = useOtherNights(others.map((l) => l.league_id));
+  const list = nextCompetitions({
+    today,
+    night,
+    tournaments,
+    otherLeagues: others.map((l) => ({league_id: l.league_id, nights: (nights[l.league_id] ?? []).map(nightForList)})),
+  });
+  if (list.length === 0) return null;
+  return (
+    <Box component="section" aria-labelledby="home-next" sx={{flex: "none", display: "flex", flexDirection: "column", gap: "10px", mt: "4px"}}>
+      <Box sx={{display: "flex", justifyContent: "space-between", alignItems: "baseline", px: "4px"}}>
+        <SectionLabel id="home-next">Sljedeća natjecanja</SectionLabel>
+        <Box component={TransitionLink} href="/natjecanja" sx={{fontSize: 14, fontWeight: 600, color: color.navy}}>
+          Sva
+        </Box>
+      </Box>
+      <Card component="ul" sx={{listStyle: "none", m: 0, p: 0, overflow: "hidden"}}>
+        {list.map((c) => {
+          const row = rowOf(c, tournaments, others, nights);
+          return row && <NextRow key={c.kind === "tournament" ? `t${c.id}` : `l${c.league_id}-${c.night}`} {...row} />;
+        })}
+      </Card>
+    </Box>
+  );
+}
+
+type NextRowProps = {href: string; date: string; name: string; sub: string; action: string | null};
+
+function rowOf(
+  c: NextCompetition,
+  tournaments: TournamentCard[],
+  leagues: {league_id: number; league_name: string}[],
+  nights: Record<number, LeagueNightRow[]>,
+): NextRowProps | null {
+  if (c.kind === "tournament") {
+    const t = tournaments.find((x) => x.id === c.id);
+    if (!t) return null;
+    const left = t.max_teams != null && !t.entries_hidden ? t.max_teams - t.teams : null;
+    const sub = left != null && left > 0 ? `Turnir · još ${left} ${left % 10 === 1 && left % 100 !== 11 ? "mjesto" : "mjesta"}` : "Turnir · prijave otvorene";
+    return {href: `/turniri/${t.id}`, date: t.date, name: t.name, sub, action: "Prijavi"};
+  }
+  const l = leagues.find((x) => x.league_id === c.league_id);
+  if (!l) return null;
+  const night = (nights[c.league_id] ?? []).find((n) => n.date === c.night);
+  const sub = ["Liga", night?.time, night?.place?.name].filter(Boolean).join(" · ");
+  return {href: `/league/${l.league_id}/standings`, date: c.night, name: l.league_name, sub, action: null};
+}
+
+function NextRow({href, date, name, sub, action}: NextRowProps) {
+  const tile = dateTile(date);
+  return (
+    <Box component="li" sx={{"& + &": {borderTop: `1px solid ${tint.navy[10]}`}}}>
+      <Box component={TransitionLink} href={href} aria-label={`${name}, ${nightLabel(date)}, ${sub}${action ? `, ${action}` : ""}`} sx={{...buttonBase, display: "flex", alignItems: "center", gap: "12px", p: "12px 16px", textAlign: "left", textDecoration: "none", color: color.ink}}>
+        <Box component="span" aria-hidden sx={{width: 40, height: 40, flex: "none", borderRadius: "12px", background: color.paper, color: color.navy, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", lineHeight: 1}}>
+          <Box component="strong" sx={{fontSize: 15}}>
+            {tile?.day}
+          </Box>
+          <Box component="span" sx={{fontSize: 10, fontWeight: 700, textTransform: "uppercase"}}>
+            {tile?.month}
+          </Box>
+        </Box>
+        <Box component="span" sx={{flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "2px"}}>
+          <Box component="strong" sx={{fontSize: 16, ...ellipsis}}>
+            {name}
+          </Box>
+          <Box component="span" sx={{fontSize: 13, color: color.muted, ...ellipsis}}>
+            {sub}
+          </Box>
+        </Box>
+        {action ? (
+          <Box component="span" sx={{fontSize: 14, fontWeight: 700, color: color.navy}}>
+            {action}
+          </Box>
+        ) : (
+          <ChevronRightRoundedIcon aria-hidden sx={{fontSize: 22, color: color.faint}} />
+        )}
+      </Box>
+    </Box>
+  );
+}
+
+// the nights of the leagues the player isn't in, read once per league for the list
+function useOtherNights(ids: number[]): Record<number, LeagueNightRow[]> {
+  const key = ids.join(",");
+  const [nights, setNights] = useState<Record<number, LeagueNightRow[]>>({});
+  useEffect(() => {
+    let cancelled = false;
+    for (const id of key ? key.split(",").map(Number) : []) {
+      getLeagueNightsAPI(id)
+        .then((rows) => !cancelled && setNights((n) => ({...n, [id]: rows})))
+        .catch(() => undefined);
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [key]);
+  return nights;
+}

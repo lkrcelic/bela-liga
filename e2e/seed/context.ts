@@ -22,6 +22,8 @@ export type Catalog = {
   ads: Record<string, {id: number; kind: string; open: boolean}>;
   bans: Record<string, {id: number; note: string}>;
   sponsors: Record<string, {id: number; name: string}>;
+  // the blok specs' own players, in no team (scenarios/blok.ts)
+  blok: {id: number; username: string; name: string}[];
 };
 
 export type Ctx = {
@@ -44,7 +46,7 @@ export function createCtx(seed: number, now = new Date()): Ctx {
     tonight: leagueNight(now),
     tonightString: leagueNightString(now),
     today: leagueDate(now),
-    catalog: {accounts: {}, leagues: {}, teams: {}, tournaments: {}, tables: {}, ads: {}, bans: {}, sponsors: {}},
+    catalog: {accounts: {}, leagues: {}, teams: {}, tournaments: {}, tables: {}, ads: {}, bans: {}, sponsors: {}, blok: []},
     log: (line) => console.log(line),
   };
 }

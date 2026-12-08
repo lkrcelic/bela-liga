@@ -1,9 +1,9 @@
 "use client";
 
-import {runningHands} from "@/app/_lib/ui/handRows";
+import {newestFirst} from "@/app/_lib/ui/handRows";
 import {count, NOUN} from "@/app/_lib/ui/text";
 import {color, ease, font, shadow, teamColor, teamTint, teamTrack, tint} from "@/app/_styles/tokens";
-import {buttonBase, Card, ellipsis, EmptyState, rowFocus, Segmented, tabular, visuallyHidden} from "@/app/_ui/sp";
+import {buttonBase, Card, ellipsis, EmptyState, FitText, rowFocus, Segmented, tabular, visuallyHidden} from "@/app/_ui/sp";
 import {TransitionLink} from "@/app/_lib/viewTransitions";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import {Box, SxProps, Theme} from "@mui/material";
@@ -12,6 +12,7 @@ import React from "react";
 // One team's running total: name, round-win pips, big score and progress towards the threshold.
 // href: the name opens the team (Pregled stola); mine: the viewer's own team, cream with a navy ring.
 // onPick: the whole card is a button (the scoreboard: opens the hand entry with this team as the caller).
+// tally: Bela blok's serija, the partije this side won ("● 3") in place of the round's pips.
 export function ScorePanel({
   index,
   name,
@@ -27,6 +28,7 @@ export function ScorePanel({
   of = 2,
   onPick,
   pickLabel,
+  tally,
 }: {
   index: 0 | 1;
   name: string;
@@ -45,6 +47,7 @@ export function ScorePanel({
   onPick?: () => void;
   // the button's name for screen readers
   pickLabel?: string;
+  tally?: number;
 }) {
   const c = teamColor[index];
   const desk = size === "desktop";
@@ -65,9 +68,11 @@ export function ScorePanel({
     >
       <Box aria-hidden sx={{position: "absolute", inset: 0, background: teamTint[index], opacity: celebrate ? 1 : 0, transition: "opacity 500ms ease"}} />
       <Box sx={{position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px"}}>
-        <Box component="h2" sx={{m: 0, minWidth: 0, display: "flex", fontSize: desk ? 17 : 15, fontWeight: 600}}>
+        {/* the name in three steps (FitText): full size, a bit smaller, two tiny lines */}
+        <Box component="h2" sx={{m: 0, flex: 1, minWidth: 0, display: "flex", fontSize: desk ? 17 : 15, fontWeight: 600}}>
           {href ? (
-            // the name and its chevron, 44 px high for the thumb (it reaches into the card's padding)
+            // the name and its chevron, 44 px high for the thumb (it reaches into the card's padding); the link is as wide
+            // as the name, and FitText fits it to the heading's room
             <Box
               component={TransitionLink}
               href={href}
@@ -89,33 +94,36 @@ export function ScorePanel({
                 "& svg": {flex: "none", fontSize: 18, color: color.muted},
               }}
             >
-              <Box component="span" sx={ellipsis}>
-                {name}
-              </Box>
+              <FitText sx={{flex: "0 1 auto"}}>{name}</FitText>
               <ChevronRightRoundedIcon aria-hidden />
             </Box>
           ) : (
-            <Box component="span" sx={ellipsis}>
-              {name}
-            </Box>
+            <FitText sx={{flex: 1}}>{name}</FitText>
           )}
         </Box>
-        <Box role="img" aria-label={`${wins} od ${of} ${of === 1 ? "pobjede" : "pobjede"} u kolu`} sx={{display: "flex", gap: desk ? "6px" : "5px", flex: "none"}}>
-          {Array.from({length: of}, (_, k) => k).map((k) => (
-            <Box
-              key={k}
-              sx={{
-                width: desk ? 12 : 10,
-                height: desk ? 12 : 10,
-                boxSizing: desk ? "border-box" : "content-box",
-                borderRadius: "50%",
-                border: `2px solid ${c}`,
-                background: wins > k ? c : "transparent",
-                animation: popPip && wins === k + 1 ? "spPop 480ms ease" : "none",
-              }}
-            />
-          ))}
-        </Box>
+        {tally != null ? (
+          <Box component="span" role="img" aria-label={`Pobjede u seriji: ${tally}`} sx={{display: "flex", alignItems: "center", gap: "5px", flex: "none", fontSize: 14, fontWeight: 700, color: c, ...tabular}}>
+            <Box component="span" aria-hidden sx={{width: 8, height: 8, borderRadius: "50%", background: c}} />
+            {tally}
+          </Box>
+        ) : (
+          <Box role="img" aria-label={`${wins} od ${of} ${of === 1 ? "pobjede" : "pobjede"} u kolu`} sx={{display: "flex", gap: desk ? "6px" : "5px", flex: "none"}}>
+            {Array.from({length: of}, (_, k) => k).map((k) => (
+              <Box
+                key={k}
+                sx={{
+                  width: desk ? 12 : 10,
+                  height: desk ? 12 : 10,
+                  boxSizing: desk ? "border-box" : "content-box",
+                  borderRadius: "50%",
+                  border: `2px solid ${c}`,
+                  background: wins > k ? c : "transparent",
+                  animation: popPip && wins === k + 1 ? "spPop 480ms ease" : "none",
+                }}
+              />
+            ))}
+          </Box>
+        )}
       </Box>
       <Box
         aria-hidden
@@ -163,8 +171,8 @@ export function ScorePanel({
 
 export type HandRow = {id: number | null; left: number; right: number; animate?: "in" | "flash"};
 
-// The list of hands; tapping one opens it for editing (without onOpen the list is only read: Pregled stola).
-// Each hand is a row (Claude Design "Score pad", A3): both teams' totals with it counted over its points, the hand's
+// The list of hands, newest at the top (newestFirst); tapping one opens it for editing (without onOpen the list is only
+// read: Pregled stola). rows come in the order played. Each hand is a row (Claude Design "Score pad", A3): both teams' totals with it counted over its points, the hand's
 // winner in the team colour and the other team's points in grey, and in the middle the hand's number over the lead
 // after it, in the colour of the team ahead.
 // empty: what an empty list says instead of "Još nema upisanih igara".
@@ -186,7 +194,6 @@ export function HandList({
   sx?: SxProps<Theme>;
 }) {
   const desk = size === "desktop";
-  const running = runningHands(rows);
   const side = (team: 0 | 1, points: number, total: number, winner: 0 | 1 | null) => (
     <Box component="span" sx={{display: "flex", flexDirection: "column", alignItems: "center", gap: "2px"}}>
       <Box component="span" sx={{fontSize: desk ? 14 : 12, fontWeight: 600, lineHeight: 1.2, color: color.muted}}>
@@ -214,16 +221,15 @@ export function HandList({
         empty ?? <EmptyState>Još nema upisanih igara</EmptyState>
       ) : (
         <Box component="ol" sx={{listStyle: "none", m: 0, p: 0}}>
-          {rows.map((r, i) => {
-            const h = running[i];
+          {newestFirst(rows).map(({row: r, number, running: h}) => {
             const selected = selectedId != null && selectedId === r.id;
             return (
-              <Box component="li" key={r.id ?? `i${i}`}>
+              <Box component="li" key={r.id ?? `n${number}`} data-hand={r.id ?? undefined}>
                 <Box
                   component={onOpen ? "button" : "div"}
                   type={onOpen ? "button" : undefined}
                   onClick={onOpen ? () => r.id != null && onOpen(r.id) : undefined}
-                  aria-label={`Igra ${i + 1}: ${r.left} prema ${r.right}, ukupno ${h.total[0]} prema ${h.total[1]}, razlika ${h.lead}${onOpen ? ". Uredi" : ""}`}
+                  aria-label={`Igra ${number}: ${r.left} prema ${r.right}, ukupno ${h.total[0]} prema ${h.total[1]}, razlika ${h.lead}${onOpen ? ". Uredi" : ""}`}
                   aria-current={selected ? "true" : undefined}
                   sx={{
                     ...buttonBase,
@@ -244,7 +250,7 @@ export function HandList({
                   {side(0, r.left, h.total[0], h.winner)}
                   <Box component="span" sx={{display: "flex", flexDirection: "column", alignItems: "center", gap: "5px"}}>
                     <Box component="span" sx={{fontFamily: font.display, fontSize: desk ? 24 : 22, fontWeight: 800, lineHeight: 1, color: color.ink}}>
-                      {i + 1}.
+                      {number}.
                     </Box>
                     <Box
                       component="span"

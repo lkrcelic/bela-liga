@@ -2,6 +2,452 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 08.12.2026 · Turniri · kartica turnira u tijeku samo ekipama koje igraju
+
+On development, not live yet. DECISIONS 139.
+
+### Igrači
+- Na kartici **Turniri** kartica "STOL ? · Kolo n uskoro" sad vidi samo ekipa koja još igra turnir. Isključena ekipa, ekipa koja nije potvrdila dolazak ili je otišla, i ekipa koja je odigrala zadnje kolo vide sljedeći turnir (ili "Nema nadolazećih turnira"). Turnir u tijeku je i dalje u retku Uživo.
+
+## 08.12.2026 · Blok · Dugo ime ekipe na ekranu pobjede
+
+On development, not live yet. DECISIONS 138.
+
+### Igrači
+- **Dugo ime ekipe na ekranu pobjede** u Bloku više ne ide u dva retka pune veličine: prvo malo manjim slovima, a ako ni tako ne stane, sitnim slovima (do dva retka). Isto na kartici u Podijeli rezultat i na javnoj stranici rezultata. Kratko ime je kao prije.
+
+## 08.12.2026 · Igrač maknut iz ekipe dovršava večerašnji stol
+
+On development, not live yet. #124.
+
+### Igrači
+- Igrač kojeg admin makne iz ekipe (ili koji sam izađe iz nje) dok igra za stolom i dalje **dovršava taj meč**: igra mu se sprema i ploča meča se otvara, umjesto "Ne igraš u ovoj rundi.". Vrijedi samo za otvoreni stol za koji je bio odabran.
+
+## 08.12.2026 · Lokacija u jednom retku, bez sive trake ispod kartica
+
+On development, not live yet. DECISIONS 137.
+
+### Igrači
+- **Redak s lokacijom** na karticama Početne više se ne širi: dugo ime mjesta prvo je malo manjim slovima, a ako ni tako ne stane, završava s "…". Nikad ne ide u dva retka.
+- Kad na Početnoj ima više kartica (npr. dva turnira), ispod njih više nema sive trake. Sjena se lagano gubi kao ispod jedne kartice.
+
+## 08.12.2026 · Plave kartice na Početnoj kao na canvasu
+
+On development, not live yet. DECISIONS 136.
+
+### Igrači
+- **Kraj večeri i Kraj turnira**: kad ekipa odigra zadnje kolo, kartica pokaže **pobjede, neriješene, poraze i razliku** ekipe, **promjenu tvog rejtinga** tog dana (npr. +14) i gumb **Dnevni poredak** ili **Poredak turnira**.
+- **Datum** je samo na karticama koje gledaju naprijed (Sljedeća večer, Sljedeći turnir). Na Večeras i Turnir danas ga nema, pa Večeras više ne vodi na Raspored.
+- **Kartica turnira** više nema redak s formatom ("5 kola · bez zvanja") iznad imena, a iznad mjesta nema naslova Lokacija.
+- **Pozovi društvo** se sad zove **Pozovi ekipu**.
+- **Započni igru, Nastavi igru i Kolo n uskoro** nemaju bijeli krug s ikonom. Imaju strelicu desno, koja se vrti dok se igra pokreće. Nastavi igru i Sljedeći stol ne pišu rezultat, samo kolo (Kolo 2/5).
+- **Zabrana** u kartici lige: dvije rečenice, "Ekipa ima zabranu do … Za pitanja se javite organizatoru."
+- Sve plave kartice su malo manje i jednake: gumbi 46 px, veliki naslov 27 px, ime 28 px.
+
+## 08.12.2026 · Dugo ime ekipe u tri koraka i izvan Bloka
+
+On development, not live yet. DECISIONS 135.
+
+### Igrači
+- **Dugo ime ekipe** više nije odrezano s "…": prvo malo manjim slovima u jednom retku, a ako ni tako ne stane, sitnim slovima u dva retka. Kratko ime je kao prije.
+- Tako je na **Pregledu stola** i ploči meča, u **Ukupnom i Dnevnom poretku** (i poretku turnira), na **stolovima kola**, na plavim karticama **Započni igru**, **Sljedeći stol** i **Kraj turnira**, u retku ekipe na karticama lige i turnira na **Početnoj**, u **Poretku** na Početnoj dok se igra i na kartici nedovršene partije u **Bloku**.
+
+### Admin i organizator
+- Isto na adminovom stolu (mobitel i računalo), u **Tko je zvao** na računalu, u Kolima i poretku turnira.
+
+## 08.12.2026 · Blok · Upis igre stane bez listanja
+
+On development, not live yet. DECISIONS 130, 131, 132, 133, 134.
+
+### Igrači
+- **Blok · Upis igre** stane na ekran i na iPhoneu 16 s početnog zaslona, bez listanja: gore više nema retka "Upis igre · 3. igra", kartice ekipa su niže, a brojevi u traci kartice (bodovi igre i zvanja) malo manji. Tipke za bodove su malo veće, a između dijelova ima malo više zraka.
+- **Dugo ime ekipe** u kartici i u Tko je zvao: prvo malo manjim slovima u jednom retku, a ako ni tako ne stane, sitnim slovima u dva retka. Dva sitna retka više ne guraju zbroj u traku, a ime se prilagodi i kad se ekran poveća.
+- **Kartica ekipe u Upisu igre** je okrenuta: gore su veliki bodovi igre i zvanja u krem pilu, a dolje u traci ukupni zbroj. Kad zvatelj padne, u traci piše **Pad**, a kod štiglje **Štiglja**.
+- **Kartice u Upisu igre** su na iPhoneu malo niže, ispod maglice koju iOS stavlja ispod statusne trake. Spuste se samo koliko ima mjesta, pa Upis igre i dalje stane bez listanja.
+- **Upis igre stane i na iPhoneu 12 / 13 mini i 11 Pro** s početnog zaslona, bez listanja: ispod Nazad · Spremi više nema duplog razmaka iznad trake za povratak na početni zaslon (#129).
+- **Blok · Postavke · Zvanja po jačini**: redak ima samo bodove i ime zvanja, bez sličica karata desno (849b82ca).
+
+## 08.12.2026 · Stolovi uživo: bodovi partije u prvom planu
+
+On development, not live yet. DECISIONS 129.
+
+### Igrači
+- **Stol koji se igra** (Dnevni poredak, Početna · Poredak i kola, Poredak turnira): veliki crni brojevi su sad bodovi partije u tijeku (724 : 588), a osvojene partije su manji sivi brojevi (1 : 0).
+- **Gotovi stolovi** su kao prije: osvojene partije velike, razlika u bodovima siva.
+- **Početna**: tvoj stol više nema oznaku **Vaš stol**; dovoljno je što je kartica označena.
+
+### Admin i organizator
+- **Kolo turnira (mobitel) i Kola (računalo)**: stol koji se igra isto pokazuje bodove partije velike, a osvojene partije sive.
+
+## 08.12.2026 · Večer lige: Sljedeća večer vodi na Datume
+
+On development, not live yet. Issue 123.
+
+### Admin
+- **Večer lige**: kad liga večeras ne igra, kartica **Sljedeća večer** više ne nudi Novo kolo (ono bi kola stavilo na današnji datum), nego **Datumi**. Na večer lige gumb je i dalje Novo kolo.
+
+## 07.12.2026 · Brojevi se pišu cijeli: 1890, ne 1 890
+
+On development, not live yet. DECISIONS 128.
+
+### Igrači
+- **Blok · Pobjeda**: bodovi serije i prednost pišu se kao jedan broj, **1890 bodova +1818**, a ne 1 890 i +1 818. Isto na Ova partija, na slici koju šalje Podijeli i na javnoj stranici rezultata (koja sad piše i "72 boda", ne "72 bodova").
+- **Blok · Nedovršena partija** (kartica na vrhu Bloka): bodovi serije isto bez razmaka (i bez točke).
+
+### Admin i organizator
+- **Sponzori**: prikazi i otvaranja pišu se cijeli (1210 prikaza), na mobitelu, na računalu i na kartici sponzora.
+
+## 07.12.2026 · Turnir: Pušački stolovi na Skici kola, kao u ligi
+
+On development, not live yet. DECISIONS 127.
+
+### Admin i organizator
+- **Novi turnir, Podaci**: nema više polja Pušački stolovi.
+- **Skica kola**: ispod stolova je kartica **Pušački stolovi** kao na Novom kolu u ligi: prekidač i gumb za svaki stol. Uključiš je i odabereš stolove; mečevi s najviše pušača odmah sjedaju za njih, a parovi ostaju isti (samo se mijenja za kojim stolom igraju). Turnir pamti odabir za sljedeća kola, i ona koja se slože sama.
+
+## 07.12.2026 · Blok · Pobjeda: gumbi uvijek na ekranu; semafor bez kremaste ploče
+
+On development, not live yet.
+
+### Igrači
+- **Blok · Pobjeda**: Gotovo je sad × u gornjem lijevom kutu, a Podijeli ikona u gornjem desnom, uz pehar. Na dnu su Nova serija i Nova partija jednako veliki, kao ostali gumbi u aplikaciji; Nova serija više ne piše 0 : 0. Na kratkom ekranu (preglednik mobitela s trakama) ta dva gumba ostaju prikvačena na dnu, a statistika se lista ispod njih, pa se nijedan gumb više ne skriva.
+- **Blok · Ekipe**: na semaforu partije tvoja ekipa više nije obojana kremasto s obrubom; obje ploče su bijele, kao u Mi · Vi.
+
+## 07.12.2026 · Blok · Upis igre: Tko je zvao i strane odmah rade
+
+On development, not live yet. DECISIONS 126.
+
+### Igrači
+- **Blok · Upis igre**: Tko je zvao i dvije kartice strana rade odmah; samo su Zvanja i tipkovnica lagano sivi dok ne odabereš tko je zvao.
+- **Dodir na karticu strane** prije Tko je zvao odabere tu stranu i kao zvatelja i kao stranu za koju upisuješ; poslije kartica samo mijenja stranu, zvatelj ostaje.
+- **Kartice strana** pokazuju ime u dva reda, ukupno za tu igru, a u traci bodove iz karata i zvanja (+20). **Tko je zvao** ima kružić u boji ekipe i cijelo ime ekipe.
+
+## 07.12.2026 · Blok: serija i povijest otvaraju rezultat, Podijeli bez Spremi sliku
+
+On development, not live yet. DECISIONS 125.
+
+### Igrači
+- **Blok · Serije**: dodir na seriju više ne kreće novu partiju, nego otvara ekran pobjede njezine zadnje partije (Ova partija · Ukupno, Zvanja, Padovi…), gdje biraš **Nova partija** ili **Nova serija**. Serija s partijom u tijeku i dalje otvara semafor.
+- **Blok · Povijest**: dodir na partiju otvara isti ekran pobjede kao kad je završila, sa serijom kakva je bila nakon nje, i s **Nova partija** i **Nova serija**.
+- **Podijeli rezultat**: nema više odabira boja ni **Spremi sliku**; ostaju **Pošalji** i **Poveznica**. Na iPhoneu sliku spremaš iz Pošalji → Spremi sliku (u Fotografije).
+
+## 07.12.2026 · Zadnja igra na vrhu semafora
+
+On development, not live yet.
+
+### Igrači
+- **Semafor meča, Bela blok**: popis igara počinje zadnjom odigranom igrom, a Igra 1 je na dnu. Broj igre, zbroj i razlika ostaju isti; nova igra se pojavi na vrhu.
+
+### Admin
+- **Semafor na mobitelu, Pregled stola**: isti redoslijed, zadnja igra na vrhu. Nakon ispravka popis i dalje pokazuje ispravljenu igru.
+
+## 07.12.2026 · Upis igre stane na mali mobitel (#122)
+
+On development, not live yet.
+
+### Igrači
+- **Blok · Upis igre**: na iPhoneu SE i u pregledniku mobitela s trakama cijela igra (Igra, Tko je zvao, Zvanja i tipkovnica do Štiglja · 0 · X) stane iznad Nazad · Spremi, bez listanja. Kućice Igra · Mi / Igra · Vi stoje gore i ne odlaze s ekrana. Na većim mobitelima ništa se ne mijenja.
+
+## 07.12.2026 · Izađi iz ekipe (#119)
+
+On development, not live yet.
+
+### Igrači
+- **Ekipa**: igrač sam izlazi iz svoje ekipe gumbom Izađi iz ekipe na dnu stranice ekipe (prvo pita). Odigrane večeri i rejting ostaju; suigrača i dalje miče samo admin.
+
+## 06.12.2026 · Belatronika stane na uski mobitel (#117)
+
+On development, not live yet.
+
+### Igrači
+- **Početna**: na mobitelu širokom 360 px naslov "Belatronika" više ne ide pod rejting; malo se smanji da stane. Od 375 px ostaje iste veličine. Isto vrijedi za admina u Prikazu igrača.
+
+## 06.12.2026 · Makni večer pita kad su ekipe već tu (#113)
+
+On development, not live yet.
+
+### Admin
+- **Datumi · Makni večer**: večer za koju su ekipe već rekle Tu smo više se ne miče jednim dodirom; prvo pita "Maknuti večer?" i kaže koliko je ekipa potvrdilo dolazak. Prazna večer i dalje odlazi odmah.
+
+## 05.12.2026 · Upisana igra ostaje na ekranu (#107)
+
+On development, not live yet.
+
+### Igrači
+- **Semafor meča**: nakon Spremi popis igara pokazuje upravo upisanu igru, i kad meč ima više igara nego stane na ekran; prije je ostajao na prvoj igri.
+
+## 04.12.2026 · Semafor pokazuje zadnju igru (#102)
+
+On development, not live yet.
+
+### Admin
+- **Semafor stola na mobitelu** otvara se na zadnjoj igri, a nakon Ručno ili Upiši igru pokazuje upravo upisanu igru, ne više prvu; nakon Ispravi korak po korak ispravljena igra ostaje na ekranu.
+
+## 04.12.2026 · Brži Ukupni poredak (#98, #97)
+
+On development, not live yet.
+
+### Igrači
+- **Ukupni poredak** se otvara brže: +/− se računa iz već učitanih stolova umjesto drugog čitanja cijele sezone; brojke su iste.
+
+## 03.12.2026 · Ime ekipe pokraj olovke (#95)
+
+On development, not live yet.
+
+### Admin
+- **Ekipa na mobitelu**: ime ekipe više se ne lomi usred riječi pokraj olovke za preimenovanje ("Dalmatinsk / e Herčeve"); igraču se ništa ne mijenja.
+
+## 02.12.2026 · Adminove stranice na računalu (#87)
+
+On development, not live yet.
+
+### Admin
+- **Upravljanje ligom**, **Nova liga** i **Novi turnir** otvoreni adresom na računalu šalju na Početnu svakoga tko ih ne smije uređivati (organizatora za ligu, igrača za turnir), umjesto da pokažu adminov ekran s gumbima koji ne rade.
+
+## 01.12.2026 · Bela blok: prvo Tko je zvao
+
+On development, not live yet (DECISIONS 123).
+
+### Igrači
+- U **Upisu igre** Bela bloka strane, **Zvanja** i tipkovnica su ugašeni dok ne odabereš **Tko je zvao**. Dodir na ploču strane na bloku otvara upis s tom stranom kao zvateljem, pa je sve odmah upaljeno.
+
+## 01.12.2026 · Brži koraci upisa igre (#82), Makni ekipu za organizatora (#84)
+
+On development, not live yet.
+
+### Admin
+- **Semafor na mobitelu**: koraci **Upiši igru** i **Ispravi korak po korak** dolaze odmah, bez zastoja od sekunde i pol na svakom **Dalje**.
+- **Turniri · Prijave**: organizator s **Makni ekipu** skida ekipu sa svog turnira (prije je dobio "Možeš odjaviti samo ekipu u kojoj igraš.").
+
+## 30.11.2026 · Redizajn 5: Bela blok
+
+On development, not live yet (DECISIONS 120).
+
+### Igrači
+- **Bela blok** (kartica Blok na mobitelu): bilježnica za partije doma ili u kafiću. Partije iz Bloka ne ulaze u rejting.
+- **Mi · Vi**: bez imena, do 501, 701 ili 1001, sa zvanjima ili samo bela; gostu se pamti na mobitelu, a nakon prijave prelazi na račun. **Restart** kreće partiju ispočetka.
+- **Ekipe iz aplikacije**: tvoja ekipa protiv druge, **Tko igra ovu partiju?**, a partiju upisuju igrači obje ekipe sa svojih mobitela; serija broji pobjede (**7 : 5**).
+- **Upis igre** na jednom ekranu: tko je zvao, zvanja i bodovi. Igra upisana s drugog mobitela pita **Je li ovo nova igra?**
+- **Završi partiju** kad strana dođe do cilja, pa ekran pobjede: **Ova partija · Ukupno**, Zvanja, Padovi, Rušenja, Zvao adut i Štiglje; **Nova partija**, **Nova serija 0 : 0** i **Podijeli** (slika za WhatsApp ili Instagram i poveznica na rezultat koji vidi svatko).
+- **Povijest**: partije tvojih ekipa po mjesecima.
+- **Izreka dana** na Bloku; prijavljeni igrač šalje svoju (do 120 znakova, s bojom karte), a admin je odobrava.
+- **Kreiraj ekipu** u Bloku (ti i suigrač s računom), **Pozovi protivnike** poveznicom, a na stranici svoje ekipe igrač **dodaje suigrača**.
+
+### Admin
+- **Izreke** (Admin na računalu): **Odobri** / **Odbij** izreke igrača; odobrene dolaze na red jedna po danu.
+
+### Changed
+- Kartica **Blok** više nije najava.
+
+## 30.11.2026 · Kartica Natjecanja na Početnoj
+
+On development, not live yet (DECISIONS 122).
+
+### Changed
+- Na **Početnoj** bez prijava kartica ispod Bela bloka više ne piše **Lige i turniri**, nego **Natjecanja**, i dodir na nju otvara **Natjecanja**.
+
+## 30.11.2026 · Skica s ekipom koja više nije tu, kraj noći kod promjene vremena
+
+On development, not live yet (DECISIONS 121).
+
+### Admin
+- Ako ekipa iz **Skice kola** otkaže dolazak, stisne **Odlazimo** ili je isključiš u **Novom kolu** prije objave, Skica to kaže crveno iznad gumba: **Nakon što je skica složena, X više nije tu. Uredi stolove ili odbaci skicu pa složi kolo ponovo.** **Objavi** je ugašen dok je takva ekipa u odobrenom kolu, a poslužitelj ga odbija i ništa se ne objavljuje. Kad je ekipa opet tu, Skica se objavljuje kakva je bila.
+
+### Changed
+- Noć lige i turnira završava u 08:00 i nedjeljom kad se pomiče sat (zadnja nedjelja ožujka i listopada); prije je u listopadu završavala u 07:00, a u ožujku u 09:00.
+
+## 30.11.2026 · Burza nakon odigrane večeri
+
+On development, not live yet (#75).
+
+### Igrači
+- Kad je večerašnja večer lige odigrana (sva kola, svi stolovi zatvoreni), **Trebam zamjenu** i **Raspored · Nađi zamjenu** nude tek sljedeću večer, a novi oglas za odigranu večer se odbija (**Ta večer je već odigrana.**).
+- Otvoreni oglas za zamjenu te večeri više se ne prikazuje u **Burzi** ni na **Početnoj**; u **Mojim oglasima** prelazi u **Prošli**.
+
+## 29.11.2026 · Plava kartica Početne
+
+On development, not live yet (DECISIONS 117).
+
+### Igrači
+- Plava kartica na **Početnoj** (mobitel) ista je za ligu i turnir: **Sljedeća večer** / **Sljedeći turnir**, na dan **Večeras** / **Turnir danas**.
+- Prije turnira kartica pokazuje ekipu s oznakom **Prijavljeni** ili **Lista čekanja**, **Lokaciju** s **Okupljanje od** i okruglim gumbom **Otvori u kartama**, i **Pozovi društvo**. **Potvrda dolaska** dolazi tek na dan turnira.
+- Na dan: **Potvrđujemo dolazak**; nakon dodira kartica postaje **Krećemo uskoro** s **Odlazimo** ispod.
+- Ako niste potvrdili ili ste otišli: **Tu smo · Želimo uskočiti**, a kartica zatim kaže **Uskačete sljedeće kolo**.
+- Između stolova lige: **Sljedeći stol** s upravo odigranim stolom ili **Ovo kolo pauzirate**; između kola turnira **Kolo n uskoro**; **Čekate mjesto** (lista čekanja) i **Isključeni** na turniru.
+
+### Changed
+- **Tu smo** na Početnoj sad piše **Potvrđujemo dolazak**, a gumb karte na kartici je okrugli **Otvori u kartama** umjesto **Karta**.
+- Pušački stol na kartici **Započni igru** (mobitel) ima oznaku u čipu **STOL**.
+
+## 30.11.2026 · Odgovori na pitanja provjere
+
+On development, not live yet (DECISIONS 119).
+
+### Igrači
+- **Tu smo** je opet ime gumba za potvrdu dolaska na Početnoj, kao na stranici turnira.
+- **Odlazimo** nakon što je izašlo kolo (i prije vremena početka) znači da ekipa odlazi (Otišli ste), a ne poništava potvrdu.
+- **Natjecanja · Uživo**: ekipa lige koja večeras nije potvrdila dolazak ili je otišla vidi Prati; turnir koji se igra s otvorenim prijavama nudi Prijavi. Na večeri na dva mjesta Prati vidi i ekipa čije je mjesto već odigralo svoja kola.
+- **Početna nakon ponoći**: turnir od jučer koji još nije počeo ostaje na Početnoj do 08:00.
+- **Ukupni poredak lige** može se čitati bez računa (poveznica Pozovi društvo radi i prijatelju bez računa).
+
+### Admin
+- **Datumi**: nakon ponoći večerašnja večer je i dalje večerašnja (do 08:00), ne prošla; večer se do 08:00 može i premjestiti na večerašnji datum.
+
+## 30.11.2026 · Provjera redizajna prema platnu
+
+On development, not live yet (DECISIONS 118).
+
+### Igrači
+- **Natjecanja** u donjoj traci ima crvenu točku dok igraš (Početna u stanju 3).
+- **Natjecanja · Uživo**: tvoja natjecanja su prva, a večer lige piše koliko ekipa igra ("16 ekipa · Caffe Zvono").
+- **Početna dok traje liga**: kola večeri su Kolo 1, Kolo 2… (ne broj kola u sezoni); Nastavi igru piše pobjede za stolom; mjesta od 4. nadalje su siva.
+- **Početna dok traje turnir**: preskočeni stol piše Preskočen, a stol na koji ekipa nije došla Nedolazak (ne Završeno 0 : 0).
+- **Karta**: kartica mjesta i Otvori u Kartama su veličine kao na dizajnu, a natpis izvora karte je samo ⓘ.
+- Naslov kartice (Natjecanja, Zajednica…) na mobitelu više nije manji nego na dizajnu.
+- **Početna**: sa tri ili više kartica stranica više nije šira od mobitela; u Sljedećim natjecanjima nema večeri lige koja se upravo igra.
+
+
+## 29.11.2026 · Jednostavnija Karta
+
+On development, not live yet (DECISIONS 116).
+
+### Igrači
+- **Karta**: nova, mirnija karta u bojama aplikacije (bez kućnih brojeva i gužve oznaka), glatko zumiranje prstima.
+- **Karta** se otvara na svim lokacijama, bez odabranog mjesta i bez kartice; kartica se otvara tek dodirom na pin, a dodir na prazan dio karte je zatvara.
+- **Kartica mjesta** ima sivu ručicu: povuci je gore da vidiš sve, dolje da je zatvoriš. **Otvori u Kartama** uvijek stoji dolje, a pomiče se samo popis natjecanja.
+- **Kartica mjesta** prikazuje natjecanja tog mjesta isto kao Natjecanja: kartice Tvoje · Sljedeće · Uživo · Završeno i popis po mjesecima, svaka večer lige sa svojim datumom, a pod Završeno i završeni i otkazani turniri.
+
+## 29.11.2026 · Večer lige izlazi iz Uživo kad odigra svoja kola
+
+On development, not live yet (DECISIONS 115).
+
+### Igrači
+- **Natjecanja · Uživo**: večer lige ostaje u Uživo dok ne odigra sva svoja kola, a onda odmah prelazi u **Završeno** s tvojim mjestom, ne tek u 08:00.
+
+## 29.11.2026 · Odgovori na jutarnja pitanja
+
+On development, not live yet (DECISIONS 114).
+
+### Igrači
+- **Igrači** i **Ekipe** u Zajednici sad otvara svaki prijavljeni igrač na mobitelu: popis za čitanje s traženjem, bez uređivanja.
+- **Natjecanja · Završeno**: večer lige koju je tvoja ekipa igrala kaže tvoje mjesto te večeri (**5. mjesto**), prva tri s medaljom; večer koju nisi igrao **Rezultati**.
+
+### Changed
+- Mjesto na turniru u Završeno piše **2. mjesto**, a medalja je samo za prva tri mjesta.
+
+## 29.11.2026 · Redizajn 4: Zajednica i Karta
+
+On development, not live yet (REDESIGN_PLAN.md package 4, DECISIONS 113).
+
+### Igrači
+- **Zajednica** na mobitelu: Burza igrača, Rejting i nova **Karta** ("Gdje se igraju lige i turniri").
+- **Karta**: mjesta gdje se igra na karti, **Sve · Lige · Turniri**, traženje lokacije, a dodir na mjesto otvara njegovu karticu s natjecanjima koja dolaze i **Otvori u Kartama**.
+
+### Admin
+- Lokacija dobiva mjesto na Karti iz svoje poveznice na Google Maps kad se spremi; Lokacije pišu **Nije na Karti** kad poveznica nema koordinate.
+- Igrači i Ekipe su u Zajednici za one koji ih već vide (admin, organizator).
+
+## 29.11.2026 · Redizajn 3: Natjecanja
+
+On development, not live yet (REDESIGN_PLAN.md package 3, DECISIONS 112).
+
+### Igrači
+- Kartica **Natjecanja** na mobitelu je jedan popis liga i turnira: **Tvoje · Sljedeće · Uživo · Završeno**, po mjesecima.
+- **Sljedeće**: turniri koji dolaze i svaka sljedeća večer lige koja ima vrijeme i mjesto. Desno piše stanje: **Igraš**, **Prijavi**, **Čekanje** (lista čekanja), **Zatvoreno** (prijave zatvorene). Liga zasad otvara svoj poredak.
+- **Uživo**: što se igra danas; gdje igraš piše **Stol N**, ostalo **Prati**, a kartica Uživo ima crvenu točku.
+- **Završeno**: najnovije prvo, s mjestom tvoje ekipe, **Rezultati** ili **Otkazano**; večer lige kaže koje je okupljanje i otvara svoj Dnevni poredak.
+- **Tvoje**: samo natjecanja u kojima igraš.
+
+### Changed
+- Turniri na mobitelu više nisu u kartici Natjecanja (stranica /turniri ostaje); računalo se ne mijenja.
+
+## 29.11.2026 · Redizajn: Početna dok natjecanje traje, točno po dizajnu
+
+On development, not live yet (DECISIONS 111).
+
+### Igrači
+- Na Početnoj dok igraš više nema **Poredak i rezultati**: poredak i sva kola su u pilovima ispod plave kartice.
+- **Plava kartica stola**: inicijali ekipa umjesto točkica, bijeli gumb za igru, i za turnir piše koje je kolo ("Kolo 2/2").
+- **Odlazimo** je obrubljen gumb s crvenim ✕: za stolom **Odlazimo nakon ovog kola** ("Ovaj meč igrate do kraja, a u iduće kolo ne ulazite."), između stolova **Odlazimo**, sada i na turniru.
+- **Poredak i kola**: manji pilovi, tvoj stol piše **Vaš stol**, poredak je jedan red po ekipi (mjesto, ekipa, razlika, bodovi; pehari za prva tri na Ukupnom poretku), a pilovi se mijenjaju i povlačenjem prsta po ploči lijevo ili desno.
+
+## 29.11.2026 · Redizajn: popravci paketa 1 i 2
+
+On development, not live yet (DECISIONS 108–110).
+
+### Igrači
+- **Kraj kola** na mobitelu završava gumbom **Gotovo** (Početna je već gore desno); računalo zadržava Početni zaslon.
+- **Sljedeća natjecanja** sada pokazuju i večeri lige koje se igraju u uobičajeno vrijeme i na uobičajenom mjestu lige (dosad samo večeri s vlastitom lokacijom).
+- **Iza ponoći** (do 08:00) Početna i dalje pokazuje večerašnju večer lige, a ne sljedeću.
+- **Na dan tvoje večeri lige** Početna se osvježava svakih 30 s, kao za turnir: objavljeno kolo donese tvoj stol i Započni igru bez ponovnog učitavanja.
+- Na **kartici turnira** mjesto piše pod **Lokacija**, kao na kartici lige.
+- **Poredak i kola** više ne pomiču stranicu: kad se samo otvori novo kolo, pomakne se samo traka s pilovima.
+
+### Changed
+- Na **računalu** Turniri, stranice turnira i Pregled stola opet imaju svoj vrh (traka i veliki naslov), kakav su imali prije redizajna.
+
+## 29.11.2026 · Čitljiva greška na Pomakni i zumiraj
+
+On development, not live yet (#73).
+
+### Igrači
+- Na crnom ekranu **Pomakni i zumiraj** (profilna slika, slika ekipe) razlog zašto se slika ne može koristiti ("Slika mora biti PNG, JPG ili WebP.", "Slika se nije spremila.") sad je bijeli tekst na crvenoj podlozi; dosad se gotovo nije vidio.
+
+### Admin
+- Isto za logo sponzora na mobitelu ("Logo mora biti PNG, JPG ili WebP.", "Logo može imati najviše 1 MB.").
+
+## 28.11.2026 · Redizajn 2b: poredak i kola na Početnoj
+
+On development, not live yet (REDESIGN_PLAN.md, package 2, DECISIONS 110).
+
+### Igrači
+- **Dok natjecanje traje**, ispod plavog okvira na Početnoj su **Poredak i kola**: za ligu **Ukupni poredak · Dnevni poredak · Kolo 1 …**, za turnir **Poredak · Kolo 1 …**. Otvara se na kolu koje se igra (crvena točka), s tvojim stolom prvim i Započni ili Nastavi igru na njemu.
+- Na poretku su prva tri s peharima, a **Vaše mjesto** (tvoj red) ostaje gore dok listaš popis.
+
+## 28.11.2026 · Redizajn 2a: nova Početna na mobitelu
+
+On development, not live yet (REDESIGN_PLAN.md, package 2, answers 24 and 29–32, DECISIONS 109).
+
+### Igrači
+- **Početna ima tri stanja.** Bez prijava (i za goste): kartica **Bela blok**, kratko **Lige i turniri** i **Sljedeća natjecanja**. Prijavljen: plava kartica za svako natjecanje, **listaju se vodoravno** (najbliže prvo, točkice ispod), pa Sljedeća natjecanja. Natjecanje traje (od prvog objavljenog kola): gore stol, Pauza, Sljedeći stol ili turnir danas, kao dosad.
+- **Kartica lige**: "Liga" i ime lige, tvoja ekipa, Lokacija i **Pozovi društvo** (Podijeli ligu, Kopiraj poveznicu). Datum otvara Raspored.
+- **Kartica turnira**: tvoja ekipa (Prijavljeni ili Lista čekanja), Lokacija i Pozovi društvo; cijela kartica otvara turnir.
+- **Sljedeća natjecanja**: tri najbliža od turnira s otvorenim prijavama i svih sljedećih večeri liga u kojima ne igraš, a koje imaju vrijeme i lokaciju (večer bez vremena ili lokacije se ne prikazuje); liga zasad otvara svoj poredak, a **Sva** otvara Natjecanja.
+
+### Changed
+- Na Početnoj više nema prekidača **Turniri · Liga**, pločica Raspored / Dnevni poredak / Ukupni poredak / Rejting, kartice Burze ni **sponzora** (sponzori ostaju na Dnevnom poretku na računalu). Nađi zamjenu više nije na kartici lige; ostaje na Rasporedu i Burzi.
+- Gost na mobitelu dobiva istu Početnu (stanje 1); računalo se ne mijenja.
+
+## 28.11.2026 · Redizajn 1b: Natrag, naslov i Početna gore, glavni gumb dolje
+
+On development, not live yet (REDESIGN_PLAN.md, package 1b, answers 26–28).
+
+### Igrači
+- **Gornji red na svakoj stranici ispod kartica**: okrugli **Natrag**, kratki naslov stranice i **Početna** desno. Vrijedi za Burzu i njene obrasce, Moje oglase, oglas, Raspored, Rejting, Ukupni i Dnevni poredak, stol, turnire i njihove stranice, ekipu, igrača, Moj profil, Tko igra, meč i Kraj kola. Stranica o jednoj ekipi, igraču ili turniru gore piše samo "Ekipa", "Igrač", "Turnir", a veliko ime sa slikom ostaje ispod.
+- **Natrag** na stranici otvorenoj poveznicom (bez stranice iza nje) vodi na njenu nadređenu stranicu ili na Početnu.
+- **Glavni gumb je dolje**, preko cijele širine, a popis se pomiče iznad njega: **Objavi** na Burzi (dosad okrugli gumb koji je plutao preko oglasa), **Novi oglas**, **Objavi oglas**, **Javi nekome**, **Nađi zamjenu** na Rasporedu (dosad na dnu popisa), **Potvrdi i počni** na Tko igra, **Upiši igru** i **Završi meč** na meču, **Odjava** na Mojem profilu.
+
+### Changed
+- **Početni zaslon** na dnu Rejtinga, Ukupnog i Dnevnog poretka i Mojeg profila više ne postoji: Početna je gore desno. Kraj kola ga zadržava kao gumb kojim se završava kolo.
+- **Meč** gore ima Natrag, Meč 1 od 2, sat i Početnu (dosad samo Početnu i sat).
+
+## 28.11.2026 · Redizajn 1: donja traka na mobitelu
+
+On development, not live yet (REDESIGN_PLAN.md, package 1).
+
+### Igrači
+- **Donja traka na mobitelu**: Početna · Natjecanja · Blok · Zajednica, i za goste. Otvorena kartica ima krem pozadinu ikone. Stranice ispod kartica (turnir, Burza, Rejting…) i dalje imaju Natrag, bez trake.
+- **Natjecanja** zasad pokazuju turnire kao Početna · Turniri; jedan popis liga i turnira dolazi s paketom 3.
+- **Blok** je zasad najava ("Stiže uskoro"): oba načina igre se vide, ali se još ne mogu pokrenuti.
+- **Zajednica** vodi na Burzu igrača (Otvori Burzu, Objavi oglas) i na Rejting, bez ikakvih brojeva.
+- **Zaglavlje** je isto na svim karticama: naslov, rejting i Moj profil; gost umjesto njih ima Prijava.
+
+### Admin
+- **Prikaz igrača** ima traku igrača, a gumb **Admin** s bilo koje kartice vraća na Večer lige (ili Turnire organizatora). Adminova traka na mobitelu ostaje kakva je.
+
+### Changed
+- **Računalo** se ne mijenja: nema donje trake, a adrese /natjecanja, /blok i /zajednica vode na Turnire, Početnu i Burzu igrača.
+
 ## 28.11.2026 · Privremeno do 12 kola
 
 Live since 28.11. (0ead5a3, DECISIONS 107).
@@ -11,35 +457,35 @@ Live since 28.11. (0ead5a3, DECISIONS 107).
 
 ## 27.11.2026 · Igrači i Ekipe: pretraga od vrha
 
-On development, not live yet (#67).
+Live since 28.11. (01747ca, #67).
 
 ### Admin
 - **Igrači i Ekipe na mobitelu**: nova pretraga, brisanje pretrage i promjena poretka (A–Ž / Najnoviji) pokazuju rezultate od vrha popisa. Dosad je popis ostajao spušten gdje je bio, pa su prvi pogoci bili skriveni iznad. Back sa stranice igrača ili ekipe i dalje vraća popis gdje je bio.
 
 ## 26.11.2026 · Nova liga bez večeri
 
-On development, not live yet (#65).
+Live since 28.11. (01747ca, #65).
 
 ### Admin
 - **Liga koja još nema večeri** (nova liga bez Dana igranja) na Večeri lige i u Datumima piše **Još nema večeri**, a ispod naslova Večeri lige "Dodaj večeri u Upravljanju ligom · Datumi". Dosad je pisala "Sezona je završila" i "Nema više večeri", što sad vrijedi samo za ligu kojoj su sve večeri prošle.
 
 ## 26.11.2026 · Registracija: greška se vidi
 
-On development, not live yet (#62).
+Live since 28.11. (01747ca, #62).
 
 ### Igrači
 - **Registriraj se** s krivim ili zauzetim korisničkim imenom (ili bilo kojim krivim poljem) sad pomakne stranicu do prvog krivog polja, s porukom ispod njega, i stavi kursor u njega. Dosad je na manjim mobitelima poruka ostajala iznad ekrana, pa je izgledalo da gumb ne radi.
 
 ## 24.11.2026 · Burza: napomena o broju mobitela
 
-On development, not live yet (#58).
+Live since 28.11. (01747ca, #58).
 
 ### Igrači
 - **Obrasci Burze i "Oglas je objavljen"** sad pišu "Oglas vide svi, i bez prijave. Broj mobitela vide samo prijavljeni igrači." Dosad su pisali da se broj vidi i bez prijave, što od DECISIONS #90 nije istina.
 
 ## 24.11.2026 · Slobodna runda je stol
 
-On development, not live yet (DECISIONS 106, umjesto #54, koji nije bio živ).
+Live since 28.11. (01747ca, DECISIONS 106, umjesto #54, koji nije bio živ).
 
 ### Admin
 - **Slobodna runda ima svoj stol** i svugdje se broji kao stol: 25 ekipa su **13 stolova** na Novom kolu, u Skici, Dnevnom poretku, Večeri lige i u kolima turnira. U Skici ima broj stola, a u Dnevnom poretku piše **Stol 13** umjesto "Bez stola".
@@ -50,7 +496,7 @@ On development, not live yet (DECISIONS 106, umjesto #54, koji nije bio živ).
 
 ## 24.11.2026 · Noć do 08:00; večer, turnir i liga završavaju sa zadnjim kolom
 
-On development, not live yet (DECISIONS 104, #90).
+Live since 28.11. (01747ca, DECISIONS 104, #90).
 
 ### Igrači
 - **Noć lige traje do 08:00** (dosad 06:00): do tada je to još večerašnja večer, za Večeras, Dnevni poredak, Raspored, Burzu, Tu smo i Odlazimo te dan turnira.
@@ -65,7 +511,7 @@ On development, not live yet (DECISIONS 104, #90).
 
 ## 24.11.2026 · Javi organizatoru nakon Ne, nisu došli
 
-On development, not live yet (DECISIONS 105, #60).
+Live since 28.11. (01747ca, DECISIONS 105, #60).
 
 ### Igrači
 - Nakon **Potvrđujem, nisu došli** iskoči **Javi organizatoru**: nedolazak je upisan, javi organizatoru turnira da druga ekipa nije došla. Na listu je **broj mobitela organizatora**, dodir ga zove.
@@ -73,14 +519,14 @@ On development, not live yet (DECISIONS 105, #60).
 
 ## 24.11.2026 · Nakon prijave samo na stranice aplikacije
 
-On development, not live yet.
+Live since 28.11. (01747ca).
 
 ### Changed
 - **Prijava** i **Registracija** nakon prijave vode samo na stranice aplikacije. Poveznica na Prijavu u kojoj je stranica za povratak podmetnuta tako da preglednik ode na drugu web stranicu (npr. tabulatorom ili novim redom u adresi) sad nakon prijave otvara **Početnu**.
 
 ## 24.11.2026 · Meč stola samo za njegove igrače
 
-On development, not live yet (#88).
+Live since 28.11. (01747ca, #88).
 
 ### Igrači
 - Igrač koji ne igra za stolom na **meču tog stola** i na svakom koraku **Upiši igru** odmah vidi **"Ne igraš u ovoj rundi."**, kao u **Tko igra**. Igrači stola, admin i organizator za stolovima svog turnira i dalje ga otvaraju kao dosad.
@@ -90,7 +536,7 @@ On development, not live yet (#88).
 
 ## 24.11.2026 · Nova slika odmah i u Mojim ekipama
 
-On development, not live yet (#80).
+Live since 28.11. (01747ca, #80).
 
 ### Igrači
 - Na **Mom profilu** nova slika (ili maknuta slika) odmah se vidi i na tvom igraču u **Mojim ekipama**, kao i na slici iznad.
@@ -100,7 +546,7 @@ On development, not live yet (#80).
 
 ## 24.11.2026 · Stol novog kola bez ponovnog otvaranja stranice
 
-On development, not live yet (#85).
+Live since 28.11. (01747ca, #85).
 
 ### Igrači
 - Na otvorenoj **stranici turnira** tvoj **stol novog kola** (STOL n … **Započni igru**) pojavi se sam, najkasnije za 20 sekundi, zajedno s ostatkom stranice. Isto na **Turnirima** i u **Poretku i rezultatima**, svakih 30 sekundi.
@@ -112,7 +558,7 @@ On development, not live yet (#85).
 
 ## 23.11.2026 · Prijava s Burze vodi na obrazac
 
-On development, not live yet (#79).
+Live since 28.11. (01747ca, #79).
 
 ### Changed
 - Gost koji na **Burzi** dodirne **Objavi** (npr. **Dostupan sam**) i odmah se prijavi sad dolazi na obrazac. Dosad je, ako se prijavio u prvih 30 sekundi, ostajao na **Prijavi** s gumbom **Prijavi se** koji se vrti (#79).
@@ -120,7 +566,7 @@ On development, not live yet (#79).
 
 ## 23.11.2026 · U kolo samo ekipe s potvrđenim dolaskom
 
-On development, not live yet (DECISIONS 103).
+Live since 28.11. (01747ca, DECISIONS 103).
 
 ### Admin i organizator
 - **Složi Kolo 1** radi kad god hoćeš: s otvorenim ili zatvorenim prijavama, prije ili poslije Okupljanja i Početka, u oba formata prijava.
@@ -133,7 +579,7 @@ On development, not live yet (DECISIONS 103).
 
 ## 23.11.2026 · Otključaj partiju s Vremenom partije turnira
 
-On development, not live yet (DECISIONS 102).
+Live since 28.11. (01747ca, DECISIONS 102).
 
 ### Admin i organizator
 - **Otključaj partiju** više ne pita koliko partija traje: otključana partija uvijek dobiva **Vrijeme partije turnira** od trenutka otključavanja, a list to i piše ("traje još 35 min od sada").

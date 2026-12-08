@@ -20,7 +20,7 @@ const test = base.extend<{seeded: {matchId: number; phone: string}}>({
   },
 });
 
-test("the timer on the scorepad shows the time left that the database holds, and Još m:ss do kraja partije shows once in the last 5 minutes", async ({
+test("sat na semaforu pokazuje preostalo vrijeme iz baze, a Još m:ss do kraja partije pojavi se jednom u zadnjih 5 minuta", async ({
   as,
   db,
   seeded,

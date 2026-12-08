@@ -18,7 +18,7 @@ async function pickFromGallery(page: Page, sheet: Locator): Promise<Locator> {
   return crop;
 }
 
-test("Dodaj sliku: the picked photo goes through the crop and Spremi, and shows on Moj profil, in Moje ekipe and on the team's page", async ({
+test("Dodaj sliku: odabrana slika prolazi kroz rezanje i Spremi, a vidi se na Mojem profilu, u Mojim ekipama i na stranici ekipe", async ({
   as,
   db,
   me,
@@ -92,7 +92,7 @@ test("Dodaj sliku: the picked photo goes through the crop and Spremi, and shows 
   await healthy(partner);
 });
 
-test("Odustani in Pomakni i zumiraj keeps the photo; Makni sliku in the player's own sheet brings the initials back for everyone", async ({
+test("Odustani u Pomakni i zumiraj čuva sliku; Makni sliku u igračevu izborniku vraća inicijale za sve", async ({
   as,
   db,
   me,
@@ -141,7 +141,7 @@ test("Odustani in Pomakni i zumiraj keeps the photo; Makni sliku in the player's
 });
 
 // #80: Moje ekipe is read when the page opens, but the player's own chip follows the avatar above it, so no reload
-test("a new photo shows in Moje ekipe at once, as on the avatar above it", async ({as, me}) => {
+test("nova slika se odmah vidi u Mojim ekipama, kao na avataru iznad", async ({as, me}) => {
   await me.removePhoto();
   const page = await as(me.username);
   await page.goto("/profile");

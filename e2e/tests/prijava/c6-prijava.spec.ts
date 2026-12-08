@@ -23,11 +23,11 @@ import {
 
 // what the player types, made from the account as stored
 for (const {how, field, typed} of [
-  {how: "the username", field: "username", typed: (stored: string) => stored},
-  {how: "the username with capitals and spaces around it", field: "username", typed: (stored: string) => `  ${capitalised(stored)} `},
-  {how: "the email in any case", field: "email", typed: (stored: string) => capitalised(stored)},
+  {how: "korisničkim imenom", field: "username", typed: (stored: string) => stored},
+  {how: "korisničkim imenom s velikim slovima i razmacima oko njega", field: "username", typed: (stored: string) => `  ${capitalised(stored)} `},
+  {how: "e-poštom u bilo kojim slovima", field: "email", typed: (stored: string) => capitalised(stored)},
 ] as const) {
-  test(`logging in with ${how} opens Početna as that player`, async ({as, db, world, healthy}) => {
+  test(`prijava ${how} otvara Početnu kao taj igrač`, async ({as, db, world, healthy}) => {
     const account = await db.player.findUniqueOrThrow({where: {id: world.accounts.noTeam.id}});
     const login = typed(account[field]);
     expect(login.trim().toLowerCase()).toBe(account[field]);
@@ -43,7 +43,7 @@ for (const {how, field, typed} of [
   });
 }
 
-test("a wrong password or an unknown username is refused with the same words, and the right password then logs in", async ({as, world, loginCounts, healthy}) => {
+test("kriva lozinka i nepoznato korisničko ime odbijaju se istim riječima, a točna lozinka zatim prijavljuje", async ({as, world, loginCounts, healthy}) => {
   const {username} = world.accounts.noTeam;
   const page = await as("guest");
   await openLogin(page);
@@ -71,7 +71,7 @@ test("a wrong password or an unknown username is refused with the same words, an
   await healthy(page);
 });
 
-test("Prijava and Registracija offer Google first, above the form (the button is only looked at, never pressed)", async ({as, healthy}) => {
+test("Prijava i Registracija nude Google prvi, iznad obrasca (gumb se samo gleda, nikad ne dodiruje)", async ({as, healthy}) => {
   const page = await as("guest");
   await openLogin(page);
   const google = page.getByRole("button", {name: "Prijava s Googleom"});
@@ -89,7 +89,7 @@ test("Prijava and Registracija offer Google first, above the form (the button is
   await healthy(page);
 });
 
-test("a deactivated account can't log in: the right password says so, a wrong one doesn't tell (DECISIONS #40)", async ({as, db, world, healthy}) => {
+test("deaktiviran račun se ne može prijaviti: točna lozinka to kaže, kriva ne otkriva (DECISIONS #40)", async ({as, db, world, healthy}) => {
   const {id, username} = world.accounts.inactive;
   const sessions = () => db.luciaSession.count({where: {userId: id}});
   const before = await sessions();
@@ -110,7 +110,7 @@ test("a deactivated account can't log in: the right password says so, a wrong on
   await healthy(page);
 });
 
-test("Odjava on Moj profil ends the session: the old cookie is refused, a page that needs a login opens Prijava, and Prijava brings the player back to it", async ({
+test("Odjava na Mojem profilu završava sesiju: stari kolačić se odbija, stranica koja traži prijavu otvara Prijavu, a Prijava vraća igrača na nju", async ({
   as,
   api,
   world,
@@ -143,7 +143,7 @@ test("Odjava on Moj profil ends the session: the old cookie is refused, a page t
 // Prijava), and that page takes Prijava's place in the page stack, as the client-side replace before it did: Natrag
 // still steps back the way the guest came. The browser's history holds the tournament twice (before Prijava, and in
 // Prijava's place), so the first Natrag stays on it and the second returns to Nadolazeći turniri.
-test("a guest who logs in from a tournament's Prijavi se is back on it with the sign-up open, and Natrag still steps back the way they came (#79)", async ({
+test("gost koji se prijavi s Prijavi se na turniru vraća se na njega s otvorenom prijavom, a Natrag i dalje ide putem kojim je došao (#79)", async ({
   as,
   world,
   healthy,

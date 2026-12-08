@@ -26,7 +26,7 @@ async function expectFromTop(list: Locator) {
   await expect(list.getByRole("listitem").first()).toBeInViewport();
 }
 
-test("Igrači: a new search, a cleared search and a new order start from the top of the list (#67)", async ({as, healthy}) => {
+test("Igrači: nova pretraga, obrisana pretraga i novi redoslijed počinju s vrha popisa (#67)", async ({as, healthy}) => {
   const page = await as("admin");
   await page.goto("/players");
   const list = page.getByRole("list", {name: "Igrači"});
@@ -51,7 +51,7 @@ test("Igrači: a new search, a cleared search and a new order start from the top
   await healthy(page);
 });
 
-test("Ekipe: a new search starts from the top of the list (#67)", async ({as, healthy}) => {
+test("Ekipe: nova pretraga počinje s vrha popisa (#67)", async ({as, healthy}) => {
   const page = await as("admin");
   await page.goto("/teams");
   const list = page.getByRole("list", {name: "Ekipe"});
@@ -63,7 +63,7 @@ test("Ekipe: a new search starts from the top of the list (#67)", async ({as, he
   await healthy(page);
 });
 
-test("Igrači: Back from a player's page puts the list where it was left", async ({as, healthy}) => {
+test("Igrači: Natrag sa stranice igrača vraća popis gdje je ostao", async ({as, healthy}) => {
   const page = await as("admin");
   await page.goto("/players");
   const list = page.getByRole("list", {name: "Igrači"});

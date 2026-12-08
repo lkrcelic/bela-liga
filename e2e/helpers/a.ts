@@ -16,7 +16,8 @@
 //
 // What each role should see comes from the app's own words: permissions.ts (DECISIONS #86: an organizer runs their
 // own tournaments, makes and edits teams, sees the Igrači directory, and nothing of the league), the pages' comments
-// (Sponzori, Ekipe and Igrači send whoever may not to Početna, DECISIONS #46; an admin screen on the phone tells
+// (Sponzori sends whoever may not to Početna, DECISIONS #46, and so do Ekipe and Igrači on the computer, while a
+// player's phone reads them, DECISIONS 114; an admin screen on the phone tells
 // anyone who doesn't manage it "Ovo se uređuje na računalu.", #36; a table is the admin's scorepad, Pregled stola
 // for anyone else and the game for its own players, #60), publicPaths.ts (what a guest may open) and pageGate.ts (a
 // guest is sent to Prijava, which comes back with ?next=).
@@ -28,6 +29,8 @@ import {expect, test} from "./fixtures";
 import {loadWorld, type App, type World} from "./world";
 
 export const ROLES = ["guest", "player", "organizer", "admin"] as const;
+// how a test's name says the role
+const ROLE_NAME: Record<(typeof ROLES)[number], string> = {guest: "gost", player: "igrač", organizer: "organizator", admin: "admin"};
 export type Role = (typeof ROLES)[number];
 export type Device = "phone" | "desktop";
 
@@ -176,23 +179,24 @@ const REFUSALS = [NO_RIGHT, NOT_YOURS, NOT_YOUR_ROUND, DESKTOP_ONLY];
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-// the page opens and shows this heading or button
-export const h = (name: Seen, title = "opens"): Outcome => ({title, look: {role: "heading", name}});
-export const button = (name: Seen, title = "opens"): Outcome => ({title, look: {role: "button", name}});
-export const shows = (look: Look): Outcome => ({title: "opens", look});
+// the page opens and shows this heading or button (a test's name says "otvara se")
+const OPENS = "otvara se";
+export const h = (name: Seen, title = OPENS): Outcome => ({title, look: {role: "heading", name}});
+export const button = (name: Seen, title = OPENS): Outcome => ({title, look: {role: "button", name}});
+export const shows = (look: Look): Outcome => ({title: OPENS, look});
 export const per = (phone: One, desktop: One): Expect => ({phone, desktop});
 // forwarded to another address: `to` names it for the test's name
 export const at = (to: string, where: (ids: Ids) => RegExp, outcome: Outcome): Outcome => ({
   ...outcome,
-  title: outcome.title === "opens" ? `→ ${to}` : `→ ${to}, ${outcome.title}`,
+  title: outcome.title === OPENS ? `→ ${to}` : `→ ${to}, ${outcome.title}`,
   at: (ids) => where(ids),
 });
 // refused on the page itself, in these words
-export const says = (text: string): Outcome => ({title: `says "${text}"`, look: {text}});
-export const desktopOnly: Outcome = h(DESKTOP_ONLY, `says "${DESKTOP_ONLY}"`);
-export const notFound: Outcome = h("Stranica ne postoji", 'says "Stranica ne postoji"');
+export const says = (text: string): Outcome => ({title: `kaže "${text}"`, look: {text}});
+export const desktopOnly: Outcome = h(DESKTOP_ONLY, `kaže "${DESKTOP_ONLY}"`);
+export const notFound: Outcome = h("Stranica ne postoji", 'kaže "Stranica ne postoji"');
 // redirects or says so, the way the brief puts it, where DECISIONS doesn't say which
-export const REFUSED: Outcome = {title: "is refused (sent elsewhere or told why)", refused: true};
+export const REFUSED: Outcome = {title: "odbija (šalje drugamo ili kaže zašto)", refused: true};
 export const bug = (line: string, outcome: Outcome): Outcome => ({...outcome, bug: line});
 // Prijava's heading, under the install sheet on the phone
 const PRIJAVA: Look = {role: "heading", name: "Prijava", hidden: true};
@@ -216,7 +220,7 @@ export function definePages(rows: Row[], device: Device) {
   for (const row of rows) {
     for (const role of ROLES) {
       const outcome = resolve(oneOf(expectOf(row, role), device), oneOf(expectOf(home, role), device));
-      test(`${role} · ${row.route} ${outcome.title}`, async ({as, app, db, healthy}, testInfo) => {
+      test(`${ROLE_NAME[role]} · ${row.route} ${outcome.title}`, async ({as, app, db, healthy}, testInfo) => {
         // BUG: the line is in the table, next to the outcome
         test.fail(!!outcome.bug, outcome.bug);
         const ids = await idsOf(app, db);
@@ -339,7 +343,7 @@ function slowestOf(testInfo: TestInfo): string | null {
 // nothing of the table is offered: no Pokušaj ponovno (a refusal isn't a failed read), no board, no step
 const NOT_AT_TABLE: Outcome = {
   ...says(NOT_YOUR_ROUND),
-  title: `says "${NOT_YOUR_ROUND}" and shows nothing of the table`,
+  title: `kaže "${NOT_YOUR_ROUND}" i ne pokazuje ništa od stola`,
   absent: [
     {role: "button", name: "Pokušaj ponovno"},
     {role: "button", name: /^Igra 1: /},
@@ -378,12 +382,13 @@ const handStep = (hand: "[resultId]" | "new", step: "trump-caller" | "announceme
 });
 
 export const PAGES: Row[] = [
-  // Početna (page.tsx): the guest's Turniri | Liga; a player's; on the phone an organizer opens on their Turniri and an
-  // admin on Večer lige (DECISIONS #59, #86); on the computer everyone logged in is welcomed by name
+  // Početna (page.tsx): the guest's phone has the player's Početna in status 1 (Bela blok first, REDESIGN_PLAN.md
+  // package 2), the guest's computer its Turniri | Liga; a player's; on the phone an organizer opens on their Turniri and
+  // an admin on Večer lige (DECISIONS #59, #86); on the computer everyone logged in is welcomed by name
   {
     route: "/",
     path: () => "/",
-    guest: shows({role: "tablist", name: "Početna"}),
+    guest: per(shows({role: "link", name: "Bela blok"}), shows({role: "tablist", name: "Početna"})),
     player: per(button("Moj profil"), h((ids) => `Dobrodošao, ${ids.firstName.player}`)),
     organizer: per(h("Turniri"), h((ids) => `Dobrodošao, ${ids.firstName.organizer}`)),
     admin: per(h("Večer lige"), h((ids) => `Dobrodošao, ${ids.firstName.admin}`)),
@@ -392,6 +397,30 @@ export const PAGES: Row[] = [
   {route: "/signup", path: () => "/signup", public: true, all: h("Registracija")},
   // an address the app doesn't have (not-found.tsx); a guest is sent to Prijava first, as for any page not public
   {route: "(not-found)", path: () => "/ne-postoji", all: notFound},
+
+  // the player's tabs on the phone besides Početna (REDESIGN_PLAN.md package 1): public, like Početna, and the same for
+  // every role; the computer has none and goes to its page for the same thing (Turniri, Početna, Burza igrača)
+  {route: "/natjecanja", path: () => "/natjecanja", public: true, all: per(h("Natjecanja"), at("Turniri", () => /^\/turniri$/, h("Turniri")))},
+  {route: "/blok", path: () => "/blok", public: true, all: per(h("Tvoj bela blok"), "home")},
+  // Bela blok's pages (package 5): the guest's (Mi · Vi on the phone, the public results) open without a login, the rest
+  // need one; phone only but the public results. Nobody in the world has a serija: Mi · Vi without one goes to its
+  // settings, an id that isn't there says so.
+  {route: "/blok/nova", path: () => "/blok/nova", public: true, all: per(h("Nova partija"), "home")},
+  {route: "/blok/mi-vi/nova", path: () => "/blok/mi-vi/nova", public: true, all: per(h("Mi · Vi"), "home")},
+  {route: "/blok/mi-vi", path: () => "/blok/mi-vi", public: true, all: per(at("Mi · Vi", () => /^\/blok\/mi-vi\/nova$/, h("Mi · Vi")), "home")},
+  {route: "/blok/mi-vi/igra", path: () => "/blok/mi-vi/igra", public: true, all: per(at("Mi · Vi", () => /^\/blok\/mi-vi\/nova$/, h("Mi · Vi")), "home")},
+  {route: "/blok/mi-vi/rezultat", path: () => "/blok/mi-vi/rezultat", public: true, all: per(at("Mi · Vi", () => /^\/blok\/mi-vi\/nova$/, h("Mi · Vi")), "home")},
+  {route: "/blok/ekipe", path: () => "/blok/ekipe", all: per(h("Ekipe iz aplikacije"), "home")},
+  {route: "/blok/serija/[id]", path: () => "/blok/serija/999999", all: per(says("Serija ne postoji."), "home")},
+  {route: "/blok/partija/[id]", path: () => "/blok/partija/999999", all: per(says("Partija ne postoji."), "home")},
+  {route: "/blok/partija/[id]/igra", path: () => "/blok/partija/999999/igra", all: per(says("Partija ne postoji."), "home")},
+  {route: "/blok/povijest", path: () => "/blok/povijest", all: per(h("Povijest"), "home")},
+  {route: "/blok/izreka", path: () => "/blok/izreka", all: per(h("Nova izreka"), "home")},
+  {route: "/blok/r/[publicId]", path: () => "/blok/r/nema-takve", public: true, all: says("Partija ne postoji.")},
+  {route: "/blok/u/[publicId]", path: () => "/blok/u/nema-takve", public: true, all: says("Serija ne postoji.")},
+  {route: "/zajednica", path: () => "/zajednica", public: true, all: per(h("Zajednica"), at("Burza igrača", () => /^\/burza$/, h("Burza igrača")))},
+  // Karta (package 4): public, a map with the places; its title is for screen readers only (the canvas draws none)
+  {route: "/zajednica/karta", path: () => "/zajednica/karta", public: true, all: per(shows({role: "heading", name: "Karta", hidden: true}), at("Burza igrača", () => /^\/burza$/, h("Burza igrača")))},
 
   // Burza igrača: the list and an ad are public, Moji oglasi and the forms need a login
   {route: "/burza", path: () => "/burza", public: true, all: per(h("Burza"), h("Burza igrača"))},
@@ -402,43 +431,40 @@ export const PAGES: Row[] = [
   newAd("partner", "Tražim partnera"),
   newAd("dostupan", "Dostupan sam"),
 
-  // the league's pages need a login (publicPaths.ts)
+  // the league's pages need a login (publicPaths.ts), but its Ukupni poredak, which a guest reads too (the user, 30.11.)
   {route: "/league/[leagueId]/daily-standings", path: (ids) => `/league/${ids.league}/daily-standings`, all: h((ids) => ids.night)},
-  {route: "/league/[leagueId]/standings", path: (ids) => `/league/${ids.league}/standings`, all: h("Ukupni poredak")},
+  {route: "/league/[leagueId]/standings", path: (ids) => `/league/${ids.league}/standings`, public: true, all: h("Ukupni poredak")},
   // a table (DECISIONS #60): its own player goes into the game, the admin to Tko igra (every time), anyone else gets
   // Pregled stola
   {
     route: "/league/[leagueId]/daily-standings/table/[roundId]",
     path: (ids) => `/league/${ids.league}/daily-standings/table/${ids.table.roundId}`,
-    player: at("their game", (ids) => new RegExp(`^/ongoing-match/${ids.table.matchId}$`), BOARD),
+    player: at("njihova igra", (ids) => new RegExp(`^/ongoing-match/${ids.table.matchId}$`), BOARD),
     organizer: h((ids) => `Stol ${ids.table.number}`),
     admin: at("Tko igra", (ids) => new RegExp(`^/round/lineup/${ids.table.roundId}\\?league=${ids.league}$`), h("Tko igra ovu rundu?")),
   },
   // /league/current/<page> forwards to that page of the league being played now (_lib/league.ts)
-  {route: "/league/current/[[...page]]", path: () => "/league/current", all: at("the league played now", (ids) => new RegExp(`^/league/${playedNow(ids)}/standings$`), h("Ukupni poredak"))},
+  {route: "/league/current/[[...page]]", path: () => "/league/current", all: at("liga koja se sada igra", (ids) => new RegExp(`^/league/${playedNow(ids)}/standings$`), h("Ukupni poredak"))},
   {
     route: "/league/current/[[...page]] · daily-standings",
     path: () => "/league/current/daily-standings",
-    all: at("the league played now", (ids) => new RegExp(`^/league/${playedNow(ids)}/daily-standings$`), h((ids) => ids.night)),
+    all: at("liga koja se sada igra", (ids) => new RegExp(`^/league/${playedNow(ids)}/daily-standings$`), h((ids) => ids.night)),
   },
   {route: "/league/current/[[...page]] · nepostojeća", path: () => "/league/current/nepostoji", all: notFound},
   // the league's admin screens: the admin's on both; anyone else's phone says it is edited on the computer, and the
-  // computer refuses
-  {route: "/league/[leagueId]/manage", path: (ids) => `/league/${ids.league}/manage`, all: per(desktopOnly, says(NO_RIGHT)), admin: h("Upravljanje ligom")},
+  // computer sends them to Početna (issue #87)
+  {route: "/league/[leagueId]/manage", path: (ids) => `/league/${ids.league}/manage`, all: per(desktopOnly, "home"), admin: h("Upravljanje ligom")},
   {
     route: "/createRound",
     path: () => "/createRound",
-    all: per(desktopOnly, at("Novo kolo", novoKolo, says(NO_RIGHT))),
+    // on the computer it forwards to Upravljanje ligom, which sends whoever doesn't manage the league to Početna (#87)
+    all: per(desktopOnly, "home"),
     admin: per(at("Novo kolo", novoKolo, h("Novo kolo")), at("Novo kolo", novoKolo, h("Upravljanje ligom"))),
   },
   {
     route: "/league/new",
     path: () => "/league/new",
-    // BUG #87: on the computer a player and an organizer get the admin's Nova liga form (with every team and its players)
-    all: per(
-      desktopOnly,
-      bug("#87: on the computer /league/new shows the admin's Nova liga form to a player and an organizer instead of refusing them", REFUSED),
-    ),
+    all: per(desktopOnly, "home"),
     admin: h("Nova liga"),
   },
 
@@ -456,10 +482,11 @@ export const PAGES: Row[] = [
   {route: "/round/lineup/[roundId]", path: (ids) => `/round/lineup/${ids.otherTable}`, all: says(NOT_YOUR_ROUND), admin: h("Tko igra ovu rundu?")},
 
   // players and teams: a player's own pages for everyone logged in; the directories (Igrači, Ekipe) for whoever may
-  // see them (an organizer too, DECISIONS #86), on the computer opened on the first in the list; players to Početna (#46)
-  {route: "/players", path: () => "/players", player: "home", all: per(h("Igrači"), at("the first player", () => /^\/players\/\d+$/, h("Igrači")))},
+  // see them (an organizer too, DECISIONS #86), on the computer opened on the first in the list; a player's phone gets
+  // them to read (Zajednica, DECISIONS 114), a player's computer goes to Početna (#46)
+  {route: "/players", path: () => "/players", player: per(h("Igrači"), "home"), all: per(h("Igrači"), at("prvi igrač", () => /^\/players\/\d+$/, h("Igrači")))},
   {route: "/players/[playerId]", path: (ids) => `/players/${ids.player.id}`, all: h((ids) => ids.player.name)},
-  {route: "/teams", path: () => "/teams", player: "home", all: per(h("Ekipe"), at("the first team", () => /^\/teams\/\d+$/, h("Ekipe")))},
+  {route: "/teams", path: () => "/teams", player: per(h("Ekipe"), "home"), all: per(h("Ekipe"), at("prva ekipa", () => /^\/teams\/\d+$/, h("Ekipe")))},
   {route: "/teams/[teamId]", path: (ids) => `/teams/${ids.team.id}`, all: h((ids) => ids.team.name)},
   {route: "/profile", path: () => "/profile", player: h("player"), organizer: h("organizer"), admin: h("admin")},
   {route: "/raspored", path: () => "/raspored", all: h("Raspored")},
@@ -467,6 +494,8 @@ export const PAGES: Row[] = [
   {route: "/ratings/[playerId]", path: (ids) => `/ratings/${ids.player.id}`, all: h((ids) => ids.player.name)},
   // Sponzori: the admin's; anyone else is sent to Početna (sponzori/page.tsx)
   {route: "/sponzori", path: () => "/sponzori", all: "home", admin: h("Sponzori")},
+  // Izreke (Bela blok's Izreka dana): the admin's, on the computer only (answer 40); anyone else is sent to Početna
+  {route: "/izreke", path: () => "/izreke", all: "home", admin: per(desktopOnly, h("Izreke"))},
 
   // tournaments: the lists, a tournament's page, its teams and standings are public
   {route: "/turniri", path: () => "/turniri", public: true, all: h("Turniri")},
@@ -511,8 +540,8 @@ export const PAGES: Row[] = [
   {
     route: "/turniri/novi",
     path: () => "/turniri/novi",
-    // BUG #87: on the computer a player gets the Novi turnir form
-    player: per(desktopOnly, bug("#87: on the computer /turniri/novi shows the Novi turnir form to a player instead of refusing them", REFUSED)),
+    // a player's phone says it is made on the computer, and the computer sends them to Početna (issue #87)
+    player: per(desktopOnly, "home"),
     all: h("Novi turnir"),
   },
 ];

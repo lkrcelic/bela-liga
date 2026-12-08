@@ -1,5 +1,6 @@
 import {DraftRound} from "@/app/_interfaces/round";
 import {isByeTeam, teamLabel} from "@/app/_lib/bye";
+import {formatChange} from "./ratings";
 import {matchesQuery} from "./text";
 
 // One table (round) of a round number on a given night, flattened for display
@@ -29,6 +30,9 @@ export type TableRow = {
   bye: boolean;
   // smoking is allowed at the table
   smoking: boolean;
+  // a tournament table that ended without being played (Preskočen, Nedolazak, Dodijeljena pobjeda): its state's word,
+  // in place of Završeno; null for every other table
+  mark?: string | null;
   // the teams' photos for the avatars of a published round (null: the team's letter); absent where the rows don't come
   // from the night's published rounds (Skica), which show no avatars
   photoA?: string | null;
@@ -52,7 +56,12 @@ type RoundLike = {
   open?: boolean;
   ongoingMatches?: {player_pair1_score?: number; player_pair2_score?: number}[] | null;
   matches?: {player_pair1_score?: number; player_pair2_score?: number}[] | null;
+  // a tournament table's state (tableState): a table skipped, not come to or out of time says so
+  state?: {kind: string; label: string} | null;
 };
+
+// not played: skipped, or not come to (a table out of time was played, and keeps Završeno and its difference)
+const UNPLAYED = new Set(["skipped", "no_show"]);
 
 export function toTableRows(rounds: RoundLike[], myTeamNames: string[] = []): TableRow[] {
   const mine = new Set(myTeamNames);
@@ -85,6 +94,7 @@ export function toTableRows(rounds: RoundLike[], myTeamNames: string[] = []): Ta
         started: live || r.open === false || (r.team1_wins ?? 0) + (r.team2_wins ?? 0) > 0 || !!om,
         bye,
         smoking: !!r.smoking_table,
+        mark: r.state && UNPLAYED.has(r.state.kind) ? r.state.label : null,
         ...(r.team1 && "photo_url" in r.team1 && {photoA: r.team1.photo_url ?? null}),
         ...(r.team2 && "photo_url" in r.team2 && {photoB: r.team2.photo_url ?? null}),
       };
@@ -118,6 +128,16 @@ export function draftTableRows(round: DraftRound): TableRow[] {
       smoking: t.smoking,
     };
   });
+}
+
+// The numbers a table card or row shows for both teams: main, big and black, and aside, small and grey. A table being
+// played leads with its running partija's points (724 : 588) and puts the partije won aside (1 : 0); every other table
+// leads with the partije won, a closed one with each team's point difference aside (+286 : −286).
+export type TableFigures = {lead: "points" | "wins"; main: [number, number]; aside: [string, string] | null};
+
+export function tableFigures(t: Pick<TableRow, "live" | "done" | "winsA" | "winsB" | "pointsA" | "pointsB" | "diffA" | "diffB">): TableFigures {
+  if (t.live && t.pointsA != null && t.pointsB != null) return {lead: "points", main: [t.pointsA, t.pointsB], aside: [String(t.winsA), String(t.winsB)]};
+  return {lead: "wins", main: [t.winsA, t.winsB], aside: t.done && t.diffA != null && t.diffB != null ? [formatChange(t.diffA), formatChange(t.diffB)] : null};
 }
 
 // Filter by status and by a search on team name or exact table number

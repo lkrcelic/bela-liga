@@ -68,8 +68,10 @@ async function score(matchId: number) {
 
 test("the second phone's hand, entered from a board without the first hand, is held back", async () => {
   const matchId = await table(teams[0], teams[1]);
-  // phone A: its board was empty and its hand is the first one
-  assert.deepEqual(await createBelaResult(hand(matchId, 0)), {closed: false});
+  // phone A: its board was empty and its hand is the first one; the answer names the new hand (#107)
+  const saved = await createBelaResult(hand(matchId, 0));
+  const first = await prisma.ongoingBelaResult.findFirstOrThrow({where: {match_id: matchId}});
+  assert.deepEqual(saved, {result_id: first.result_id, closed: false});
   // phone B had the same empty board, so its save is the same hand again
   await assert.rejects(createBelaResult(hand(matchId, 0)), {name: "HandsChangedWarning", message: HANDS_CHANGED});
   assert.deepEqual(await score(matchId), [120, 42, 1]);
@@ -77,18 +79,18 @@ test("the second phone's hand, entered from a board without the first hand, is h
 
 test("the player's confirmation (no hand count) saves the hand, and so does a board that is up to date", async () => {
   const matchId = await table(teams[2], teams[3]);
-  assert.deepEqual(await createBelaResult(hand(matchId, 0)), {closed: false});
+  assert.equal((await createBelaResult(hand(matchId, 0))).closed, false);
   // "Upiši i ovu": the same hand again, this time without expected_hands
-  assert.deepEqual(await createBelaResult(hand(matchId)), {closed: false});
+  assert.equal((await createBelaResult(hand(matchId))).closed, false);
   // a wizard opened on the board of two hands saves a third
-  assert.deepEqual(await createBelaResult(hand(matchId, 2)), {closed: false});
+  assert.equal((await createBelaResult(hand(matchId, 2))).closed, false);
   assert.deepEqual(await score(matchId), [360, 126, 3]);
 });
 
 test("the hand of an admin's scorepad carries no hand count and is never held back", async () => {
   const matchId = await table(teams[0], teams[2]);
-  assert.deepEqual(await createBelaResult(hand(matchId), (r) => r, {admin: true}), {closed: false});
-  assert.deepEqual(await createBelaResult(hand(matchId), (r) => r, {admin: true}), {closed: false});
+  assert.equal((await createBelaResult(hand(matchId), (r) => r, {admin: true})).closed, false);
+  assert.equal((await createBelaResult(hand(matchId), (r) => r, {admin: true})).closed, false);
   assert.deepEqual(await score(matchId), [240, 84, 2]);
 });
 

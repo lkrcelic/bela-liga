@@ -10,6 +10,7 @@ import {Viewer} from "@/app/_lib/players/privacy";
 import {InvalidResultError} from "@/app/_lib/validation/validateResult";
 import {NotFoundError} from "@/app/_lib/service/admin/tables";
 import {assertMayPlay, teamPlayBans} from "@/app/_lib/service/bans/bans";
+import {isByeTeam} from "@/app/_lib/bye";
 
 // Potvrda dolaska in the league (DECISIONS #73): Tu smo on a night of the league that has a start time, from half an
 // hour before it until 08:00; Ipak otkazujemo before the start and Odlazimo after it; and the admin's switches in Novo
@@ -20,9 +21,11 @@ type Tx = Prisma.TransactionClient;
 type Db = Tx | typeof prisma;
 
 // pg_advisory_xact_lock(ARRIVAL_LOCK, leagueId): one arrival change of a league at a time. The two-number form never
-// meets the league's one-number lock, which round creation holds while it pairs.
+// meets the league's one-number lock, which round creation holds while it pairs. Objavi (publishNight) takes both, the
+// league's first, so a team's Ipak otkazujemo or Odlazimo comes before or after it, never in the middle; nothing takes
+// them the other way round.
 const ARRIVAL_LOCK = 7301;
-const lockArrivals = (tx: Tx, leagueId: number) => tx.$executeRaw`SELECT pg_advisory_xact_lock(${ARRIVAL_LOCK}::int, ${leagueId}::int)`;
+export const lockArrivals = (tx: Tx, leagueId: number) => tx.$executeRaw`SELECT pg_advisory_xact_lock(${ARRIVAL_LOCK}::int, ${leagueId}::int)`;
 
 const nightValue = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 const timesOf = (w: LeagueArrivalWindow): LeagueArrivalTimes => ({opens: w.opens.toISOString(), start: w.start.toISOString(), closes: w.closes.toISOString()});
@@ -64,7 +67,7 @@ async function tonightPlaces(entries: {league_id: number; team_id: number}[], ni
 // the night's own, or the league's Kola po večeri): lastRound, its last round is published (Tu smo can't bring a team
 // in there any more); over, that many rounds are finished, every table closed (the night is over there for Potvrda
 // dolaska). Each place of a two-place night counts its own rounds.
-type NightRounds = {lastRound: boolean; over: boolean};
+type NightRounds = {lastRound: boolean; over: boolean; koloOut: boolean};
 
 async function nightRounds(places: {league_id: number; slot: Slot | null}[], night: string, db: Db): Promise<Map<string, NightRounds>> {
   const ids = Array.from(new Set(places.map((p) => p.league_id)));
@@ -87,7 +90,7 @@ async function nightRounds(places: {league_id: number; slot: Slot | null}[], nig
     // the place's Kolos published and finished (the same count Dnevni poredak's tonightOver reads)
     const {published, finished} = placeKolos(tables.filter((t) => t.league_id === p.league_id).map((t) => t.round), p.slot);
     const planned = placeRounds(league.nights[0], league.rounds_per_night, p.slot);
-    out.set(placeKey(p.league_id, p.slot), {lastRound: lastRoundOut(published, planned), over: nightPlayedOut(finished, planned, published)});
+    out.set(placeKey(p.league_id, p.slot), {lastRound: lastRoundOut(published, planned), over: nightPlayedOut(finished, planned, published), koloOut: published > 0});
   }
   return out;
 }
@@ -198,7 +201,7 @@ export async function teamArrivalAction(leagueId: number, teamId: number, viewer
     const rounds = (await nightRounds([{league_id: leagueId, slot}], tonight.night, tx)).get(placeKey(leagueId, slot));
     // a place whose Broj kola are all finished is over, as at 08:00
     const phase = rounds?.over ? "over" : leagueArrivalPhase(tonight.window, now);
-    const effect = arrivalEffect(phase, action, isHere(row), action === "confirm" && (rounds?.lastRound ?? false), asksAdmin(places.two.has(leagueId), slot));
+    const effect = arrivalEffect(phase, action, isHere(row), action === "confirm" && (rounds?.lastRound ?? false), asksAdmin(places.two.has(leagueId), slot), rounds?.koloOut ?? false);
     if (effect === "no_place") {
       // a banned team is told about its ban, which placing it wouldn't lift
       await assertMayPlay([teamId], tx);
@@ -218,6 +221,19 @@ export async function teamArrivalAction(leagueId: number, teamId: number, viewer
     }
     return myTonightFor(tx, viewer.id, leagueId, teamId, tonight.night, tonight.window);
   });
+}
+
+// Skica (DECISIONS 121): of these teams, the ones that aren't here tonight (no Tu smo, or it left). Only tonight's night
+// of a league with Potvrda dolaska asks, the one Novo kolo pairs the teams that are here on; on another night, or one
+// without a start time, every team may play. The bye isn't a team that comes.
+export async function notHereTonight(leagueId: number, night: string, teamIds: number[], db: Db = prisma, now = new Date()): Promise<number[]> {
+  const ids = Array.from(new Set(teamIds.filter((id) => !isByeTeam(id))));
+  if (ids.length === 0) return [];
+  const tonight = await tonightOf(leagueId, now, db);
+  if (!tonight?.window || tonight.night !== night) return [];
+  const rows = await db.leagueArrival.findMany({where: {league_id: leagueId, night: nightValue(night), team_id: {in: ids}}, select: {team_id: true, left_at: true}});
+  const byTeam = new Map(rows.map((r) => [r.team_id, r]));
+  return ids.filter((id) => !isHere(byTeam.get(id)));
 }
 
 // The card of one team (after its button), read inside the button's transaction
