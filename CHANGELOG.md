@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 08.12.2026 · Turniri · kartica turnira u tijeku samo ekipama koje igraju
+
+On development, not live yet. DECISIONS 139.
+
+### Igrači
+- Na kartici **Turniri** kartica "STOL ? · Kolo n uskoro" sad vidi samo ekipa koja još igra turnir. Isključena ekipa, ekipa koja nije potvrdila dolazak ili je otišla, i ekipa koja je odigrala zadnje kolo vide sljedeći turnir (ili "Nema nadolazećih turnira"). Turnir u tijeku je i dalje u retku Uživo.
+
 ## 08.12.2026 · Blok · Dugo ime ekipe na ekranu pobjede
 
 On development, not live yet. DECISIONS 138.

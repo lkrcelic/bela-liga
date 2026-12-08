@@ -3197,3 +3197,18 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     - The shared picture is drawn on a canvas and still cuts a long name with "…" (as 135 left it).
     - Test: Playwright `blok/blok-rezultat.spec.ts` › ekran pobjede: dugo ime ekipe … (13 px beside 524, 18 px on
       Ukupno, a short name 18 px, nothing cut), `--repeat-each=5`; all Blok specs pass.
+
+
+139. **Turniri tab: the card of a tournament being played only for a team still playing it** (the user, 8.12., to the
+    release review's question "STOL ? · Kolo n uskoro i dalje svima dok je turnir aktivan – samo ekipama koje igraju?":
+    "Only playing teams").
+    - The card on top of the Turniri tab (`TodayCard`, STOL ? · Kolo n uskoro) showed for every registered team while
+      the tournament was being played, including a team that was excluded, didn't confirm or left, and one that had
+      already played its last Kolo ("Kolo 5 uskoro" after the last Kolo).
+    - Now `turniriTopTournament` (`_lib/tournaments.ts`) keeps a tournament being played only when `waitsForKolo`: the
+      team is in it (REGISTERED), not excluded, active, and a Kolo is still to come (`live_kolo ?? completed_kolos` <
+      rounds). Everyone else gets what a viewer who isn't playing gets: the next tournament coming up, or Nema
+      nadolazećih turnira. The tournament being played stays in the Uživo row. The player's open table still comes first.
+    - Početna's blue cards (their own states: excluded, left, done) and the computer's strip are unchanged.
+    - Test: unit `tournaments.test.ts` › the Turniri card shows a tournament being played only to a team still waiting
+      for its next Kolo (red before: no such rule).
