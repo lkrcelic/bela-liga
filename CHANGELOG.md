@@ -4,7 +4,7 @@ What the commits changed for the people using the app, newest first. The reasons
 
 ## 08.12.2026 · Blok · Upis igre koristi cijeli ekran
 
-On development, not live yet. DECISIONS 140.
+Live since 08.12. (df45284e). DECISIONS 140.
 
 ### Igrači
 - **Upis igre** više ne ostavlja prazan prostor iznad Nazad · Spremi: gdje ekran ima mjesta, **kartice strana, razmaci između dijelova i tipke** malo su veći, a razmak iznad Nazad · Spremi jednak je ostalim razmacima.
