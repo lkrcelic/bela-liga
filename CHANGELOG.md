@@ -2,6 +2,19 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 08.12.2026 · Plave kartice na Početnoj kao na canvasu
+
+On development, not live yet. DECISIONS 136.
+
+### Igrači
+- **Kraj večeri i Kraj turnira**: kad ekipa odigra zadnje kolo, kartica pokaže **pobjede, neriješene, poraze i razliku** ekipe, **promjenu tvog rejtinga** tog dana (npr. +14) i gumb **Dnevni poredak** ili **Poredak turnira**.
+- **Datum** je samo na karticama koje gledaju naprijed (Sljedeća večer, Sljedeći turnir). Na Večeras i Turnir danas ga nema, pa Večeras više ne vodi na Raspored.
+- **Kartica turnira** više nema redak s formatom ("5 kola · bez zvanja") iznad imena, a iznad mjesta nema naslova Lokacija.
+- **Pozovi društvo** se sad zove **Pozovi ekipu**.
+- **Započni igru, Nastavi igru i Kolo n uskoro** nemaju bijeli krug s ikonom. Imaju strelicu desno, koja se vrti dok se igra pokreće. Nastavi igru i Sljedeći stol ne pišu rezultat, samo kolo (Kolo 2/5).
+- **Zabrana** u kartici lige: dvije rečenice, "Ekipa ima zabranu do … Za pitanja se javite organizatoru."
+- Sve plave kartice su malo manje i jednake: gumbi 46 px, veliki naslov 27 px, ime 28 px.
+
 ## 08.12.2026 · Dugo ime ekipe u tri koraka i izvan Bloka
 
 On development, not live yet. DECISIONS 135.

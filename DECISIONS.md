@@ -3119,3 +3119,47 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     - Tests: unit `fitText.test.ts` (the room, a new name, how each step is drawn); Playwright `liga/imena-ekipa.spec.ts`
       › dugo ime ekipe na mobitelu … (Kolo rows, Tablica okupljanja, Pregled stola with a one-word name broken over two
       tiny lines, Ukupni poredak; a name that fits keeps 16 px), `--repeat-each=5`; `blok-ekipe` (131) still passes.
+136. **Početna's blue cards as the canvas Plave kartice draws them, and Kraj večeri / Kraj turnira with the team's
+    numbers** (the user, 7.–8.12., comments on the canvas Piatnik Bela Liga · Plave kartice, then the answers of 8.12.:
+    the score beside the teams dropped, "Makni ga" for Sljedeći stol's score, dates "samo za turnir/ligu koja je u
+    budućnost", the round icon dropped; spinner "po nekom best practice-u"; the new TodayCard "na oba mjesta"; the
+    chevron on Kolo n uskoro; Večeras's path to Raspored may go).
+    - **The night's card** (NightCard): no line above the name ("Liga", "5 kola · bez zvanja"), the name 28 px (was
+      30; a long name's rule is another session's), the date only on a card that looks ahead (Sljedeća večer,
+      Sljedeći turnir), never on Večeras, Turnir danas or an end, so Večeras no longer links to Raspored. The header
+      row keeps 24 px without it. The date pill and the team's pill (Prijavljeni, Lista čekanja, now without an icon)
+      are 24 px, 12 px / 700; the chevron 22 px. No "Lokacija" heading above the place's row (the pin says it; the row
+      is a group named Lokacija for screen readers).
+    - **Boxes**: titles 12 px with 14 px icons; Pozovi društvo is **Pozovi ekipu**; every box button 46 px, radius 14,
+      15 px, 20 px icon (`boxButtonSx`: Podijeli, Kopiraj 46 × 46, Tu smo, Tu smo · Želimo uskočiti, the end's
+      standings); a box with only a line (Zabrana, Niste potvrdili / Otišli ste too late, Javi se adminu) is at least
+      102 px, as tall as one with a button. Pressed Tu smo ticks the circle by the title too. The ban's box says two
+      sentences ("Ekipa ima zabranu do 23. 12. 2026. Za pitanja se javite organizatoru."); the title Zabrana says the
+      team doesn't play, also for a ban without an end (`leagueBanLine`, moved to `_lib/bans.ts`).
+    - **The table's cards** (TableShape, StartCard on the phone, TodayCard): no white round icon (play, hourglass, red
+      X, cup), the left column takes the width; the big word 27 px (was 30, Kolo n uskoro was 42); 194 px tall (was
+      200; Isključeni grows with its note). Započni igru / Nastavi igru and Kolo n uskoro get a cream 22 px chevron at
+      the end of the STOL · Kolo row; while a game starts the chevron is a 16 px spinner in its 22 px box, so nothing
+      moves, and the card stays disabled and aria-busy. The phone's Nastavi igru and the league's Sljedeći stol say
+      only "Kolo 2/5", no score; the computer's card keeps its 52 px play circle and the running match's points
+      (`startCardScore` now takes only the table). TodayCard is the same on Početna and on Turniri.
+    - **Kraj večeri and Kraj turnira** (canvas K02, K04) are night's cards: the title, the name, the team with a cream
+      pill of the player's rating change over the day ("+14" with a trend icon, aria "Promjena rejtinga +14"), four
+      tiles where the place was (Pobjede, Neriješeno, Porazi, Razlika; `endCard` in `ui/blueCard.ts`), then a box
+      "Odigrano svih 5 kola" (jedino kolo, sva 3 kola) with Dnevni poredak or Poredak turnira. Gone: the night's date,
+      "Hvala na igri!" and "Sljedeća večer je …" (Kraj večeri), and the table-shaped Kraj turnira with the last table's
+      score (`done` is no longer a table shape). A tournament's end card opens the tournament.
+    - Data: the schedule's `tonight.end` (wins, draws, losses and difference from the night's Dnevni poredak row of
+      the team, read only once `eveningOver`: the team's table of the place's last Kolo is closed) and
+      `TournamentResults.my_rating_change`; both read `PlayerRatingHistory.change` of the day (`ratingChangeOn`),
+      which the replay at each table's close writes. A player who sat out the table has no row: no pill. A league
+      night and a tournament on the same day share the one row (one rating period per day).
+    - Bela blok's card: the label 12 px, Otvori Blok 46 px, radius 14, navy text.
+    - Tests: unit `eveningOver`, `endCard` (tiles, signs with a real minus, the Kola's grammar), `startCardScore`,
+      `leagueBanLine`, Kraj turnira not a table shape. Playwright `nav-pocetna-liga` › Kraj večeri and
+      `nav-pocetna-turnir` › Kraj turnira (the numbers, the rating pill as the day's row, the standings' button; the
+      tournament's test saves a lineup with the phone's player, since a team of three plays two), `nav-pocetna-liga` ›
+      Sljedeća večer's date opens the league's Raspored (it moves C1's night to next week and back: no seeded league
+      has a coming night without one tonight), and the specs that read Pozovi društvo, the dates, the format line and
+      the scores now expect the new card.
+

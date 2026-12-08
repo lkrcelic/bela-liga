@@ -147,9 +147,9 @@ test("Obriši igru na odlučujućoj igri večerašnjeg zadnjeg meča vraća ga u
   await player.goto("/");
   await expect(player.getByRole("link", {name: `Rejting ${ratingsOpen[phoneId].rating}`})).toBeVisible();
   await player
-    // the card names the Kolo of the place's night before the table's wins on the phone (Kolo 2/3 · 1 : 0, DECISIONS #98,
-    // 118: the running match's points are the computer's); the phone's team is team1, on the left
-    .getByRole("button", {name: new RegExp(`^STOL ${table}\\s*Kolo \\d+/\\d+ · ${wins([first])[0]} : ${wins([first])[1]}\\s*${escape(names[0])}\\s*${escape(names[1])}\\s*Nastavi igru$`)})
+    // the card names the Kolo of the place's night, no score on the phone (canvas Plave kartice, DECISIONS 136: the
+    // running match's points are the computer's); the phone's team is team1, on the left
+    .getByRole("button", {name: new RegExp(`^STOL ${table}\\s*Kolo \\d+/\\d+\\s*${escape(names[0])}\\s*${escape(names[1])}\\s*Nastavi igru$`)})
     .click();
   await expect(player).toHaveURL(new RegExp(`/ongoing-match/${reopened.id}$`));
   await expect(player.getByText("Meč 2 od 2")).toBeVisible();
