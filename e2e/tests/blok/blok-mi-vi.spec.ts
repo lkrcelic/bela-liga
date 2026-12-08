@@ -221,8 +221,10 @@ test("Upis igre stane na ekran bez listanja: iPhone 16 s početnog zaslona i u S
   ];
   expect(parts).toHaveLength(24);
   // an iPhone 16 (393 × 852) as an app from the home screen less its top and bottom safe areas (the user, 8.12., had to
-  // scroll there), the same phone in Safari with its bars, then the short screens of #122
-  for (const [width, height] of [[393, 759], [393, 659], [390, 664], [375, 667], [360, 660], [375, 553]]) {
+  // scroll there), the same phone in Safari with its bars, then the short screens of #122, and windows of 721–750 px (a
+  // phone browser with its bars small), which scrolled at full size until DECISIONS 140, and 751 px, the least height at
+  // full size (about 1 px to spare)
+  for (const [width, height] of [[393, 759], [393, 659], [390, 664], [375, 667], [360, 660], [375, 553], [390, 745], [393, 730], [412, 722], [390, 751]]) {
     await page.setViewportSize({width, height});
     for (const part of parts) await expect(part, `${width} × ${height}`).toBeInViewport({ratio: 1});
     // nothing on the screen scrolls
@@ -294,6 +296,59 @@ test("Upis igre stane bez listanja i na 375 × 812 s početnog zaslona (12 / 13 
     const box = (await spremi.boundingBox())!;
     expect(box.y + box.height, `375 × 812, ${top}/34`).toBeLessThanOrEqual(812 - 34 + 0.5);
   }
+});
+
+test("Upis igre koristi cijeli ekran: kartice strana, razmaci i tipke rastu s mjestom, a razmak iznad Nazad · Spremi jednak je razmacima između dijelova", async ({as, healthy}) => {
+  // the user, 8.12. (DECISIONS 140): no room left over between the keypad and Nazad · Spremi; the sides' boxes, the gaps
+  // between the parts and the keys a little bigger where the screen has room, in the phone's browser too, and the gap
+  // above Nazad · Spremi the same as the gaps between the parts
+  const page = await as("guest");
+  await page.goto("/blok/mi-vi/nova");
+  await page.getByRole("button", {name: "Kreni"}).click();
+  await page.getByRole("button", {name: "Upiši igru, zvala je strana Mi"}).click();
+  await expect(page.getByRole("heading", {name: /Upis igre/})).toBeAttached();
+  const box = async (l: ReturnType<typeof page.getByRole>) => (await l.boundingBox())!;
+  const layout = async () => {
+    const cards = await box(page.getByRole("radiogroup", {name: "Igra: upis za ekipu"}));
+    const caller = await box(page.getByRole("radiogroup", {name: "Tko je zvao"}));
+    const zvanja = await box(page.getByRole("group", {name: "Mi", exact: true}));
+    const keys = page.getByRole("group", {name: "Bodovi igre"});
+    const keypad = await box(keys);
+    const top = async (name: string) => (await box(page.getByRole("heading", {name, exact: true}))).y;
+    const gaps = [
+      (await top("Tko je zvao")) - (cards.y + cards.height),
+      (await top("Zvanja")) - (caller.y + caller.height),
+      (await top("Igra")) - (zvanja.y + zvanja.height),
+      (await box(page.getByRole("button", {name: "Nazad", exact: true}))).y - (keypad.y + keypad.height),
+    ];
+    const scrolls = await page.evaluate(() =>
+      [...document.querySelectorAll("main, main *")].some((e) => getComputedStyle(e).overflowY === "auto" && e.scrollHeight > e.clientHeight + 1)
+    );
+    return {gaps, cards: cards.height, key: (await box(keys.getByRole("button", {name: "1", exact: true}))).height, scrolls};
+  };
+  const cdp = await page.context().newCDPSession(page);
+  // [screen, width, height, safe area top / bottom, the least gap, sides' box and key there (16 · 106 · 52; 10 · 88 · 40
+  // on a short screen, 8 · 76 · 35 on the shortest)]
+  const screens = [
+    ["iPhone 16 s početnog zaslona", 393, 852, 59, 0, 16, 106, 52],
+    ["iPhone 16 Pro Max s početnog zaslona", 440, 956, 62, 34, 16, 106, 52],
+    ["iPhone 16 u Safariju", 393, 659, 0, 0, 10, 88, 40],
+    ["iPhone u Safariju sa smanjenim trakama", 390, 745, 0, 0, 10, 88, 40],
+    ["iPhone SE u Safariju", 375, 553, 0, 0, 8, 76, 35],
+  ] as const;
+  for (const [name, width, height, top, bottom, gap, cards, key] of screens) {
+    await cdp.send("Emulation.setSafeAreaInsetsOverride", {insets: {top, bottom, left: 0, right: 0}});
+    await page.setViewportSize({width, height});
+    await expect.poll(async () => (await layout()).scrolls, `${name}: nothing scrolls`).toBe(false);
+    const l = await layout();
+    // the four gaps alike (to a pixel), the one above Nazad · Spremi among them, and all of them more than the least
+    expect(Math.max(...l.gaps) - Math.min(...l.gaps), `${name}: gaps ${l.gaps.map(Math.round)}`).toBeLessThanOrEqual(1);
+    expect(Math.min(...l.gaps), `${name}: gap`).toBeGreaterThan(gap + 1);
+    expect(l.cards, `${name}: sides' boxes`).toBeGreaterThan(cards + 2);
+    expect(l.key, `${name}: key`).toBeGreaterThan(key + 1);
+    await expect(page.getByRole("button", {name: "Spremi", exact: true}), name).toBeInViewport({ratio: 1});
+  }
+  await healthy(page);
 });
 
 test("gostov Mi · Vi prelazi na račun nakon prijave, a na poslužitelju se igra dalje: ispravak igre, Završi partiju, nova partija, Restart i ekran pobjede iz reda na Bloku", async ({as, db, world, healthy}) => {
