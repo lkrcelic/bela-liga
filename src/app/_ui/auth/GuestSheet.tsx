@@ -10,13 +10,8 @@ import {buttonBase} from "@/app/_ui/sp";
 import {Box, Drawer} from "@mui/material";
 import {useId} from "react";
 
-// the four native Bela suits over the title (herc, bundeva, list, žir: the Izreka dana pictures), slightly fanned
-const SUITS = [
-  {suit: "HERC", turn: -8},
-  {suit: "KARO", turn: -2},
-  {suit: "PIK", turn: 4},
-  {suit: "TREF", turn: 10},
-] as const;
+// the four native Bela suits over the title (herc, bundeva, list, žir: the Izreka dana pictures), standing straight in a row
+const SUITS = ["HERC", "KARO", "PIK", "TREF"] as const;
 
 // "Sjedni za stol." ("Gost i poziv" G4): a navy sheet for someone logged out who pressed Prijavi se or something
 // locked. Prijavi se is the big button and Registriraj se the line under it: most people who see this already have an
@@ -58,7 +53,7 @@ export default function GuestSheet() {
       <Box aria-hidden sx={{alignSelf: "center", width: 40, height: 5, borderRadius: "3px", background: tint.creamOnNavy[45]}} />
       <Box aria-hidden sx={{display: "flex", alignItems: "center", gap: "10px", pt: "4px"}}>
         {SUITS.map((c) => (
-          <Box key={c.suit} component="img" src={SUIT_IMAGE[c.suit]} alt="" sx={{height: 52, width: "auto", display: "block", transform: `rotate(${c.turn}deg)`}} />
+          <Box key={c} component="img" src={SUIT_IMAGE[c]} alt="" sx={{height: 52, width: "auto", display: "block"}} />
         ))}
       </Box>
       <Box sx={{display: "flex", flexDirection: "column", gap: "8px"}}>
