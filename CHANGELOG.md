@@ -2,6 +2,15 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 08.12.2026 · Kartice na Početnoj jednako visoke bez obzira na dužinu imena
+
+On development, not live yet. DECISIONS 143.
+
+### Igrači
+- **Ime lige ili turnira** na plavim karticama Početne uvijek ima mjesta za dva retka. Kratko ime stoji u sredini tog mjesta, pa su dvije kartice jednako visoke i kad jedno ime ide u dva retka, a drugo stane u jedan.
+- Predugo ime ide malo manjim slovima, a ako ni tako ne stane u dva retka, završava s "…".
+- Kvačice i crtice na velikim slovima (Č, Ć, Š, Ž) u imenu više nisu odrezane na vrhu.
+
 ## 08.12.2026 · Natjecanja · Oznake bez teksta
 
 On development, not live yet. DECISIONS 142.

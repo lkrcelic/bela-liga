@@ -3274,3 +3274,35 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     - Test: unit `natjecanja.test.ts` › the state's pill has no words … (and the place's texts "3" and "#12" in the two
       tests that had "3. mjesto" and "12. mjesto"). The row's accessible names are unchanged, so the Natjecanja
       Playwright specs read them as before.
+
+143. **Long names, option C: the name on Početna's cards always has two lines' room, one line sits in the middle, so
+    cards side by side are as tall** (the user, 8.12., an iPhone screenshot of Sljedeća večer "Piatnik Bela Liga Jesen
+    2026" on two lines next to Sljedeći turnir on one: "Ono što želim je da su boksovi uvijek jednaki i da očekujemo
+    moguće širenje u 2 reda … I onda želim da je ime turnira, a ako ne ide u 2 reda, da bude centrirano, tako da su
+    plavi boksovi jednaki").
+    - **Option C** (`fitText.ts`, `TWO_LINE_STEPS`, next to A and B of 137): one or two lines at full size, then two
+      lines at 85 %, then "…" at 85 %; never three lines. Both lines keep the box's own line height (`ownLineHeight`),
+      not the tight 1.15 of option A's tiny lines.
+    - **The night's card** (Sljedeća večer, Sljedeći turnir, Večeras, Turnir danas, Kraj večeri, Kraj turnira): the
+      league's or tournament's name (28 px, line height 1.02) sits in a place two lines high (57 px), centred, and goes
+      through option C. A short name is in the middle of the two lines, so a card with a one-line name is as tall as one
+      with a two-line name. It used to wrap freely (`overflowWrap: anywhere`), so a third line made the card taller
+      still. The tournament's name link now wraps the fitted name (the outline is not cut by FitText's clip).
+    - **Accents**: at line height 1.02 a capital's accent (Ć, Č, Š, Ž) reaches above the first line's box, and the clip
+      that "…" needs cut its top off (seen on "Ćup": half the acute gone). Option C's clip and FitText's box around it
+      have 0.2 em of room above the name (`ACCENT_ROOM`), given back by a negative margin, so nothing moves. Only above:
+      room below the second line would show the top of a third.
+    - Still not the same height: a card without the place's row (a tournament with no place yet), and a card with
+      another box under it (Potvrda dolaska, Zabrana, the end's numbers) next to one with Pozovi ekipu. The cards of the
+      table's shape (Započni igru, Sljedeći stol, Krećemo uskoro…) keep their own height (194 px).
+    - Tests: unit option C (one and two lines at full size with the card's line height, longer at 85 % on two lines
+      with "…", 0.2 em of room above for accents, A and B without it); Playwright `nav-pocetna-turnir` › ime na
+      karticama (three tournaments of one team: "Šokački kup" in the middle of its 57 px, a two-line name at 28 px, a
+      longer one smaller on two lines with "…", nothing of the font's height cut above the first line, and the three
+      cards equally tall) and `nav-pocetna-liga` › ime lige na kartici Sljedeća večer (the user's case: the league's
+      one-line name, which is no link, in the middle of its 57 px, and its card as tall as a tournament's with a
+      two-line name). Both measure through `e2e/helpers/cardName.ts`; `makeTournament` (helpers/c3) lets a C1 spec make
+      a tournament. Both `--repeat-each=5`; both red on the code before on the place's height (29 px, not 57). Checked
+      on screenshots: one line next to two, a name too long, accents, a single card, and a tournament without a place
+      (still 291 px next to 369 px).
+
