@@ -5,17 +5,18 @@ import {TransitionLink} from "@/app/_lib/viewTransitions";
 import useAuthStore from "@/app/_store/authStore";
 import useGuestSheet from "@/app/_store/guestSheetStore";
 import {color, ease, font, shadow, tint} from "@/app/_styles/tokens";
+import {SUIT_IMAGE} from "@/app/_ui/blok/BlokParts";
 import {buttonBase} from "@/app/_ui/sp";
 import {Box, Drawer} from "@mui/material";
 import {useId} from "react";
 
-// the four suits fanned out over the title, as designed
+// the four native Bela suits over the title (herc, bundeva, list, žir: the Izreka dana pictures), slightly fanned
 const SUITS = [
-  {s: "♥", bg: color.white, ink: color.red, turn: -8},
-  {s: "♠", bg: color.white, ink: color.ink, turn: -2},
-  {s: "♦", bg: color.white, ink: color.red, turn: 4},
-  {s: "♣", bg: color.cream, ink: color.ink, turn: 10},
-];
+  {suit: "HERC", turn: -8},
+  {suit: "KARO", turn: -2},
+  {suit: "PIK", turn: 4},
+  {suit: "TREF", turn: 10},
+] as const;
 
 // "Sjedni za stol." ("Gost i poziv" G4): a navy sheet for someone logged out who pressed Prijavi se or something
 // locked. Prijavi se is the big button and Registriraj se the line under it: most people who see this already have an
@@ -57,13 +58,7 @@ export default function GuestSheet() {
       <Box aria-hidden sx={{alignSelf: "center", width: 40, height: 5, borderRadius: "3px", background: tint.creamOnNavy[45]}} />
       <Box aria-hidden sx={{display: "flex", alignItems: "center", gap: "10px", pt: "4px"}}>
         {SUITS.map((c) => (
-          <Box
-            key={c.s}
-            component="span"
-            sx={{width: 46, height: 58, borderRadius: "10px", background: c.bg, color: c.ink, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26, transform: `rotate(${c.turn}deg)`, boxShadow: shadow.playingCard}}
-          >
-            {c.s}
-          </Box>
+          <Box key={c.suit} component="img" src={SUIT_IMAGE[c.suit]} alt="" sx={{height: 52, width: "auto", display: "block", transform: `rotate(${c.turn}deg)`}} />
         ))}
       </Box>
       <Box sx={{display: "flex", flexDirection: "column", gap: "8px"}}>
