@@ -58,6 +58,10 @@ const NARROW = "@media (max-width: 374.98px)";
 // 133): up to 16 px, and no more than half of the room left under the keys, so it never makes them scroll. It takes
 // back the gap it adds; with no inset (a computer, most browsers) it is 0 and the screen is as before.
 const underBar = {flex: "1 1 0px", maxHeight: "min(16px, env(safe-area-inset-top))", mb: "-16px", [SHORT]: {mb: "-10px"}, [SHORTER]: {mb: "-8px"}} as const;
+// Under Nazad · Spremi: 24 px (16 on the shortest screens), or the phone's bottom safe area where it is larger, not
+// the two added up; the home indicator already has its room in the safe area (issue 129, DECISIONS 134).
+const BOTTOM = "max(24px, env(safe-area-inset-bottom))";
+const BOTTOM_SHORTER = "max(16px, env(safe-area-inset-bottom))";
 
 // The sides' boxes (canvas A6.1, the user 8.12.: "idemo s ovim dizajnom"): the name (smaller, then on two tiny lines
 // when long), the game points typed for the side, large, with its zvanja in the cream pill, and a strip with the side's
@@ -282,7 +286,7 @@ export function BlokHandEntry({
   };
 
   return (
-    <Screen fill sx={{pt: "calc(18px + env(safe-area-inset-top))", ...gaps, [SHORTER]: {gap: "8px", pt: "calc(12px + env(safe-area-inset-top))", pb: "calc(16px + env(safe-area-inset-bottom))"}}}>
+    <Screen fill sx={{pt: "calc(18px + env(safe-area-inset-top))", pb: BOTTOM, ...gaps, [SHORTER]: {gap: "8px", pt: "calc(12px + env(safe-area-inset-top))", pb: BOTTOM_SHORTER}}}>
       <Box component="h1" sx={visuallyHidden}>
         Upis igre, {editing ? `ispravak ${number}. igre` : `${number}. igra`}
       </Box>

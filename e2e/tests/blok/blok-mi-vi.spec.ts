@@ -258,10 +258,12 @@ test("Upis igre ispod statusne trake: kartice se spuste iz iOS-ove maglice do 16
   // the user's iPhone 16 from the home screen (8.12.: the haze over the cards' top; Spremi 24 px above the bottom, so
   // no bottom inset): 59 + 18 px, then the whole 16 px
   expect(await phone(393, 852, 59, 0)).toBeCloseTo(93, 0);
-  // the same phone with a 34 px bottom inset has only a little room left: the cards go down by half of it
-  const tight = await phone(393, 852, 59, 34);
-  expect(tight).toBeGreaterThan(77);
-  expect(tight).toBeLessThan(93);
+  // the same phone with a 34 px bottom inset: the inset is the margin under Spremi (#129), so the whole 16 px too
+  expect(await phone(393, 852, 59, 34)).toBeCloseTo(93, 0);
+  // a 13 mini from the home screen (50 / 34) has only a little room left: the cards go down by half of it at most
+  const tight = await phone(375, 812, 50, 34);
+  expect(tight).toBeGreaterThanOrEqual(68);
+  expect(tight).toBeLessThan(84);
   // an iPhone SE from the home screen: a 20 px status bar, 16 px lower
   expect(await phone(375, 667, 20, 0)).toBeCloseTo(54, 0);
   // no status bar over the app (a computer, Safari's own top bar): the cards stay where they were
@@ -270,8 +272,8 @@ test("Upis igre ispod statusne trake: kartice se spuste iz iOS-ove maglice do 16
 });
 
 test("Upis igre stane bez listanja i na 375 × 812 s početnog zaslona (12 / 13 mini, 11 Pro) s donjom sigurnom zonom od 34 px", async ({as}) => {
-  // #129: the window's 812 px keeps the full sizes, but the safe areas leave 686 px for a layout that needs 708
-  test.fail(true, "#129");
+  // #129 (red before its fix): the window's 812 px keeps the full sizes, and with 24 px added to the 34 px bottom inset
+  // the safe areas left 686 px for a layout that needs 708; the inset is now the margin under Spremi on its own
   const page = await as("guest");
   await page.goto("/blok/mi-vi/nova");
   await page.getByRole("button", {name: "Kreni"}).click();
@@ -286,7 +288,11 @@ test("Upis igre stane bez listanja i na 375 × 812 s početnog zaslona (12 / 13 
       .poll(() => page.evaluate(() => [...document.querySelectorAll("main, main *")].some((e) => getComputedStyle(e).overflowY === "auto" && e.scrollHeight > e.clientHeight + 1)), `375 × 812, ${top}/34`)
       .toBe(false);
     await expect(page.getByRole("group", {name: "Bodovi igre"}).getByRole("button").last()).toBeInViewport({ratio: 1});
-    await expect(page.getByRole("button", {name: "Spremi", exact: true})).toBeInViewport({ratio: 1});
+    const spremi = page.getByRole("button", {name: "Spremi", exact: true});
+    await expect(spremi).toBeInViewport({ratio: 1});
+    // and Spremi stays out of the home indicator's safe area
+    const box = (await spremi.boundingBox())!;
+    expect(box.y + box.height, `375 × 812, ${top}/34`).toBeLessThanOrEqual(812 - 34 + 0.5);
   }
 });
 

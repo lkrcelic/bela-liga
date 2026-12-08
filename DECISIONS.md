@@ -3063,3 +3063,19 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       Playwright test marked `test.fail()`.
     - Test: Playwright `blok-mi-vi.spec.ts` › Upis igre ispod statusne trake … with the insets emulated: 16 px lower on
       the user's phone and the SE, partly with a bottom inset, not at all without a status bar, and nothing scrolls.
+134. **Bela blok, Upis igre: the bottom safe area is the margin under Nazad · Spremi, not added to it** (the user, 8.12.:
+    "Riješi i #129").
+    - Under Nazad · Spremi the screen kept 24 px plus the phone's bottom safe area, 58 px on an iPhone with a home
+      indicator. It now keeps the larger of the two, `max(24px, env(safe-area-inset-bottom))` (16 px on the shortest
+      screens): 34 px on those phones, still clear of the home indicator, which has its room inside the safe area. A
+      phone without a bottom inset (the user's iPhone 16 from the home screen, browsers) keeps 24 px.
+    - That gives back 24 px where the screen was short: a 375 × 812 phone (12 / 13 mini, 11 Pro, X) from the home
+      screen with a 34 px bottom inset had 686 px for a layout that needs 708 and scrolled 16–22 px; it now fits with
+      1–4 px to spare. The window's height (812) keeps the full sizes, so the room had to come from the margins.
+    - With the bottom inset, the iPhone 16 now has 33 px left under the keys instead of 9, so its boxes go the whole
+      16 px lower out of the haze (133) there too.
+    - Test: Playwright `blok-mi-vi.spec.ts` › Upis igre stane bez listanja i na 375 × 812 s početnog zaslona …, no longer
+      marked `test.fail()`: at 50 / 34 and 44 / 34 nothing scrolls, the last key and Spremi are fully on screen, and
+      Spremi stays above the bottom safe area. Red before the fix (the keys' area scrolled at 50 / 34). The haze test of
+      133 now expects the whole 16 px on the iPhone 16 with a bottom inset, and takes the 13 mini as its phone with
+      only a little room.
