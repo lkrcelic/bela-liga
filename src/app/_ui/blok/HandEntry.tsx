@@ -16,6 +16,7 @@ import {
   pickCaller,
   pickSide,
   stiglja,
+  totalLabel,
   twentiesOf,
   typeDigit,
   zvanjaCounts,
@@ -34,8 +35,8 @@ import React, {useState} from "react";
 import {FitText} from "./FitText";
 
 // Upis igre (canvas BlokUpisIgre, note d5; the sides' boxes and Tko je zvao as canvas T3, the start as A5): everything on
-// one screen, no steps. The sides' boxes on top pick whose game points and zvanja are typed (each shows the side's total,
-// its game points and its zvanja), then Tko je zvao, Zvanja (20 · 50 · 100 · 150 · 200, Obriši zvanja) and Igra (the
+// one screen, no steps. The sides' boxes on top pick whose game points and zvanja are typed (each shows its game points
+// large with its zvanja, and the side's total in a strip under them, canvas A6.1), then Tko je zvao, Zvanja (20 · 50 · 100 · 150 · 200, Obriši zvanja) and Igra (the
 // keypad with Štiglja), Nazad and Spremi at the bottom. Until Tko je zvao is picked the zvanja and the keypad are lightly
 // greyed and off; Tko je zvao and the sides' boxes are on, and a side's box then also makes that side the caller (the
 // user, 7.12., A5, DECISIONS 126). A tap on a side's board on the scorepad opens it with the caller picked. The zvanja
@@ -51,15 +52,20 @@ const label = {m: 0, fontSize: 12, fontWeight: 700, letterSpacing: ".1em", textT
 const part = {display: "flex", flexDirection: "column", gap: "10px", [SHORT]: {gap: "6px"}, [SHORTER]: {gap: "3px"}} as const;
 const gaps = {gap: "16px", [SHORT]: {gap: "10px"}, [SHORTER]: {gap: "8px"}} as const;
 const big = {fontFamily: font.display, fontWeight: 800, lineHeight: 1, ...tabular} as const;
+// a narrow phone (360 px wide)
+const NARROW = "@media (max-width: 374.98px)";
 
-// The sides' boxes (T3, lower since 8.12.): the name (smaller, then on two tiny lines when long), the side's total as Spremi will save it, and a strip with its game points and its
-// zvanja. The picked side is filled in its team's colour, but only once there is a caller (before it no side is picked).
+// The sides' boxes (canvas A6.1, the user 8.12.: "idemo s ovim dizajnom"): the name (smaller, then on two tiny lines
+// when long), the game points typed for the side, large, with its zvanja in the cream pill, and a strip with the side's
+// total as Spremi will save it, under Ukupno, or Pad or Štiglja when that is the hand (totalLabel). The picked side is
+// filled in its team's colour, but only once there is a caller (before it no side is picked). On a narrow phone (360 px)
+// the game points are a little smaller, so 252 and +150 fit side by side.
 function SideBoxes({
   names,
   points,
   zvanja,
   sums,
-  fell,
+  labels,
   active,
   onPick,
 }: {
@@ -67,7 +73,7 @@ function SideBoxes({
   points: [number, number];
   zvanja: [number, number];
   sums: [number, number];
-  fell: 0 | 1 | null;
+  labels: [string, string];
   active: 0 | 1 | null;
   onPick: (i: 0 | 1) => void;
 }) {
@@ -103,8 +109,27 @@ function SideBoxes({
           >
             <Box component="span" sx={{flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "space-between", p: "7px 14px 4px", [SHORT]: {p: "6px 12px 4px"}, [SHORTER]: {p: "4px 12px 3px"}}}>
               <FitText sx={{flex: "none", fontSize: 15, fontWeight: 700, [SHORT]: {fontSize: 13}, [SHORTER]: {fontSize: 12}}}>{names[i]}</FitText>
-              <Box component="span" sx={{...big, flex: "none", fontSize: 40, letterSpacing: "-.01em", [SHORT]: {fontSize: 28}, [SHORTER]: {fontSize: 22}}}>
-                {sums[i]}
+              <Box component="span" sx={{flex: "none", minWidth: 0, display: "flex", alignItems: "center", gap: "8px", [NARROW]: {gap: "6px"}}}>
+                <Box component="span" sx={{...big, flex: "none", fontSize: 40, letterSpacing: "-.01em", [NARROW]: {fontSize: 34}, [SHORT]: {fontSize: 28}, [SHORTER]: {fontSize: 22}}}>
+                  {points[i]}
+                </Box>
+                <Box
+                  component="span"
+                  sx={{
+                    ...big,
+                    flex: "none",
+                    p: "3px 9px",
+                    borderRadius: "9px",
+                    fontSize: 15,
+                    [SHORT]: {fontSize: 13, p: "2px 7px", borderRadius: "8px"},
+                    [SHORTER]: {fontSize: 12},
+                    background: on ? color.cream : tint.creamOnNavy[55],
+                    color: on ? color.navy : color.faint,
+                    transition: "background 200ms ease, color 200ms ease",
+                  }}
+                >
+                  +{zvanja[i]}
+                </Box>
               </Box>
             </Box>
             <Box
@@ -120,32 +145,14 @@ function SideBoxes({
                 gap: "8px",
                 px: "14px",
                 background: on ? tint.black[14] : tint.navy[7],
-                fontSize: 14,
-                fontWeight: 700,
                 transition: "background 200ms ease",
               }}
             >
-              <Box component="span" sx={{whiteSpace: "nowrap"}}>
-                <Box component="span" sx={{...big, fontSize: 15}}>
-                  {points[i]}
-                </Box>
-                {fell === i && " · pad"}
+              <Box component="span" sx={{fontSize: 11, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", whiteSpace: "nowrap", opacity: labels[i] === "Ukupno" ? 0.8 : 1, [SHORTER]: {fontSize: 10}}}>
+                {labels[i]}
               </Box>
-              <Box
-                component="span"
-                sx={{
-                  px: "8px",
-                  py: "1px",
-                  borderRadius: "8px",
-                  fontSize: 13,
-                  fontWeight: 800,
-                  ...tabular,
-                  background: on ? color.cream : tint.creamOnNavy[55],
-                  color: on ? color.navy : color.faint,
-                  transition: "background 200ms ease, color 200ms ease",
-                }}
-              >
-                +{zvanja[i]}
+              <Box component="span" sx={{...big, fontSize: 18, [SHORT]: {fontSize: 16}, [SHORTER]: {fontSize: 15}}}>
+                {sums[i]}
               </Box>
             </Box>
           </Box>
@@ -251,7 +258,6 @@ export function BlokHandEntry({
   const preview = entryPreview(entry);
   const locked = entryLocked(entry);
   const active = indexOf(entry.active);
-  const fell = preview.fell == null ? null : indexOf(preview.fell);
   const number = editing ? view.hands.indexOf(editing) + 1 : view.hands.length + 1;
 
   const save = async (hand: BlokHandInput, expectedHands: number | null) => {
@@ -281,7 +287,7 @@ export function BlokHandEntry({
         points={forSide(entry.gamePoints, mine)}
         zvanja={forSide(zvanjaSums(entry), mine)}
         sums={forSide(preview.sums, mine)}
-        fell={fell}
+        labels={forSide([totalLabel(preview, 1), totalLabel(preview, 2)], mine)}
         active={locked ? null : active}
         onPick={(i) => setEntry((e) => pickSide(e, sideAt(i)))}
       />

@@ -115,8 +115,9 @@ export function entryToSave(e: HandEntry, declarations: boolean): {hand: BlokHan
   return error ? {error} : {hand};
 }
 
-// The Σ line under each side: what Spremi will save (pad and štiglja applied) and the side that falls, if any
-export function entryPreview(e: HandEntry): {sums: Pair<number>; fell: Side | null} {
+// The Σ line under each side: what Spremi will save (pad and štiglja applied), the side that falls and the side that
+// made štiglja, if any
+export function entryPreview(e: HandEntry): {sums: Pair<number>; fell: Side | null; stiglja: Side | null} {
   const z = zvanjaSums(e);
   const p = handPreview({
     gamePoints1: e.gamePoints[0],
@@ -126,7 +127,18 @@ export function entryPreview(e: HandEntry): {sums: Pair<number>; fell: Side | nu
     trumpCaller: e.caller,
     completeVictory: e.stiglja,
   });
-  return {sums: p.sums, fell: p.fell};
+  // Štiglja gives the picked side all the game points and the other none
+  const stiglja = e.stiglja ? (e.gamePoints[0] > 0 ? 1 : 2) : null;
+  return {sums: p.sums, fell: p.fell, stiglja};
+}
+
+// What a side's box says over its total (canvas A6.1, the user 8.12.: "for ukupno add the text pad and štiglja when those
+// are the cases"): Pad for the caller who fell, Štiglja for the side that made it, else Ukupno. One word in place of
+// Ukupno, because "Ukupno · štiglja" and a total of three digits don't fit the box's strip on a phone.
+export function totalLabel(p: {fell: Side | null; stiglja: Side | null}, side: Side): "Ukupno" | "Pad" | "Štiglja" {
+  if (p.fell === side) return "Pad";
+  if (p.stiglja === side) return "Štiglja";
+  return "Ukupno";
 }
 
 export {other as otherSide};

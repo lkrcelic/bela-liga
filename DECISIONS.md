@@ -3029,3 +3029,20 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       size (`refits`, with `fitsLines` for the line check, in `fitText.ts`). Playwright `blok-ekipe` › Upis igre s
       dugim imenima ekipa checks the user's long name and one that needs fitting again on every size; it was red
       before the fix on both counts.
+
+132. **Bela blok, Upis igre: the sides' boxes turned around, game points on top, the total in the strip (canvas A6.1)**
+    (the user, 8.12., after A5.2 without the cream pill and A6.1–A6.3: "Idemo s ovim dizajnom", A6.1, and "za ukupno
+    dodaj text pad i štiglja kada su to slučajevi").
+    - A side's box: the name, then the game points typed for the side, large (40 / 28 / 22 px, 34 on a phone narrower
+      than 375 px so 252 and +150 fit side by side at 360), with its zvanja in the cream pill next to them (solid on the
+      picked box, lighter on the other, as before). The strip under them holds the side's total as Spremi saves it
+      (18 / 16 / 15 px) under the label Ukupno. The strip keeps 24 / 22 / 20 px and the box 106 / 88 / 76, so Upis igre
+      still fits every phone without a scroll (130).
+    - In place of Ukupno the strip says Pad over the total of the caller who fell (0) and Štiglja over the total of the
+      side that made it (`totalLabel` in `_lib/blok/entry.ts`; `entryPreview` now gives the side of the štiglja too).
+      One word in place of Ukupno, not "Ukupno · štiglja": that and a total of three digits are 153 px, the strip 121
+      (360 px phone) to 137 (iPhone 16).
+    - Štiglja is never a pad, also when the side that did not call makes it (scoring.ts: `pass` stays true), so then the
+      caller's box still says Ukupno, with 0.
+    - The cards of A6.2 (the total in a cream box) and A6.3 (in a lighter shade of the team's colour) stay on the canvas
+      for comparison; A5.2 (the zvanja as a cream number, no pill) too.

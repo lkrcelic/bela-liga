@@ -138,9 +138,9 @@ test("igrač bez ekipe kreira ekipu u Bloku: suigrač s računom, zauzeto ime se
 });
 
 // DECISIONS 131: a team's name in Upis igre in three steps (normal, a bit smaller, two tiny lines). In the side's card
-// the name and the total fit above the strip, the totals level; in Tko je zvao the name stays in its row; the name is
+// the name and the game points (large, canvas A6.1) fit above the strip, level on both sides; in Tko je zvao the name stays in its row; the name is
 // shown whole on every screen, also after a taller screen gives it a bigger font at the same width.
-test("Upis igre s dugim imenima ekipa: ime i ukupno stanu u karticu iznad trake, a ime se vidi cijelo na svakoj visini ekrana", async ({as, db, world, healthy}) => {
+test("Upis igre s dugim imenima ekipa: ime i bodovi igre stanu u karticu iznad trake, a ime se vidi cijelo na svakoj visini ekrana", async ({as, db, world, healthy}) => {
   // the two names, deleted by name before and after (not by a prefix another test could share)
   const named = ["Fit Bele s Kvarnera", "Fit Dvajst do Grge Janke i Pere"];
   const drop = () => db.team.deleteMany({where: {team_name: {in: named}}});
@@ -163,39 +163,39 @@ test("Upis igre s dugim imenima ekipa: ime i ukupno stanu u karticu iznad trake,
     await page.getByRole("button", {name: "Upiši igru", exact: true}).click();
     await expect(page.getByRole("heading", {name: /Upis igre/})).toBeAttached();
 
-    // what is wrong with the names on the screen: cut ("…"), out of the card or the row, the total under the strip, the
-    // totals not level
+    // what is wrong with the names on the screen: cut ("…"), out of the card or the row, the game points under the
+    // strip, the two sides' game points not level
     const names = [ours.name, theirs.name];
     const cards = page.getByRole("radiogroup", {name: "Igra: upis za ekipu"}).getByRole("radio");
     const rows = page.getByRole("radiogroup", {name: "Tko je zvao"}).getByRole("radio");
     await expect(cards).toHaveCount(2);
     await expect(rows).toHaveCount(2);
-    // found by their text, not by how deep they sit: the name, then the total and the game's points (the strip) as the
-    // first two numbers after it; the name is cut when a box around it that clips has more in it than it shows
+    // found by their text, not by how deep they sit: the name, then the game points (large) and the total (in the strip)
+    // as the first two numbers after it; the name is cut when a box around it that clips has more in it than it shows
     const wrong = async () => {
       const inCards = await cards.evaluateAll((all, names) => {
         const out: string[] = [];
-        const totals: number[] = [];
+        const levels: number[] = [];
         for (const card of all) {
           const leaves = [...card.querySelectorAll("span")].filter((e) => e.children.length === 0 && (e.textContent ?? "").trim() !== "");
           const name = leaves.find((e) => names.includes(e.textContent ?? ""));
-          const [total, points] = leaves.filter((e) => /^\d+$/.test(e.textContent ?? ""));
-          if (!name || !total || !points) {
-            out.push(`no name, total or points in ${card.getAttribute("aria-label")}`);
+          const [large, total] = leaves.filter((e) => /^\d+$/.test(e.textContent ?? ""));
+          if (!name || !large || !total) {
+            out.push(`no name, game points or total in ${card.getAttribute("aria-label")}`);
             continue;
           }
           const clips: HTMLElement[] = [];
           for (let e = name.parentElement; e && e !== card; e = e.parentElement) if (getComputedStyle(e).overflow !== "visible") clips.push(e);
-          let strip: Element = points;
+          let strip: Element = total;
           while (strip.parentElement && strip.parentElement !== card) strip = strip.parentElement;
-          const [c, n, t, s] = [card, clips[0] ?? name, total, strip].map((e) => e.getBoundingClientRect());
+          const [c, n, t, s] = [card, clips[0] ?? name, large, strip].map((e) => e.getBoundingClientRect());
           if (clips.some((e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1)) out.push(`${name.textContent}: cut in the card`);
           if (n.top < c.top) out.push(`${name.textContent}: above the card`);
-          if (n.bottom > t.top + 0.5) out.push(`${name.textContent}: into the total`);
-          if (t.bottom > s.top + 0.5) out.push(`${name.textContent}: the total into the strip`);
-          totals.push(t.bottom);
+          if (n.bottom > t.top + 0.5) out.push(`${name.textContent}: into the game points`);
+          if (t.bottom > s.top + 0.5) out.push(`${name.textContent}: the game points into the strip`);
+          levels.push(t.bottom);
         }
-        if (totals.length === 2 && Math.abs(totals[0] - totals[1]) > 1) out.push(`the totals are not level: ${totals.join(" / ")}`);
+        if (levels.length === 2 && Math.abs(levels[0] - levels[1]) > 1) out.push(`the game points are not level: ${levels.join(" / ")}`);
         return out;
       }, names);
       const inRows = await rows.evaluateAll((all, names) => {

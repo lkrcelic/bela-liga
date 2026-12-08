@@ -4,11 +4,12 @@ What the commits changed for the people using the app, newest first. The reasons
 
 ## 08.12.2026 · Blok · Upis igre stane bez listanja
 
-On development, not live yet. DECISIONS 130, 131.
+On development, not live yet. DECISIONS 130, 131, 132.
 
 ### Igrači
 - **Blok · Upis igre** stane na ekran i na iPhoneu 16 s početnog zaslona, bez listanja: gore više nema retka "Upis igre · 3. igra", kartice ekipa su niže, a brojevi u traci kartice (bodovi igre i zvanja) malo manji. Tipke za bodove su malo veće, a između dijelova ima malo više zraka.
 - **Dugo ime ekipe** u kartici i u Tko je zvao: prvo malo manjim slovima u jednom retku, a ako ni tako ne stane, sitnim slovima u dva retka. Dva sitna retka više ne guraju zbroj u traku, a ime se prilagodi i kad se ekran poveća.
+- **Kartica ekipe u Upisu igre** je okrenuta: gore su veliki bodovi igre i zvanja u krem pilu, a dolje u traci ukupni zbroj. Kad zvatelj padne, u traci piše **Pad**, a kod štiglje **Štiglja**.
 
 ## 08.12.2026 · Stolovi uživo: bodovi partije u prvom planu
 
