@@ -174,6 +174,37 @@ test("Upis igre: dodir na stranu bez Tko je zvao čini je pozivateljem, pali zva
   await healthy(page);
 });
 
+// canvas A6.1 (the user, 8.12.): a side's box shows the game points large with the zvanja, and its total in the strip
+// under Ukupno, or Pad for the caller who fell, Štiglja for the side that made it (totalLabel; unit blokEntry)
+test("Upis igre: kartica strane pokazuje bodove igre i zvanja, a dolje ukupno, Pad kad zvatelj padne i Štiglja", async ({as, healthy}) => {
+  const page = await as("guest");
+  await page.goto("/blok/mi-vi/nova");
+  await page.getByRole("button", {name: "Kreni"}).click();
+  await page.getByRole("button", {name: "Upiši igru, zvala je strana Mi"}).click();
+  const keypad = page.getByRole("group", {name: "Bodovi igre"});
+  const box = (name: string) => page.getByRole("radiogroup", {name: "Igra: upis za ekipu"}).getByRole("radio", {name: new RegExp(`^${name}: igra \\d+$`)});
+
+  // Mi called and took 92, with a bela: 92 and +20 large, 112 under Ukupno; Vi 70 under Ukupno
+  for (const d of "92") await keypad.getByRole("button", {name: d, exact: true}).click();
+  await page.getByRole("group", {name: "Mi", exact: true}).getByRole("button", {name: "Zvanje 20", exact: true}).click();
+  await expect(box("Mi")).toHaveText(/^Mi\s*92\s*\+20\s*Ukupno\s*112$/);
+  await expect(box("Vi")).toHaveText(/^Vi\s*70\s*\+0\s*Ukupno\s*70$/);
+
+  // 60 for Mi: Mi falls, so Pad and 0 over Mi's total, and Vi takes 162 and the bela
+  await keypad.getByRole("button", {name: "Obriši bodove"}).click();
+  for (const d of "60") await keypad.getByRole("button", {name: d, exact: true}).click();
+  await expect(box("Mi")).toHaveText(/^Mi\s*60\s*\+20\s*Pad\s*0$/);
+  await expect(box("Vi")).toHaveText(/^Vi\s*102\s*\+0\s*Ukupno\s*182$/);
+
+  // Štiglja for Mi: 252 and the bela, Štiglja over Mi's total; Vi nothing
+  await keypad.getByRole("button", {name: "Štiglja"}).click();
+  await expect(box("Mi")).toHaveText(/^Mi\s*252\s*\+20\s*Štiglja\s*272$/);
+  await expect(box("Vi")).toHaveText(/^Vi\s*0\s*\+0\s*Ukupno\s*0$/);
+  await page.getByRole("button", {name: "Spremi", exact: true}).click();
+  await expect(handRow(page, 1)).toHaveAccessibleName(/^Igra 1: 272 prema 0,/);
+  await healthy(page);
+});
+
 test("Upis igre stane na ekran bez listanja: iPhone 16 s početnog zaslona i u Safariju, iPhone SE i preglednik s trakama", async ({as, healthy}) => {
   const page = await as("guest");
   await page.goto("/blok/mi-vi/nova");
@@ -202,6 +233,61 @@ test("Upis igre stane na ekran bez listanja: iPhone 16 s početnog zaslona i u S
   }
   await page.setViewportSize({width: 390, height: 844});
   await healthy(page);
+});
+
+test("Upis igre ispod statusne trake: kartice se spuste iz iOS-ove maglice do 16 px, koliko ima mjesta, i ništa ne lista", async ({as, healthy}) => {
+  const page = await as("guest");
+  await page.goto("/blok/mi-vi/nova");
+  await page.getByRole("button", {name: "Kreni"}).click();
+  await page.getByRole("button", {name: "Upiši igru, zvala je strana Mi"}).click();
+  await expect(page.getByRole("heading", {name: /Upis igre/})).toBeAttached();
+  const cards = page.getByRole("radiogroup", {name: "Igra: upis za ekipu"});
+  const last = [page.getByRole("group", {name: "Bodovi igre"}).getByRole("button").last(), page.getByRole("button", {name: "Spremi", exact: true})];
+  // the phone's safe areas as iOS gives them to an app that runs under the status bar (viewport-fit=cover)
+  const cdp = await page.context().newCDPSession(page);
+  const phone = async (width: number, height: number, top: number, bottom: number) => {
+    await cdp.send("Emulation.setSafeAreaInsetsOverride", {insets: {top, bottom, left: 0, right: 0}});
+    await page.setViewportSize({width, height});
+    for (const part of [cards, ...last]) await expect(part, `${width} × ${height}, ${top}/${bottom}`).toBeInViewport({ratio: 1});
+    const scrolls = await page.evaluate(() =>
+      [...document.querySelectorAll("main, main *")].some((e) => getComputedStyle(e).overflowY === "auto" && e.scrollHeight > e.clientHeight + 1)
+    );
+    expect(scrolls, `${width} × ${height}, ${top}/${bottom}`).toBe(false);
+    return (await cards.boundingBox())!.y;
+  };
+  // the user's iPhone 16 from the home screen (8.12.: the haze over the cards' top; Spremi 24 px above the bottom, so
+  // no bottom inset): 59 + 18 px, then the whole 16 px
+  expect(await phone(393, 852, 59, 0)).toBeCloseTo(93, 0);
+  // the same phone with a 34 px bottom inset has only a little room left: the cards go down by half of it
+  const tight = await phone(393, 852, 59, 34);
+  expect(tight).toBeGreaterThan(77);
+  expect(tight).toBeLessThan(93);
+  // an iPhone SE from the home screen: a 20 px status bar, 16 px lower
+  expect(await phone(375, 667, 20, 0)).toBeCloseTo(54, 0);
+  // no status bar over the app (a computer, Safari's own top bar): the cards stay where they were
+  expect(await phone(393, 659, 0, 0)).toBeCloseTo(18, 0);
+  await healthy(page);
+});
+
+test("Upis igre stane bez listanja i na 375 × 812 s početnog zaslona (12 / 13 mini, 11 Pro) s donjom sigurnom zonom od 34 px", async ({as}) => {
+  // #129: the window's 812 px keeps the full sizes, but the safe areas leave 686 px for a layout that needs 708
+  test.fail(true, "#129");
+  const page = await as("guest");
+  await page.goto("/blok/mi-vi/nova");
+  await page.getByRole("button", {name: "Kreni"}).click();
+  await page.getByRole("button", {name: "Upiši igru, zvala je strana Mi"}).click();
+  await expect(page.getByRole("heading", {name: /Upis igre/})).toBeAttached();
+  const cdp = await page.context().newCDPSession(page);
+  for (const top of [50, 44]) {
+    await cdp.send("Emulation.setSafeAreaInsetsOverride", {insets: {top, bottom: 34, left: 0, right: 0}});
+    await page.setViewportSize({width: 375, height: 812});
+    // nothing on the screen scrolls, and the keypad's last key and Spremi are fully on it
+    await expect
+      .poll(() => page.evaluate(() => [...document.querySelectorAll("main, main *")].some((e) => getComputedStyle(e).overflowY === "auto" && e.scrollHeight > e.clientHeight + 1)), `375 × 812, ${top}/34`)
+      .toBe(false);
+    await expect(page.getByRole("group", {name: "Bodovi igre"}).getByRole("button").last()).toBeInViewport({ratio: 1});
+    await expect(page.getByRole("button", {name: "Spremi", exact: true})).toBeInViewport({ratio: 1});
+  }
 });
 
 test("gostov Mi · Vi prelazi na račun nakon prijave, a na poslužitelju se igra dalje: ispravak igre, Završi partiju, nova partija, Restart i ekran pobjede iz reda na Bloku", async ({as, db, world, healthy}) => {

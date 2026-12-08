@@ -16,6 +16,7 @@ import {
   pickCaller,
   pickSide,
   stiglja,
+  totalLabel,
   twentiesOf,
   typeDigit,
   zvanjaCounts,
@@ -34,32 +35,41 @@ import React, {useState} from "react";
 import {FitText} from "./FitText";
 
 // Upis igre (canvas BlokUpisIgre, note d5; the sides' boxes and Tko je zvao as canvas T3, the start as A5): everything on
-// one screen, no steps. The sides' boxes on top pick whose game points and zvanja are typed (each shows the side's total,
-// its game points and its zvanja), then Tko je zvao, Zvanja (20 · 50 · 100 · 150 · 200, Obriši zvanja) and Igra (the
+// one screen, no steps. The sides' boxes on top pick whose game points and zvanja are typed (each shows its game points
+// large with its zvanja, and the side's total in a strip under them, canvas A6.1), then Tko je zvao, Zvanja (20 · 50 · 100 · 150 · 200, Obriši zvanja) and Igra (the
 // keypad with Štiglja), Nazad and Spremi at the bottom. Until Tko je zvao is picked the zvanja and the keypad are lightly
 // greyed and off; Tko je zvao and the sides' boxes are on, and a side's box then also makes that side the caller (the
 // user, 7.12., A5, DECISIONS 126). A tap on a side's board on the scorepad opens it with the caller picked. The zvanja
 // and the keypad are the league's (WizardParts); the rules are entry.ts. Like the league's hand steps it has no top row
 // (DECISIONS 108), and since 8.12. no visible "Upis igre · n. igra" line either (the user: no room for it; the heading
 // is for screen readers). A hand never needs a scroll (the user, 8.12., an iPhone 16 had to): the sides' boxes are low,
-// a long team name gets a smaller font instead of a second line (FitText), and on a short screen (iPhone SE, a phone
+// a long team name gets a smaller font, then two lines in a tiny one (FitText), and on a short screen (iPhone SE, a phone
 // browser with its toolbars) the parts get lower still; the sides' boxes stay above the part that could scroll, so the
 // number being typed and whose it is never scroll away.
 
 const label = {m: 0, fontSize: 12, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: color.muted} as const;
 // a titled part (Tko je zvao, Zvanja, Igra)
-const part = {display: "flex", flexDirection: "column", gap: "8px", [SHORT]: {gap: "6px"}, [SHORTER]: {gap: "3px"}} as const;
-const gaps = {gap: "14px", [SHORT]: {gap: "10px"}, [SHORTER]: {gap: "8px"}} as const;
+const part = {display: "flex", flexDirection: "column", gap: "10px", [SHORT]: {gap: "6px"}, [SHORTER]: {gap: "3px"}} as const;
+const gaps = {gap: "16px", [SHORT]: {gap: "10px"}, [SHORTER]: {gap: "8px"}} as const;
 const big = {fontFamily: font.display, fontWeight: 800, lineHeight: 1, ...tabular} as const;
+// a narrow phone (360 px wide)
+const NARROW = "@media (max-width: 374.98px)";
+// Where the app runs under the status bar, iOS hazes the strip below it, so the cards move down out of it (DECISIONS
+// 133): up to 16 px, and no more than half of the room left under the keys, so it never makes them scroll. It takes
+// back the gap it adds; with no inset (a computer, most browsers) it is 0 and the screen is as before.
+const underBar = {flex: "1 1 0px", maxHeight: "min(16px, env(safe-area-inset-top))", mb: "-16px", [SHORT]: {mb: "-10px"}, [SHORTER]: {mb: "-8px"}} as const;
 
-// The sides' boxes (T3, lower since 8.12.): the name on one line (smaller when long), the side's total as Spremi will save it, and a strip with its game points and its
-// zvanja. The picked side is filled in its team's colour, but only once there is a caller (before it no side is picked).
+// The sides' boxes (canvas A6.1, the user 8.12.: "idemo s ovim dizajnom"): the name (smaller, then on two tiny lines
+// when long), the game points typed for the side, large, with its zvanja in the cream pill, and a strip with the side's
+// total as Spremi will save it, under Ukupno, or Pad or Štiglja when that is the hand (totalLabel). The picked side is
+// filled in its team's colour, but only once there is a caller (before it no side is picked). On a narrow phone (360 px)
+// the game points are a little smaller, so 252 and +150 fit side by side.
 function SideBoxes({
   names,
   points,
   zvanja,
   sums,
-  fell,
+  labels,
   active,
   onPick,
 }: {
@@ -67,7 +77,7 @@ function SideBoxes({
   points: [number, number];
   zvanja: [number, number];
   sums: [number, number];
-  fell: 0 | 1 | null;
+  labels: [string, string];
   active: 0 | 1 | null;
   onPick: (i: 0 | 1) => void;
 }) {
@@ -86,9 +96,9 @@ function SideBoxes({
             onClick={() => onPick(i)}
             sx={{
               ...buttonBase,
-              height: 104,
-              [SHORT]: {height: 84},
-              [SHORTER]: {height: 68},
+              height: 106,
+              [SHORT]: {height: 88},
+              [SHORTER]: {height: 76},
               minWidth: 0,
               borderRadius: "20px",
               border: `2.5px solid ${teamColor[i]}`,
@@ -101,17 +111,36 @@ function SideBoxes({
               transition: "background 200ms ease, color 200ms ease",
             }}
           >
-            <Box component="span" sx={{flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "space-between", p: "8px 14px 5px", [SHORT]: {p: "6px 12px 4px"}, [SHORTER]: {p: "4px 12px 3px"}}}>
-              <FitText sx={{flex: "none", fontSize: 15, fontWeight: 700, lineHeight: 1.2, [SHORT]: {fontSize: 13}, [SHORTER]: {fontSize: 12}}}>{names[i]}</FitText>
-              <Box component="span" sx={{...big, flex: "none", fontSize: 40, letterSpacing: "-.01em", [SHORT]: {fontSize: 28}, [SHORTER]: {fontSize: 22}}}>
-                {sums[i]}
+            <Box component="span" sx={{flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "space-between", p: "7px 14px 4px", [SHORT]: {p: "6px 12px 4px"}, [SHORTER]: {p: "4px 12px 3px"}}}>
+              <FitText sx={{flex: "none", fontSize: 15, fontWeight: 700, [SHORT]: {fontSize: 13}, [SHORTER]: {fontSize: 12}}}>{names[i]}</FitText>
+              <Box component="span" sx={{flex: "none", minWidth: 0, display: "flex", alignItems: "center", gap: "8px", [NARROW]: {gap: "6px"}}}>
+                <Box component="span" sx={{...big, flex: "none", fontSize: 40, letterSpacing: "-.01em", [NARROW]: {fontSize: 34}, [SHORT]: {fontSize: 28}, [SHORTER]: {fontSize: 22}}}>
+                  {points[i]}
+                </Box>
+                <Box
+                  component="span"
+                  sx={{
+                    ...big,
+                    flex: "none",
+                    p: "3px 9px",
+                    borderRadius: "9px",
+                    fontSize: 15,
+                    [SHORT]: {fontSize: 13, p: "2px 7px", borderRadius: "8px"},
+                    [SHORTER]: {fontSize: 12},
+                    background: on ? color.cream : tint.creamOnNavy[55],
+                    color: on ? color.navy : color.faint,
+                    transition: "background 200ms ease, color 200ms ease",
+                  }}
+                >
+                  +{zvanja[i]}
+                </Box>
               </Box>
             </Box>
             <Box
               component="span"
               sx={{
-                height: 28,
-                [SHORT]: {height: 24},
+                height: 24,
+                [SHORT]: {height: 22},
                 [SHORTER]: {height: 20, px: "12px"},
                 flex: "none",
                 display: "flex",
@@ -120,32 +149,14 @@ function SideBoxes({
                 gap: "8px",
                 px: "14px",
                 background: on ? tint.black[14] : tint.navy[7],
-                fontSize: 14,
-                fontWeight: 700,
                 transition: "background 200ms ease",
               }}
             >
-              <Box component="span" sx={{whiteSpace: "nowrap"}}>
-                <Box component="span" sx={{...big, fontSize: 17}}>
-                  {points[i]}
-                </Box>
-                {fell === i && " · pad"}
+              <Box component="span" sx={{fontSize: 11, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", whiteSpace: "nowrap", opacity: labels[i] === "Ukupno" ? 0.8 : 1, [SHORTER]: {fontSize: 10}}}>
+                {labels[i]}
               </Box>
-              <Box
-                component="span"
-                sx={{
-                  px: "8px",
-                  py: "1px",
-                  borderRadius: "8px",
-                  fontSize: 14,
-                  fontWeight: 800,
-                  ...tabular,
-                  background: on ? color.cream : tint.creamOnNavy[55],
-                  color: on ? color.navy : color.faint,
-                  transition: "background 200ms ease, color 200ms ease",
-                }}
-              >
-                +{zvanja[i]}
+              <Box component="span" sx={{...big, fontSize: 18, [SHORT]: {fontSize: 16}, [SHORTER]: {fontSize: 15}}}>
+                {sums[i]}
               </Box>
             </Box>
           </Box>
@@ -155,8 +166,8 @@ function SideBoxes({
   );
 }
 
-// Tko je zvao (T3): a radio circle that fills in the team's colour with a white check, and the name on one line, smaller
-// when it is long
+// Tko je zvao (T3): a radio circle that fills in the team's colour with a white check, and the name (smaller, then on two
+// tiny lines when it is long)
 function CallerRow({names, caller, onPick}: {names: string[]; caller: 0 | 1 | null; onPick: (i: 0 | 1) => void}) {
   return (
     <Box role="radiogroup" aria-labelledby="blok-caller" sx={{display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: "12px"}}>
@@ -172,7 +183,7 @@ function CallerRow({names, caller, onPick}: {names: string[]; caller: 0 | 1 | nu
             onClick={() => onPick(i)}
             sx={{
               ...buttonBase,
-              height: 52,
+              height: 50,
               [SHORT]: {height: 44},
               [SHORTER]: {height: 36},
               minWidth: 0,
@@ -207,7 +218,7 @@ function CallerRow({names, caller, onPick}: {names: string[]; caller: 0 | 1 | nu
             >
               <CheckRoundedIcon sx={{fontSize: 16, color: color.white, opacity: on ? 1 : 0, transform: on ? "scale(1)" : "scale(.3)", transition: "opacity 120ms ease, transform 200ms cubic-bezier(.34,1.32,.5,1)"}} />
             </Box>
-            <FitText sx={{flex: 1, fontSize: 15, fontWeight: 700, lineHeight: 1.2, [SHORTER]: {fontSize: 13}}}>{names[i]}</FitText>
+            <FitText sx={{flex: 1, fontSize: 15, fontWeight: 700, [SHORTER]: {fontSize: 13}}}>{names[i]}</FitText>
           </Box>
         );
       })}
@@ -251,7 +262,6 @@ export function BlokHandEntry({
   const preview = entryPreview(entry);
   const locked = entryLocked(entry);
   const active = indexOf(entry.active);
-  const fell = preview.fell == null ? null : indexOf(preview.fell);
   const number = editing ? view.hands.indexOf(editing) + 1 : view.hands.length + 1;
 
   const save = async (hand: BlokHandInput, expectedHands: number | null) => {
@@ -276,16 +286,17 @@ export function BlokHandEntry({
       <Box component="h1" sx={visuallyHidden}>
         Upis igre, {editing ? `ispravak ${number}. igre` : `${number}. igra`}
       </Box>
+      <Box aria-hidden sx={underBar} />
       <SideBoxes
         names={names}
         points={forSide(entry.gamePoints, mine)}
         zvanja={forSide(zvanjaSums(entry), mine)}
         sums={forSide(preview.sums, mine)}
-        fell={fell}
+        labels={forSide([totalLabel(preview, 1), totalLabel(preview, 2)], mine)}
         active={locked ? null : active}
         onPick={(i) => setEntry((e) => pickSide(e, sideAt(i)))}
       />
-      <Box sx={{flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", ...gaps, m: "0 -4px", p: "0 4px"}}>
+      <Box sx={{flex: "1 1 auto", minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", ...gaps, m: "0 -4px", p: "0 4px"}}>
         <Box sx={part}>
           <Box component="h2" id="blok-caller" sx={label}>
             Tko je zvao
@@ -334,7 +345,7 @@ export function BlokHandEntry({
         </Box>
       </Box>
       {error && <ErrorNote>{error}</ErrorNote>}
-      <ActionPair onBack={onBack} nextLabel="Spremi" onNext={spremi} nextLoading={saving} height={48} />
+      <ActionPair onBack={onBack} nextLabel="Spremi" onNext={spremi} nextLoading={saving} />
       <ConfirmSheet
         open={ask != null}
         onClose={() => {

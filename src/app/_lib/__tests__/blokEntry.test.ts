@@ -13,6 +13,7 @@ import {
   pickCaller,
   pickSide,
   stiglja,
+  totalLabel,
   typeDigit,
   zvanjaCounts,
   zvanjaSums,
@@ -124,6 +125,36 @@ test("Spremi asks for the caller and the points, and keeps the league's rules", 
 
 test("the Σ line shows the totals Spremi saves and the side that falls", () => {
   const e = addZvanje(typed(called(1), "70"), 20, true);
-  assert.deepEqual(entryPreview(e), {sums: [0, 162 + 20], fell: 1});
-  assert.deepEqual(entryPreview(typed(called(1), "92")), {sums: [92, 70], fell: null});
+  assert.deepEqual(entryPreview(e), {sums: [0, 162 + 20], fell: 1, stiglja: null});
+  assert.deepEqual(entryPreview(typed(called(1), "92")), {sums: [92, 70], fell: null, stiglja: null});
+});
+
+test("a side's box says Pad over the total of the caller who fell, Ukupno over the other's", () => {
+  const p = entryPreview(addZvanje(typed(called(1), "70"), 20, true));
+  assert.equal(totalLabel(p, 1), "Pad");
+  assert.equal(totalLabel(p, 2), "Ukupno");
+});
+
+test("Štiglja of the caller: Štiglja over its total, Ukupno over the other's, nobody falls", () => {
+  const e = stiglja(called(1));
+  assert.ok(!("error" in e));
+  const p = entryPreview(e);
+  assert.deepEqual(p, {sums: [252, 0], fell: null, stiglja: 1});
+  assert.equal(totalLabel(p, 1), "Štiglja");
+  assert.equal(totalLabel(p, 2), "Ukupno");
+});
+
+test("Štiglja of the other side: Štiglja over its total, Ukupno over the caller's (štiglja is no pad, scoring.ts)", () => {
+  const e = stiglja(called(2, 1));
+  assert.ok(!("error" in e));
+  const p = entryPreview(e);
+  assert.deepEqual(p, {sums: [0, 252], fell: null, stiglja: 2});
+  assert.equal(totalLabel(p, 2), "Štiglja");
+  assert.equal(totalLabel(p, 1), "Ukupno");
+});
+
+test("a hand not typed yet says Ukupno on both", () => {
+  const p = entryPreview(called(1));
+  assert.equal(totalLabel(p, 1), "Ukupno");
+  assert.equal(totalLabel(p, 2), "Ukupno");
 });

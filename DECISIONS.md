@@ -3005,3 +3005,61 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       home screen less the safe areas), 393×659 (in Safari), and #122's 390×664, 375×667, 360×660, 375×553: every
       box, key and button fully on screen and nothing scrolls. Red before (393×759: the keypad's row 7 8 9 at 95 %).
       Unit `fitText.test.ts`.
+131. **Bela blok, Upis igre: a little more room, larger keys, Nazad · Spremi back to 56, long names on two lines** (the
+    user, 8.12., a second iPhone 16 screenshot after 130: "išli smo u dobrom smjeru", then: a long name may go to two
+    lines in a smaller font, the boxes a little taller, and a name in three steps).
+    - In the sides' boxes the strip's game points 15 px (was 17) and the zvanja pill 13 px (was 14); the total stays
+      40 px.
+    - The keys 52 px (were 48 in 130, 50 before it); the zvanja stay 50 px.
+    - Nazad · Spremi back to the usual 56 px; `ActionPair`'s `height` from 130 is gone again.
+    - A little more air: 16 px between the parts (was 14) and 10 px under each label (was 8); the short screens
+      (`SHORT`, `SHORTER`) keep theirs.
+    - A team's name, in a side's box and in Tko je zvao, in three steps (the user: "1. Normal, 2. A bit smaller font,
+      3. Tiny font for two rows"): one line at full size, else one line at 85 %, else two lines at 72 % (a longer name
+      ends in "…" on the second). `fitLines` and `NAME_STEPS` in `_lib/ui/fitText.ts` replace 130's `fitScale`;
+      FitText measures with the text wrapping freely and counts its line boxes. The boxes are 106 / 88 / 76 px (were
+      104 / 84 / 68) with a 24 px strip (was 28) so two tiny lines and the 40 px total fit; Tko je zvao 50 px (was 52).
+    - At 393×759, measured before: 47 px free between the keys and Nazad; the changes above take 38. The Playwright fit
+      test of 130 still checks every size.
+    - Fixed after the e2e-reviewer of 9bba9934: two tiny lines were still each the box's full line height (15 × 1.15),
+      so the user's long name pushed the 40 px total 3.5 px into the strip and below the other side's total. The step's
+      font size and line height now sit on a block inside FitText's box, so two tiny lines are 25 px. And a name was
+      fitted again only on a new width; a shorter screen changes the font at the same width (Tko je zvao: 13 → 15 px
+      from 393×553 to 393×659), so a name fitted at 13 px was cut at 15. It is now fitted again on a new width or font
+      size (`refits`, with `fitsLines` for the line check, in `fitText.ts`). Playwright `blok-ekipe` › Upis igre s
+      dugim imenima ekipa checks the user's long name and one that needs fitting again on every size; it was red
+      before the fix on both counts.
+
+132. **Bela blok, Upis igre: the sides' boxes turned around, game points on top, the total in the strip (canvas A6.1)**
+    (the user, 8.12., after A5.2 without the cream pill and A6.1–A6.3: "Idemo s ovim dizajnom", A6.1, and "za ukupno
+    dodaj text pad i štiglja kada su to slučajevi").
+    - A side's box: the name, then the game points typed for the side, large (40 / 28 / 22 px, 34 on a phone narrower
+      than 375 px so 252 and +150 fit side by side at 360), with its zvanja in the cream pill next to them (solid on the
+      picked box, lighter on the other, as before). The strip under them holds the side's total as Spremi saves it
+      (18 / 16 / 15 px) under the label Ukupno. The strip keeps 24 / 22 / 20 px and the box 106 / 88 / 76, so Upis igre
+      still fits every phone without a scroll (130).
+    - In place of Ukupno the strip says Pad over the total of the caller who fell (0) and Štiglja over the total of the
+      side that made it (`totalLabel` in `_lib/blok/entry.ts`; `entryPreview` now gives the side of the štiglja too).
+      One word in place of Ukupno, not "Ukupno · štiglja": that and a total of three digits are 153 px, the strip 121
+      (360 px phone) to 137 (iPhone 16).
+    - Štiglja is never a pad, also when the side that did not call makes it (scoring.ts: `pass` stays true), so then the
+      caller's box still says Ukupno, with 0.
+    - The cards of A6.2 (the total in a cream box) and A6.3 (in a lighter shade of the team's colour) stay on the canvas
+      for comparison; A5.2 (the zvanja as a cream number, no pill) too.
+133. **Bela blok, Upis igre: the sides' boxes move down out of iOS's haze under the status bar** (the user, 8.12., an
+    iPhone 16 screenshot: "Kakva je ovo maglica na vrhu?", then "Spusti kartice malo niže zbog maglice").
+    - iOS blurs and lightens the strip under the status bar of an app that runs under it (viewport-fit=cover); on the
+      screenshot it reaches about 12 pt into the boxes, whose top sat 18 px under the 59 px status bar.
+    - Where there is a status bar inset, an empty block above the boxes takes up to 16 px of the room left under the
+      keys, half of it at most (it and the keys' part grow alike), so the boxes move down only as far as the screen has
+      room and the keys never scroll for it. With no inset (a computer, Safari's own top bar) it is 0, and the screen is
+      as before. It takes back the gap it adds with a negative margin.
+    - Measured with the safe areas emulated (Chromium's `Emulation.setSafeAreaInsetsOverride`): the user's iPhone 16
+      from the home screen has no bottom inset (Spremi 24 px above the bottom, as on the screenshot), so its boxes go the
+      whole 16 px lower (top 93 px, was 77) with 27 px left under the keys. With a 34 px bottom inset the same phone has
+      9 px left, so they go 4.5 px lower; an iPhone SE goes 16 px lower.
+    - Seen while measuring, not changed: a 375 × 812 phone (12 / 13 mini, 11 Pro) with a 34 px bottom inset would scroll
+      16–22 px in Upis igre already before this; with none, as on the user's phone, it fits. Issue #129, with its
+      Playwright test marked `test.fail()`.
+    - Test: Playwright `blok-mi-vi.spec.ts` › Upis igre ispod statusne trake … with the insets emulated: 16 px lower on
+      the user's phone and the SE, partly with a bottom inset, not at all without a status bar, and nothing scrolls.
