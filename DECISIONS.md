@@ -3021,3 +3021,11 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       104 / 84 / 68) with a 24 px strip (was 28) so two tiny lines and the 40 px total fit; Tko je zvao 50 px (was 52).
     - At 393×759, measured before: 47 px free between the keys and Nazad; the changes above take 38. The Playwright fit
       test of 130 still checks every size.
+    - Fixed after the e2e-reviewer of 9bba9934: two tiny lines were still each the box's full line height (15 × 1.15),
+      so the user's long name pushed the 40 px total 3.5 px into the strip and below the other side's total. The step's
+      font size and line height now sit on a block inside FitText's box, so two tiny lines are 25 px. And a name was
+      fitted again only on a new width; a shorter screen changes the font at the same width (Tko je zvao: 13 → 15 px
+      from 393×553 to 393×659), so a name fitted at 13 px was cut at 15. It is now fitted again on a new width or font
+      size (`refits`, with `fitsLines` for the line check, in `fitText.ts`). Playwright `blok-ekipe` › Upis igre s
+      dugim imenima ekipa checks the user's long name and one that needs fitting again on every size; it was red
+      before the fix on both counts.

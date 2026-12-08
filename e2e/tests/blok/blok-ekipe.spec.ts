@@ -136,3 +136,96 @@ test("igrač bez ekipe kreira ekipu u Bloku: suigrač s računom, zauzeto ime se
     await dropTeams(db, `${PREFIX}Nova`);
   }
 });
+
+// DECISIONS 131: a team's name in Upis igre in three steps (normal, a bit smaller, two tiny lines). In the side's card
+// the name and the total fit above the strip, the totals level; in Tko je zvao the name stays in its row; the name is
+// shown whole on every screen, also after a taller screen gives it a bigger font at the same width.
+test("Upis igre s dugim imenima ekipa: ime i ukupno stanu u karticu iznad trake, a ime se vidi cijelo na svakoj visini ekrana", async ({as, db, world, healthy}) => {
+  // the two names, deleted by name before and after (not by a prefix another test could share)
+  const named = ["Fit Bele s Kvarnera", "Fit Dvajst do Grge Janke i Pere"];
+  const drop = () => db.team.deleteMany({where: {team_name: {in: named}}});
+  await drop();
+  const [a1, a2, b1, b2] = blokPlayers(world, 16, 4);
+  // in Tko je zvao one line at 13 px (the shortest screens) but not at 15 px in the same width, so a taller screen has
+  // to fit it again
+  const ours = await blokTeam(db, named[0], [a1.id, a2.id]);
+  // the user's long name (8.12.): two tiny lines
+  const theirs = await blokTeam(db, named[1], [b1.id, b2.id]);
+  try {
+    const page = await as(a1.username);
+    await page.goto("/blok/nova");
+    await page.getByRole("link", {name: /Ekipe iz aplikacije/}).click();
+    await page.getByRole("button", {name: new RegExp(`^${theirs.name}`)}).click();
+    await page.getByRole("button", {name: "Kreni"}).click();
+    await page.getByRole("button", {name: "Dalje"}).click();
+    await page.getByRole("button", {name: "Započni igru"}).click();
+    await expect(page).toHaveURL(/\/blok\/partija\/\d+$/);
+    await page.getByRole("button", {name: "Upiši igru", exact: true}).click();
+    await expect(page.getByRole("heading", {name: /Upis igre/})).toBeAttached();
+
+    // what is wrong with the names on the screen: cut ("…"), out of the card or the row, the total under the strip, the
+    // totals not level
+    const names = [ours.name, theirs.name];
+    const cards = page.getByRole("radiogroup", {name: "Igra: upis za ekipu"}).getByRole("radio");
+    const rows = page.getByRole("radiogroup", {name: "Tko je zvao"}).getByRole("radio");
+    await expect(cards).toHaveCount(2);
+    await expect(rows).toHaveCount(2);
+    // found by their text, not by how deep they sit: the name, then the total and the game's points (the strip) as the
+    // first two numbers after it; the name is cut when a box around it that clips has more in it than it shows
+    const wrong = async () => {
+      const inCards = await cards.evaluateAll((all, names) => {
+        const out: string[] = [];
+        const totals: number[] = [];
+        for (const card of all) {
+          const leaves = [...card.querySelectorAll("span")].filter((e) => e.children.length === 0 && (e.textContent ?? "").trim() !== "");
+          const name = leaves.find((e) => names.includes(e.textContent ?? ""));
+          const [total, points] = leaves.filter((e) => /^\d+$/.test(e.textContent ?? ""));
+          if (!name || !total || !points) {
+            out.push(`no name, total or points in ${card.getAttribute("aria-label")}`);
+            continue;
+          }
+          const clips: HTMLElement[] = [];
+          for (let e = name.parentElement; e && e !== card; e = e.parentElement) if (getComputedStyle(e).overflow !== "visible") clips.push(e);
+          let strip: Element = points;
+          while (strip.parentElement && strip.parentElement !== card) strip = strip.parentElement;
+          const [c, n, t, s] = [card, clips[0] ?? name, total, strip].map((e) => e.getBoundingClientRect());
+          if (clips.some((e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1)) out.push(`${name.textContent}: cut in the card`);
+          if (n.top < c.top) out.push(`${name.textContent}: above the card`);
+          if (n.bottom > t.top + 0.5) out.push(`${name.textContent}: into the total`);
+          if (t.bottom > s.top + 0.5) out.push(`${name.textContent}: the total into the strip`);
+          totals.push(t.bottom);
+        }
+        if (totals.length === 2 && Math.abs(totals[0] - totals[1]) > 1) out.push(`the totals are not level: ${totals.join(" / ")}`);
+        return out;
+      }, names);
+      const inRows = await rows.evaluateAll((all, names) => {
+        const out: string[] = [];
+        for (const row of all) {
+          const name = [...row.querySelectorAll("span")].find((e) => e.children.length === 0 && names.includes(e.textContent ?? ""));
+          if (!name) {
+            out.push(`no name in Tko je zvao ${row.getAttribute("aria-label")}`);
+            continue;
+          }
+          const clips: HTMLElement[] = [];
+          for (let e = name.parentElement; e && e !== row; e = e.parentElement) if (getComputedStyle(e).overflow !== "visible") clips.push(e);
+          const [r, n] = [row, clips[0] ?? name].map((e) => e.getBoundingClientRect());
+          if (clips.some((e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1)) out.push(`${name.textContent}: cut in Tko je zvao`);
+          if (n.top < r.top || n.bottom > r.bottom) out.push(`${name.textContent}: out of its Tko je zvao row`);
+        }
+        return out;
+      }, names);
+      return [...inCards, ...inRows];
+    };
+
+    // the iPhone 16 in Safari and from the home screen, its shortest browser (13 px in Tko je zvao) and back to 15 px at
+    // the same width, then the short screens of #122
+    for (const [width, height] of [[393, 659], [393, 759], [393, 553], [393, 659], [390, 664], [375, 667], [360, 660], [375, 553], [393, 759]]) {
+      await page.setViewportSize({width, height});
+      await expect.poll(wrong, {message: `${width} × ${height}`}).toEqual([]);
+    }
+    await page.setViewportSize({width: 390, height: 844});
+    await healthy(page);
+  } finally {
+    await drop();
+  }
+});

@@ -8,7 +8,7 @@ On development, not live yet. DECISIONS 130, 131.
 
 ### Igrači
 - **Blok · Upis igre** stane na ekran i na iPhoneu 16 s početnog zaslona, bez listanja: gore više nema retka "Upis igre · 3. igra", kartice ekipa su niže, a brojevi u traci kartice (bodovi igre i zvanja) malo manji. Tipke za bodove su malo veće, a između dijelova ima malo više zraka.
-- **Dugo ime ekipe** u kartici i u Tko je zvao: prvo malo manjim slovima u jednom retku, a ako ni tako ne stane, sitnim slovima u dva retka.
+- **Dugo ime ekipe** u kartici i u Tko je zvao: prvo malo manjim slovima u jednom retku, a ako ni tako ne stane, sitnim slovima u dva retka. Dva sitna retka više ne guraju zbroj u traku, a ime se prilagodi i kad se ekran poveća.
 
 ## 08.12.2026 · Stolovi uživo: bodovi partije u prvom planu
 
