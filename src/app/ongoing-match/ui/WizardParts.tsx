@@ -301,7 +301,7 @@ export function PointsKeypad({
 }) {
   const key = {
     ...buttonBase,
-    height: compact ? 48 : 66,
+    height: compact ? 52 : 66,
     borderRadius: "16px",
     background: color.white,
     color: color.ink,

@@ -42,17 +42,17 @@ import {FitText} from "./FitText";
 // and the keypad are the league's (WizardParts); the rules are entry.ts. Like the league's hand steps it has no top row
 // (DECISIONS 108), and since 8.12. no visible "Upis igre · n. igra" line either (the user: no room for it; the heading
 // is for screen readers). A hand never needs a scroll (the user, 8.12., an iPhone 16 had to): the sides' boxes are low,
-// a long team name gets a smaller font instead of a second line (FitText), and on a short screen (iPhone SE, a phone
+// a long team name gets a smaller font, then two lines in a tiny one (FitText), and on a short screen (iPhone SE, a phone
 // browser with its toolbars) the parts get lower still; the sides' boxes stay above the part that could scroll, so the
 // number being typed and whose it is never scroll away.
 
 const label = {m: 0, fontSize: 12, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: color.muted} as const;
 // a titled part (Tko je zvao, Zvanja, Igra)
-const part = {display: "flex", flexDirection: "column", gap: "8px", [SHORT]: {gap: "6px"}, [SHORTER]: {gap: "3px"}} as const;
-const gaps = {gap: "14px", [SHORT]: {gap: "10px"}, [SHORTER]: {gap: "8px"}} as const;
+const part = {display: "flex", flexDirection: "column", gap: "10px", [SHORT]: {gap: "6px"}, [SHORTER]: {gap: "3px"}} as const;
+const gaps = {gap: "16px", [SHORT]: {gap: "10px"}, [SHORTER]: {gap: "8px"}} as const;
 const big = {fontFamily: font.display, fontWeight: 800, lineHeight: 1, ...tabular} as const;
 
-// The sides' boxes (T3, lower since 8.12.): the name on one line (smaller when long), the side's total as Spremi will save it, and a strip with its game points and its
+// The sides' boxes (T3, lower since 8.12.): the name (smaller, then on two tiny lines when long), the side's total as Spremi will save it, and a strip with its game points and its
 // zvanja. The picked side is filled in its team's colour, but only once there is a caller (before it no side is picked).
 function SideBoxes({
   names,
@@ -86,9 +86,9 @@ function SideBoxes({
             onClick={() => onPick(i)}
             sx={{
               ...buttonBase,
-              height: 104,
-              [SHORT]: {height: 84},
-              [SHORTER]: {height: 68},
+              height: 106,
+              [SHORT]: {height: 88},
+              [SHORTER]: {height: 76},
               minWidth: 0,
               borderRadius: "20px",
               border: `2.5px solid ${teamColor[i]}`,
@@ -101,8 +101,8 @@ function SideBoxes({
               transition: "background 200ms ease, color 200ms ease",
             }}
           >
-            <Box component="span" sx={{flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "space-between", p: "8px 14px 5px", [SHORT]: {p: "6px 12px 4px"}, [SHORTER]: {p: "4px 12px 3px"}}}>
-              <FitText sx={{flex: "none", fontSize: 15, fontWeight: 700, lineHeight: 1.2, [SHORT]: {fontSize: 13}, [SHORTER]: {fontSize: 12}}}>{names[i]}</FitText>
+            <Box component="span" sx={{flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "space-between", p: "7px 14px 4px", [SHORT]: {p: "6px 12px 4px"}, [SHORTER]: {p: "4px 12px 3px"}}}>
+              <FitText sx={{flex: "none", fontSize: 15, fontWeight: 700, [SHORT]: {fontSize: 13}, [SHORTER]: {fontSize: 12}}}>{names[i]}</FitText>
               <Box component="span" sx={{...big, flex: "none", fontSize: 40, letterSpacing: "-.01em", [SHORT]: {fontSize: 28}, [SHORTER]: {fontSize: 22}}}>
                 {sums[i]}
               </Box>
@@ -110,8 +110,8 @@ function SideBoxes({
             <Box
               component="span"
               sx={{
-                height: 28,
-                [SHORT]: {height: 24},
+                height: 24,
+                [SHORT]: {height: 22},
                 [SHORTER]: {height: 20, px: "12px"},
                 flex: "none",
                 display: "flex",
@@ -126,7 +126,7 @@ function SideBoxes({
               }}
             >
               <Box component="span" sx={{whiteSpace: "nowrap"}}>
-                <Box component="span" sx={{...big, fontSize: 17}}>
+                <Box component="span" sx={{...big, fontSize: 15}}>
                   {points[i]}
                 </Box>
                 {fell === i && " · pad"}
@@ -137,7 +137,7 @@ function SideBoxes({
                   px: "8px",
                   py: "1px",
                   borderRadius: "8px",
-                  fontSize: 14,
+                  fontSize: 13,
                   fontWeight: 800,
                   ...tabular,
                   background: on ? color.cream : tint.creamOnNavy[55],
@@ -155,8 +155,8 @@ function SideBoxes({
   );
 }
 
-// Tko je zvao (T3): a radio circle that fills in the team's colour with a white check, and the name on one line, smaller
-// when it is long
+// Tko je zvao (T3): a radio circle that fills in the team's colour with a white check, and the name (smaller, then on two
+// tiny lines when it is long)
 function CallerRow({names, caller, onPick}: {names: string[]; caller: 0 | 1 | null; onPick: (i: 0 | 1) => void}) {
   return (
     <Box role="radiogroup" aria-labelledby="blok-caller" sx={{display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: "12px"}}>
@@ -172,7 +172,7 @@ function CallerRow({names, caller, onPick}: {names: string[]; caller: 0 | 1 | nu
             onClick={() => onPick(i)}
             sx={{
               ...buttonBase,
-              height: 52,
+              height: 50,
               [SHORT]: {height: 44},
               [SHORTER]: {height: 36},
               minWidth: 0,
@@ -207,7 +207,7 @@ function CallerRow({names, caller, onPick}: {names: string[]; caller: 0 | 1 | nu
             >
               <CheckRoundedIcon sx={{fontSize: 16, color: color.white, opacity: on ? 1 : 0, transform: on ? "scale(1)" : "scale(.3)", transition: "opacity 120ms ease, transform 200ms cubic-bezier(.34,1.32,.5,1)"}} />
             </Box>
-            <FitText sx={{flex: 1, fontSize: 15, fontWeight: 700, lineHeight: 1.2, [SHORTER]: {fontSize: 13}}}>{names[i]}</FitText>
+            <FitText sx={{flex: 1, fontSize: 15, fontWeight: 700, [SHORTER]: {fontSize: 13}}}>{names[i]}</FitText>
           </Box>
         );
       })}
@@ -334,7 +334,7 @@ export function BlokHandEntry({
         </Box>
       </Box>
       {error && <ErrorNote>{error}</ErrorNote>}
-      <ActionPair onBack={onBack} nextLabel="Spremi" onNext={spremi} nextLoading={saving} height={48} />
+      <ActionPair onBack={onBack} nextLabel="Spremi" onNext={spremi} nextLoading={saving} />
       <ConfirmSheet
         open={ask != null}
         onClose={() => {

@@ -1,25 +1,27 @@
-// A team's name shrinks to fit its box on one line (Blok's Upis igre), down to a floor, and never grows.
+// A team's name in Upis igre goes through three steps: one line at full size, one line a bit smaller, two lines tiny
+// (then "…").
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import {fitScale} from "@/app/_lib/ui/fitText";
+import {fitLines} from "@/app/_lib/ui/fitText";
 
-test("a name that fits keeps its size", () => {
-  assert.equal(fitScale(140, 60, 0.6), 1);
-  assert.equal(fitScale(140, 140, 0.6), 1);
+// a name of `width` px at full size in a box `box` px wide: on n lines it fits when it needs no more than n widths
+// (words not counted, enough for the rule)
+const name = (width: number, box: number) => (scale: number, lines: 1 | 2) => width * scale <= box * lines;
+
+test("step 1: a name that fits on one line keeps its full size", () => {
+  assert.deepEqual(fitLines(name(120, 140)), {scale: 1, lines: 1});
+  assert.deepEqual(fitLines(name(140, 140)), {scale: 1, lines: 1});
 });
 
-test("a longer name shrinks to the box's width, rounded down so it still fits", () => {
-  assert.equal(fitScale(140, 200, 0.6), 0.7);
-  assert.equal(fitScale(100, 150, 0.6), 0.66);
-  assert.ok(150 * fitScale(100, 150, 0.6) <= 100);
+test("step 2: a bit too long for one line, it stays on one line a bit smaller", () => {
+  assert.deepEqual(fitLines(name(160, 140)), {scale: 0.85, lines: 1});
 });
 
-test("a very long name stops at the floor (the rest ends in an ellipsis)", () => {
-  assert.equal(fitScale(100, 400, 0.6), 0.6);
+test("step 3: too long for that, it goes to two lines in a tiny font", () => {
+  assert.deepEqual(fitLines(name(200, 140)), {scale: 0.72, lines: 2});
+  assert.deepEqual(fitLines(name(380, 140)), {scale: 0.72, lines: 2});
 });
 
-test("before the box or the text has a width (not laid out yet) nothing shrinks", () => {
-  assert.equal(fitScale(0, 0, 0.6), 1);
-  assert.equal(fitScale(0, 50, 0.6), 1);
-  assert.equal(fitScale(100, Number.NaN, 0.6), 1);
+test("longer than two tiny lines, it stays at step 3 (the second line ends in …)", () => {
+  assert.deepEqual(fitLines(name(900, 140)), {scale: 0.72, lines: 2});
 });

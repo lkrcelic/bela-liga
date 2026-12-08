@@ -3005,3 +3005,19 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       home screen less the safe areas), 393×659 (in Safari), and #122's 390×664, 375×667, 360×660, 375×553: every
       box, key and button fully on screen and nothing scrolls. Red before (393×759: the keypad's row 7 8 9 at 95 %).
       Unit `fitText.test.ts`.
+131. **Bela blok, Upis igre: a little more room, larger keys, Nazad · Spremi back to 56, long names on two lines** (the
+    user, 8.12., a second iPhone 16 screenshot after 130: "išli smo u dobrom smjeru", then: a long name may go to two
+    lines in a smaller font, the boxes a little taller, and a name in three steps).
+    - In the sides' boxes the strip's game points 15 px (was 17) and the zvanja pill 13 px (was 14); the total stays
+      40 px.
+    - The keys 52 px (were 48 in 130, 50 before it); the zvanja stay 50 px.
+    - Nazad · Spremi back to the usual 56 px; `ActionPair`'s `height` from 130 is gone again.
+    - A little more air: 16 px between the parts (was 14) and 10 px under each label (was 8); the short screens
+      (`SHORT`, `SHORTER`) keep theirs.
+    - A team's name, in a side's box and in Tko je zvao, in three steps (the user: "1. Normal, 2. A bit smaller font,
+      3. Tiny font for two rows"): one line at full size, else one line at 85 %, else two lines at 72 % (a longer name
+      ends in "…" on the second). `fitLines` and `NAME_STEPS` in `_lib/ui/fitText.ts` replace 130's `fitScale`;
+      FitText measures with the text wrapping freely and counts its line boxes. The boxes are 106 / 88 / 76 px (were
+      104 / 84 / 68) with a 24 px strip (was 28) so two tiny lines and the 40 px total fit; Tko je zvao 50 px (was 52).
+    - At 393×759, measured before: 47 px free between the keys and Nazad; the changes above take 38. The Playwright fit
+      test of 130 still checks every size.
