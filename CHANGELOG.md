@@ -12,28 +12,28 @@ On development, not live yet. DECISIONS 140.
 
 ## 08.12.2026 · Turniri · kartica turnira u tijeku samo ekipama koje igraju
 
-On development, not live yet. DECISIONS 139.
+Live since 08.12. (dd34bcb0). DECISIONS 139.
 
 ### Igrači
 - Na kartici **Turniri** kartica "STOL ? · Kolo n uskoro" sad vidi samo ekipa koja još igra turnir. Isključena ekipa, ekipa koja nije potvrdila dolazak ili je otišla, i ekipa koja je odigrala zadnje kolo vide sljedeći turnir (ili "Nema nadolazećih turnira"). Turnir u tijeku je i dalje u retku Uživo.
 
 ## 08.12.2026 · Blok · Dugo ime ekipe na ekranu pobjede
 
-On development, not live yet. DECISIONS 138.
+Live since 08.12. (dd34bcb0). DECISIONS 138.
 
 ### Igrači
 - **Dugo ime ekipe na ekranu pobjede** u Bloku više ne ide u dva retka pune veličine: prvo malo manjim slovima, a ako ni tako ne stane, sitnim slovima (do dva retka). Isto na kartici u Podijeli rezultat i na javnoj stranici rezultata. Kratko ime je kao prije.
 
 ## 08.12.2026 · Igrač maknut iz ekipe dovršava večerašnji stol
 
-On development, not live yet. #124.
+Live since 08.12. (dd34bcb0). #124.
 
 ### Igrači
 - Igrač kojeg admin makne iz ekipe (ili koji sam izađe iz nje) dok igra za stolom i dalje **dovršava taj meč**: igra mu se sprema i ploča meča se otvara, umjesto "Ne igraš u ovoj rundi.". Vrijedi samo za otvoreni stol za koji je bio odabran.
 
 ## 08.12.2026 · Lokacija u jednom retku, bez sive trake ispod kartica
 
-On development, not live yet. DECISIONS 137.
+Live since 08.12. (dd34bcb0). DECISIONS 137.
 
 ### Igrači
 - **Redak s lokacijom** na karticama Početne više se ne širi: dugo ime mjesta prvo je malo manjim slovima, a ako ni tako ne stane, završava s "…". Nikad ne ide u dva retka.
@@ -41,7 +41,7 @@ On development, not live yet. DECISIONS 137.
 
 ## 08.12.2026 · Plave kartice na Početnoj kao na canvasu
 
-On development, not live yet. DECISIONS 136.
+Live since 08.12. (dd34bcb0). DECISIONS 136.
 
 ### Igrači
 - **Kraj večeri i Kraj turnira**: kad ekipa odigra zadnje kolo, kartica pokaže **pobjede, neriješene, poraze i razliku** ekipe, **promjenu tvog rejtinga** tog dana (npr. +14) i gumb **Dnevni poredak** ili **Poredak turnira**.
@@ -54,7 +54,7 @@ On development, not live yet. DECISIONS 136.
 
 ## 08.12.2026 · Dugo ime ekipe u tri koraka i izvan Bloka
 
-On development, not live yet. DECISIONS 135.
+Live since 08.12. (dd34bcb0). DECISIONS 135.
 
 ### Igrači
 - **Dugo ime ekipe** više nije odrezano s "…": prvo malo manjim slovima u jednom retku, a ako ni tako ne stane, sitnim slovima u dva retka. Kratko ime je kao prije.
@@ -65,7 +65,7 @@ On development, not live yet. DECISIONS 135.
 
 ## 08.12.2026 · Blok · Upis igre stane bez listanja
 
-On development, not live yet. DECISIONS 130, 131, 132, 133, 134.
+Live since 08.12. (dd34bcb0). DECISIONS 130, 131, 132, 133, 134.
 
 ### Igrači
 - **Blok · Upis igre** stane na ekran i na iPhoneu 16 s početnog zaslona, bez listanja: gore više nema retka "Upis igre · 3. igra", kartice ekipa su niže, a brojevi u traci kartice (bodovi igre i zvanja) malo manji. Tipke za bodove su malo veće, a između dijelova ima malo više zraka.
@@ -77,7 +77,7 @@ On development, not live yet. DECISIONS 130, 131, 132, 133, 134.
 
 ## 08.12.2026 · Stolovi uživo: bodovi partije u prvom planu
 
-On development, not live yet. DECISIONS 129.
+Live since 08.12. (dd34bcb0). DECISIONS 129.
 
 ### Igrači
 - **Stol koji se igra** (Dnevni poredak, Početna · Poredak i kola, Poredak turnira): veliki crni brojevi su sad bodovi partije u tijeku (724 : 588), a osvojene partije su manji sivi brojevi (1 : 0).
@@ -89,14 +89,14 @@ On development, not live yet. DECISIONS 129.
 
 ## 08.12.2026 · Večer lige: Sljedeća večer vodi na Datume
 
-On development, not live yet. Issue 123.
+Live since 08.12. (dd34bcb0). Issue 123.
 
 ### Admin
 - **Večer lige**: kad liga večeras ne igra, kartica **Sljedeća večer** više ne nudi Novo kolo (ono bi kola stavilo na današnji datum), nego **Datumi**. Na večer lige gumb je i dalje Novo kolo.
 
 ## 07.12.2026 · Brojevi se pišu cijeli: 1890, ne 1 890
 
-On development, not live yet. DECISIONS 128.
+Live since 08.12. (dd34bcb0). DECISIONS 128.
 
 ### Igrači
 - **Blok · Pobjeda**: bodovi serije i prednost pišu se kao jedan broj, **1890 bodova +1818**, a ne 1 890 i +1 818. Isto na Ova partija, na slici koju šalje Podijeli i na javnoj stranici rezultata (koja sad piše i "72 boda", ne "72 bodova").
@@ -107,7 +107,7 @@ On development, not live yet. DECISIONS 128.
 
 ## 07.12.2026 · Turnir: Pušački stolovi na Skici kola, kao u ligi
 
-On development, not live yet. DECISIONS 127.
+Live since 08.12. (dd34bcb0). DECISIONS 127.
 
 ### Admin i organizator
 - **Novi turnir, Podaci**: nema više polja Pušački stolovi.
@@ -115,7 +115,7 @@ On development, not live yet. DECISIONS 127.
 
 ## 07.12.2026 · Blok · Pobjeda: gumbi uvijek na ekranu; semafor bez kremaste ploče
 
-On development, not live yet.
+Live since 08.12. (dd34bcb0).
 
 ### Igrači
 - **Blok · Pobjeda**: Gotovo je sad × u gornjem lijevom kutu, a Podijeli ikona u gornjem desnom, uz pehar. Na dnu su Nova serija i Nova partija jednako veliki, kao ostali gumbi u aplikaciji; Nova serija više ne piše 0 : 0. Na kratkom ekranu (preglednik mobitela s trakama) ta dva gumba ostaju prikvačena na dnu, a statistika se lista ispod njih, pa se nijedan gumb više ne skriva.
@@ -123,7 +123,7 @@ On development, not live yet.
 
 ## 07.12.2026 · Blok · Upis igre: Tko je zvao i strane odmah rade
 
-On development, not live yet. DECISIONS 126.
+Live since 08.12. (dd34bcb0). DECISIONS 126.
 
 ### Igrači
 - **Blok · Upis igre**: Tko je zvao i dvije kartice strana rade odmah; samo su Zvanja i tipkovnica lagano sivi dok ne odabereš tko je zvao.
@@ -132,7 +132,7 @@ On development, not live yet. DECISIONS 126.
 
 ## 07.12.2026 · Blok: serija i povijest otvaraju rezultat, Podijeli bez Spremi sliku
 
-On development, not live yet. DECISIONS 125.
+Live since 08.12. (dd34bcb0). DECISIONS 125.
 
 ### Igrači
 - **Blok · Serije**: dodir na seriju više ne kreće novu partiju, nego otvara ekran pobjede njezine zadnje partije (Ova partija · Ukupno, Zvanja, Padovi…), gdje biraš **Nova partija** ili **Nova serija**. Serija s partijom u tijeku i dalje otvara semafor.
@@ -141,7 +141,7 @@ On development, not live yet. DECISIONS 125.
 
 ## 07.12.2026 · Zadnja igra na vrhu semafora
 
-On development, not live yet.
+Live since 08.12. (dd34bcb0).
 
 ### Igrači
 - **Semafor meča, Bela blok**: popis igara počinje zadnjom odigranom igrom, a Igra 1 je na dnu. Broj igre, zbroj i razlika ostaju isti; nova igra se pojavi na vrhu.
@@ -151,63 +151,63 @@ On development, not live yet.
 
 ## 07.12.2026 · Upis igre stane na mali mobitel (#122)
 
-On development, not live yet.
+Live since 08.12. (dd34bcb0).
 
 ### Igrači
 - **Blok · Upis igre**: na iPhoneu SE i u pregledniku mobitela s trakama cijela igra (Igra, Tko je zvao, Zvanja i tipkovnica do Štiglja · 0 · X) stane iznad Nazad · Spremi, bez listanja. Kućice Igra · Mi / Igra · Vi stoje gore i ne odlaze s ekrana. Na većim mobitelima ništa se ne mijenja.
 
 ## 07.12.2026 · Izađi iz ekipe (#119)
 
-On development, not live yet.
+Live since 08.12. (dd34bcb0).
 
 ### Igrači
 - **Ekipa**: igrač sam izlazi iz svoje ekipe gumbom Izađi iz ekipe na dnu stranice ekipe (prvo pita). Odigrane večeri i rejting ostaju; suigrača i dalje miče samo admin.
 
 ## 06.12.2026 · Belatronika stane na uski mobitel (#117)
 
-On development, not live yet.
+Live since 08.12. (dd34bcb0).
 
 ### Igrači
 - **Početna**: na mobitelu širokom 360 px naslov "Belatronika" više ne ide pod rejting; malo se smanji da stane. Od 375 px ostaje iste veličine. Isto vrijedi za admina u Prikazu igrača.
 
 ## 06.12.2026 · Makni večer pita kad su ekipe već tu (#113)
 
-On development, not live yet.
+Live since 08.12. (dd34bcb0).
 
 ### Admin
 - **Datumi · Makni večer**: večer za koju su ekipe već rekle Tu smo više se ne miče jednim dodirom; prvo pita "Maknuti večer?" i kaže koliko je ekipa potvrdilo dolazak. Prazna večer i dalje odlazi odmah.
 
 ## 05.12.2026 · Upisana igra ostaje na ekranu (#107)
 
-On development, not live yet.
+Live since 08.12. (dd34bcb0).
 
 ### Igrači
 - **Semafor meča**: nakon Spremi popis igara pokazuje upravo upisanu igru, i kad meč ima više igara nego stane na ekran; prije je ostajao na prvoj igri.
 
 ## 04.12.2026 · Semafor pokazuje zadnju igru (#102)
 
-On development, not live yet.
+Live since 08.12. (dd34bcb0).
 
 ### Admin
 - **Semafor stola na mobitelu** otvara se na zadnjoj igri, a nakon Ručno ili Upiši igru pokazuje upravo upisanu igru, ne više prvu; nakon Ispravi korak po korak ispravljena igra ostaje na ekranu.
 
 ## 04.12.2026 · Brži Ukupni poredak (#98, #97)
 
-On development, not live yet.
+Live since 08.12. (dd34bcb0).
 
 ### Igrači
 - **Ukupni poredak** se otvara brže: +/− se računa iz već učitanih stolova umjesto drugog čitanja cijele sezone; brojke su iste.
 
 ## 03.12.2026 · Ime ekipe pokraj olovke (#95)
 
-On development, not live yet.
+Live since 08.12. (dd34bcb0).
 
 ### Admin
 - **Ekipa na mobitelu**: ime ekipe više se ne lomi usred riječi pokraj olovke za preimenovanje ("Dalmatinsk / e Herčeve"); igraču se ništa ne mijenja.
 
 ## 02.12.2026 · Adminove stranice na računalu (#87)
 
-On development, not live yet.
+Live since 08.12. (dd34bcb0).
 
 ### Admin
 - **Upravljanje ligom**, **Nova liga** i **Novi turnir** otvoreni adresom na računalu šalju na Početnu svakoga tko ih ne smije uređivati (organizatora za ligu, igrača za turnir), umjesto da pokažu adminov ekran s gumbima koji ne rade.
@@ -221,7 +221,7 @@ On development, not live yet (DECISIONS 123).
 
 ## 01.12.2026 · Brži koraci upisa igre (#82), Makni ekipu za organizatora (#84)
 
-On development, not live yet.
+Live since 08.12. (dd34bcb0).
 
 ### Admin
 - **Semafor na mobitelu**: koraci **Upiši igru** i **Ispravi korak po korak** dolaze odmah, bez zastoja od sekunde i pol na svakom **Dalje**.
