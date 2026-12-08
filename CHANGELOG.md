@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 08.12.2026 · Igrač maknut iz ekipe dovršava večerašnji stol
+
+On development, not live yet. #124.
+
+### Igrači
+- Igrač kojeg admin makne iz ekipe (ili koji sam izađe iz nje) dok igra za stolom i dalje **dovršava taj meč**: igra mu se sprema i ploča meča se otvara, umjesto "Ne igraš u ovoj rundi.". Vrijedi samo za otvoreni stol za koji je bio odabran.
+
 ## 08.12.2026 · Plave kartice na Početnoj kao na canvasu
 
 On development, not live yet. DECISIONS 136.
