@@ -3212,3 +3212,32 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     - Početna's blue cards (their own states: excluded, left, done) and the computer's strip are unchanged.
     - Test: unit `tournaments.test.ts` › the Turniri card shows a tournament being played only to a team still waiting
       for its next Kolo (red before: no such rule).
+
+140. **Bela blok, Upis igre uses the whole screen: the sides' boxes, the gaps and the keys grow into the room left**
+    (the user, 8.12.: "I don't like that I have so much space left between the input buttons and the action buttons
+    … a bit bigger the box where the result is shown, a bit bigger spacing between sections, just a tiny bit bigger
+    buttons for game score input … the spacing between the buttons and the action buttons the same as between
+    sections"; some players use it in the phone's browser, whose bars make the screen smaller).
+    - The sizes of 130–134 are now the least sizes. What a screen has beyond them goes to the parts by weight
+      (flex-grow): each gap 1 (cards · Tko je zvao · Zvanja · Igra · Nazad and Spremi), the sides' boxes 2, the keypad 2
+      (half a share a row of keys). The cards first take their 16 px under the status bar (133). Tko je zvao and Zvanja
+      keep their height.
+    - The gap above Nazad · Spremi is one of the gaps, so it is always as big as the gaps between the parts. Before,
+      the room left was all there: on the user's iPhone 16 from the home screen 43 px under the keypad against 16
+      between the parts.
+    - The game points grow with their box: by half of what the box grew, no more than 23 % of the box's width, so
+      "252" and "+350" stay side by side, and never smaller than before. They grow on wide phones (Pro Max) and on
+      short screens; at 393 px wide 40 px stays 40 px.
+    - Measured (gap · sides' box · key): iPhone 16 from the home screen 16 · 106 · 52 → 19 · 113 · 54; Pro Max from the
+      home screen 16 · 106 · 52 with 134 px left over → 31 · 136 · 59; iPhone 16 in Safari 10 · 88 · 40 → 16 · 99 · 43;
+      iPhone SE in Safari 8 · 76 · 35 → 12 · 85 · 37. The 13 mini from the home screen (1 px left over) stays as it was.
+    - Upis igre at full size needs 750 px, and a window of 721–750 px (a phone browser with its bars small, e.g. 390 ×
+      745) scrolled. The short sizes (`SHORT`) now start at 750 px instead of 720, and such a window grows into its room
+      from them. At 750 px the gaps are therefore larger than at 751 (27 against 16); both fill the screen.
+    - The keys of the compact keypad have a least height (52, 40, 35) instead of a height, and line height 1, so a key
+      is never higher than that because of its text.
+    - Tests: Playwright `blok-mi-vi` › Upis igre koristi cijeli ekran … (the four gaps alike to a pixel and larger than
+      the least, sides' boxes and keys larger than the least, nothing scrolls, Spremi on the screen, on the iPhone 16
+      and Pro Max from the home screen, iPhone 16 in Safari, a Safari with small bars and the iPhone SE in Safari), and
+      › Upis igre stane na ekran bez listanja … also at 390 × 745, 393 × 730, 412 × 722 and 390 × 751 (full size, about 1 px to spare); both red on the code before
+      (gaps 16, 16, 16, 43; 390 × 745 scrolled), `--repeat-each=5`; all Blok specs pass.

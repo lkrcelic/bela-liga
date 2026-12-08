@@ -44,19 +44,33 @@ import React, {useState} from "react";
 // is for screen readers). A hand never needs a scroll (the user, 8.12., an iPhone 16 had to): the sides' boxes are low,
 // a long team name gets a smaller font, then two lines in a tiny one (FitText), and on a short screen (iPhone SE, a phone
 // browser with its toolbars) the parts get lower still; the sides' boxes stay above the part that could scroll, so the
-// number being typed and whose it is never scroll away.
+// number being typed and whose it is never scroll away. The room a screen has beyond that is used, not left above
+// Nazad · Spremi (the user, 8.12., DECISIONS 140): the sides' boxes, the gaps between the parts and the keypad grow
+// into it (grow), and the gap above Nazad · Spremi is one of those gaps.
 
 const label = {m: 0, fontSize: 12, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: color.muted} as const;
 // a titled part (Tko je zvao, Zvanja, Igra)
 const part = {display: "flex", flexDirection: "column", gap: "10px", [SHORT]: {gap: "6px"}, [SHORTER]: {gap: "3px"}} as const;
-const gaps = {gap: "16px", [SHORT]: {gap: "10px"}, [SHORTER]: {gap: "8px"}} as const;
+// The gap between two parts, and between the keypad and Nazad · Spremi: 16 px (10, 8 on short screens) and a share of the
+// room left. The room goes to the parts by these weights (flex-grow): a gap 1, the sides' boxes 2, the keypad 2 (half a
+// share a row of keys); the cards first take their 16 px under the status bar (underBar, 8, capped). The sides' boxes and
+// the keypad are flex items with these weights; the parts whose rows don't grow (Tko je zvao, Zvanja) keep their height.
+const grow = {gap: 1, boxes: 2, keypad: 2, underBar: 8} as const;
+const gap = {flex: `${grow.gap} 0 16px`, [SHORT]: {flexBasis: "10px"}, [SHORTER]: {flexBasis: "8px"}} as const;
+function Gap() {
+  return <Box aria-hidden sx={gap} />;
+}
 const big = {fontFamily: font.display, fontWeight: 800, lineHeight: 1, ...tabular} as const;
 // a narrow phone (360 px wide)
 const NARROW = "@media (max-width: 374.98px)";
 // Where the app runs under the status bar, iOS hazes the strip below it, so the cards move down out of it (DECISIONS
-// 133): up to 16 px, and no more than half of the room left under the keys, so it never makes them scroll. It takes
-// back the gap it adds; with no inset (a computer, most browsers) it is 0 and the screen is as before.
-const underBar = {flex: "1 1 0px", maxHeight: "min(16px, env(safe-area-inset-top))", mb: "-16px", [SHORT]: {mb: "-10px"}, [SHORTER]: {mb: "-8px"}} as const;
+// 133): up to 16 px, out of the room left (it takes 8 shares of it before the rest grows), so it never makes the keys
+// scroll; with no inset (a computer, most browsers) it is 0.
+const underBar = {flex: `${grow.underBar} 0 0px`, maxHeight: "min(16px, env(safe-area-inset-top))"} as const;
+// The game points as the sides' box grows (DECISIONS 140): half of what the box grew, as far as the box's width lets
+// 252 and +150 sit side by side (23 % of it, under the 24 % of 40 px on a 393 px phone), never smaller than before
+// (40 px; 34 on a narrow phone, 28 and 22 on short screens, where the box's inside is 101, 83 and 71 px high).
+const pointsFont = (base: number, inside: number) => `max(${base}px, min(${base}px + (100cqh - ${inside}px) / 2, 23cqw))`;
 // Under Nazad · Spremi: 24 px (16 on the shortest screens), or the phone's bottom safe area where it is larger, not
 // the two added up; the home indicator already has its room in the safe area (issue 129, DECISIONS 134).
 const BOTTOM = "max(24px, env(safe-area-inset-bottom))";
@@ -85,7 +99,7 @@ function SideBoxes({
   onPick: (i: 0 | 1) => void;
 }) {
   return (
-    <Box role="radiogroup" aria-label="Igra: upis za ekipu" sx={{display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: "12px", flex: "none"}}>
+    <Box role="radiogroup" aria-label="Igra: upis za ekipu" sx={{display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gridTemplateRows: "minmax(0,1fr)", gap: "12px", flex: `${grow.boxes} 0 auto`}}>
       {([0, 1] as const).map((i) => {
         const on = active === i;
         return (
@@ -99,9 +113,12 @@ function SideBoxes({
             onClick={() => onPick(i)}
             sx={{
               ...buttonBase,
-              height: 106,
-              [SHORT]: {height: 88},
-              [SHORTER]: {height: 76},
+              // at least 106 px (88, 76 on short screens), taller with the room the screen has; the game points' size
+              // follows its height and width (pointsFont)
+              minHeight: 106,
+              [SHORT]: {minHeight: 88},
+              [SHORTER]: {minHeight: 76},
+              containerType: "size",
               minWidth: 0,
               borderRadius: "20px",
               border: `2.5px solid ${teamColor[i]}`,
@@ -117,7 +134,7 @@ function SideBoxes({
             <Box component="span" sx={{flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "space-between", p: "7px 14px 4px", [SHORT]: {p: "6px 12px 4px"}, [SHORTER]: {p: "4px 12px 3px"}}}>
               <FitText sx={{flex: "none", fontSize: 15, fontWeight: 700, lineHeight: 1.15, [SHORT]: {fontSize: 13}, [SHORTER]: {fontSize: 12}}}>{names[i]}</FitText>
               <Box component="span" sx={{flex: "none", minWidth: 0, display: "flex", alignItems: "center", gap: "8px", [NARROW]: {gap: "6px"}}}>
-                <Box component="span" sx={{...big, flex: "none", fontSize: 40, letterSpacing: "-.01em", [NARROW]: {fontSize: 34}, [SHORT]: {fontSize: 28}, [SHORTER]: {fontSize: 22}}}>
+                <Box component="span" sx={{...big, flex: "none", fontSize: pointsFont(40, 101), letterSpacing: "-.01em", [NARROW]: {fontSize: pointsFont(34, 101)}, [SHORT]: {fontSize: pointsFont(28, 83)}, [SHORTER]: {fontSize: pointsFont(22, 71)}}}>
                   {points[i]}
                 </Box>
                 <Box
@@ -266,6 +283,7 @@ export function BlokHandEntry({
   const locked = entryLocked(entry);
   const active = indexOf(entry.active);
   const number = editing ? view.hands.indexOf(editing) + 1 : view.hands.length + 1;
+  const dim = {opacity: locked ? 0.45 : 1, transition: "opacity 200ms ease", ...(locked && {"& button:disabled": {opacity: 1}})};
 
   const save = async (hand: BlokHandInput, expectedHands: number | null) => {
     setSaving(true);
@@ -285,7 +303,7 @@ export function BlokHandEntry({
   };
 
   return (
-    <Screen fill sx={{pt: "calc(18px + env(safe-area-inset-top))", pb: BOTTOM, ...gaps, [SHORTER]: {gap: "8px", pt: "calc(12px + env(safe-area-inset-top))", pb: BOTTOM_SHORTER}}}>
+    <Screen fill gap={0} sx={{pt: "calc(18px + env(safe-area-inset-top))", pb: BOTTOM, [SHORTER]: {pt: "calc(12px + env(safe-area-inset-top))", pb: BOTTOM_SHORTER}}}>
       <Box component="h1" sx={visuallyHidden}>
         Upis igre, {editing ? `ispravak ${number}. igre` : `${number}. igra`}
       </Box>
@@ -299,16 +317,18 @@ export function BlokHandEntry({
         active={locked ? null : active}
         onPick={(i) => setEntry((e) => pickSide(e, sideAt(i)))}
       />
-      <Box sx={{flex: "1 1 auto", minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", ...gaps, m: "0 -4px", p: "0 4px"}}>
-        <Box sx={part}>
+      <Gap />
+      {/* it grows by the shares of the gaps and the keypad in it, so they get the same share as the gap above it */}
+      <Box sx={{flex: `${3 * grow.gap + grow.keypad} 1 auto`, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", m: "0 -4px", p: "0 4px"}}>
+        <Box sx={{...part, flex: "none"}}>
           <Box component="h2" id="blok-caller" sx={label}>
             Tko je zvao
           </Box>
           <CallerRow names={names} caller={entry.caller == null ? null : indexOf(entry.caller)} onPick={(i) => setEntry((e) => pickCaller(e, sideAt(i)))} />
         </Box>
-        {/* before the caller the zvanja and the keypad are greyed as one (0.45), not each key on its own */}
-        <Box sx={{display: "flex", flexDirection: "column", ...gaps, opacity: locked ? 0.45 : 1, transition: "opacity 200ms ease", ...(locked && {"& button:disabled": {opacity: 1}})}}>
-        <Box sx={part}>
+        <Gap />
+        {/* before the caller the zvanja and the keypad are greyed (0.45) part by part, not each key on its own */}
+        <Box sx={{...part, flex: "none", ...dim}}>
           <Box component="h2" sx={label}>
             Zvanja
           </Box>
@@ -324,7 +344,8 @@ export function BlokHandEntry({
             disabled={locked}
           />
         </Box>
-        <Box sx={part}>
+        <Gap />
+        <Box sx={{...part, flex: `${grow.keypad} 0 auto`, ...dim}}>
           <Box component="h2" sx={label}>
             Igra
           </Box>
@@ -345,9 +366,14 @@ export function BlokHandEntry({
             disabled={locked}
           />
         </Box>
-        </Box>
+        {/* the gap above Nazad · Spremi is one of the gaps between the parts (the user, 8.12.) */}
+        <Gap />
       </Box>
-      {error && <ErrorNote>{error}</ErrorNote>}
+      {error && (
+        <Box sx={{flex: "none", mb: "16px", [SHORT]: {mb: "10px"}, [SHORTER]: {mb: "8px"}}}>
+          <ErrorNote>{error}</ErrorNote>
+        </Box>
+      )}
       <ActionPair onBack={onBack} nextLabel="Spremi" onNext={spremi} nextLoading={saving} />
       <ConfirmSheet
         open={ask != null}

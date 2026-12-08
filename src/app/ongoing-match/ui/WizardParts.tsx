@@ -88,8 +88,10 @@ export function CallerCards({names, caller, onPick, disabled}: {names: readonly 
 }
 
 // A compact screen that holds the whole hand (Bela blok's Upis igre) must fit above Nazad · Spremi on an iPhone SE
-// (667 px) and in a phone browser with its toolbars (~550 px): below these heights the compact parts get lower.
-export const SHORT = "@media (max-height: 720px)";
+// (667 px) and in a phone browser with its toolbars (~550 px): below these heights the compact parts get lower. Upis
+// igre at full size needs 750 px, so a window of 721–750 px (a phone browser with its bars small, 8.12.) is short too
+// and grows into its room from the short sizes instead of scrolling (DECISIONS 140).
+export const SHORT = "@media (max-height: 750px)";
 export const SHORTER = "@media (max-height: 600px)";
 
 // Steps 2 and 3: the two team boxes that pick which team the zvanja or points are entered for (label "Zvanja",
@@ -281,7 +283,8 @@ export function ZvanjaButtons({
 // Step 3: the keypad for the picked team's points. onStiglja: the Štiglja key (left out on Ručni unos, which keeps
 // its place empty); keysOff: the digits are off (after Štiglja); disabled: every key is off, Štiglja and X too (Bela
 // blok's Upis igre before Tko je zvao)
-// compact: smaller keys, for a screen that holds the whole hand (Bela blok's Upis igre)
+// compact: smaller keys, for a screen that holds the whole hand (Bela blok's Upis igre); there the keys are at least
+// 52 px high (40, 35 on short screens) and the keypad takes the height its screen gives it, its four rows alike
 export function PointsKeypad({
   onDigit,
   onStiglja,
@@ -301,13 +304,14 @@ export function PointsKeypad({
 }) {
   const key = {
     ...buttonBase,
-    height: compact ? 52 : 66,
+    height: compact ? "auto" : 66,
     borderRadius: "16px",
     background: color.white,
     color: color.ink,
     fontFamily: font.display,
     fontSize: compact ? 25 : 30,
-    ...(compact && {[SHORT]: {height: 40}, [SHORTER]: {height: 35}}),
+    // the line no higher than the digit, so a key's least height is minHeight, not its text's line
+    ...(compact && {minHeight: 52, lineHeight: 1, [SHORT]: {minHeight: 40}, [SHORTER]: {minHeight: 35}}),
     fontWeight: 700,
     boxShadow: shadow.card,
     transition: "transform 100ms ease, opacity 200ms ease",
@@ -315,8 +319,8 @@ export function PointsKeypad({
     "&:disabled": {opacity: 0.35},
   } as const;
   return (
-    <Box sx={{flex: compact ? "none" : 1, display: "flex", flexDirection: "column", justifyContent: "flex-end", pb: compact ? 0 : "16px"}}>
-      <Box role="group" aria-label="Bodovi igre" sx={{display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "10px", ...(compact && {[SHORT]: {gap: "8px"}, [SHORTER]: {gap: "6px"}})}}>
+    <Box sx={{flex: compact ? "1 0 auto" : 1, display: "flex", flexDirection: "column", justifyContent: "flex-end", pb: compact ? 0 : "16px"}}>
+      <Box role="group" aria-label="Bodovi igre" sx={{display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "10px", ...(compact && {flex: "1 0 auto", gridAutoRows: "1fr", [SHORT]: {gap: "8px"}, [SHORTER]: {gap: "6px"}})}}>
         {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => (
           <Box key={d} component="button" type="button" onClick={() => onDigit(d)} disabled={keysOff || disabled} sx={key}>
             {d}
