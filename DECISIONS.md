@@ -3046,3 +3046,20 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       caller's box still says Ukupno, with 0.
     - The cards of A6.2 (the total in a cream box) and A6.3 (in a lighter shade of the team's colour) stay on the canvas
       for comparison; A5.2 (the zvanja as a cream number, no pill) too.
+133. **Bela blok, Upis igre: the sides' boxes move down out of iOS's haze under the status bar** (the user, 8.12., an
+    iPhone 16 screenshot: "Kakva je ovo maglica na vrhu?", then "Spusti kartice malo niže zbog maglice").
+    - iOS blurs and lightens the strip under the status bar of an app that runs under it (viewport-fit=cover); on the
+      screenshot it reaches about 12 pt into the boxes, whose top sat 18 px under the 59 px status bar.
+    - Where there is a status bar inset, an empty block above the boxes takes up to 16 px of the room left under the
+      keys, half of it at most (it and the keys' part grow alike), so the boxes move down only as far as the screen has
+      room and the keys never scroll for it. With no inset (a computer, Safari's own top bar) it is 0, and the screen is
+      as before. It takes back the gap it adds with a negative margin.
+    - Measured with the safe areas emulated (Chromium's `Emulation.setSafeAreaInsetsOverride`): the user's iPhone 16
+      from the home screen has no bottom inset (Spremi 24 px above the bottom, as on the screenshot), so its boxes go the
+      whole 16 px lower (top 93 px, was 77) with 27 px left under the keys. With a 34 px bottom inset the same phone has
+      9 px left, so they go 4.5 px lower; an iPhone SE goes 16 px lower.
+    - Seen while measuring, not changed: a 375 × 812 phone (12 / 13 mini, 11 Pro) with a 34 px bottom inset would scroll
+      16–22 px in Upis igre already before this; with none, as on the user's phone, it fits. Issue #129, with its
+      Playwright test marked `test.fail()`.
+    - Test: Playwright `blok-mi-vi.spec.ts` › Upis igre ispod statusne trake … with the insets emulated: 16 px lower on
+      the user's phone and the SE, partly with a bottom inset, not at all without a status bar, and nothing scrolls.

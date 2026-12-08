@@ -54,6 +54,10 @@ const gaps = {gap: "16px", [SHORT]: {gap: "10px"}, [SHORTER]: {gap: "8px"}} as c
 const big = {fontFamily: font.display, fontWeight: 800, lineHeight: 1, ...tabular} as const;
 // a narrow phone (360 px wide)
 const NARROW = "@media (max-width: 374.98px)";
+// Where the app runs under the status bar, iOS hazes the strip below it, so the cards move down out of it (DECISIONS
+// 133): up to 16 px, and no more than half of the room left under the keys, so it never makes them scroll. It takes
+// back the gap it adds; with no inset (a computer, most browsers) it is 0 and the screen is as before.
+const underBar = {flex: "1 1 0px", maxHeight: "min(16px, env(safe-area-inset-top))", mb: "-16px", [SHORT]: {mb: "-10px"}, [SHORTER]: {mb: "-8px"}} as const;
 
 // The sides' boxes (canvas A6.1, the user 8.12.: "idemo s ovim dizajnom"): the name (smaller, then on two tiny lines
 // when long), the game points typed for the side, large, with its zvanja in the cream pill, and a strip with the side's
@@ -282,6 +286,7 @@ export function BlokHandEntry({
       <Box component="h1" sx={visuallyHidden}>
         Upis igre, {editing ? `ispravak ${number}. igre` : `${number}. igra`}
       </Box>
+      <Box aria-hidden sx={underBar} />
       <SideBoxes
         names={names}
         points={forSide(entry.gamePoints, mine)}
@@ -291,7 +296,7 @@ export function BlokHandEntry({
         active={locked ? null : active}
         onPick={(i) => setEntry((e) => pickSide(e, sideAt(i)))}
       />
-      <Box sx={{flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", ...gaps, m: "0 -4px", p: "0 4px"}}>
+      <Box sx={{flex: "1 1 auto", minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", ...gaps, m: "0 -4px", p: "0 4px"}}>
         <Box sx={part}>
           <Box component="h2" id="blok-caller" sx={label}>
             Tko je zvao
