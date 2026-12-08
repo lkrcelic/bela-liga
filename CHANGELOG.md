@@ -2,6 +2,14 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 08.12.2026 · Natjecanja · Oznake bez teksta
+
+On development, not live yet. DECISIONS 142.
+
+### Igrači
+- Oznaka desno u retku **Natjecanja** više nema teksta: mjesto ekipe piše **#37**, a za prva tri mjesta **medalja i broj** (1, 2, 3). **Stol** je ikona stola s brojem.
+- **Prijavi, Čekanje, Zatvoreno, Igraš, Prati, Rezultati i Otkazano** su samo ikona u krugu, pa ime natjecanja ima više mjesta.
+
 ## 08.12.2026 · Natjecanja · Duga imena natjecanja
 
 On development, not live yet. DECISIONS 141.

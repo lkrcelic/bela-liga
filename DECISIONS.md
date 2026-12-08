@@ -3257,3 +3257,20 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     - Test: Playwright `navigacija/nav-natjecanja-imena.spec.ts` (a tournament of the test's own with the user's long
       name and a long place in Sljedeće: the name two tiny lines and whole, the line under it one line at 85 % ending
       in "…"; a short one at 16 and 13 px).
+
+142. **Natjecanja: the state on the right of a row without words** (the user, 8.12., after 141: "Ne želim da piše tekst.
+    … ne želim da piše 37. mjesto, nego hashtag 37. Što se tiče medalje, samo nek bude medalja i broj mjesta. Što se
+    tiče prijava, samo nek piše plus. Što se tiče otkazano, samo stavi ikonu otkazano"; asked about the others: "Sve
+    samo ikona", and the medal: "Medalja i 1").
+    - The pill of 112 (canvas N1IkoneC3) keeps its colours and outline, but no words (`chipLabel`'s text): a place from
+      the fourth on is "#37", the first three their medal with the number ("1", "2", "3"), a table at a league night
+      being played the table icon with its number ("4"). Prijavi, Čekanje, Zatvoreno, Igraš, Prati, Rezultati and
+      Otkazano are their icon alone, in a 26 px circle.
+    - The table's pill had the player's icon (as Igraš); with the number alone it takes the table icon the app has for
+      tables elsewhere (`TableRestaurantRounded`), so "4" doesn't read as four players.
+    - Screen readers still get the words: the pill is hidden from them and the row's name ends in the state ("…,
+      Vaše mjesto: 37.", "…, Prijave otvorene"), as before.
+    - The name's column is about 50 px wider next to an icon alone, so a long name (141) stays larger for longer.
+    - Test: unit `natjecanja.test.ts` › the state's pill has no words … (and the place's texts "3" and "#12" in the two
+      tests that had "3. mjesto" and "12. mjesto"). The row's accessible names are unchanged, so the Natjecanja
+      Playwright specs read them as before.
