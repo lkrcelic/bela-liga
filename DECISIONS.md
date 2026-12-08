@@ -3162,4 +3162,24 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       Sljedeća večer's date opens the league's Raspored (it moves C1's night to next week and back: no seeded league
       has a coming night without one tonight), and the specs that read Pozovi društvo, the dates, the format line and
       the scores now expect the new card.
+137. **Long names, option B: one line only, then "…"; the place's row on Početna's cards never grows; no grey band under
+    swiped cards** (the user, 8.12., an iPhone screenshot of Turnir danas with "10:30 · Caffe bar Maksimir (test)" on
+    two lines: "Želim da se box lokacije nikad ne proširuje. Ako treba primijeni smanjivanje fonta do neke mjere, onda
+    stavi ... na ime lokacije. Nemoj nikada u dva reda lomiti ime lokacije. Zapiši to kao opciju B handleanja dugačkih
+    naziva", and "ne želim da kada imam dva turnira na home page-u da se pojavljuje maglica iza").
+    - **Two ways to fit a long name** (`fitText.ts`): option A, `NAME_STEPS` (135: full size, 85 %, two lines at 72 %
+      then "…"), for a team's name, whose box may grow by the second line; option B, `ONE_LINE_STEPS`: full size, then
+      85 %, then "…" at 85 %, never two lines, for a name whose box must keep its height. FitText takes `steps` (option A
+      by default), so a new place picks one by name.
+    - **The place's row** ("10:30 · Caffe bar Maksimir", Okupljanje od under it, the map button) is always 64 px: its
+      title goes through option B, so "…" falls on the place's name and the time stays; the line under it ends in "…"
+      too. It used to break the title (`overflowWrap: anywhere`) and grow.
+    - **The haze**: with more than one card the row of cards scrolls sideways, and a box that scrolls one way clips the
+      other too, so the cards' shadow (14 px down, 30 px blur) was cut 6 px under them into a grey band with a hard
+      edge; a single card doesn't scroll and its shadow fades out. The row now has 44 px of room under the cards and
+      gives 38 back with a negative margin, so the shadow fades out as under a single card and nothing below moves.
+    - Tests: unit option B (fits at full size, a bit smaller, then stays at 85 % on one line with "…", never two lines);
+      Playwright `nav-pocetna-turnir` › dugo ime lokacije (the test's own place with a long name: the row 64 px, the
+      title on one line, smaller than 15 px, cut with "…"). The shadow is styling only: checked on a screenshot with
+      two cards.
 

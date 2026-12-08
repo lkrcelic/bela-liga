@@ -9,6 +9,14 @@ On development, not live yet. #124.
 ### Igrači
 - Igrač kojeg admin makne iz ekipe (ili koji sam izađe iz nje) dok igra za stolom i dalje **dovršava taj meč**: igra mu se sprema i ploča meča se otvara, umjesto "Ne igraš u ovoj rundi.". Vrijedi samo za otvoreni stol za koji je bio odabran.
 
+## 08.12.2026 · Lokacija u jednom retku, bez sive trake ispod kartica
+
+On development, not live yet. DECISIONS 137.
+
+### Igrači
+- **Redak s lokacijom** na karticama Početne više se ne širi: dugo ime mjesta prvo je malo manjim slovima, a ako ni tako ne stane, završava s "…". Nikad ne ide u dva retka.
+- Kad na Početnoj ima više kartica (npr. dva turnira), ispod njih više nema sive trake. Sjena se lagano gubi kao ispod jedne kartice.
+
 ## 08.12.2026 · Plave kartice na Početnoj kao na canvasu
 
 On development, not live yet. DECISIONS 136.
