@@ -2,10 +2,11 @@
 
 import useEvery from "@/app/_hooks/useEvery";
 import {dateTile, nightLabel} from "@/app/_lib/nights";
+import {ONE_LINE_STEPS} from "@/app/_lib/ui/fitText";
 import {chipLabel, NAT_TABS, natjecanjaGroups, natjecanjaRows, placeMedal, type NatChip, type NatGroup, type NatRow, type NatTab} from "@/app/_lib/ui/natjecanja";
 import {TransitionLink} from "@/app/_lib/viewTransitions";
 import {color, font, tint} from "@/app/_styles/tokens";
-import {buttonBase, Card, EmptyState, ErrorNote, LoadingRows, PillTabs, tabPanelProps} from "@/app/_ui/sp";
+import {buttonBase, Card, EmptyState, ErrorNote, FitText, LoadingRows, PillTabs, tabPanelProps} from "@/app/_ui/sp";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import BlockRoundedIcon from "@mui/icons-material/BlockRounded";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
@@ -13,6 +14,7 @@ import LeaderboardOutlinedIcon from "@mui/icons-material/LeaderboardOutlined";
 import MilitaryTechOutlinedIcon from "@mui/icons-material/MilitaryTechOutlined";
 import PersonOutlineRoundedIcon from "@mui/icons-material/PersonOutlineRounded";
 import PlaylistAddRoundedIcon from "@mui/icons-material/PlaylistAddRounded";
+import TableRestaurantRoundedIcon from "@mui/icons-material/TableRestaurantRounded";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import {Box} from "@mui/material";
 import {usePathname, useRouter, useSearchParams} from "next/navigation";
@@ -155,13 +157,13 @@ export function NatRowLink({r}: {r: NatRow}) {
           {r.live && <Box component="span" sx={{position: "absolute", top: -3, right: -3, width: 12, height: 12, boxSizing: "content-box", borderRadius: "6px", background: color.red, border: `2px solid ${color.white}`}} />}
         </Box>
         <Box component="span" sx={{flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "2px"}}>
-          <Box component="strong" sx={{fontSize: 16, fontWeight: 700}}>
-            {r.name}
-          </Box>
+          {/* the name in three steps as a team's (FitText, option A): full size, a bit smaller, two tiny lines; the line
+              under it stays one line (option B): a bit smaller, then "…" (the user, 8.12., DECISIONS 141) */}
+          <FitText sx={{fontSize: 16, fontWeight: 700}}>{r.name}</FitText>
           {r.sub && (
-            <Box component="span" sx={{fontSize: 13, color: color.muted}}>
+            <FitText steps={ONE_LINE_STEPS} sx={{fontSize: 13, color: color.muted}}>
               {r.sub}
-            </Box>
+            </FitText>
           )}
         </Box>
         {r.chip && chip && <Chip chip={r.chip} text={chip.text} />}
@@ -171,13 +173,15 @@ export function NatRowLink({r}: {r: NatRow}) {
   );
 }
 
-// the state on the right, outlined with a white middle in its colour (N1IkoneC3)
-function Chip({chip, text}: {chip: NatChip; text: string}) {
+// the state on the right, outlined with a white middle in its colour (N1IkoneC3). No words (the user, 8.12., DECISIONS 142):
+// an icon alone is a 26 px circle; a place "#37", a medal with its place's number, a table with its number (chipLabel)
+function Chip({chip, text}: {chip: NatChip; text: string | null}) {
   const look: {fg: string; line: string; icon: React.ReactNode} = (() => {
     switch (chip.kind) {
       case "igras":
-      case "stol":
         return {fg: color.navy, line: color.navy, icon: <PersonOutlineRoundedIcon />};
+      case "stol":
+        return {fg: color.navy, line: color.navy, icon: <TableRestaurantRoundedIcon />};
       case "prijavi":
         return {fg: color.green, line: color.green, icon: <AddRoundedIcon />};
       case "cekanje":
@@ -187,10 +191,12 @@ function Chip({chip, text}: {chip: NatChip; text: string}) {
       case "prati":
         return {fg: color.red, line: color.red, icon: <Box component="span" sx={{width: 8, height: 8, borderRadius: "4px", background: color.red, mx: "2px"}} />};
       case "mjesto": {
-        // a medal for the first three places, in its colour (gold, silver, bronze); none from the fourth on
+        // a medal for the first three places, the medal, its outline and the number all in its colour (gold, silver,
+        // bronze; the user, 8.12.: "I want the border to be colour of the medal also", "broj isto u boji mjesta"); none
+        // from the fourth on
         const medal = placeMedal(chip.place);
         if (medal == null) return {fg: color.navy, line: color.navy, icon: null};
-        return {fg: medal === 0 ? color.ochre : color.navy, line: medal === 0 ? color.ochreLine : color.navy, icon: <MilitaryTechOutlinedIcon sx={{color: color.medal[medal]}} />};
+        return {fg: color.medal[medal], line: color.medal[medal], icon: <MilitaryTechOutlinedIcon />};
       }
       case "rezultati":
         return {fg: color.muted, line: color.hairline, icon: <LeaderboardOutlinedIcon />};
@@ -204,7 +210,8 @@ function Chip({chip, text}: {chip: NatChip; text: string}) {
       aria-hidden
       sx={{
         height: 26,
-        p: look.icon ? "0 9px 0 7px" : "0 10px",
+        p: text == null ? 0 : look.icon ? "0 9px 0 7px" : "0 10px",
+        ...(text == null && {width: 26, justifyContent: "center"}),
         borderRadius: "13px",
         display: "flex",
         alignItems: "center",

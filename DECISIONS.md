@@ -3241,3 +3241,100 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       and Pro Max from the home screen, iPhone 16 in Safari, a Safari with small bars and the iPhone SE in Safari), and
       › Upis igre stane na ekran bez listanja … also at 390 × 745, 393 × 730, 412 × 722 and 390 × 751 (full size, about 1 px to spare); both red on the code before
       (gaps 16, 16, 16, 43; 390 × 745 scrolled), `--repeat-each=5`; all Blok specs pass.
+
+141. **Natjecanja: a tournament's or league's long name in the three steps of a team's name, the line under it on one
+    line** (the user, 8.12., with a screenshot of Završeno where "Subota u centru ( only smokers zone )" took three lines
+    at full size and "Caffe bar Decibel · 10 ekipa" two: "Same naming pattern we have for team names i want for
+    tournament names in the tournament list"; asked about the line under it: "One line, smaller, then …").
+    - The row of Natjecanja (`NatRowLink`, every tab: Tvoje, Sljedeće, Uživo, Završeno) draws its name through
+      `FitText` with option A (135): one line at 16 px, else one line at 85 %, else 72 % on up to two lines (then "…").
+      It used to wrap freely at 16 px.
+    - The line under it (the time, the teams, the place; "5. okupljanje · place" for a league night) goes through
+      option B (137): one line at 13 px, else at 85 %, then "…". It never takes a second line, so a row grows only by the
+      name's second tiny line.
+    - The chip and the chevron keep their width; the name's column is what is left (about 140 px on a 390 px phone next
+      to Rezultati).
+    - Test: Playwright `navigacija/nav-natjecanja-imena.spec.ts` (a tournament of the test's own with the user's long
+      name and a long place in Sljedeće: the name two tiny lines and whole, the line under it one line at 85 % ending
+      in "…"; a short one at 16 and 13 px).
+
+142. **Natjecanja: the state on the right of a row without words** (the user, 8.12., after 141: "Ne želim da piše tekst.
+    … ne želim da piše 37. mjesto, nego hashtag 37. Što se tiče medalje, samo nek bude medalja i broj mjesta. Što se
+    tiče prijava, samo nek piše plus. Što se tiče otkazano, samo stavi ikonu otkazano"; asked about the others: "Sve
+    samo ikona", and the medal: "Medalja i 1").
+    - The pill of 112 (canvas N1IkoneC3) keeps its colours and outline, but no words (`chipLabel`'s text): a place from
+      the fourth on is "#37", the first three their medal with the number ("1", "2", "3"), a table at a league night
+      being played the table icon with its number ("4"). Prijavi, Čekanje, Zatvoreno, Igraš, Prati, Rezultati and
+      Otkazano are their icon alone, in a 26 px circle.
+    - The table's pill had the player's icon (as Igraš); with the number alone it takes the table icon the app has for
+      tables elsewhere (`TableRestaurantRounded`), so "4" doesn't read as four players.
+    - Screen readers still get the words: the pill is hidden from them and the row's name ends in the state ("…,
+      Vaše mjesto: 37.", "…, Prijave otvorene"), as before.
+    - The name's column is about 50 px wider next to an icon alone, so a long name (141) stays larger for longer.
+    - The medal's pill is outlined in the medal's colour (`color.medal`: gold, silver, bronze; the user, 8.12., on a
+      picture of places 1–3: "I want the border to be colour of the medal also"), and so is the number ("broj isto u
+      boji mjesta"). Silver and bronze had a navy outline and number, gold a lighter ochre outline and the darker ochre
+      number. The medal colours are lighter than the 4.5:1 of the other pills' words (silver about 3.2:1 on white);
+      the pill is hidden from screen readers, which read the place in the row's name.
+    - Test: unit `natjecanja.test.ts` › the state's pill has no words … (and the place's texts "3" and "#12" in the two
+      tests that had "3. mjesto" and "12. mjesto"). The row's accessible names are unchanged, so the Natjecanja
+      Playwright specs read them as before.
+
+143. **Long names, option C: the name on Početna's cards always has two lines' room, one line sits in the middle, so
+    cards side by side are as tall** (the user, 8.12., an iPhone screenshot of Sljedeća večer "Piatnik Bela Liga Jesen
+    2026" on two lines next to Sljedeći turnir on one: "Ono što želim je da su boksovi uvijek jednaki i da očekujemo
+    moguće širenje u 2 reda … I onda želim da je ime turnira, a ako ne ide u 2 reda, da bude centrirano, tako da su
+    plavi boksovi jednaki").
+    - **Option C** (`fitText.ts`, `TWO_LINE_STEPS`, next to A and B of 137): one or two lines at full size, then two
+      lines at 85 %, then "…" at 85 %; never three lines. Both lines keep the box's own line height (`ownLineHeight`),
+      not the tight 1.15 of option A's tiny lines.
+    - **The night's card** (Sljedeća večer, Sljedeći turnir, Večeras, Turnir danas, Kraj večeri, Kraj turnira): the
+      league's or tournament's name (28 px, line height 1.02) sits in a place two lines high (57 px), centred, and goes
+      through option C. A short name is in the middle of the two lines, so a card with a one-line name is as tall as one
+      with a two-line name. It used to wrap freely (`overflowWrap: anywhere`), so a third line made the card taller
+      still. The tournament's name link now wraps the fitted name (the outline is not cut by FitText's clip).
+    - **Accents**: at line height 1.02 a capital's accent (Ć, Č, Š, Ž) reaches above the first line's box, and the clip
+      that "…" needs cut its top off (seen on "Ćup": half the acute gone). Option C's clip and FitText's box around it
+      have 0.2 em of room above the name (`ACCENT_ROOM`), given back by a negative margin, so nothing moves. Only above:
+      room below the second line would show the top of a third.
+    - Still not the same height: a card without the place's row (a tournament with no place yet), and a card with
+      another box under it (Potvrda dolaska, Zabrana, the end's numbers) next to one with Pozovi ekipu. The cards of the
+      table's shape (Započni igru, Sljedeći stol, Krećemo uskoro…) keep their own height (194 px).
+    - Tests: unit option C (one and two lines at full size with the card's line height, longer at 85 % on two lines
+      with "…", 0.2 em of room above for accents, A and B without it); Playwright `nav-pocetna-turnir` › ime na
+      karticama (three tournaments of one team: "Šokački kup" in the middle of its 57 px, a two-line name at 28 px, a
+      longer one smaller on two lines with "…", nothing of the font's height cut above the first line, and the three
+      cards equally tall) and `nav-pocetna-liga` › ime lige na kartici Sljedeća večer (the user's case: the league's
+      one-line name, which is no link, in the middle of its 57 px, and its card as tall as a tournament's with a
+      two-line name). Both measure through `e2e/helpers/cardName.ts`; `makeTournament` (helpers/c3) lets a C1 spec make
+      a tournament. Both `--repeat-each=5`; both red on the code before on the place's height (29 px, not 57). Checked
+      on screenshots: one line next to two, a name too long, accents, a single card, and a tournament without a place
+      (still 291 px next to 369 px).
+
+144. **Izreka dana: a lower card with the big suit standing out of its corner, the saying in steps by its length, 80
+    characters at most, "@anonimni igrač"** (the user, 9.12., on the proposals page "Izreka dana – ekran": "The current
+    section for Izerka, I don't like it. Can we put the icon of the card type down in the right corner?", then option
+    B "velika boja iz kuta", "limit 80 char", "15 px is the smallest we should go make that a reference for character
+    limit", "ako nema username-a stavi ovaj natpis @anonimni igrač").
+    - **The card** (`SayingCard`, `BlokParts.tsx`): no 180 px minimum; the header (Izreka dana, +) as before, the
+      saying, the author, and the suit's picture absolutely placed, turned and cut by the card's bottom right corner.
+      Each suit has its own size and turn, set by the user on the page: herc 84 px −12°, karo 93 px −12°, pik 102 px
+      −20°, tref 103 px −20° (pik and tref are tall and narrow). The saying and the author leave 62 px on their right
+      for the suit. 141 px high on a 390 px phone for any saying and suit.
+    - **The saying's size** (`_lib/blok/saying.ts`): by its number of characters, like option C of the names (143) but
+      chosen by length, not measured: 1–25 at 23 px, 26–45 at 19, 46–60 at 17, 61–80 at 15, in a box as high as the
+      tallest step (53 px: three lines of 15 px), so the card never grows. 15 px is the smallest step and sets the
+      limit: 80 characters fit in three lines of it beside the suit, checked on the page with sayings at every step's
+      edge, among them 80 characters of very long words.
+    - **80 characters** instead of 120: `SAYING_MAX` for the request (`SayingRequest`), the service (`sendSaying`), the
+      form's field and counter. No saying on production or development was over 80 (longest 64 and 68 on 9.12.), so
+      none is cut. The column stays VARCHAR(120) with its CHECK (1–120): no migration.
+    - **"@anonimni igrač"** when the author turned Prikaži moj username off (`sayingAuthor`), where the card used to show
+      no line; so every card is as high. Nova izreka's switch says "Ispod izreke piše @anonimni igrač".
+    - **Nova izreka's preview** is the card itself (`SayingCard` without +), on the form and on Hvala, instead of its own
+      smaller drawing, so it shows exactly what Blok will.
+    - Tests: unit `blokSaying.test.ts` (the steps' edges, 15 px the smallest and the full 80 in it, the box holds every
+      step, @anonimni igrač); `blokRequests` and db `blok` now refuse 81 characters (were 121); Playwright
+      `blok-izreka` › Izreka dana je jednako visoka za kratku i punu izreku … (23 px short and anonymous, 15 px at 80
+      characters with the author, the card as high, Nova izreka's preview and its 80 / 80), `--repeat-each=5`.
+

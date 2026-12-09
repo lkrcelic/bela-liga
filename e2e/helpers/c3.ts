@@ -229,6 +229,16 @@ export async function openTable(phone: APIRequestContext): Promise<number | null
   return ((await res.json()) as {roundId: number}).roundId;
 }
 
+// Novi turnir (request()). The tournaments fixture makes and removes its own; a spec on another fixture (C1's league
+// night) makes one here and removes it with removeTournament. Its name has the prefix, so the fixture's sweep removes one
+// left behind.
+export async function makeTournament(a: Admin, spec: Spec): Promise<{id: number; name: string}> {
+  const body = request(spec);
+  const res = await ok(await a.post("/api/admin/tournaments", {data: body}), "Novi turnir");
+  const {id} = (await res.json()) as {id: number};
+  return {id, name: body.name};
+}
+
 // Removes a tournament of this section with everything that hangs on it. A tournament whose table was played to the end
 // first loses its Kolos through Obriši kolo with the results (the server counts the ratings again without them).
 export async function removeTournament(a: Admin, db: Db, id: number) {
@@ -272,11 +282,9 @@ export const test = base.extend<Fixtures>({
         // 08:00 its clock makes every team not marked here inactive: too late to begin a test on one
         const now = new Intl.DateTimeFormat("en-GB", {timeZone: "Europe/Zagreb", hour: "2-digit", minute: "2-digit", hourCycle: "h23"}).format(new Date());
         base.info().skip(spec.date === day() && now >= "23:50", "after 23:50 a tournament of today reaches its start while the test runs");
-        const body = request(spec);
-        const res = await ok(await by.post("/api/admin/tournaments", {data: body}), "Novi turnir");
-        const {id} = (await res.json()) as {id: number};
-        made.push(id);
-        return {id, name: body.name};
+        const t = await makeTournament(by, spec);
+        made.push(t.id);
+        return t;
       },
     });
     for (const id of made.reverse()) await removeTournament(a, db, id);
