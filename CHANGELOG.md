@@ -4,6 +4,8 @@ What the commits changed for the people using the app, newest first. The reasons
 
 ## 09.12.2026 · Blok nudi instalaciju aplikacije
 
+Live since 09.12. (f4c9abb9).
+
 ### Igrači
 - Otvoren u pregledniku na mobitelu, **Blok** sad nudi da se aplikacija doda na početni zaslon, isto kao Početna. **Nastavi u pregledniku** ga skloni na tjedan dana, i na Bloku i na Početnoj.
 
