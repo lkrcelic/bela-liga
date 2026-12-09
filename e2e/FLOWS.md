@@ -75,6 +75,7 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 
 | Tok | Uloga | Test |
 | --- | --- | --- |
+| Blok u pregledniku mobitela nudi instalaciju aplikacije kao Početna; Nastavi u pregledniku je skloni na tjedan i na Bloku | gost | `blok/blok-instalacija.spec.ts` › Blok u pregledniku nudi instalaciju aplikacije … |
 | Mi · Vi gosta do 501: igre (zadnja na vrhu popisa), Kraj partije, Završi partiju, pobjeda (Gotovo, Podijeli, Nova serija i Nova partija na ekranu i na 390 × 664), Nova partija, Restart; red na Bloku bez igre u partiji otvara ekran pobjede, a Nova partija s njega nastavlja praznu partiju | gost | `blok/blok-mi-vi.spec.ts` › gost igra Mi · Vi do 501 … |
 | Upis igre: bez Tko je zvao zvanja i tipkovnica su ugašeni, a strane i Tko je zvao rade (Spremi traži zvatelja), odabir ih pali; dodir na ploču strane otvara upis sa zvateljem | gost | `blok/blok-mi-vi.spec.ts` › Upis igre: dok nije odabrano Tko je zvao, zvanja i tipkovnica su ugašeni … |
 | Upis igre stane bez listanja: sve kartice, Tko je zvao, zvanja, tipke, Nazad i Spremi na ekranu na 393×759 (iPhone 16 s početnog zaslona), 393×659 (Safari), kratkim ekranima iz #122 i 721–751 px visine (preglednik sa smanjenim trakama, 390×745, 393×730, 412×722; 390×751 je najniži ekran pune veličine) | gost | `blok/blok-mi-vi.spec.ts` › Upis igre stane na ekran bez listanja … |

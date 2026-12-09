@@ -2,6 +2,11 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 09.12.2026 · Blok nudi instalaciju aplikacije
+
+### Igrači
+- Otvoren u pregledniku na mobitelu, **Blok** sad nudi da se aplikacija doda na početni zaslon, isto kao Početna. **Nastavi u pregledniku** ga skloni na tjedan dana, i na Bloku i na Početnoj.
+
 ## 09.12.2026 · Blok · Izreka dana s velikom bojom u kutu
 
 Live since 09.12. (430cee7f). DECISIONS 144.
