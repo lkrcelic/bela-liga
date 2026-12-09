@@ -2,9 +2,14 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 09.12.2026 · Blok nudi instalaciju aplikacije
+
+### Igrači
+- Otvoren u pregledniku na mobitelu, **Blok** sad nudi da se aplikacija doda na početni zaslon, isto kao Početna. **Nastavi u pregledniku** ga skloni na tjedan dana, i na Bloku i na Početnoj.
+
 ## 09.12.2026 · Blok · Izreka dana s velikom bojom u kutu
 
-On development, not live yet. DECISIONS 144.
+Live since 09.12. (430cee7f). DECISIONS 144.
 
 ### Igrači
 - **Izreka dana** na Bloku je niža kartica (141 px umjesto najmanje 180): izreka gore, ime autora ispod nje, a **velika slika boje** (herc, karo, pik, tref) zakrenuta strši iz donjeg desnog kuta.
@@ -14,7 +19,7 @@ On development, not live yet. DECISIONS 144.
 
 ## 08.12.2026 · Kartice na Početnoj jednako visoke bez obzira na dužinu imena
 
-On development, not live yet. DECISIONS 143.
+Live since 09.12. (430cee7f). DECISIONS 143.
 
 ### Igrači
 - **Ime lige ili turnira** na plavim karticama Početne uvijek ima mjesta za dva retka. Kratko ime stoji u sredini tog mjesta, pa su dvije kartice jednako visoke i kad jedno ime ide u dva retka, a drugo stane u jedan.
@@ -23,7 +28,7 @@ On development, not live yet. DECISIONS 143.
 
 ## 08.12.2026 · Natjecanja · Oznake bez teksta
 
-On development, not live yet. DECISIONS 142.
+Live since 09.12. (430cee7f). DECISIONS 142.
 
 ### Igrači
 - Oznaka desno u retku **Natjecanja** više nema teksta: mjesto ekipe piše **#37**, a za prva tri mjesta **medalja i broj** (1, 2, 3), s obrubom i brojem u boji medalje (zlatna, srebrna, brončana). **Stol** je ikona stola s brojem.
@@ -31,7 +36,7 @@ On development, not live yet. DECISIONS 142.
 
 ## 08.12.2026 · Natjecanja · Duga imena natjecanja
 
-On development, not live yet. DECISIONS 141.
+Live since 09.12. (430cee7f). DECISIONS 141.
 
 ### Igrači
 - **Dugo ime turnira ili lige** na Natjecanjima više ne ide u dva ili tri retka pune veličine: prvo malo manjim slovima, a ako ni tako ne stane, sitnim slovima u dva retka, kao dugo ime ekipe.
