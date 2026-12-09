@@ -2,6 +2,16 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 09.12.2026 · Blok · Izreka dana s velikom bojom u kutu
+
+On development, not live yet. DECISIONS 144.
+
+### Igrači
+- **Izreka dana** na Bloku je niža kartica (141 px umjesto najmanje 180): izreka gore, ime autora ispod nje, a **velika slika boje** (herc, karo, pik, tref) zakrenuta strši iz donjeg desnog kuta.
+- Izreka ide **manjim slovima što je dulja**, pa je kartica uvijek iste visine, bilo da je izreka kratka ili puna.
+- Kad autor isključi **Prikaži moj username**, ispod izreke piše **@anonimni igrač**.
+- **Nova izreka** prima najviše **80 znakova** (bilo je 120), a **Ovako će izgledati** pokazuje točno onu karticu koju će svi vidjeti na Bloku.
+
 ## 08.12.2026 · Kartice na Početnoj jednako visoke bez obzira na dužinu imena
 
 On development, not live yet. DECISIONS 143.

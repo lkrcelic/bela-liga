@@ -3311,3 +3311,30 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       on screenshots: one line next to two, a name too long, accents, a single card, and a tournament without a place
       (still 291 px next to 369 px).
 
+144. **Izreka dana: a lower card with the big suit standing out of its corner, the saying in steps by its length, 80
+    characters at most, "@anonimni igrač"** (the user, 9.12., on the proposals page "Izreka dana – ekran": "The current
+    section for Izerka, I don't like it. Can we put the icon of the card type down in the right corner?", then option
+    B "velika boja iz kuta", "limit 80 char", "15 px is the smallest we should go make that a reference for character
+    limit", "ako nema username-a stavi ovaj natpis @anonimni igrač").
+    - **The card** (`SayingCard`, `BlokParts.tsx`): no 180 px minimum; the header (Izreka dana, +) as before, the
+      saying, the author, and the suit's picture absolutely placed, turned and cut by the card's bottom right corner.
+      Each suit has its own size and turn, set by the user on the page: herc 84 px −12°, karo 93 px −12°, pik 102 px
+      −20°, tref 103 px −20° (pik and tref are tall and narrow). The saying and the author leave 62 px on their right
+      for the suit. 141 px high on a 390 px phone for any saying and suit.
+    - **The saying's size** (`_lib/blok/saying.ts`): by its number of characters, like option C of the names (143) but
+      chosen by length, not measured: 1–25 at 23 px, 26–45 at 19, 46–60 at 17, 61–80 at 15, in a box as high as the
+      tallest step (53 px: three lines of 15 px), so the card never grows. 15 px is the smallest step and sets the
+      limit: 80 characters fit in three lines of it beside the suit, checked on the page with sayings at every step's
+      edge, among them 80 characters of very long words.
+    - **80 characters** instead of 120: `SAYING_MAX` for the request (`SayingRequest`), the service (`sendSaying`), the
+      form's field and counter. No saying on production or development was over 80 (longest 64 and 68 on 9.12.), so
+      none is cut. The column stays VARCHAR(120) with its CHECK (1–120): no migration.
+    - **"@anonimni igrač"** when the author turned Prikaži moj username off (`sayingAuthor`), where the card used to show
+      no line; so every card is as high. Nova izreka's switch says "Ispod izreke piše @anonimni igrač".
+    - **Nova izreka's preview** is the card itself (`SayingCard` without +), on the form and on Hvala, instead of its own
+      smaller drawing, so it shows exactly what Blok will.
+    - Tests: unit `blokSaying.test.ts` (the steps' edges, 15 px the smallest and the full 80 in it, the box holds every
+      step, @anonimni igrač); `blokRequests` and db `blok` now refuse 81 characters (were 121); Playwright
+      `blok-izreka` › Izreka dana je jednako visoka za kratku i punu izreku … (23 px short and anonymous, 15 px at 80
+      characters with the author, the card as high, Nova izreka's preview and its 80 / 80), `--repeat-each=5`.
+

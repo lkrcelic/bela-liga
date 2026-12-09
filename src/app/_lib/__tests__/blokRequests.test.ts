@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import {test} from "node:test";
 import {parseHandAdd, parseSaying, parseSettings} from "@/app/_interfaces/blok";
 
-// What Bela blok's routes take from a phone: a saying of 1–120 characters, a target of 501, 701 or 1001, a hand with
+// What Bela blok's routes take from a phone: a saying of 1–80 characters, a target of 501, 701 or 1001, a hand with
 // two sides' points; anything else is refused before it reaches the rules
 
-test("an izreka has 1 to 120 characters, without the spaces around it", () => {
-  assert.equal(parseSaying({text: "x".repeat(120), suit: "HERC", showUsername: true}).text.length, 120);
+test("an izreka has 1 to 80 characters, without the spaces around it", () => {
+  assert.equal(parseSaying({text: "x".repeat(80), suit: "HERC", showUsername: true}).text.length, 80);
   assert.equal(parseSaying({text: "  Tko zove, nosi.  ", suit: "PIK", showUsername: false}).text, "Tko zove, nosi.");
-  assert.throws(() => parseSaying({text: "x".repeat(121), suit: "HERC", showUsername: true}), /najviše 120 znakova/);
+  assert.throws(() => parseSaying({text: "x".repeat(81), suit: "HERC", showUsername: true}), /najviše 80 znakova/);
   assert.throws(() => parseSaying({text: "   ", suit: "HERC", showUsername: true}), /Upiši izreku/);
   assert.throws(() => parseSaying({text: "Bela", suit: "SRCE", showUsername: true}));
 });
