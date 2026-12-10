@@ -104,7 +104,11 @@ test("the round's wins count finished matches with a winner", () => {
 
 test("Ručni unos takes 0–9999 for each team, and at least one team's points", () => {
   assert.deepEqual(manualFields("", ""), {bad: false, points: null});
-  assert.deepEqual(manualFields("124", ""), {bad: false, points: null});
+  // an empty field shows the placeholder "0" and counts as 0, so 1100 : 0 saves straight away (#132)
+  assert.deepEqual(manualFields("1100", ""), {bad: false, points: [1100, 0]});
+  assert.deepEqual(manualFields("", "124"), {bad: false, points: [0, 124]});
+  assert.deepEqual(manualFields("0", ""), {bad: false, points: null});
+  assert.deepEqual(manualFields("12a", ""), {bad: true, points: null});
   assert.deepEqual(manualFields("124", "38"), {bad: false, points: [124, 38]});
   assert.deepEqual(manualFields("0", "0"), {bad: false, points: null});
   assert.deepEqual(manualFields("9999", "0"), {bad: false, points: [9999, 0]});

@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 11.12.2026 · Ručni unos sprema 1100 : 0 bez upisivanja nule
+
+On development, not live yet. (#132).
+
+### Admin
+- U **Ručnom unosu** prazno polje vrijedi 0, kao što i piše u njemu: nakon 1100 jednoj ekipi **Spremi igru** odmah sprema 1100 : 0, bez upisivanja nule drugoj ekipi.
+
 ## 10.12.2026 · Dvostruki dodir na semaforu ne izbacuje admina sa stola
 
 On development, not live yet. (#131).
