@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 10.12.2026 · Ograničenje zahtjeva ne blokira duge večeri
+
+On development, not live yet. 20c11202 (#4).
+
+### Promijenjeno
+- Igrači na istom Wi-Fiju lokala više ne dobivaju **Previše zahtjeva** nakon duge večeri: brojač kreće ispočetka svake minute, a ne tek nakon minute tišine.
+
 ## 09.12.2026 · Blok nudi instalaciju aplikacije
 
 Live since 09.12. (f4c9abb9).
