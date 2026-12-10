@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 10.12.2026 · Dvostruki dodir na semaforu ne izbacuje admina sa stola
+
+On development, not live yet. (#131).
+
+### Admin
+- Na sporom Wi-Fiju lokala dvostruki dodir na **Dalje** ili **Nema zvanja** kod Upiši igru više ne broji dva koraka: **Spremi** vraća na ploču tog stola, a ne na Dnevni poredak ili van aplikacije.
+
 ## 10.12.2026 · Ograničenje zahtjeva ne blokira duge večeri
 
 On development, not live yet. 20c11202 (#4).
