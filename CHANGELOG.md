@@ -11,7 +11,7 @@ On development, not live yet. (DECISIONS 150).
 
 ## 11.12.2026 · Novo kolo na mobitelu kao tablica
 
-On development, not live yet. (DECISIONS 149).
+Live since 11.12. (60ef89b4). DECISIONS 149.
 
 ### Admin
 - U **Tko igra večeras?** na mobitelu svaka ekipa pod imenom ima **Dolazak** (**Tu · 18:42**, **Nije potvrdila**, **Otišla · 21:12**) i gumb kao na računalu: **Potvrdi dolazak** → **Otišli** → **Vrati ekipu**. Nema više prekidača.
@@ -21,7 +21,7 @@ On development, not live yet. (DECISIONS 149).
 
 ## 11.12.2026 · Prijave turnira u jednoj tablici
 
-On development, not live yet. (DECISIONS 148).
+Live since 11.12. (60ef89b4). DECISIONS 148.
 
 ### Admin
 - Na računalu su **Prijave** turnira jedna tablica: prijavljene ekipe, lista čekanja i obrisane prijave, sa stupcima **Ekipa · Igrači · Prijava · Dolazak · Akcija**, filtrima **Sve / Tu / Nisu tu / Lista čekanja / Obrisane prijave** i pretragom. Nema više taba **Lista čekanja**: tab Prijave pokazuje npr. **16 + 2**.
@@ -36,7 +36,7 @@ On development, not live yet. (DECISIONS 148).
 
 ## 11.12.2026 · Večer samo za odabrane ekipe
 
-On development, not live yet. (DECISIONS 147).
+Live since 11.12. (60ef89b4). DECISIONS 147.
 
 ### Admin
 - U **Datumi → Uredi večer** novi dio **Tko igra ovu večer**: **Sve ekipe lige** (kao dosad) ili **Samo odabrane**. **Odaberi prvih N** uzme prvih N iz Ukupnog poretka, a prekidačem dodaješ ili mičeš pojedinu ekipu. Popis se poslije ne mijenja sam.
@@ -50,7 +50,7 @@ On development, not live yet. (DECISIONS 147).
 
 ## 11.12.2026 · Kolo igraju ekipe koje su tu
 
-On development, not live yet. (DECISIONS 146).
+Live since 11.12. (60ef89b4). DECISIONS 146.
 
 ### Admin
 - **Novo kolo** na računalu ima tablicu ekipa: **Ekipa · Dolazak · Akcija**, s filtrima **Sve / Tu / Nisu tu / Neaktivne** i pretragom po ekipi ili igraču, a gore brojke **Tu, Nije potvrdilo, Ekipa u ligi, Neaktivne ekipe** i početak večeri.
@@ -64,7 +64,7 @@ On development, not live yet. (DECISIONS 146).
 
 ## 11.12.2026 · Zabrana i Neaktivna uz ime ekipe
 
-On development, not live yet. (DECISIONS 145).
+Live since 11.12. (60ef89b4). DECISIONS 145.
 
 ### Admin
 - Uz ime ekipe na svim popisima ekipa stoji oznaka **Zabrana · datum** (ili **trajno**) ako ekipa ili njen igrač ima zabranu, a inače **Neaktivna** ako je ekipa neaktivna u ligi. Kad vrijedi oboje, piše Zabrana.
@@ -72,21 +72,21 @@ On development, not live yet. (DECISIONS 145).
 
 ## 11.12.2026 · Ručni unos sprema 1100 : 0 bez upisivanja nule
 
-On development, not live yet. (#132).
+Live since 11.12. (60ef89b4). #132.
 
 ### Admin
 - U **Ručnom unosu** prazno polje vrijedi 0, kao što i piše u njemu: nakon 1100 jednoj ekipi **Spremi igru** odmah sprema 1100 : 0, bez upisivanja nule drugoj ekipi.
 
 ## 10.12.2026 · Dvostruki dodir na semaforu ne izbacuje admina sa stola
 
-On development, not live yet. (#131).
+Live since 11.12. (60ef89b4). #131.
 
 ### Admin
 - Na sporom Wi-Fiju lokala dvostruki dodir na **Dalje** ili **Nema zvanja** kod Upiši igru više ne broji dva koraka: **Spremi** vraća na ploču tog stola, a ne na Dnevni poredak ili van aplikacije.
 
 ## 10.12.2026 · Ograničenje zahtjeva ne blokira duge večeri
 
-On development, not live yet. 20c11202 (#4).
+Live since 11.12. (60ef89b4). 20c11202 (#4).
 
 ### Promijenjeno
 - Igrači na istom Wi-Fiju lokala više ne dobivaju **Previše zahtjeva** nakon duge večeri: brojač kreće ispočetka svake minute, a ne tek nakon minute tišine.
