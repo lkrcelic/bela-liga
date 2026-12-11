@@ -2,6 +2,21 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 11.12.2026 · Prijave turnira u jednoj tablici
+
+On development, not live yet. (DECISIONS 148).
+
+### Admin
+- Na računalu su **Prijave** turnira jedna tablica: prijavljene ekipe, lista čekanja i obrisane prijave, sa stupcima **Ekipa · Igrači · Prijava · Dolazak · Akcija**, filtrima **Sve / Tu / Nisu tu / Lista čekanja / Obrisane prijave** i pretragom. Nema više taba **Lista čekanja**: tab Prijave pokazuje npr. **16 + 2**.
+- **Dolazak** radi kao u ligi: **Tu · 18:42**, **Nije potvrdila** ili **Otišla · 21:12**, a mijenja ga gumb do njega: **Potvrdi dolazak** → **Otišli** → **Vrati ekipu**. Nema više prekidača **Aktivna**, **Označi dolazak** ni **Isključi ekipu**.
+- **Otišli** nakon Kola 1 vadi ekipu iz ostalih kola (odigrana ostaju u poretku), a **Vrati ekipu** je vraća.
+- Kanta (**Obriši prijavu**) pita prije i šalje ekipu u **Obrisane prijave**, odakle je vraćaš s **Vrati prijavu** (ulazi ako ima mjesta, inače na listu čekanja). Tamo su i ekipe koje su se same odjavile.
+- **+** uvrštava ekipu s liste čekanja (broj ekipa se poveća za jedan).
+- Na mobitelu ostaju dva popisa, ali s istim gumbom za dolazak, kantom i **Obrisanim prijavama** na dnu Prijava.
+
+### Igrači
+- Ako organizator označi da je ekipa otišla nakon kola, igrači to vide na turniru i znaju da ih može vratiti.
+
 ## 11.12.2026 · Večer samo za odabrane ekipe
 
 On development, not live yet. (DECISIONS 147).

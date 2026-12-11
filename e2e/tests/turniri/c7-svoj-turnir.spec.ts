@@ -168,13 +168,15 @@ test("organizator zatvara i ponovno otvara prijave i dodaje ekipu s Dodaj ekipu"
     await db.tournament.update({where: {tournament_id: id}, data: {registrations_open: true}});
     if (await db.tournamentTeam.count({where: {tournament_id: id, team_id: team.id}})) {
       const removed = await admin.delete(`/api/admin/tournaments/${id}/teams/${team.id}`);
-      expect(removed.ok(), `put back: Makni ${team.name}: ${await removed.text()}`).toBeTruthy();
+      expect(removed.ok(), `put back: Obriši prijavu ${team.name}: ${await removed.text()}`).toBeTruthy();
     }
+    await db.tournamentRemovedEntry.deleteMany({where: {tournament_id: id, team_id: team.id}});
   }
 });
 
-test("Makni skida ekipu s organizatorova turnira", async ({as, organizer, admin, db, world, healthy}) => {
-  // #84: Makni ekipu is the manager's (DECISIONS #86), so the organizer takes a team off their own tournament
+test("Obriši prijavu skida ekipu s organizatorova turnira u Obrisane prijave", async ({as, organizer, admin, db, world, healthy}) => {
+  // #84: Makni ekipu (Obriši prijavu since DECISIONS 148) is the manager's (DECISIONS #86), so the organizer takes a
+  // team off their own tournament; it waits among Obrisane prijave
   const id = world.tournaments.organizer.id;
   const [team] = await freeTeams(db, 1, {tournamentId: id});
   const added = await organizer.post(`/api/admin/tournaments/${id}/teams`, {data: {team_id: team.id}});
@@ -184,18 +186,29 @@ test("Makni skida ekipu s organizatorova turnira", async ({as, organizer, admin,
     await page.goto(`/turniri/${id}/upravljanje?view=prijave`);
     const row = page.getByRole("list", {name: "Prijavljene ekipe"}).getByRole("listitem").filter({hasText: team.name});
     await expect(row).toHaveCount(1);
-    await page.getByRole("button", {name: `Makni ${team.name} s turnira`, exact: true}).click();
-    const sheet = page.getByRole("dialog", {name: `Maknuti ${team.name} s turnira?`});
-    await sheet.getByRole("button", {name: "Makni ekipu"}).click();
+    await page.getByRole("button", {name: `Obriši prijavu: ${team.name}`, exact: true}).click();
+    const sheet = page.getByRole("dialog", {name: `Obrisati prijavu ekipe ${team.name}?`});
+    await expect(sheet).toContainText("Ekipa ide u Obrisane prijave, odakle je možeš vratiti. Neće dobiti obavijest.");
+    await sheet.getByRole("button", {name: "Obriši prijavu"}).click();
     await expect(sheet).toBeHidden();
     await expect(row).toHaveCount(0);
+    await expect(page.getByRole("list", {name: "Obrisane prijave"}).getByRole("listitem", {name: team.name})).toContainText(/Obrisana · \d{1,2}\. \d{1,2}\./);
     expect(await db.tournamentTeam.count({where: {tournament_id: id, team_id: team.id}})).toBe(0);
+    expect(await db.tournamentRemovedEntry.count({where: {tournament_id: id, team_id: team.id, by_admin: true}})).toBe(1);
+
+    // Vrati prijavu: Dodaj ekipu again, and there is room, so it is back among Prijavljene ekipe
+    await page.getByRole("button", {name: `Vrati prijavu: ${team.name}`}).click();
+    await expect(row).toHaveCount(1);
+    await expect(page.getByRole("list", {name: "Obrisane prijave"})).toHaveCount(0);
+    expect((await db.tournamentTeam.findUniqueOrThrow({where: {tournament_id_team_id: {tournament_id: id, team_id: team.id}}})).status).toBe("REGISTERED");
+    expect(await db.tournamentRemovedEntry.count({where: {tournament_id: id, team_id: team.id}})).toBe(0);
     await healthy(page);
   } finally {
     if (await db.tournamentTeam.count({where: {tournament_id: id, team_id: team.id}})) {
       const removed = await admin.delete(`/api/admin/tournaments/${id}/teams/${team.id}`);
-      expect(removed.ok(), `put back: Makni ${team.name}: ${await removed.text()}`).toBeTruthy();
+      expect(removed.ok(), `put back: Obriši prijavu ${team.name}: ${await removed.text()}`).toBeTruthy();
     }
+    await db.tournamentRemovedEntry.deleteMany({where: {tournament_id: id, team_id: team.id}});
   }
 });
 

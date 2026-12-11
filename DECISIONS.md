@@ -3461,3 +3461,46 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       `c1-ekipe-veceri.racunalo.spec.ts` (desktop: Datumi, the Popis večeri column, the filter, Dodaj and Makni).
     - **At the deploy**: the migration only adds (every night stays every team's); it reaches production with the
       deploy, after a dump.
+148. **A tournament's Prijave as one table (Ekipe večeri K3): Obrisane prijave, Otišli and Vrati ekipu, no Aktivna**
+    (the user, 11.12., canvas Ekipe večeri frame K3, `EKIPE_VECERI_PLAN.md` §6; package 4 of the plan).
+    - **The computer** (K3): Upravljanje turnirom · Prijave is one table of the teams in, the waiting list and the
+      removed teams: Ekipa (with Zabrana) · Igrači · Prijava (Prijavljena, Lista čekanja N., Obrisana or Odjavila se
+      with the day) · Dolazak · Akcija, and far right the bin (registered and waiting teams), + (waiting teams) or Vrati
+      prijavu (removed ones). The filters Sve / Tu / Nisu tu / Lista čekanja / Obrisane prijave and a search over teams
+      and players; Sve ends with an "Obrisane prijave · N" separator. The Lista čekanja tab is gone: Prijave counts
+      "16 + 2", and `?view=cekanje` opens Prijave on its Lista čekanja filter. The tiles of the day (Tu, Nije
+      potvrdilo, Lista čekanja · tu, Potvrda dolaska do) stand above it until Kolo 1. Dodaj ekipu and U 10:00 stay on
+      the right, with no left column. `DayEntriesDesktop` is gone: the same table serves the day.
+    - **Dolazak and its one button** as in the league (DECISIONS 146): Tu · 18:42 (title Potvrdio X / Označio
+      organizator), Nije potvrdila, Otišla · 21:12, and Potvrdi dolazak → Otišli → Vrati ekipu. Before the tournament's
+      day Dolazak says "Potvrda od 9:30" and there is no button. The Aktivna switch, Označi dolazak / Makni potvrdu and
+      Isključi ekipu are gone from both screens (their requests stay).
+    - **What Otišli does, by phase** (my call): before the start time the team is no longer here (`arrived_at`
+      cleared, `TournamentTeam.left_at` set), so the switch leaves it out like a team that didn't confirm, and it reads
+      Otišla, not Nije potvrdila (not counted in Nije potvrdilo); after the switch, before Kolo 1, it also stops playing
+      and a confirmed waiting team takes its place; once Kolo 1 is out it is an exclusion with the new reason **LEFT**
+      (Dolazak reads "Otišla · 21:12" with the title "… · Otišla nakon Kola 2"; the player reads "Organizator je označio da je ekipa X otišla nakon Kola
+      2."), and Vrati ekipu is `restoreTeam`. Vrati ekipu before that is Potvrdi dolazak (after the switch the team comes
+      in from the next Kolo, or waits when full). The team's own Odlazimo sets `left_at` too, so the admin sees Otišla
+      and it no longer counts as Tu (its arrival stays); its own Tu smo after the admin's Otišli clears `left_at`.
+    - **Obrisane prijave** (the user's: the bin keeps the team; my calls on the rest): the admin's bin and the team's
+      own Odjavi se both record the team in the new table `TournamentRemovedEntry` (with `by_admin`: Obrisana /
+      Odjavila se), so the admin can bring it back. The bin asks first ("Obrisati prijavu ekipe X?"; the team gets no
+      notice, the first waiting team comes in) and is there until Kolo 1 is out, on waiting teams too. Vrati prijavu is
+      Dodaj ekipu again: in when there is room, else onto the waiting list; it is there whenever Dodaj ekipu is. A new
+      sign-up, by the team or the admin, takes the team off Obrisane prijave. + (Uvrsti, the old Ubaci) only before
+      Kolo 1, the limit growing by one when full.
+    - **The phone** keeps its two lists (Prijave · Čekanje) until its redesign, with the same rules: Dolazak and the
+      one button under the team, the bin (Obrisati prijavu ekipe X? sheet) and Ubaci before Kolo 1, and Obrisane
+      prijave with Vrati under Prijave.
+    - **U 10:00** says "1 ekipa koja nije tu ne igra (ostaje prijavljena)", "2 ekipe koje nisu tu ne igraju" (the
+      plural fixed) and "X (lista čekanja, tu) ulazi umjesto njih".
+    - Pure rules in `_lib/ui/tournamentPrijave.ts` (Dolazak's label, the rows, Prijava, the filters and counts, when
+      the bin, + and Vrati prijavu show). Tests: unit `tournamentPrijave.test.ts`; db `tournamentPrijave.test.ts`
+      (Obrisane prijave from the bin and Odjavi, Vrati prijavu and a new sign-up clearing it, Otišli before the start,
+      after the switch and after Kolo 1 with Vrati ekipu, Odlazimo's Otišla not counted as Tu, Tu smo after Otišli); Playwright
+      `turniri/c3-prijave-tablica.racunalo.spec.ts` (the table, filters, search, bin, +, Vrati prijavu, Otišli) and the
+      changed `c3-dolazak`, `c7-dan-turnira` (Otišli and Vrati ekipu on the day and after Kolo 1), `c7-svoj-turnir`
+      (Obriši prijavu and Vrati on the phone), `c1-oznake-ekipa.racunalo` (`?view=cekanje`), `b-dozvole` (its restore clears Obrisane prijave).
+    - **At the deploy**: migration `tournament_prijave` only adds (the enum value, a column, a table); it reaches
+      production with the deploy, after a dump.
