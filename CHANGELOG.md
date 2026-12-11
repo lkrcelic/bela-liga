@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 11.12.2026 · Prijave turnira na mobitelu u jednom tabu
+
+On development, not live yet. (DECISIONS 150).
+
+### Admin
+- Na mobitelu nema više taba **Čekanje**: **Lista čekanja** je u **Prijavama**, ispod prijavljenih ekipa, a **Obrisane prijave** su na dnu, istim redom kao tablica na računalu.
+
 ## 11.12.2026 · Novo kolo na mobitelu kao tablica
 
 On development, not live yet. (DECISIONS 149).

@@ -3530,3 +3530,24 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       `c1-ekipe-veceri.spec.ts` (2 od 3 → 3 od 3, the line for the team off the list, Dodaj, Potvrdi dolazak, Makni
       keeping the arrival) and the new `c1-oznake-ekipa.spec.ts` (a banned team in red under Ne igra, Nije potvrdila
       and a disabled Potvrdi dolazak in the sheet, the inactive team that came plays).
+
+150. **A tournament's Prijave on the phone as one tab: Lista čekanja under the teams in, no Čekanje tab** (the user,
+    11.12.: "finish all phases"; my call for the last phase left: 148 kept the phone's two lists "until its redesign",
+    and the canvas's note on the table says "Isto u ligi i na turniru". No frame draws it, so it follows Tko igra
+    večeras? (149) and the computer's one table (148)).
+    - Tabs **Prijave · Kola · Poredak · Podaci**. Prijave has the teams in, then **Lista čekanja · 2** (with "Prva
+      ulazi kad se netko odjavi" beside it), the tournament's day card (U 18:00) and **Obrisane prijave** last: the
+      computer's order. The rows are as before (148): Dolazak and its one button from the day on, Ubaci and the bin
+      until Kolo 1 is out, Vrati on a removed one.
+    - `?view=cekanje` (the old tab's address, and the computer's Lista čekanja filter) opens Prijave scrolled to Lista
+      čekanja. A cancelled tournament still shows only who was signed up.
+    - The bin's sheet says the first waiting team comes in only on a team in, as the Čekanje tab did (now that both
+      lists share a tab, the sheet keeps which list the row is in).
+    - No filters or search on the phone (my call): the three lists are short enough to scroll, as Tko igra večeras?.
+    - `phonePrijave` (`_lib/ui/tournamentPrijave.ts`) gives the three lists, a cancelled tournament without Lista
+      čekanja. Tests: unit `tournamentPrijave.test.ts` (the three lists, none waiting when cancelled); Playwright
+      `turniri/c3-prijave.spec.ts` (the new test: ten in and two waiting, Lista čekanja below the screen until
+      `?view=cekanje` brings it into view on the Prijave panel, Ubaci only on the waiting list, the bin's two texts, a
+      waiting team to Obrisane prijave, Ubaci letting the other in with the limit one more; the sign-up test checks the
+      four tabs and Lista čekanja on Prijave), `c3-dolazak.spec.ts` (Potvrdi dolazak on a waiting team without
+      changing tabs).

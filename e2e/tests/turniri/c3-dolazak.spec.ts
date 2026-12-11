@@ -50,8 +50,8 @@ test("Tu smo, adminov zaslon dolazaka i vrijeme početka: nepotvrđena ekipa je 
   await expect(atStart).toContainText("1 ekipa koja nije tu ne igra (ostaje prijavljena).");
   await expect(atStart).not.toContainText("lista čekanja");
 
-  // Potvrdi dolazak for the first waiting team (it has no phone): now it will come in at the start time
-  await desk.getByRole("tab", {name: "Čekanje"}).click();
+  // Potvrdi dolazak for the first waiting team (it has no phone), in Lista čekanja under the teams in: now it will come
+  // in at the start time
   const waitList = desk.getByRole("list", {name: "Lista čekanja"});
   await expect(waitList.getByRole("listitem")).toHaveText([
     new RegExp(`^1\\s*${escape(firstWaiting.name)}\\s*Nije potvrdila`),
@@ -59,7 +59,6 @@ test("Tu smo, adminov zaslon dolazaka i vrijeme početka: nepotvrđena ekipa je 
   ]);
   await row(waitList, `1${firstWaiting.name}`).getByRole("button", {name: `Potvrdi dolazak: ${firstWaiting.name}`}).click();
   await expect(waitList.getByRole("listitem").first()).toHaveText(new RegExp(`^1\\s*${escape(firstWaiting.name)}\\s*Tu`));
-  await desk.getByRole("tab", {name: "Prijave"}).click();
   await expect(atStart).toContainText(`${firstWaiting.name} (lista čekanja, tu) ulazi umjesto njih.`);
   await healthy(desk);
 
@@ -72,7 +71,6 @@ test("Tu smo, adminov zaslon dolazaka i vrijeme početka: nepotvrđena ekipa je 
   await expect(row(inList, late.name)).toContainText(new RegExp(`^${escape(late.name)}\\s*Nije potvrdila\\s*Potvrdi dolazak`));
   await expect(row(inList, firstWaiting.name)).toContainText(new RegExp(`^${escape(firstWaiting.name)}\\s*Tu · \\d+:\\d\\d\\s*Otišli`));
   await expect(atStart).toBeHidden();
-  await desk.getByRole("tab", {name: "Čekanje"}).click();
   await expect(waitList.getByRole("listitem")).toHaveText([new RegExp(`^1\\s*${escape(secondWaiting.name)}\\s*Nije potvrdila`)]);
   await healthy(desk);
 
