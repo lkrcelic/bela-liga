@@ -3551,3 +3551,13 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       waiting team to Obrisane prijave, Ubaci letting the other in with the limit one more; the sign-up test checks the
       four tabs and Lista čekanja on Prijave), `c3-dolazak.spec.ts` (Potvrdi dolazak on a waiting team without
       changing tabs).
+
+151. **Novo kolo's draft no longer has sitting_out** (the user, 11.12.: "if sitting_out is obsolete then delete it").
+    Nothing read it since 146 (who plays is who is here); the page only sent it back as saved. Gone from the schema,
+    the draft's validation, the service, the page and the team delete; migration `draft_sitting_out_drop` drops the
+    column. A page loaded before the deploy still sends it and the validation drops it (z.object). While a deploy
+    builds, the old code still selects the column for a minute after the migration ran, so Novo kolo's settings may
+    fail to load or save in that minute: deploy outside a league night. Tests: unit `createRoundDraft.test.ts` (an old
+    page's draft is accepted without sitting_out; the two checks of its values went with it); db
+    `createRoundDraft.test.ts` (saved and read back with the four settings; Obriši ekipu with a draft in its league
+    leaves the draft as it was).
