@@ -12,7 +12,7 @@ This routine works in the Treseta repo R, directly on its branch `bela-sync`, so
 ## Never
 - Create or use a git worktree.
 - Touch uncommitted work in R: no stash, reset, checkout of files or clean. If R isn't clean, stop (step 1).
-- Commit to, merge into, reset or rebase `master`. Push anything anywhere.
+- Commit to, merge into, reset or rebase `master`, or push anything anywhere. The one exception is step 9: it pushes a small sync, fast-forward only, to Treseta's `origin/master` and `origin/development`. Never force-push.
 - Change the Bela repo in any way (only the fetch of step 2, which reads GitHub, plus the lock and the report above), or copy files from its working tree: only Bela commits count.
 - Bring over a Bela commit that isn't an ancestor of `bela/master`.
 - Connect to a database, or read `.env`, `backups/` or Vercel settings. Run `npm run dev`, `npm run build`, `npm run dev:reset`, `prisma migrate deploy|dev|reset` or `prisma db …`. Prefix every prisma and next command with `DATABASE_URL=postgresql://none@127.0.0.1:1/none DATABASE_URL_UNPOOLED=postgresql://none@127.0.0.1:1/none`. The one exception is step 8: there, and only there, the commands it lists connect to the throwaway database `bela_sync_check` on the local Postgres (`localhost:5433`), with both variables set to it; never to any other database.
@@ -23,7 +23,7 @@ This routine works in the Treseta repo R, directly on its branch `bela-sync`, so
 1. bela-sync on top of Treseta's master, in R, before anything comes from Bela:
    - Check that this session's folder is R itself (`git rev-parse --show-toplevel` is R and `git rev-parse --git-dir` is `.git`). If the app started the run in a worktree or elsewhere, stop and report it: the task must be set to start in R.
    - If R has changes to tracked files (`git status --porcelain`, every line that isn't `??`) or a cherry-pick, merge or rebase in progress, stop and report it, touching nothing. Untracked files (a plan or a note left in the folder) don't stop a run: leave them where they are, and stop only if a commit you bring over needs that path.
-   - Note the branch R is on now as O (`git branch --show-current`); step 9 returns to it.
+   - Note the branch R is on now as O (`git branch --show-current`); step 10 returns to it.
    - First bring Treseta's master up to date: `git fetch origin` (sandbox off). M = `origin/master`, Treseta's production as GitHub has it; the local `master` can be behind it (it is left as it is, never moved). If the fetch fails, stop and report it: don't rebase onto a master that may be stale.
    - If the branch `bela-sync` exists: `git switch bela-sync`, then `git rebase M`. If the rebase stops on a conflict: `git rebase --abort`, `git switch O`, and stop; report the commit that conflicted. Commits from an earlier run that weren't merged stay on bela-sync and the sync continues after them.
    - If it doesn't exist: `git switch -c bela-sync M`.
@@ -31,10 +31,10 @@ This routine works in the Treseta repo R, directly on its branch `bela-sync`, so
 2. What's new: `git fetch https://github.com/lkrcelic/bela-liga.git '+refs/heads/master:refs/remotes/bela/master' '+refs/heads/development:refs/remotes/bela/development'` (sandbox off), so `bela/master` is Bela's production and `bela/development` its working branch as GitHub has them. If the fetch fails, stop and report it: don't sync from stale refs. B = the last deployed Bela development commit: the newest commit on `git rev-list --first-parent bela/development` that is an ancestor of `bela/master` (`git merge-base --is-ancestor <commit> bela/master`). Bela deploys by merging development into master, so its commits stay one by one on development, and B is where the last deploy took development. A commit made directly on Bela's master (a hotfix) is not brought over from master: the same fix is on development and comes with the deploy that merges it. If no commit among the newest 500 on development is an ancestor of bela/master, stop and report it. Count W = `git rev-list --count --first-parent B..bela/development` (Bela commits waiting for Bela's deploy) for the report.
    L = "Last synced Bela commit" in BELA_SYNC.md on bela-sync. Bela's shas and history don't matter, only its changes: Bela's history can be rewritten (rebased or filtered), and that is no reason to stop. Find the commit in B that L stands for:
    - If L is an ancestor of B, it is L.
-   - If L is an ancestor of bela/development but not of B (synced from development before this run only took deployed commits, and Bela's deploy hasn't reached it yet): there is nothing new. Keep L, do only steps 6, 8 (when bela-sync is ahead of M) and 9, and report "Waiting for Bela's deploy to reach <short L>".
+   - If L is an ancestor of bela/development but not of B (synced from development before this run only took deployed commits, and Bela's deploy hasn't reached it yet): there is nothing new. Keep L, do only steps 6, 8 (when bela-sync is ahead of M), 9 and 10, and report "Waiting for Bela's deploy to reach <short L>".
    - Otherwise the commit on `git rev-list --first-parent B` with the same tree as L (`git rev-parse L^{tree}`), or else with the same subject and author date as L. If that match is found only on bela/development after B, treat it as in the case above.
    - Otherwise (L is gone or nothing matches) the newest commit on `git rev-list --first-parent B` whose subject and author date match a commit on master (cherry-picks keep both).
-   Use the commit found as L from here on, and say in the report and the Sync log row that Bela's history was rewritten and which commit L now is. Stop only if none of these finds a commit. The new commits: `git rev-list --reverse --first-parent L..B`. If there are none, do only steps 6, 7 (when L changed), 8 (when bela-sync is ahead of M) and 9, and report.
+   Use the commit found as L from here on, and say in the report and the Sync log row that Bela's history was rewritten and which commit L now is. Stop only if none of these finds a commit. The new commits: `git rev-list --reverse --first-parent L..B`. If there are none, do only steps 6, 7 (when L changed), 8 (when bela-sync is ahead of M), 9 and 10, and report.
 
 3. Baseline: `npx prisma generate`, then note the errors of `npx tsc --noEmit` (file and code).
 
@@ -62,7 +62,7 @@ This routine works in the Treseta repo R, directly on its branch `bela-sync`, so
 
 8. Local database and app check. A must: run it whenever bela-sync has commits that aren't on M (also when nothing new came tonight), still on bela-sync, after step 7. Skipping it, or any part of it failing, is a failing check and goes first in the report. Set `CHECK=postgresql://postgres@localhost:5433/bela_sync_check` and `ADMIN=postgresql://postgres@localhost:5433/postgres`, and prefix every prisma and next command of this step with `DATABASE_URL=$CHECK DATABASE_URL_UNPOOLED=$CHECK`.
    - Start the local Postgres, which runs in podman: `podman machine start` (an "already running" answer is fine), then `podman start bela-sync-pg` (the container: `docker.io/library/postgres:17`, port 5433, trust auth), and wait up to a minute for `pg_isready -h localhost -p 5433`. The podman commands and every command of this step that connects to localhost (:5433, and the app on :3100) run outside the sandbox, which blocks localhost; that is part of this step, not a workaround. If podman or the container won't start, report why.
-   - Reach the local Postgres: `echo 'SELECT 1' | npx prisma db execute --url $ADMIN --stdin`. If it doesn't answer, the check fails: report "local Postgres on :5433 not running" and go to step 9.
+   - Reach the local Postgres: `echo 'SELECT 1' | npx prisma db execute --url $ADMIN --stdin`. If it doesn't answer, the check fails: report "local Postgres on :5433 not running" and go to step 10.
    - A fresh database: `echo 'DROP DATABASE IF EXISTS bela_sync_check' | npx prisma db execute --url $ADMIN --stdin`, then the same with `CREATE DATABASE bela_sync_check`.
    - Migrations: `npx prisma migrate deploy` (every migration, in order, must apply), then `npx prisma migrate diff --from-url $CHECK --to-schema-datamodel prisma/schema.prisma --exit-code` (no drift between the migrations and the schema).
    - Seed: `npx prisma db seed` must finish without errors.
@@ -71,13 +71,28 @@ This routine works in the Treseta repo R, directly on its branch `bela-sync`, so
    - Clean up whatever happened: stop the server, then `DROP DATABASE IF EXISTS bela_sync_check`.
    Fix what this finds in further commits on bela-sync, then run step 5's checks and this step again. What still fails stays, and goes first in the report.
 
-9. Last, whatever happened after step 1 switched branches: make sure no cherry-pick or rebase is left in progress, R is clean, the step 8 server is stopped, and `git switch O`, so R is back on the branch it was on. bela-sync stays as a branch for you to merge. Release the lock if you hold it. Then start Treseta's nightly test run, `run_scheduled_task treseta-e2e-nightly`, whatever happened in this run (it also tests `master`, and skips what it already tested), and write your report (README, Report).
+9. A small sync goes to Treseta's production by itself. The user's rule (11 Dec 2026): what is a straight copy of Bela is deployed when the checks pass, and anything bigger waits for the user. Deploy only when all of these hold. Otherwise deploy nothing, and the report says what waits and why.
+   - Every commit in `M..bela-sync` is a small Bela commit or step 7's "Sync with Bela up to …". A Bela commit is small when:
+     - its cherry-pick applied without a conflict;
+     - the only edits on top of it are step 4's mechanical ones (Bela's game in shared code → Treseta's, Bela's name → `BRAND`, and their rows in BELA_SYNC.md);
+     - it touches no migration, `prisma/schema.prisma`, `package.json`, `package-lock.json`, `.env*`, `next.config.*` or `vercel.json`, and no file that the Differences section lists as Own version.
+   - Anything else holds the whole sync: a fix commit the sync made in step 5 or 8, a "Treseta:" paragraph about more than the mechanical edits, a skipped or stopped commit, or an earlier unmerged commit on bela-sync that isn't small. Only bela-sync as a whole goes, because its commits are stacked: a small commit after a big one waits with it.
+   - Every check passed: step 5's `npm test`, ESLint, tsc with no errors beyond the baseline and `next build`, and step 8 in full: migrations, drift, seed and the browser click-through. A curl in place of the click-through doesn't count. There is no new drift (step 6).
+   - Treseta's `origin/master` is still M (`git fetch origin` again, sandbox off), so bela-sync is a fast-forward of it.
+   Then, with the sandbox off:
+   - `git push origin bela-sync:master`. Vercel builds it to production.
+   - `git push origin bela-sync:development` when that is a fast-forward of `origin/development`. Otherwise leave development and say so.
+   - A refused push stops the step: report it. Never force-push, and leave the local `master` as it is.
+   - If Vercel tools are available, check that the production deployment of that commit reaches Ready, and report its state.
+   - BELA_SYNC.md describes this step from now on. If it still says the sync never pushes, correct it in step 7's commit, before the push.
+
+10. Last, whatever happened after step 1 switched branches: make sure no cherry-pick or rebase is left in progress, R is clean, the step 8 server is stopped, and `git switch O`, so R is back on the branch it was on. bela-sync stays as a branch for you to merge. Release the lock if you hold it. Then start Treseta's nightly test run, `run_scheduled_task treseta-e2e-nightly`, whatever happened in this run (it also tests `master`, and skips what it already tested), and write your report (README, Report).
 
 ## Report (your final message, short)
-- First line: "Nothing new in Bela's master", "Waiting for Bela's deploy to reach <short L>", "<n> Bela commits ready on bela-sync" or "Stopped at <sha>: <reason>", and whether the checks and the local database and app check (step 8) pass.
+- First line: "Nothing new in Bela's master", "Waiting for Bela's deploy to reach <short L>", "<n> Bela commits deployed to Treseta production (<short sha>)", "<n> Bela commits ready on bela-sync, waiting for you: <why not small>" or "Stopped at <sha>: <reason>", and whether the checks and the local database and app check (step 8) pass.
 - One line: Bela synced up to <short B> (last deployed); W commits on Bela's development wait for Bela's next deploy.
 - One line per Bela commit: short sha, subject, and "adapted: …" or "skipped: …" where that applies.
 - Local check: migrations on a fresh database, drift, seed, and what the click-through covered or found.
 - Needs you: migrations (tested on a fresh local database in step 8, not on production data; test them on a copy of production as BELA_SYNC.md describes before they reach master), failing checks, drift, earlier unmerged bela-sync commits that were rebased, Bela history rewrites, anything refused or left undone.
-- To take it, on master: `git log --oneline master..bela-sync`, then `git merge --ff-only bela-sync`.
+- When it waits for you, to take it on master: `git log --oneline master..bela-sync`, then `git merge --ff-only bela-sync`. When step 9 deployed: the pushed sha, the Vercel state, and that the local `master` is behind `origin/master`.
 - Next: `treseta-e2e-nightly started` or `not started – <reason>`.
