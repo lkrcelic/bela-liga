@@ -1,5 +1,5 @@
 // C1 · Zabrana and Neaktivna beside a team's name on the admin's lists (DECISIONS 145), on the computer: Ekipe lige,
-// Novo kolo on a night with Potvrda dolaska (the tag, then whether the team came; a banned team has its tag only), and
+// Novo kolo on a night with Potvrda dolaska (the tag beside the name, then Dolazak and its button), and
 // a tournament's Prijavljene ekipe and Lista čekanja. A team that is both banned and inactive shows Zabrana. The
 // league, its night, the tournament, the teams and the bans are the test's own, made in the database and removed after.
 import {expect, test} from "../../helpers/fixtures";
@@ -61,17 +61,25 @@ test("Zabrana i Neaktivna stoje uz ime ekipe u Ekipama lige, Novom kolu i prijav
     await expect(row(names.plain)).not.toContainText("Zabrana");
     await expect(row(names.inactive)).not.toContainText("Zabrana");
 
-    // Novo kolo: Neaktivna before whether the team came; a banned team shows its Zabrana only, though it said Tu smo
+    // Novo kolo's table: the tag beside the name, then Dolazak and its button (DECISIONS 146). A banned team's arrival
+    // doesn't count (145): Nije potvrdila though it said Tu smo, and it can't be confirmed; a team both banned and
+    // inactive shows its Zabrana. Only the inactive team that came plays.
     await page.goto(`/league/${league.league_id}/manage?view=create`);
-    const present = page.getByRole("region", {name: "Prisutne ekipe"});
-    const team = (name: string) => present.getByRole("switch", {name: new RegExp(`^${escape(name)}`)});
-    await expect(team(names.inactive)).toContainText(/Neaktivna\s*Tu · \d{1,2}:\d{2}/);
+    const present = page.getByRole("region", {name: "Ekipe večeras"});
+    const team = (name: string) => present.getByRole("listitem", {name, exact: true});
+    // (the teams have no players, so "Bez igrača" follows the tag)
+    await expect(team(names.inactive)).toContainText(/Neaktivna\s*Bez igrača\s*Tu · \d{1,2}:\d{2}\s*Otišli$/);
     await expect(team(names.both)).toContainText(chip(until));
-    await expect(team(names.both)).not.toContainText(/Neaktivna|Nije potvrdila/);
+    await expect(team(names.both)).not.toContainText("Neaktivna");
+    await expect(team(names.both)).toContainText(/Nije potvrdila\s*Potvrdi dolazak$/);
+    await expect(team(names.both).getByRole("button", {name: `Potvrdi dolazak: ${names.both}`})).toBeDisabled();
     await expect(team(names.banned)).toContainText(chip(until));
     await expect(team(names.banned)).not.toContainText("Tu ·");
-    await expect(team(names.plain)).toContainText("Nije potvrdila");
+    await expect(team(names.banned).getByRole("button", {name: `Potvrdi dolazak: ${names.banned}`})).toBeDisabled();
+    await expect(team(names.plain)).toContainText(/Nije potvrdila\s*Potvrdi dolazak$/);
     await expect(team(names.plain)).not.toContainText(/Zabrana|Neaktivna/);
+    await expect(page.getByRole("region", {name: "Večeras", exact: true})).toContainText(/^1\s*Tu\s*3\s*Nije potvrdilo\s*4\s*Ekipe u ligi\s*2\s*Neaktivne ekipe/);
+    await expect(page.getByRole("button", {name: "Kreiraj kolo · 1 ekipa"})).toBeDisabled();
 
     // the tournament: the ban beside the name in Prijavljene ekipe and on Lista čekanja
     await page.goto(`/turniri/${tournament.tournament_id}/upravljanje?view=prijave`);

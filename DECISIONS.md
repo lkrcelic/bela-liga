@@ -3361,3 +3361,49 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       Novo kolo: Neaktivna then Nije potvrdila / Tu · 19:42 / Otišla, a banned team's tag only, "1 igrač" in red);
       Playwright `liga/c1-oznake-ekipa.racunalo.spec.ts` › Zabrana i Neaktivna stoje uz ime ekipe u Ekipama lige, Novom
       kolu i prijavama turnira (a night with Potvrda dolaska, a banned team on Lista čekanja), `--repeat-each=5`.
+
+
+146. **Novo kolo pairs the teams that are here, in every league: Dolazak and one button in place of the switches**
+    (the user, 11.12., canvas Ekipe večeri K1, `EKIPE_VECERI_PLAN.md` §1: "Nema više prekidača Aktivna ni gumba Označi
+    sve. Kolo igraju ekipe koje su Tu", "Potvrdu dolaska ima svaka liga"; package 2 of the plan).
+    - **Who plays**: a Kolo is made of the teams that are here tonight and not banned, in every league. A league night
+      with a start time works as before (a team's own Tu smo, Ipak otkazujemo, Odlazimo); a night without one, or a
+      league with no night in Datumi tonight, is confirmed by the admin alone. An inactive team plays once it is here
+      and keeps its Neaktivna tag. A banned team's arrival doesn't count (as in 145: it can't play, so its arrival says
+      nothing): a Tu smo from before its ban shows Nije potvrdila, its Potvrdi dolazak is disabled, and it is in no Tu
+      count (the canvas's banned Mivi). Who plays, the counts and the filters are one pure module, `_lib/ui/nightTeams.ts`,
+      used by Novo kolo, the league's navy Novo kolo card and the place cards on Večer lige (their "N tu"). Novo kolo's saved `sitting_out` is no longer read or changed (the client sends what
+      was saved, or []); the column goes in a later migration, with `isPlaying`/`switchTeams` gone now.
+    - **Server**: `setArrivals` (the admin's buttons) and `leagueArrivals` no longer need a window or a LeagueNight row:
+      they use tonight's league night (`leagueNightString`). A player's Tu smo (`teamArrivalAction`) still needs a start
+      time. `notHereTonight` asks on tonight's night whatever its start time, so Skica's "više nije tu" and Objavi's
+      refusal (121) now hold in a league without a start time too. Novo kolo (`/api/rounds/generate-multiple`) refuses
+      a team that isn't here (`assertHereTonight`), naming it ("Kolo nije kreirano: X nije tu. Potvrdi dolazak ekipe
+      koja je došla."), after the ban check, so a stale screen or a second admin's Otišli can't pair it.
+    - **Desktop** (K1): tiles on top (Tu, Nije potvrdilo, Ekipa u ligi, Neaktivne ekipe, and Početak · Tu smo od, or "Početak
+      nije zadan"); on the left Postavke, Pušački stolovi, Bilješke and a note on how Dolazak
+      works, with Kreiraj kolo · N ekipa; on the right one table, Ekipa (with its tag and "1 igrač") · Dolazak · Akcija,
+      filters Sve / Tu / Nisu tu / Neaktivne and search by team or player. Dolazak (`ArrivalStatus`) is coloured text
+      with an icon and a time: Tu · 18:42 (green), Nije potvrdila (grey), Otišla · 21:12 (red); its hover says who.
+      Akcija (`ArrivalAction`) is the one button that changes it: Potvrdi dolazak → Otišli → Vrati ekipu; for a banned
+      team it is disabled. "Nisu tu" counts every team that doesn't play: not confirmed, gone or banned. Gone: the
+      grid of switches, Označi sve, Ne igraju ovo kolo and the reason "Isključena". The components are in
+      `_ui/arrival/` for the tournament's Prijave (package 4); the tile moved there from DayEntriesDesktop.
+    - **Phone** (until the redesign, M3/M4): the same flow, every night as on a night with Potvrda dolaska before: Tko
+      igra večeras? starts at 0 / N, a switch on is Potvrdi dolazak (Tu · 19:42), off is Otišli (Otišla · 22:10). The
+      league's navy Novo kolo card counts the teams that are here.
+    - **At the deploy**: tonight's Skica made before it, in a league without a start time, would be held by Objavi
+      until its teams are confirmed (the admin presses Potvrdi dolazak for them, or makes the Kolo again).
+    - Tests: unit `teamTag.test.ts` (Dolazak's three states and times, Akcija's three steps, the phone's chips without
+      `arrivalNight`), `nightTeams.test.ts` (who plays: here and not banned, an inactive one too; a banned team's Tu smo
+      shows Nije potvrdila; the filters, Nisu tu with the gone and the banned; the tiles' counts; search by a player;
+      the navy card's and a place's count, null until the arrivals are here); db `arrivalAnyNight.test.ts` (Potvrdi dolazak without a start time and without a night in
+      Datumi, Otišli and Vrati ekipu with their times, a player's Tu smo still refused, Novo kolo refuses the teams that
+      aren't here by name, a banned team can't be confirmed), `draftGone` (a night without a start time now holds
+      Objavi until the admin confirms; changed on purpose), `placeRounds` (its teams confirmed first); Playwright
+      `liga/c1-dolazak-novo-kolo.racunalo.spec.ts` › Potvrdi dolazak, Otišli i Vrati ekipu odlučuju koje ekipe igraju
+      novo kolo (the counts, the filters, the server's refusal by name, the Kolo of the four that are here),
+      `c1-novo-kolo` (the phone switches teams on from 0 / 8; Ne igra says Otišla or Nije tu, and its tap brings a team
+      back), `c1-jedan-igrac` follows the new chips, `c1-oznake-ekipa` checks the new row (a banned team's Tu smo shows
+      Nije potvrdila, Potvrdi dolazak disabled, the Tu tile and Kreiraj count only the inactive team that came); `publishTable` and the C1 fixture confirm and clear the arrivals, and the e2e seed confirms the teams of
+      its leagues without a start time (Scorepad, Odigrana večer) before Objavi.

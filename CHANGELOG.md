@@ -2,6 +2,20 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 11.12.2026 · Kolo igraju ekipe koje su tu
+
+On development, not live yet. (DECISIONS 146).
+
+### Admin
+- **Novo kolo** na računalu ima tablicu ekipa: **Ekipa · Dolazak · Akcija**, s filtrima **Sve / Tu / Nisu tu / Neaktivne** i pretragom po ekipi ili igraču, a gore brojke **Tu, Nije potvrdilo, Ekipa u ligi, Neaktivne ekipe** i početak večeri.
+- **Dolazak** piše **Tu · 18:42**, **Nije potvrdila** ili **Otišla · 21:12**, a mijenja ga samo gumb do njega: **Potvrdi dolazak** → **Otišli** → **Vrati ekipu**.
+- Kolo igraju samo ekipe koje su tu, u **svakoj** ligi. U ligi bez vremena početka ti potvrđuješ dolazak. Neaktivna ekipa igra kad je potvrđena.
+- Nema više prekidača po ekipi ni **Označi sve**. Na mobitelu **Tko igra večeras?** kreće od 0: uključiš ekipu kad dođe, isključiš kad ode.
+
+### Changed
+- Ako ekipa koja nije tu ipak dođe do kreiranja kola (npr. drugi admin ju je u međuvremenu označio Otišli), kolo se ne kreira i poruka kaže koja ekipa nije tu.
+- Ekipa sa zabranom ne igra ni ako je potvrdila dolazak prije zabrane: u Novom kolu piše **Nije potvrdila**, a **Potvrdi dolazak** je za nju isključen.
+
 ## 11.12.2026 · Zabrana i Neaktivna uz ime ekipe
 
 On development, not live yet. (DECISIONS 145).

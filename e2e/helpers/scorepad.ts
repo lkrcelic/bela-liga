@@ -172,11 +172,14 @@ export type ApiHand = {caller: 1 | 2; zvanja?: {team: 1 | 2; value: Zvanje}[]} &
 
 const ANNOUNCEMENT = {20: "TWENTY", 50: "FIFTY", 100: "ONE_HUNDRED", 150: "ONE_HUNDRED_FIFTY", 200: "TWO_HUNDRED"} as const;
 
-// A new Kolo of tonight with one table for these two teams, made as the admin makes it (Novo kolo's pairing, Odobri
-// sva, Objavi); the next Kolo number of the night, so the league's other tables stay as they are. Novo kolo refuses
+// A new Kolo of tonight with one table for these two teams, made as the admin makes it (Potvrdi dolazak, Novo kolo's
+// pairing, Odobri sva, Objavi); the next Kolo number of the night, so the league's other tables stay as they are. Novo kolo refuses
 // while the night has a Skica waiting (the current league has one), so it never publishes a draft it didn't make.
 // The pairing decides which team is team1. Remove it afterwards with removeKolo(…, table.roundNumber).
 export async function publishTable(admin: APIRequestContext, db: Db, leagueId: number, night: string, teams: [number, number]): Promise<Table> {
+  // a Kolo is made of the teams that are here (DECISIONS 146): the admin's Potvrdi dolazak first
+  const here = await admin.post(`/api/leagues/${leagueId}/arrivals`, {data: {team_ids: teams, here: true}});
+  expect(here.ok(), `Potvrdi dolazak: ${await here.text()}`).toBeTruthy();
   const created = await admin.post("/api/rounds/generate-multiple", {
     data: {league_id: leagueId, present_teams: teams, numberOfRounds: 1, windowSize: 2, allowRepeats: true},
   });

@@ -12,6 +12,7 @@ import {smokingSetup} from "@/app/_lib/service/round/smoking";
 import {teamSmokers} from "@/app/_lib/service/team/smokers";
 import {teamAverageAges} from "@/app/_lib/service/team/ages";
 import {assertMayPlay} from "@/app/_lib/service/bans/bans";
+import {assertHereTonight} from "@/app/_lib/service/league/arrival";
 
 // the pairing stops searching after a few seconds; this leaves room for the database around it
 export const maxDuration = 30;
@@ -29,8 +30,9 @@ export async function POST(request: NextRequest) {
     // tonight's rounds still waiting in Skica (at that place) are published or discarded first (checked again when
     // they are saved)
     if ((await tonightDraftTables(league_id, undefined, slot)) > 0) throw new DraftWaitingError();
-    // a banned team doesn't play the league's nights (Novo kolo shows its switch off)
+    // a banned team doesn't play the league's nights, and a Kolo is made only of the teams that are here (DECISIONS 146)
     await assertMayPlay(present_teams);
+    await assertHereTonight(league_id, present_teams);
     const numberOfRounds = parsed.numberOfRounds ?? 3;
     const windowSize = parsed.windowSize ?? 8;
 
