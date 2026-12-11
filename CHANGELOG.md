@@ -2,6 +2,15 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 11.12.2026 · Novo kolo na mobitelu: tko igra je prvo
+
+On development, not live yet. (DECISIONS 152).
+
+### Admin
+- **Tko igra večeras** je na vrhu Novog kola, iznad broja kola i prozora.
+- Ekipe pod **Ne igra** imaju svoj gumb: **Potvrdi dolazak** ili **Vrati ekipu** stišćeš odmah tamo, bez otvaranja popisa. Naslov kaže koliko ih je (**3 ekipe ne igraju**), a ekipa sa zabranom je zadnja.
+- **Promijeni** se sada zove **Sve ekipe**. U njemu je **Makni** tekstualni gumb kao na računalu, da se ne zamijeni s **Potvrdi dolazak**.
+
 ## 11.12.2026 · Prijave turnira na mobitelu u jednom tabu
 
 On development, not live yet. (DECISIONS 150).

@@ -3561,3 +3561,25 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     page's draft is accepted without sitting_out; the two checks of its values went with it); db
     `createRoundDraft.test.ts` (saved and read back with the four settings; Obriši ekipu with a draft in its league
     leaves the draft as it was).
+
+152. **Novo kolo on the phone: who plays first, Ne igra as the night's to-do list, Sve ekipe** (the user, 11.12.: "Just
+    make the phone screen logcal and usable"; my calls, no new frame).
+    - The **Tko igra večeras** card comes first, above Kola i prozor: on a league night the admin's work is who is
+      here, while the number of kola and the window are set once and rarely touched.
+    - **Ne igra** is a list of the same rows as the sheet (name, tags, Dolazak and the one button: Potvrdi dolazak →
+      Otišli → Vrati ekipu), so a team that came without a phone or one that left by mistake is fixed right there,
+      without opening the sheet. 149 made them non-buttons to keep the change in one place; with the same row and the
+      same button in both places there is nothing to confuse, and the sheet is still there for a team that plays
+      (Otišli) and for the night's list. Its heading says how many: **3 ekipe ne igraju**. A banned team is last (no
+      button to press, Potvrdi dolazak disabled with the reason in its title, as in the sheet), `bannedLast` in
+      `_lib/ui/nightTeams.ts`.
+    - **Promijeni** is **Sve ekipe** (a list icon): the sheet shows every team of the league, not a setting to
+      change. The note of a night for selected teams says "Popis dorađuješ pod Sve ekipe".
+    - In the sheet, **Makni** is a text button like the computer's (white with a navy border), not a ⊖ icon beside
+      Potvrdi dolazak, so the two can't be mistaken; Dodaj stays navy.
+    - The chips' helper `sitsOutLabel` went with the chips.
+    - Kept: Gotovo beside the sheet's ×, the search at the bottom, and the tournament phone's Prijave as in 150.
+    - Tests: unit `nightTeams.test.ts` (banned last, each part in its order); Playwright `liga/c1-novo-kolo.spec.ts`
+      (Ne igra's rows with their Dolazak and button, Vrati ekipu there brings a team back and the counts follow),
+      `c1-oznake-ekipa.spec.ts` (a banned team's red Zabrana and disabled Potvrdi dolazak under Ne igra, the plain
+      one's Potvrdi dolazak enabled), `c1-ekipe-veceri.spec.ts` and `c1-jedan-igrac.spec.ts` (Sve ekipe).

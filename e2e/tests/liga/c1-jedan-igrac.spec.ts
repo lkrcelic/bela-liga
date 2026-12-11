@@ -25,7 +25,7 @@ test("ekipa s jednim aktivnim igračem označena je u Ekipama i Novom kolu, a Tk
     // Novo kolo · Tko igra večeras?: a red "1 igrač" beside the team's name; Potvrdi dolazak still confirms it for tonight
     await page.goto(`/league/${leagueId}/manage?view=create`);
     await expect(page.getByRole("heading", {name: "Novo kolo"})).toBeVisible();
-    await page.getByRole("region", {name: "Tko igra večeras"}).getByRole("button", {name: "Promijeni"}).click();
+    await page.getByRole("region", {name: "Tko igra večeras"}).getByRole("button", {name: "Sve ekipe"}).click();
     const sheet = page.getByRole("dialog", {name: "Tko igra večeras?"});
     const awayRow = sheet.getByRole("listitem", {name: away.name, exact: true});
     await expect(awayRow).toContainText("1 igrač");
