@@ -3504,3 +3504,29 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       (Obriši prijavu and Vrati on the phone), `c1-oznake-ekipa.racunalo` (`?view=cekanje`), `b-dozvole` (its restore clears Obrisane prijave).
     - **At the deploy**: migration `tournament_prijave` only adds (the enum value, a column, a table); it reaches
       production with the deploy, after a dump.
+149. **Novo kolo on the phone as the table (Ekipe večeri M3, M4): Dolazak and its one button under each team, Ne igra
+    says why, a note for the list and one for the bye** (the user, 11.12.: "Idemo dalje s mobitelom"; canvas Ekipe
+    večeri frames M3, M4 and the note on the table, `EKIPE_VECERI_PLAN.md` §7; package 5 of the plan, the last).
+    - **Tko igra večeras?** (M4): under each team's name and tags (Zabrana, Neaktivna, 1 igrač) the desktop's Dolazak
+      (Tu · 18:42, Nije potvrdila, Otišla · 21:12) and its one button, Potvrdi dolazak → Otišli → Vrati ekipu (disabled
+      for a banned team), laid out as the tournament's phone rows (148). The switches are gone. On a night for selected
+      teams the list's teams come first, each with Makni, then "Nisu na popisu večeri · N" with the teams off it, muted,
+      each with Dodaj; their Dolazak shows faded when they came or left (a team taken off during the night keeps its
+      arrival, 147), and not at all when they never came (my call: a column of Nije potvrdila under teams that can't
+      play is noise). The line over the list says to press Potvrdi dolazak rather than to switch a team on.
+    - **Novo kolo** (M3): Ne igra names the list's teams that don't play with why: their ban (Zabrana · 8. 1., red) or
+      their Dolazak (Otišla · 21:12, Nije potvrdila). They are no longer buttons: an arrival changes only with the verb
+      in the sheet (the table's rule; the canvas's chips are plain). The teams off a night's list are no longer chips
+      but one line, "Nisu na popisu večeri: 12 ekipa.", and a note on top says "Večer samo za odabrane · 16 od 28" and
+      that the list changes under Promijeni (the canvas said Datumi; the user's change of 11.12. put Dodaj and Makni in
+      Novo kolo). An odd number playing gets a note (canvas M3, my wording): "15 ekipa igra: jedna dobiva slobodnu
+      rundu.", and on a night for selected teams "Za paran broj dodaj još jednu ekipu na popis večeri."
+    - Kept though the frames don't show them: Kola i prozor's line on the window, the smoking tables and Bilješke lige.
+    - Pure rules in `_lib/ui/nightTeams.ts` (`sitsOutLabel`, `offListArrival`, `byeNote`); `roundTeamChips` and the
+      hook's `toggle`, `chipOf`, `tagOf`, `outReason` and `OUT_LABEL` are gone. Tests: unit `nightTeams.test.ts` (Ne
+      igra's label, the Dolazak of a team off the list, the bye note; the old chips' tests left `teamTag.test.ts`);
+      Playwright `liga/c1-novo-kolo.spec.ts` (Potvrdi dolazak, Otišli and Vrati ekipu in the sheet, Ne igra with its
+      Dolazak and no buttons, the bye note at 7), `c1-jedan-igrac.spec.ts` (1 igrač beside the name, Potvrdi dolazak),
+      `c1-ekipe-veceri.spec.ts` (2 od 3 → 3 od 3, the line for the team off the list, Dodaj, Potvrdi dolazak, Makni
+      keeping the arrival) and the new `c1-oznake-ekipa.spec.ts` (a banned team in red under Ne igra, Nije potvrdila
+      and a disabled Potvrdi dolazak in the sheet, the inactive team that came plays).

@@ -2,6 +2,16 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 11.12.2026 · Novo kolo na mobitelu kao tablica
+
+On development, not live yet. (DECISIONS 149).
+
+### Admin
+- U **Tko igra večeras?** na mobitelu svaka ekipa pod imenom ima **Dolazak** (**Tu · 18:42**, **Nije potvrdila**, **Otišla · 21:12**) i gumb kao na računalu: **Potvrdi dolazak** → **Otišli** → **Vrati ekipu**. Nema više prekidača.
+- **Ne igra** u Novom kolu piše zašto ekipa ne igra (zabrana ili dolazak). To više nisu gumbi: dolazak se mijenja u **Tko igra večeras?**.
+- Na večeri samo za odabrane gore piše **Večer samo za odabrane · 16 od 28**, ekipe izvan popisa su jedan redak (**Nisu na popisu večeri: 12 ekipa.**), a u **Tko igra večeras?** su na dnu s gumbom **Dodaj**.
+- Kad igra neparan broj ekipa, napomena kaže da jedna dobiva slobodnu rundu.
+
 ## 11.12.2026 · Prijave turnira u jednoj tablici
 
 On development, not live yet. (DECISIONS 148).
