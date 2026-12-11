@@ -2,6 +2,20 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 11.12.2026 · Večer samo za odabrane ekipe
+
+On development, not live yet. (DECISIONS 147).
+
+### Admin
+- U **Datumi → Uredi večer** novi dio **Tko igra ovu večer**: **Sve ekipe lige** (kao dosad) ili **Samo odabrane**. **Odaberi prvih N** uzme prvih N iz Ukupnog poretka, a prekidačem dodaješ ili mičeš pojedinu ekipu. Popis se poslije ne mijenja sam.
+- U popisu večeri piše **Igra 16 ekipa** uz takvu večer.
+- U **Novom kolu** stupac **Popis večeri**: **Dodaj** i **Makni** mijenjaju popis jednim klikom, i tijekom večeri (vrijedi od sljedećeg kola). Ekipe izvan popisa su na dnu, bez gumba za dolazak, i imaju svoj filtar **Izvan popisa**. Na mobitelu su među ekipama koje ne igraju kao **Izvan popisa**: dodir ih doda.
+- Takva večer igra se na jednoj lokaciji.
+
+### Igrači
+- Ekipa koja nije na popisu tu večer ne vidi na Početnoj ni u Rasporedu, nema Tu smo i ne traži zamjenu za nju. U poretku ostaje, a njeni igrači mogu uskočiti kao zamjena drugim ekipama.
+- U **Natjecanjima** takva večer ima oznaku **Top 16** i piše **igra 16 ekipa**; ekipi izvan popisa je zaključana (**prijave zatvorene**) i nije pod **Tvoje**.
+
 ## 11.12.2026 · Kolo igraju ekipe koje su tu
 
 On development, not live yet. (DECISIONS 146).

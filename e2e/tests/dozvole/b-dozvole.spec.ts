@@ -141,6 +141,7 @@ const ROWS: Row[] = [
   {method: "PATCH", route: "/api/leagues/[id]", params: (i) => ({id: i.league}), body: INVALID, guard: "admin", allowed: status(400)},
   {method: "GET", route: "/api/leagues/[id]/arrivals", params: (i) => ({id: i.league}), guard: "admin", allowed: status(200)},
   {method: "POST", route: "/api/leagues/[id]/arrivals", params: (i) => ({id: i.league}), body: INVALID, guard: "admin", allowed: status(400)},
+  {method: "POST", route: "/api/leagues/[id]/night-list", params: (i) => ({id: i.league}), body: INVALID, guard: "admin", allowed: status(400)},
   {method: "GET", route: "/api/leagues/[id]/create-round-draft", params: (i) => ({id: i.league}), guard: "admin", allowed: status(200)},
   {method: "PUT", route: "/api/leagues/[id]/create-round-draft", params: (i) => ({id: i.league}), body: INVALID, guard: "admin", allowed: status(400)},
   {method: "GET", route: "/api/leagues/[id]/nights", params: (i) => ({id: i.league}), guard: "public", allowed: status(200)},
@@ -151,6 +152,7 @@ const ROWS: Row[] = [
   {method: "GET", route: "/api/leagues/[id]/nights/[date]/draft", note: "večerašnja Skica", params: (i) => ({id: i.league, date: i.night}), guard: "admin", allowed: status(200)},
   {method: "DELETE", route: "/api/leagues/[id]/nights/[date]/draft", note: "nije datum", params: (i) => ({id: i.league, date: "not-a-date"}), guard: "admin", allowed: status(400)},
   {method: "POST", route: "/api/leagues/[id]/nights/[date]/publish", note: "nije datum", params: (i) => ({id: i.league, date: "not-a-date"}), guard: "admin", allowed: status(400)},
+  {method: "GET", route: "/api/leagues/[id]/nights/[date]/selection", note: "nije datum", params: (i) => ({id: i.league, date: "not-a-date"}), guard: "admin", allowed: status(400)},
   // Podjela of a night on two places (DECISIONS #98): the admin's
   {method: "GET", route: "/api/leagues/[id]/nights/[date]/split", note: "večerašnja", params: (i) => ({id: i.league, date: i.night}), guard: "admin", allowed: status(200)},
   {method: "PUT", route: "/api/leagues/[id]/nights/[date]/split", note: "nije datum", params: (i) => ({id: i.league, date: "not-a-date"}), body: INVALID, guard: "admin", allowed: status(400)},

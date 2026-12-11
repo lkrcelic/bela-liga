@@ -3407,3 +3407,57 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       back), `c1-jedan-igrac` follows the new chips, `c1-oznake-ekipa` checks the new row (a banned team's Tu smo shows
       Nije potvrdila, Potvrdi dolazak disabled, the Tu tile and Kreiraj count only the inactive team that came); `publishTable` and the C1 fixture confirm and clear the arrivals, and the e2e seed confirms the teams of
       its leagues without a start time (Scorepad, Odigrana večer) before Objavi.
+
+147. **A league night for the teams on its list only (Ekipe večeri): Tko igra ovu večer in Datumi, Dodaj and Makni in
+    Novo kolo** (the user, 11.12., canvas Ekipe večeri frames 2, K2, N1, N2, M1, M2, `EKIPE_VECERI_PLAN.md` §5 and §7:
+    the finale of the top 16; package 3 of the plan).
+    - **The list**: a stored snapshot per night (`LeagueNight.selected_only`, `selected_count`, table
+      `LeagueNightSelected`, migration `night_list`). A night without it (`selected_only` false) is every team's, as
+      before. Datumi · Uredi večer · **Tko igra ovu večer**: Sve ekipe lige or Samo odabrane; **Prvih iz Ukupnog
+      poretka** (stepper) with **Odaberi prvih N**, which takes exactly N in Ukupni poredak's order (teams level are in
+      its order too; the organizer adds one by hand); a switch per team; "16 / 28 igra". The first switch to Samo
+      odabrane with no list yet takes the first N (16, or every team of a smaller league; `withWay`). The list then changes only
+      by hand. Back to Sve keeps the stored list for the next time. `selected_count` is the N of Odaberi prvih N (the
+      "Top 16" tag); a team added or taken off by hand keeps it. Spremi sends the list with the night's other fields
+      (`selection` on PATCH `/nights/[date]`); GET `/nights/[date]/selection` gives the teams in order with their bans
+      and the last published night ("nakon 16. 12.").
+    - **My calls** (not asked; the user can change them): a list has at least two teams (TOO_FEW_ERROR); a night for
+      selected teams has one place (the user's "no second location", enforced both ways: Dodaj drugu lokaciju is off
+      under Samo odabrane, Samo odabrane isn't taken while there is a second place, and the server refuses either); a
+      banned team may be on the list and is tagged (the user's call too); a moved night takes its list (FK ON UPDATE
+      CASCADE); a team taken out of the league drops off its lists (`removeTeamFromLeague` deletes its rows: it is no
+      longer one of its teams, and Datumi's "Igra N ekipa" counts the league's teams only).
+    - **Off the list** (the user's): the team keeps its standings; it doesn't see the night at all on Početna,
+      Raspored or Natjecanja · Tvoje (`mySchedule` leaves the night out: no card, row, Tu smo, Odlazimo or Nađi zamjenu
+      for it), its Tu smo is refused (OFF_LIST_ERROR, only an old page asks), the admin can't confirm it, Novo kolo
+      refuses it by name ("Ekipa X nije na popisu večeri. Prvo je dodaj na popis.") before "nije tu", and Objavi counts
+      it as not here (`notHereTonight`), so a Skica with a team taken off is held as for one that left. Its team can't
+      ask for a substitute for that night (Burza's `onList`, "Ekipa nije na popisu te večeri."), while its players may
+      sub for a listed team: the night doesn't make them busy (`busy_team`).
+    - **A team taken off during the night** (my call): it keeps its arrival, which doesn't count while it is off (its
+      Dolazak is shown faded) and counts again once it is back. A team that already played a table that night still
+      sees the night (`seesNight`, the teams at its published tables).
+    - **Novo kolo** (the user's: one click, no limits, also during the night, from the next Kolo): POST
+      `/api/leagues/[id]/night-list` (`changeNightList`, tonight's night only, under the arrivals' lock). Desktop (K2):
+      a Popis večeri column (Na popisu with a white Makni, Izvan popisa with a navy Dodaj), the teams off the list last
+      on paper2 with their name muted, Dolazak faded (title "Ekipa nije na popisu večeri") and no Akcija; the filter
+      Izvan popisa; the tile "16 od 28 · Na popisu večeri"; Nisu tu and Nije potvrdilo count the list's teams only.
+      Phone (until the redesign, M3/M4): Ne igra has the teams off the list as **Izvan popisa**, a tap adds one; the
+      sheet lists them under the others with Dodaj, and a listed team has a Makni icon; the count is N / the list.
+      `_lib/ui/nightTeams.ts` takes the list (`playsTonight`, the filters, the counts, `listedFirst`).
+    - **Natjecanja** (N1, N2): a night for selected teams says "igra 16 ekipa" with a Top 16 tag (when picked by Odaberi
+      prvih N); to a team off the list, or anyone outside the league, it is closed (the lock, "prijave zatvorene") and
+      not under Tvoje. Datumi says Igra 16 ekipa beside the date (desktop), before the time (phone) and "Igra 16
+      odabranih ekipa" on the phone's next-night card; Gdje se koristi says what a team off the list doesn't see.
+    - Pure rules in `_lib/nightList.ts` (who is on, who sees, the labels, what Spremi sends); the server reads in
+      `service/league/nightList.ts`. Tests: unit `nightList.test.ts` (what Spremi sends, a kept list only its way;
+      the first Samo odabrane takes the first N), `nightTeams.test.ts` (the list), `natjecanja` (N1, N2, and Uživo:
+      Prati for a team off the list), `burza` (the new refusal), `nightTimes` (unchanged, the update reads the list in
+      its own select); db `nightList.test.ts` (Uredi večer saves, replaces and keeps the list, two teams of the league,
+      one place, the CHECK on the count, a moved night, the view in Ukupni poredak's order with bans and the last night
+      played, mySchedule hides the night but not from a team that played a table at it, Tu smo / Potvrdi dolazak /
+      Novo kolo refuse, Dodaj and Makni with the arrival kept, Burza, a team taken out of the league drops off); Playwright `liga/c1-ekipe-veceri.spec.ts` (phone: Datumi → the
+      off-list player's Natjecanja closed → Novo kolo's Izvan popisa → the player plays) and
+      `c1-ekipe-veceri.racunalo.spec.ts` (desktop: Datumi, the Popis večeri column, the filter, Dodaj and Makni).
+    - **At the deploy**: the migration only adds (every night stays every team's); it reaches production with the
+      deploy, after a dump.

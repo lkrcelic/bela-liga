@@ -11,12 +11,15 @@ import {InvalidResultError} from "@/app/_lib/validation/validateResult";
 import {NotFoundError} from "@/app/_lib/service/admin/tables";
 import {assertMayPlay, teamPlayBans} from "@/app/_lib/service/bans/bans";
 import {isByeTeam} from "@/app/_lib/bye";
+import {NO_LIST_ERROR, OFF_LIST_ERROR} from "@/app/_lib/nightList";
+import {assertOnNightList, offNightList} from "@/app/_lib/service/league/nightList";
 
 // Potvrda dolaska in the league (DECISIONS #73): Tu smo on a night of the league that has a start time, from half an
 // hour before it until 08:00; Ipak otkazujemo before the start and Odlazimo after it; and the admin's Potvrdi dolazak,
 // Otišli and Vrati ekipu in Novo kolo, on any night of any league (DECISIONS 146): a Kolo is made only of the teams
-// that are here. A banned team can't come. On a night played at two places (DECISIONS #98) only a
-// team that Podjela put at one of them can come, and each place counts its own Kola.
+// that are here. A banned team can't come, nor a team off the list of a night for selected teams (DECISIONS 147). On a
+// night played at two places (DECISIONS #98) only a team that Podjela put at one of them can come, and each place
+// counts its own Kola.
 
 type Tx = Prisma.TransactionClient;
 type Db = Tx | typeof prisma;
@@ -203,6 +206,8 @@ export async function teamArrivalAction(leagueId: number, teamId: number, viewer
     // a place whose Broj kola are all finished is over, as at 08:00
     const phase = rounds?.over ? "over" : leagueArrivalPhase(tonight.window, now);
     const effect = arrivalEffect(phase, action, isHere(row), action === "confirm" && (rounds?.lastRound ?? false), asksAdmin(places.two.has(leagueId), slot), rounds?.koloOut ?? false);
+    // a night for selected teams isn't shown to a team off its list (DECISIONS 147): only an old page asks
+    if (effect === "arrive" && (await offNightList(leagueId, tonight.night, [teamId], tx)).length > 0) throw new InvalidResultError(OFF_LIST_ERROR);
     if (effect === "no_place") {
       // a banned team is told about its ban, which placing it wouldn't lift
       await assertMayPlay([teamId], tx);
@@ -225,20 +230,25 @@ export async function teamArrivalAction(leagueId: number, teamId: number, viewer
 }
 
 // Novo kolo and Skica (DECISIONS 121, 146): of these teams, the ones that aren't here tonight (no Tu smo nor Potvrdi
-// dolazak, or it left). Only tonight's night asks, the one Novo kolo pairs the teams that are here on; on another night
-// every team may play. The bye isn't a team that comes.
+// dolazak, or it left), and those taken off the list of a night for selected teams (DECISIONS 147), whose arrival
+// doesn't count. Only tonight's night asks, the one Novo kolo pairs the teams that are here on; on another night every
+// team may play. The bye isn't a team that comes.
 export async function notHereTonight(leagueId: number, night: string, teamIds: number[], db: Db = prisma, now = new Date()): Promise<number[]> {
   const ids = Array.from(new Set(teamIds.filter((id) => !isByeTeam(id))));
   if (ids.length === 0) return [];
   if (night !== leagueNightString(now)) return [];
-  const rows = await db.leagueArrival.findMany({where: {league_id: leagueId, night: nightValue(night), team_id: {in: ids}}, select: {team_id: true, left_at: true}});
+  const [rows, off] = await Promise.all([
+    db.leagueArrival.findMany({where: {league_id: leagueId, night: nightValue(night), team_id: {in: ids}}, select: {team_id: true, left_at: true}}),
+    offNightList(leagueId, night, ids, db),
+  ]);
   const byTeam = new Map(rows.map((r) => [r.team_id, r]));
-  return ids.filter((id) => !isHere(byTeam.get(id)));
+  return ids.filter((id) => !isHere(byTeam.get(id)) || off.includes(id));
 }
 
-// Novo kolo refuses a team that isn't here tonight (DECISIONS 146), naming the teams, so a Kolo is made only of the
-// teams the admin or their phones confirmed
+// Novo kolo refuses a team off tonight's list (DECISIONS 147) and a team that isn't here tonight (DECISIONS 146), naming
+// the teams, so a Kolo is made only of the teams the admin or their phones confirmed
 export async function assertHereTonight(leagueId: number, teamIds: number[], db: Db = prisma, now = new Date()): Promise<void> {
+  await assertOnNightList(leagueId, leagueNightString(now), teamIds, db);
   const gone = await notHereTonight(leagueId, leagueNightString(now), teamIds, db, now);
   if (gone.length === 0) return;
   const names = await db.team.findMany({where: {team_id: {in: gone}}, select: {team_name: true}});
@@ -272,13 +282,24 @@ async function myTonightFor(tx: Tx, viewerId: number, leagueId: number, teamId: 
 export async function leagueArrivals(leagueId: number, now = new Date(), db: Db = prisma, slot?: Slot): Promise<LeagueArrivals> {
   const tonight = await tonightOf(leagueId, now, db);
   const night = tonight?.night ?? leagueNightString(now);
-  const rows = await db.leagueArrival.findMany({where: {league_id: leagueId, night: nightValue(night)}, select: arrivalSelect});
+  const [rows, list] = await Promise.all([
+    db.leagueArrival.findMany({where: {league_id: leagueId, night: nightValue(night)}, select: arrivalSelect}),
+    db.leagueNight.findFirst({
+      where: {league_id: leagueId, night: nightValue(night), selected_only: true},
+      select: {selected_count: true, selected: {select: {team_id: true}, orderBy: {team_id: "asc"}}},
+    }),
+  ]);
   let shown = rows;
   if (slot != null) {
     const places = await tonightPlaces(rows, night, db);
     if (places.two.has(leagueId)) shown = rows.filter((r) => places.slots.get(teamKey(leagueId, r.team_id)) === slot);
   }
-  return {night, window: tonight?.window ? timesOf(tonight.window) : null, teams: Object.fromEntries(shown.map((r) => [r.team_id, view(r)]))};
+  return {
+    night,
+    window: tonight?.window ? timesOf(tonight.window) : null,
+    teams: Object.fromEntries(shown.map((r) => [r.team_id, view(r)])),
+    list: list ? {team_ids: list.selected.map((s) => s.team_id), top: list.selected_count} : null,
+  };
 }
 
 // The admin's buttons in Novo kolo, tonight in any league, also without a start time or a night in Datumi (DECISIONS
@@ -291,7 +312,10 @@ export async function setArrivals(leagueId: number, teamIds: number[], here: boo
     await lockArrivals(tx, leagueId);
     const inLeague = await tx.leagueTeam.count({where: {league_id: leagueId, team_id: {in: ids}}});
     if (inLeague !== ids.length) throw new InvalidResultError("Sve ekipe moraju biti iz ove lige.");
-    if (here) await assertMayPlay(ids, tx);
+    if (here) {
+      await assertMayPlay(ids, tx);
+      await assertOnNightList(leagueId, leagueNightString(now), ids, tx);
+    }
     const night = nightValue(leagueNightString(now));
     const rows = await tx.leagueArrival.findMany({where: {league_id: leagueId, night, team_id: {in: ids}}, select: {team_id: true, left_at: true}});
     const byTeam = new Map(rows.map((r) => [r.team_id, r]));
@@ -306,6 +330,25 @@ export async function setArrivals(leagueId: number, teamIds: number[], here: boo
         await tx.leagueArrival.update({where: key, data: {left_at: now, left_by_admin: true}});
       }
     }
+  });
+  return leagueArrivals(leagueId, now, prisma, slot);
+}
+
+// Novo kolo's Dodaj and Makni (DECISIONS 147): these teams go on tonight's list or off it, also during the night (from the
+// next Kolo; the tables already out stay). Only on a night for selected teams. A team taken off keeps its arrival,
+// which counts again once it is back on. Answers with the night's arrivals (slot: as leagueArrivals).
+export async function changeNightList(leagueId: number, teamIds: number[], on: boolean, now = new Date(), slot?: Slot): Promise<LeagueArrivals> {
+  const ids = Array.from(new Set(teamIds));
+  await prisma.$transaction(async (tx) => {
+    // Objavi takes it too, so a Skica is published with the list before the change or after it
+    await lockArrivals(tx, leagueId);
+    const night = nightValue(leagueNightString(now));
+    const row = await tx.leagueNight.findUnique({where: {league_id_night: {league_id: leagueId, night}}, select: {selected_only: true}});
+    if (!row?.selected_only) throw new InvalidResultError(NO_LIST_ERROR);
+    const inLeague = await tx.leagueTeam.count({where: {league_id: leagueId, team_id: {in: ids}}});
+    if (inLeague !== ids.length) throw new InvalidResultError("Sve ekipe moraju biti iz ove lige.");
+    if (on) await tx.leagueNightSelected.createMany({data: ids.map((team_id) => ({league_id: leagueId, night, team_id})), skipDuplicates: true});
+    else await tx.leagueNightSelected.deleteMany({where: {league_id: leagueId, night, team_id: {in: ids}}});
   });
   return leagueArrivals(leagueId, now, prisma, slot);
 }

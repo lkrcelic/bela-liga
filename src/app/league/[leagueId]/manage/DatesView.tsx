@@ -22,6 +22,7 @@ import {
 } from "@/app/_lib/nights";
 import {color, font, shadow, tint} from "@/app/_styles/tokens";
 import {NightGatheringForm, NightGatheringHeading, NightInfo} from "@/app/_ui/admin/GatheringForm";
+import {nightListLabel} from "@/app/_lib/nightList";
 import {GatheringLine} from "@/app/_ui/gathering/Gathering";
 import {buttonBase, Card, EmptyState, ErrorNote, LoadingRows, OutlineButton, PrimaryButton, SolidButton, tabular} from "@/app/_ui/sp";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
@@ -30,6 +31,7 @@ import PersonSearchRoundedIcon from "@mui/icons-material/PersonSearchRounded";
 import PlaceRoundedIcon from "@mui/icons-material/PlaceRounded";
 import SmartphoneRoundedIcon from "@mui/icons-material/SmartphoneRounded";
 import WarningRoundedIcon from "@mui/icons-material/WarningRounded";
+import PlaylistAddCheckRoundedIcon from "@mui/icons-material/PlaylistAddCheckRounded";
 import {Box, Dialog} from "@mui/material";
 import React, {useEffect, useId, useRef, useState} from "react";
 
@@ -127,7 +129,7 @@ export function useLeagueDates(leagueId: number, defaults: GatheringDefaults, da
       const second_location = cachedLocation(night.second_location_id);
       // its time, gathering and place are worked out again in list, from the league's current defaults
       const rounds_per_night = night.rounds_per_night ?? null;
-      const row = {date: night.date, played: false, rounds: 0, start_time, time: null, gathering_time, gathering: null, rounds_per_night, planned_rounds: rounds_per_night ?? 0, location, place: null, second_location, second_rounds_per_night: night.second_rounds_per_night ?? null, over: false, teams: null, arrivals: 0};
+      const row = {date: night.date, played: false, rounds: 0, start_time, time: null, gathering_time, gathering: null, rounds_per_night, planned_rounds: rounds_per_night ?? 0, location, place: null, second_location, second_rounds_per_night: night.second_rounds_per_night ?? null, over: false, teams: null, arrivals: 0, selected_only: false, selected: null, selected_count: null};
       setNights((prev) => [...(prev ?? []), row].sort(byDate));
       return true;
     } catch (err) {
@@ -190,7 +192,7 @@ export function useLeagueDates(leagueId: number, defaults: GatheringDefaults, da
           prev
             ?.map((n) =>
               n.date === date
-                ? {...n, date: night.date, start_time: night.start_time, gathering_time: night.gathering_time, rounds_per_night: night.rounds_per_night, location: night.location, second_location: night.second_location}
+                ? {...n, date: night.date, start_time: night.start_time, gathering_time: night.gathering_time, rounds_per_night: night.rounds_per_night, location: night.location, second_location: night.second_location, selected_only: night.selected_only, selected: night.selected, selected_count: night.selected_count}
                 : n
             )
             .sort(byDate) ?? prev
@@ -368,6 +370,15 @@ export default function DatesView({
                       sx={{...buttonBase, textAlign: "left", fontSize: 16, fontWeight: isNext || isSelected ? 700 : 600, color: color.ink, borderRadius: "6px"}}
                     >
                       {nightLabelLong(n.date)}
+                      {/* a night for selected teams (canvas frame 2): how many play it */}
+                      {n.selected_only && (
+                        <Box
+                          component="span"
+                          sx={{ml: "8px", height: 22, px: "8px", borderRadius: "11px", background: color.cream, fontSize: 11, fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", color: color.ink, display: "inline-flex", alignItems: "center", verticalAlign: "2px"}}
+                        >
+                          {nightListLabel(n.selected ?? 0)}
+                        </Box>
+                      )}
                     </Box>
                     <GatheringLine
                       time={n.time}
@@ -444,6 +455,7 @@ export default function DatesView({
             <NightGatheringForm
               key={selected.date}
               night={selected}
+              leagueId={leagueId}
               today={today}
               taken={ld.taken}
               leagueTime={defaultTime}
@@ -491,6 +503,10 @@ export default function DatesView({
           <UsedLine icon={<PersonSearchRoundedIcon />}>Burza igrača nudi samo ove večeri kad ekipa traži zamjenu.</UsedLine>
           <UsedLine icon={<PlaceRoundedIcon />}>
             Nova večer počinje s okupljanjem, početkom i mjestom lige s kartice <b>Podaci</b>; pojedinoj večeri ih mijenjaš ovdje.
+          </UsedLine>
+          <UsedLine icon={<PlaylistAddCheckRoundedIcon />}>
+            Ekipa izvan popisa <b>Tko igra ovu večer</b> tu večer ne vidi na Početnoj ni u Rasporedu, nema Tu smo, ne traži zamjenu na Burzi i nije u Novom kolu. U
+            poretku ostaje.
           </UsedLine>
           <UsedLine icon={<WarningRoundedIcon />}>Odigrana večer briše se zajedno sa svojim kolima i svim upisanim rezultatima.</UsedLine>
         </Card>

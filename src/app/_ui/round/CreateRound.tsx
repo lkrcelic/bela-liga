@@ -1,7 +1,7 @@
 "use client";
 
 import {Slot} from "@/app/_lib/locations";
-import {getLeagueArrivalsAPI, setLeagueArrivalsAPI} from "@/app/_fetchers/league/arrival";
+import {getLeagueArrivalsAPI, setLeagueArrivalsAPI, setNightListAPI} from "@/app/_fetchers/league/arrival";
 import {createMultipleRoundsAPI, DraftWaitingError, RepeatMatchupsError} from "@/app/_fetchers/round/createMultipleRounds";
 import {getCreateRoundDraftAPI, saveCreateRoundDraftAPI} from "@/app/_fetchers/round/createRoundDraft";
 import useLeagueTeams, {LeagueTeam} from "@/app/_hooks/useLeagueTeams";
@@ -12,12 +12,13 @@ import {CreateRoundDraft, MAX_ROUNDS, MAX_WINDOW} from "@/app/_lib/createRoundDr
 import {onBeforeLogout} from "@/app/_utils/beforeLogout";
 import {FIRST_SMOKING_TABLES, smokingSummary} from "@/app/_lib/ui/smoking";
 import {ArrivalStatusView, roundTeamChips, teamTag} from "@/app/_lib/ui/teamTag";
-import {arrivalCounts, ArrivalFilter, inArrivalFilter, matchesTeam, nightArrival, playsTonight} from "@/app/_lib/ui/nightTeams";
+import {arrivalCounts, ArrivalFilter, inArrivalFilter, listedFirst, matchesTeam, nightArrival, onList, playsTonight, tonightList} from "@/app/_lib/ui/nightTeams";
 import {withShortTeam} from "@/app/_lib/ui/shortTeam";
 import TeamChipBadge, {TeamChip} from "@/app/_ui/teams/TeamChipBadge";
 import ArrivalAction from "@/app/_ui/arrival/ArrivalAction";
 import ArrivalStatus from "@/app/_ui/arrival/ArrivalStatus";
 import ArrivalTile from "@/app/_ui/arrival/ArrivalTile";
+import NightListCell from "@/app/_ui/arrival/NightListCell";
 import {newRoundsLabel, publishedLabel, PublishedTonight, tonightRoundsDefault, waitingLabel} from "@/app/_lib/ui/adminTonight";
 import {count, NOUN, plural} from "@/app/_lib/ui/text";
 import {tablesFor} from "@/app/_lib/ui/tables";
@@ -28,6 +29,7 @@ import EditCalendarRoundedIcon from "@mui/icons-material/EditCalendarRounded";
 import GroupsRoundedIcon from "@mui/icons-material/GroupsRounded";
 import InfoRoundedIcon from "@mui/icons-material/InfoRounded";
 import PersonOffRoundedIcon from "@mui/icons-material/PersonOffRounded";
+import PlaylistAddCheckRoundedIcon from "@mui/icons-material/PlaylistAddCheckRounded";
 import RadioButtonUncheckedRoundedIcon from "@mui/icons-material/RadioButtonUncheckedRounded";
 import ScheduleRoundedIcon from "@mui/icons-material/ScheduleRounded";
 import WarningRoundedIcon from "@mui/icons-material/WarningRounded";
@@ -40,10 +42,10 @@ const SAVE_DELAY_MS = 500;
 // how often Novo kolo asks for tonight's arrivals, so a team's Tu smo (or another admin's button) shows by itself
 const ARRIVALS_POLL_MS = 15_000;
 
-// Why a team sits out (DECISIONS 146): a ban keeps it from the league's nights, or it isn't here (didn't confirm, or
-// left). An inactive team plays once it is here.
-export type OutReason = "banned" | "absent" | "left";
-export const OUT_LABEL: Record<OutReason, string> = {banned: "Zabrana", absent: "Nije tu", left: "Otišla"};
+// Why a team sits out (DECISIONS 146, 147): a ban keeps it from the league's nights, it is off the list of a night for
+// selected teams, or it isn't here (didn't confirm, or left). An inactive team plays once it is here.
+export type OutReason = "banned" | "offList" | "absent" | "left";
+export const OUT_LABEL: Record<OutReason, string> = {banned: "Zabrana", offList: "Izvan popisa", absent: "Nije tu", left: "Otišla"};
 export type {ArrivalFilter};
 
 // The chips beside a team in the list (roundTeamChips). title: what a hover says.
@@ -178,6 +180,23 @@ export function useCreateRound(
       });
   };
 
+  // Dodaj and Makni on tonight's list (a night for selected teams, DECISIONS 147): at once, back if the server refuses
+  const switchList = (id: number, on: boolean) => {
+    if (!arrivals?.list) return;
+    const version = ++arrivalsVersion.current;
+    const previous = arrivals;
+    const ids = arrivals.list.team_ids.filter((t) => t !== id);
+    setArrivals({...arrivals, list: {...arrivals.list, team_ids: on ? [...ids, id] : ids}});
+    setArrivalError(null);
+    setNightListAPI(leagueId, [id], on)
+      .then((a) => version === arrivalsVersion.current && setArrivals(a))
+      .catch((e) => {
+        if (version !== arrivalsVersion.current) return;
+        setArrivals(previous);
+        setArrivalError(e instanceof Error ? e.message : "Popis večeri nije spremljen.");
+      });
+  };
+
   useEffect(() => {
     let cancelled = false;
     setDraftStatus("loading");
@@ -263,14 +282,22 @@ export function useCreateRound(
     if (draft) save(draft);
   };
 
-  // A team plays when it is here, also an inactive one; a banned team never, and its arrival doesn't count (nightTeams)
-  const isOn = (t: LeagueTeam) => playsTonight(t, arrivals?.teams[t.id]);
+  // tonight's list on a night for selected teams (null: every team plays tonight)
+  const list = useMemo(() => tonightList(arrivals), [arrivals]);
+  // A team plays when it is here, also an inactive one; a banned team never, and its arrival doesn't count; a team off
+  // tonight's list neither (nightTeams)
+  const isOn = (t: LeagueTeam) => playsTonight(t, arrivals?.teams[t.id], list);
+  const inList = (t: LeagueTeam) => onList(list, t.id);
   const statusOf = (t: LeagueTeam): ArrivalStatusView => nightArrival(t, arrivals?.teams[t.id]);
   // the team's name or one of its players
   const found = useMemo(() => (teams ?? []).filter((t) => matchesTeam(t, query)), [teams, query]);
-  const visible = found.filter((t) => inArrivalFilter(t, arrivals?.teams, filter));
+  // the list's teams first, those off it after them
+  const visible = listedFirst(
+    found.filter((t) => inArrivalFilter(t, arrivals?.teams, filter, list)),
+    list
+  );
   const all = teams ?? [];
-  const counts = arrivalCounts(all, arrivals?.teams);
+  const counts = arrivalCounts(all, arrivals?.teams, list);
   const selected = all.filter(isOn);
   const playing = selected.length;
   // a table per two teams: Pušački stolovi are picked among them, and picks above tonight's number wait for a bigger night
@@ -281,11 +308,13 @@ export function useCreateRound(
   const smokers = selected.reduce((sum, t) => sum + t.smokers, 0);
   const smokingTeams = selected.filter((t) => t.smokers > 0).length;
 
-  // Potvrdi dolazak and Vrati ekipu (here), Otišli (not here); a banned team can't come
+  // Potvrdi dolazak and Vrati ekipu (here), Otišli (not here); a banned team can't come, nor one off tonight's list
   const setHere = (t: LeagueTeam, toHere: boolean) => {
-    if (toHere && banned(t)) return;
+    if (toHere && (banned(t) || !inList(t))) return;
     switchArrivals([t.id], toHere);
   };
+  // Dodaj (on) and Makni on tonight's list
+  const setOnList = (t: LeagueTeam, on: boolean) => switchList(t.id, on);
   // the phone's switch: here or gone
   const toggle = (id: number) => {
     const team = all.find((t) => t.id === id);
@@ -296,16 +325,20 @@ export function useCreateRound(
   const chipsOf = (t: LeagueTeam) => roundTeamChips({ban: t.ban, inactive: inactive.has(t.id), activePlayers: t.activePlayers}, arrivals?.teams[t.id]);
   const tagOf = (t: LeagueTeam): TeamChip | null => chipsOf(t).tag;
   const chipOf = (t: LeagueTeam): TeamChip | null => chipsOf(t).chip;
-  const outReason = (t: LeagueTeam): OutReason => (banned(t) ? "banned" : statusOf(t).state === "left" ? "left" : "absent");
+  const outReason = (t: LeagueTeam): OutReason => (banned(t) ? "banned" : !inList(t) ? "offList" : statusOf(t).state === "left" ? "left" : "absent");
   // when the phones can say Tu smo themselves, and the place's teams on a two-place night
   const placeNote = place ? ` Popis su samo ekipe raspoređene na lokaciju ${place.name}.` : "";
   const opens = arrivals?.window ? leagueClock(new Date(arrivals.window.opens)) : null;
   // the phone's line over its switches, and what the desktop's note adds to its own
   const arrivalNote = opens
-    ? `Tu smo od ${opens}: ekipa se uključi sama kad potvrdi dolazak. Ekipu bez mobitela uključi ovdje.${placeNote}`
-    : `Uključi ekipu kad dođe: kolo igraju samo ekipe koje su tu.${placeNote}`;
+    ? `Tu smo od ${opens}: ekipa se uključi sama kad potvrdi dolazak. Ekipu bez mobitela uključi ovdje.${placeNote}${list ? " Ekipa izvan popisa večeri ne igra dok je ne dodaš." : ""}`
+    : `Uključi ekipu kad dođe: kolo igraju samo ekipe koje su tu${list ? " i na popisu večeri" : ""}.${placeNote}`;
   const windowNote = `${opens ? `Ekipe same potvrđuju Tu smo od ${opens}.` : "Liga nema vrijeme početka pa dolazak potvrđuješ ti."}${placeNote}`;
   const startTile = arrivals?.window ? {value: leagueClock(new Date(arrivals.window.start)), label: `Početak · Tu smo od ${opens}`} : {value: "—", label: "Početak nije zadan"};
+  // the league's teams, or on a night for selected teams how many of them are on its list
+  const teamsTile = list
+    ? {value: `${counts.listed} od ${counts.all}`, label: "Na popisu večeri"}
+    : {value: String(counts.all), label: place ? `Ekipa · ${place.name}` : plural(counts.all, "Ekipa u ligi", "Ekipe u ligi", "Ekipa u ligi")};
 
   const create = async ({window = windowSize, allowRepeats = false}: {window?: number; allowRepeats?: boolean} = {}) => {
     if (leagueId == null || playing < 2 || creating || waiting) return;
@@ -448,9 +481,14 @@ export function useCreateRound(
     inactive,
     isOn,
     toggle,
-    // Dolazak and Akcija (the desktop's table), its filters and counts, and the start time's tile
+    // tonight's list on a night for selected teams (null: none), whether a team is on it, and Dodaj / Makni
+    list,
+    inList,
+    setOnList,
+    // Dolazak and Akcija (the desktop's table), its filters and counts, and the start time's and the teams' tiles
     statusOf,
     setHere,
+    teamsTile,
     filter,
     setFilter,
     counts,
@@ -478,8 +516,10 @@ export function useCreateRound(
   };
 }
 
-// Novo kolo's table (Claude Design "Ekipe večeri" K1): the team with its tag, Dolazak and the one button that changes it
+// Novo kolo's table (Claude Design "Ekipe večeri" K1): the team with its tag, Dolazak and the one button that changes it;
+// on a night for selected teams (K2) Popis večeri between them
 const ROW_GRID = "minmax(0,1fr) 170px 170px";
+const LIST_ROW_GRID = "minmax(0,1fr) 210px 150px 170px";
 
 // Upravljanje ligom (desktop) · Novo kolo (Claude Design "Ekipe večeri" K1, DECISIONS 146): tonight's counts on top;
 // options, the smoking tables, the league's notes and the create action on the left; every team with its arrival and
@@ -525,14 +565,16 @@ export function CreateRoundView({
     {key: "here" as ArrivalFilter, label: "Tu", count: cr.counts.here},
     {key: "away" as ArrivalFilter, label: "Nisu tu", count: cr.counts.away},
     {key: "inactive" as ArrivalFilter, label: "Neaktivne", count: cr.counts.inactive},
+    ...(cr.list ? [{key: "offList" as ArrivalFilter, label: "Izvan popisa", count: cr.counts.offList}] : []),
   ];
+  const grid = cr.list ? LIST_ROW_GRID : ROW_GRID;
   return (
     <Box sx={{flex: 1, minHeight: 0, display: "flex", flexDirection: "column", gap: "16px", position: "relative"}}>
       {cr.planOpen && <SmokingPlanOverlay leagueId={leagueId} onClose={cr.closePlan} slot={place?.slot ?? null} />}
       <Box {...hidden} component="section" aria-label="Večeras" sx={{flex: "none", display: "flex", gap: "12px"}}>
         <ArrivalTile icon={<CheckCircleRoundedIcon />} value={cr.counts.here} label="Tu" tone={tint.green[12]} ink={color.green} />
         <ArrivalTile icon={<RadioButtonUncheckedRoundedIcon />} value={cr.counts.notConfirmed} label="Nije potvrdilo" ink={color.muted} />
-        <ArrivalTile icon={<GroupsRoundedIcon />} value={cr.counts.all} label={place ? `Ekipa · ${place.name}` : plural(cr.counts.all, "Ekipa u ligi", "Ekipe u ligi", "Ekipa u ligi")} tone={color.cream} />
+        <ArrivalTile icon={cr.list ? <PlaylistAddCheckRoundedIcon /> : <GroupsRoundedIcon />} value={cr.teamsTile.value} label={cr.teamsTile.label} tone={color.cream} />
         <ArrivalTile icon={<PersonOffRoundedIcon />} value={cr.counts.inactive} label={plural(cr.counts.inactive, "Neaktivna ekipa", "Neaktivne ekipe", "Neaktivnih ekipa")} tone={color.lineFill} ink={color.muted} />
         <ArrivalTile icon={<ScheduleRoundedIcon />} value={cr.startTile.value} label={cr.startTile.label} />
       </Box>
@@ -549,7 +591,8 @@ export function CreateRoundView({
             <LeagueNotes key={leagueId} leagueId={leagueId} />
             <InfoNote icon={<InfoRoundedIcon />} sx={{flex: "none"}}>
               <b>Dolazak</b> pokazuje stanje, a gumb do njega jedini ga mijenja: <b>Potvrdi dolazak</b> → <b>Otišli</b> (→ <b>Vrati ekipu</b> ako je greška). Kad kolo
-              krene nema preskakanja. Kolo igraju ekipe koje su tu. {cr.windowNote}
+              krene nema preskakanja. Kolo igraju ekipe koje su tu{cr.list && " i na popisu su"}. {cr.windowNote}
+              {cr.list && " Popis večeri dorađuješ ovdje gumbima Dodaj i Makni; ekipa izvan popisa ne igra kolo."}
             </InfoNote>
           </Box>
           <Box sx={{flex: "none", display: "flex", flexDirection: "column", gap: "10px"}}>
@@ -575,9 +618,10 @@ export function CreateRoundView({
           </Box>
           <Box
             aria-hidden
-            sx={{flex: "none", height: 40, display: "grid", gridTemplateColumns: ROW_GRID, gap: "12px", alignItems: "center", px: "20px", background: color.paper2, borderBottom: `1px solid ${tint.navy[10]}`, fontSize: 12, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: color.muted}}
+            sx={{flex: "none", height: 40, display: "grid", gridTemplateColumns: grid, gap: "12px", alignItems: "center", px: "20px", background: color.paper2, borderBottom: `1px solid ${tint.navy[10]}`, fontSize: 12, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: color.muted}}
           >
             <span>Ekipa</span>
+            {cr.list && <span>Popis večeri</span>}
             <span>Dolazak</span>
             <span>Akcija</span>
           </Box>
@@ -587,30 +631,45 @@ export function CreateRoundView({
                 const tag = teamTag({ban: t.ban, inactive: cr.inactive.has(t.id)});
                 const short = withShortTeam(null, t.activePlayers, t.ban != null);
                 const status = cr.statusOf(t);
+                // off tonight's list: greyed, its arrival faded, no Akcija until it is on the list again (K2)
+                const off = !cr.inList(t);
                 return (
                   <Box
                     component="li"
                     key={t.id}
                     aria-label={t.name}
-                    sx={{display: "grid", gridTemplateColumns: ROW_GRID, gap: "12px", alignItems: "center", minHeight: 58, px: "20px", py: "6px", borderBottom: `1px solid ${color.divider}`}}
+                    sx={{
+                      display: "grid",
+                      gridTemplateColumns: grid,
+                      gap: "12px",
+                      alignItems: "center",
+                      minHeight: 58,
+                      px: "20px",
+                      py: "6px",
+                      borderBottom: `1px solid ${color.divider}`,
+                      background: off ? color.paper2 : undefined,
+                    }}
                   >
                     <Box component="span" sx={{display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 8px", minWidth: 0}}>
-                      <Box component="span" sx={{fontSize: 15, fontWeight: 700, ...ellipsis}}>
+                      <Box component="span" sx={{fontSize: 15, fontWeight: 700, color: off ? color.muted : undefined, ...ellipsis}}>
                         {t.name}
                       </Box>
                       {tag && <TeamChipBadge chip={tag} />}
                       {short && <TeamChipBadge chip={short} />}
                     </Box>
-                    <Box component="span" sx={{minWidth: 0}}>
+                    {cr.list && <NightListCell listed={!off} team={t.name} onSet={(on) => cr.setOnList(t, on)} />}
+                    <Box component="span" title={off ? "Ekipa nije na popisu večeri" : undefined} sx={{minWidth: 0, opacity: off ? 0.45 : undefined}}>
                       <ArrivalStatus status={status} />
                     </Box>
                     <Box component="span">
-                      <ArrivalAction
-                        state={status.state}
-                        team={t.name}
-                        onSet={(toHere) => cr.setHere(t, toHere)}
-                        disabledTitle={t.ban ? "Ekipa ima zabranu: ukida se na stranici ekipe" : undefined}
-                      />
+                      {!off && (
+                        <ArrivalAction
+                          state={status.state}
+                          team={t.name}
+                          onSet={(toHere) => cr.setHere(t, toHere)}
+                          disabledTitle={t.ban ? "Ekipa ima zabranu: ukida se na stranici ekipe" : undefined}
+                        />
+                      )}
                     </Box>
                   </Box>
                 );
