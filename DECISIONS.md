@@ -3338,3 +3338,26 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       `blok-izreka` › Izreka dana je jednako visoka za kratku i punu izreku … (23 px short and anonymous, 15 px at 80
       characters with the author, the card as high, Nova izreka's preview and its 80 / 80), `--repeat-each=5`.
 
+
+145. **Zabrana or Neaktivna beside a team's name on every admin list of teams, in a league and at a tournament** (the
+    user, 11.12., canvas Ekipe večeri K1–K3: "na ligaški popis dodaj i pored imena ekipa di je zabrana dodaj i
+    neaktivna pill, ako su oba aktivna onda je zabrana prikazana"; package 1 of `EKIPE_VECERI_PLAN.md`).
+    - **One tag** (`teamTag`, `_lib/ui/teamTag.ts`): the ban in force on the team or one of its players ("Zabrana · 8.
+      1.", "Zabrana · trajno", red, its hover says whose ban and until when), else Neaktivna (grey) for a team the
+      league marked inactive. A team both banned and inactive shows Zabrana: it can't play at all, which says more.
+    - **Where**: Novo kolo on the computer and the phone (the tag first, then the arrival chip as before: Tu · 19:42,
+      Nije potvrdila; a banned team has the tag only), Podjela (its old "neaktivna" word becomes the tag), Ekipe lige on
+      the computer and the phone, and a tournament's Prijavljene ekipe, Lista čekanja and the day's list (computer and
+      phone). On Ekipe lige only Zabrana is added: the row's Status (computer) and the line under the name (phone)
+      already say Neaktivna, so a second word would repeat it. Where the name and the tag don't fit on one line (the
+      phone, a narrow Ekipa column) the tag goes under the name, so the name isn't cut to "Zabranje…".
+    - **A tournament's admin view** now carries each entry's ban (`ban: PlayBan | null`, from `teamPlayBans` in
+      `getAdminTournament`), in place of the never filled `ban_until`/`banned` fields. A ban doesn't take a team off a
+      tournament it signed up for; the tag only shows the organizer.
+    - `TeamChipBadge` moves to `_ui/teams/TeamChipBadge.tsx`, so tournament screens don't import Novo kolo.
+    - Novo kolo's two chips (the tag, then the arrival or "1 igrač") come from one pure function, `roundTeamChips`, in
+      place of the hook's own `baseChip`.
+    - Tests: unit `teamTag.test.ts` (ban, trajno, Neaktivna, both → Zabrana, a player's ban named in the hover, none;
+      Novo kolo: Neaktivna then Nije potvrdila / Tu · 19:42 / Otišla, a banned team's tag only, "1 igrač" in red);
+      Playwright `liga/c1-oznake-ekipa.racunalo.spec.ts` › Zabrana i Neaktivna stoje uz ime ekipe u Ekipama lige, Novom
+      kolu i prijavama turnira (a night with Potvrda dolaska, a banned team on Lista čekanja), `--repeat-each=5`.

@@ -2,8 +2,8 @@
 
 import {NightSplit, SplitMove, SplitTeam} from "@/app/_interfaces/split";
 import {copyText, Slot, swapSlots} from "@/app/_lib/locations";
-import {playBanChip, playBanText} from "@/app/_lib/bans";
-import {TeamChipBadge} from "@/app/_ui/round/CreateRound";
+import {teamTag} from "@/app/_lib/ui/teamTag";
+import TeamChipBadge from "@/app/_ui/teams/TeamChipBadge";
 import {NightLocation} from "@/app/_lib/nights";
 import {count, NOUN} from "@/app/_lib/ui/text";
 import {color, font, shadow, tint} from "@/app/_styles/tokens";
@@ -152,22 +152,19 @@ function HandleIcon() {
 }
 
 function CardName({team}: {team: SplitTeam}) {
+  // Zabrana, else Neaktivna, as on every admin list of teams (DECISIONS 145)
+  const tag = teamTag({ban: team.ban, inactive: !team.active});
   return (
     <>
       <Box component="span" sx={{flex: 1, minWidth: 0, fontSize: 14.5, fontWeight: 600, color: color.ink, ...ellipsis}}>
         {team.name}
       </Box>
-      {team.ban && <TeamChipBadge chip={{label: playBanChip(team.ban), tone: "red", title: `${playBanText(team.ban)} · ukida se na stranici ekipe`}} />}
-      {!team.active && (
-        <Box component="span" sx={{flex: "none", fontSize: 11.5, color: color.muted}}>
-          neaktivna
-        </Box>
-      )}
+      {tag && <TeamChipBadge chip={tag} />}
     </>
   );
 }
 
-// A team's card: its handle and name, the Zabrana chip of a banned team ("neaktivna" for an inactive team). While it is dragged it
+// A team's card: its handle and name, its Zabrana or Neaktivna tag. While it is dragged it
 // stays where it was, dashed ("… · premješta se"). onOpen: a click opens the move menu (the computer: the whole card;
 // the phone: the arrow at its end, moveButton).
 export function TeamCard({

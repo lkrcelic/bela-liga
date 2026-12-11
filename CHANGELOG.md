@@ -2,6 +2,14 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 11.12.2026 · Zabrana i Neaktivna uz ime ekipe
+
+On development, not live yet. (DECISIONS 145).
+
+### Admin
+- Uz ime ekipe na svim popisima ekipa stoji oznaka **Zabrana · datum** (ili **trajno**) ako ekipa ili njen igrač ima zabranu, a inače **Neaktivna** ako je ekipa neaktivna u ligi. Kad vrijedi oboje, piše Zabrana.
+- Oznaka je u **Novom kolu**, **Podjeli**, **Ekipama lige** te u **Prijavama** i **Listi čekanja** turnira, na računalu i mobitelu.
+
 ## 11.12.2026 · Ručni unos sprema 1100 : 0 bez upisivanja nule
 
 On development, not live yet. (#132).
