@@ -312,9 +312,18 @@ function MatchPhone({
     if (korak === "2" || korak === "3") setEntry((s) => setActive(s, 1));
   }, [korak]);
 
+  // A second tap on Dalje or Nema zvanja before the next step has loaded (slow venue Wi-Fi) goes to the same address:
+  // it adds no entry to the browser's history, so it isn't counted, or Spremi would go back past the board (issue 131)
+  const pushed = useRef<string | null>(null);
+  useEffect(() => {
+    pushed.current = null;
+  }, [korak, igra]);
   const step = (k: Step, hand = igra ?? "new") => {
+    const to = `${board}&igra=${hand}&korak=${k}`;
+    if (pushed.current === to) return;
+    pushed.current = to;
     stepsFromBoard += 1;
-    router.push(`${board}&igra=${hand}&korak=${k}`);
+    router.push(to);
   };
   const stepBack = () => {
     stepsFromBoard = Math.max(0, stepsFromBoard - 1);

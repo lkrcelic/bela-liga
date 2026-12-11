@@ -1,6 +1,7 @@
 // C1 · the admin starts tonight's league night on the phone: Večer lige → the league → Novo kolo → Tko igra večeras →
 // Kreiraj → Skica kola → Odobri sva → Objavi → Dnevni poredak. League "E2E · Novo kolo" (no start time, so no Tu smo:
-// every active team plays unless the admin switches it off). The `night` fixture empties tonight before and after.
+// nobody is here until the admin presses Potvrdi dolazak, and the Kolo is made of the teams that are here; DECISIONS
+// 146, the phone's rows 149). The `night` fixture empties tonight before and after.
 import {expect, test} from "../../helpers/c1";
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -9,7 +10,7 @@ test("admin s Novo kolo slaže večerašnje kolo, odobrava ga i objavljuje, a Dn
   const leagueId = night.league.id;
   const teams = await db.team.findMany({where: {leagueTeams: {some: {league_id: leagueId}}}, orderBy: {team_name: "asc"}});
   expect(teams).toHaveLength(8);
-  // two teams sit tonight out, so six play at three tables
+  // two teams don't come tonight, so six play at three tables
   const out = teams.slice(-2).map((t) => t.team_name);
   const playing = teams.slice(0, 6).map((t) => t.team_name);
   // publishing numbers the Kolo after the league's last published one
@@ -26,30 +27,65 @@ test("admin s Novo kolo slaže večerašnje kolo, odobrava ga i objavljuje, a Dn
   await expect(tonight).toContainText("Kola još nisu kreirana");
   await tonight.getByRole("button", {name: "Novo kolo"}).click();
 
-  // Novo kolo: one Kolo tonight, and Tko igra večeras without the two teams
+  // Novo kolo: one Kolo tonight, and nobody here yet
   await expect(page.getByRole("heading", {name: "Novo kolo"})).toBeVisible();
   const rounds = page.getByRole("radiogroup", {name: "Broj kola večeras"});
   await rounds.getByRole("radio", {name: "1", exact: true}).click();
   await expect(rounds.getByRole("radio", {name: "1", exact: true})).toBeChecked();
   const who = page.getByRole("region", {name: "Tko igra večeras"});
-  await expect(who.getByRole("status")).toHaveText(/^8 \/ 8\s*ekipa igra večeras$/);
+  await expect(who.getByRole("status")).toHaveText(/^0 \/ 8\s*ekipa igra večeras$/);
   const sheet = page.getByRole("dialog", {name: "Tko igra večeras?"});
-  const switchOff = async (name: string) => {
-    await who.getByRole("button", {name: "Promijeni"}).click();
-    const team = sheet.getByRole("switch", {name, exact: true});
-    await expect(team).toBeChecked();
-    await team.click();
-    await expect(team).not.toBeChecked();
+  const row = (name: string) => sheet.getByRole("listitem", {name, exact: true});
+  const done = async () => {
     await sheet.getByRole("button", {name: "Gotovo"}).click();
     await expect(sheet).toBeHidden();
   };
-  // one team out first: seven play, at three tables and the bye's, which is a table like any other (DECISIONS 106)
-  await switchOff(out[0]);
+  // Tko igra večeras?: Potvrdi dolazak under a team's name confirms it came ("Tu · 19:42") and turns into Otišli
+  const confirm = async (names: string[]) => {
+    await who.getByRole("button", {name: "Promijeni"}).click();
+    for (const name of names) {
+      await expect(row(name)).toContainText("Nije potvrdila");
+      await sheet.getByRole("button", {name: `Potvrdi dolazak: ${name}`}).click();
+      await expect(row(name)).toContainText(/Tu · \d{1,2}:\d{2}/);
+      await expect(sheet.getByRole("button", {name: `Otišli: ${name}`})).toBeVisible();
+    }
+    await done();
+  };
+  // seven first: three tables and the bye's, which is a table like any other (DECISIONS 106), with a note under Tko igra
+  await confirm([...playing, out[0]]);
   await expect(who.getByRole("status")).toHaveText(/^7 \/ 8\s*ekipa igra večeras$/);
+  await expect(page.getByText("7 ekipa igra: jedna dobiva slobodnu rundu.")).toBeVisible();
   await expect(page.getByRole("button", {name: "Kreiraj 1 kolo · 4 stola"})).toBeVisible();
-  await switchOff(out[1]);
+  // then one of them leaves (Otišli: Otišla · 22:10, its button Vrati ekipu), and six play
+  await who.getByRole("button", {name: "Promijeni"}).click();
+  await sheet.getByRole("button", {name: `Otišli: ${out[0]}`}).click();
+  await expect(row(out[0])).toContainText(/Otišla · \d{1,2}:\d{2}/);
+  await expect(sheet.getByRole("button", {name: `Vrati ekipu: ${out[0]}`})).toBeVisible();
+  await done();
   await expect(who.getByRole("status")).toHaveText(/^6 \/ 8\s*ekipa igra večeras$/);
-  await expect(who.getByRole("list", {name: "Ekipe koje ne igraju"}).getByRole("listitem")).toHaveText(out.map((n) => new RegExp(`^${escape(n)}`)));
+  await expect(page.getByText(/slobodnu rundu/)).toHaveCount(0);
+  // Ne igra: the one that left with its Dolazak, the one that didn't come Nije potvrdila; they say what they are and
+  // change only in the sheet
+  const notPlaying = who.getByRole("list", {name: "Ekipe koje ne igraju"}).getByRole("listitem");
+  await expect(notPlaying).toHaveText([new RegExp(`^${escape(out[0])}\\s*Otišla · \\d{1,2}:\\d{2}$`), new RegExp(`^${escape(out[1])}\\s*Nije potvrdila$`)]);
+  await expect(who.getByRole("list", {name: "Ekipe koje ne igraju"}).getByRole("button")).toHaveCount(0);
+  // Vrati ekipu brings it back, and Otišli sends it off again
+  await who.getByRole("button", {name: "Promijeni"}).click();
+  await sheet.getByRole("button", {name: `Vrati ekipu: ${out[0]}`}).click();
+  await expect(row(out[0])).toContainText(/Tu · \d{1,2}:\d{2}/);
+  await done();
+  await expect(who.getByRole("status")).toHaveText(/^7 \/ 8\s*ekipa igra večeras$/);
+  await who.getByRole("button", {name: "Promijeni"}).click();
+  await sheet.getByRole("button", {name: `Otišli: ${out[0]}`}).click();
+  await done();
+  await expect(who.getByRole("status")).toHaveText(/^6 \/ 8\s*ekipa igra večeras$/);
+  // on the server too: the six and the one that left, all by the admin (the last Otišli may still be on its way)
+  const saved = () => db.leagueArrival.findMany({where: {league_id: leagueId}, include: {team: true}});
+  await expect.poll(async () => (await saved()).filter((a) => a.left_at != null).map((a) => a.team.team_name)).toEqual([out[0]]);
+  const arrivals = await saved();
+  expect(arrivals.filter((a) => a.left_at == null).map((a) => a.team.team_name).sort()).toEqual([...playing].sort());
+  expect(arrivals.filter((a) => a.left_at != null).map((a) => a.team.team_name)).toEqual([out[0]]);
+  expect(arrivals.every((a) => a.by_admin)).toBe(true);
   await page.getByRole("button", {name: "Kreiraj 1 kolo · 3 stola"}).click();
 
   // Skica kola: Skica A, three tables, each playing team once

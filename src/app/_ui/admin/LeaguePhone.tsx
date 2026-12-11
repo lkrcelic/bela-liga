@@ -2,8 +2,8 @@
 
 import {deleteLeagueRoundAPI, LeagueRoundSummary} from "@/app/_fetchers/admin/daily";
 import {addTeamToLeagueAPI, removeTeamFromLeagueAPI, setLeagueTeamActiveAPI} from "@/app/_fetchers/league/leagues";
-import {getCreateRoundDraftAPI} from "@/app/_fetchers/round/createRoundDraft";
 import {getLeagueArrivalsAPI} from "@/app/_fetchers/league/arrival";
+import {playingCount, tonightList} from "@/app/_lib/ui/nightTeams";
 import {LeagueArrivals} from "@/app/_interfaces/leagueArrival";
 import useLeagueNights from "@/app/_hooks/useLeagueNights";
 import useLeagueRounds from "@/app/_hooks/useLeagueRounds";
@@ -11,11 +11,12 @@ import useLeagueTeams, {LeagueTeam} from "@/app/_hooks/useLeagueTeams";
 import useLeagues from "@/app/_hooks/useLeagues";
 import useNavStack from "@/app/_hooks/useNavStack";
 import {useLeagueStandings} from "@/app/_hooks/useStandings";
-import {isPlaying} from "@/app/_lib/createRoundDraft";
 import {leagueNightString} from "@/app/_lib/dates";
 import {exceptionLabel, gatheringLabel, NIGHT_STATUS_LABEL, NightStatus, nightLabel, nightRemovalAsks, nightRemovalQuestion, nightsLeftLabel, nightStatus} from "@/app/_lib/nights";
 import {count, matchesQuery, NOUN} from "@/app/_lib/ui/text";
 import {shortTeamText} from "@/app/_lib/ui/shortTeam";
+import {teamTag} from "@/app/_lib/ui/teamTag";
+import TeamChipBadge from "@/app/_ui/teams/TeamChipBadge";
 import {inKolaRow, kolaRows} from "@/app/_lib/ui/adminTonight";
 import {bothPlacesNote, kolaRowName, placesOfNights} from "@/app/league/[leagueId]/manage/RoundsView";
 import {replaceAddress, TransitionLink, useTransitionRouter} from "@/app/_lib/viewTransitions";
@@ -61,6 +62,7 @@ import {LeagueGatheringFields, useLeagueDetails} from "@/app/league/[leagueId]/m
 import {DatesNight, defaultGatheringLabel, gatheringDefaults, GatheringDefaults, nightEditable, useLeagueDates} from "@/app/league/[leagueId]/manage/DatesView";
 import {adminCardSx, adminLabelSx, DayPicker, PhoneStepper} from "./AdminParts";
 import {NightGatheringForm, NightInfo} from "./GatheringForm";
+import {nightListLabel, selectedTeamsLabel} from "@/app/_lib/nightList";
 import {GatheringLine} from "@/app/_ui/gathering/Gathering";
 import {LeagueSponsorsPhone} from "@/app/_ui/sponsors/LeagueSponsors";
 
@@ -129,17 +131,12 @@ export default function LeaguePhone({leagueId, view}: {leagueId: number; view: T
   );
 }
 
-// The navy Novo kolo card: tonight and how many teams play (on a night with Potvrda dolaska the teams that are here;
-// otherwise the admin's choice for tonight, else the active teams; never a banned one)
+// The navy Novo kolo card: tonight and how many teams play, the ones that are here (DECISIONS 146; never a banned one)
 function NewRoundCard({leagueId, teams}: {leagueId: number; teams: LeagueTeam[] | null}) {
   const tonight = useMemo(() => leagueNightString(), []);
-  const [sittingOut, setSittingOut] = useState<Set<number> | null | undefined>(undefined);
   const [arrivals, setArrivals] = useState<LeagueArrivals | null | undefined>(undefined);
   useEffect(() => {
     let cancelled = false;
-    getCreateRoundDraftAPI(leagueId)
-      .then((d) => !cancelled && setSittingOut(d ? new Set(d.sitting_out) : null))
-      .catch(() => !cancelled && setSittingOut(null));
     getLeagueArrivalsAPI(leagueId)
       .then((a) => !cancelled && setArrivals(a))
       .catch(() => !cancelled && setArrivals(null));
@@ -147,8 +144,7 @@ function NewRoundCard({leagueId, teams}: {leagueId: number; teams: LeagueTeam[] 
       cancelled = true;
     };
   }, [leagueId]);
-  const plays = (t: LeagueTeam) => !t.ban && (arrivals?.window ? arrivals.teams[t.id]?.here === true : isPlaying(t, sittingOut ?? null));
-  const playing = teams && sittingOut !== undefined && arrivals !== undefined ? teams.filter(plays).length : null;
+  const playing = arrivals === undefined ? null : playingCount(teams, arrivals?.teams ?? {}, tonightList(arrivals));
   return (
     <Box
       component={TransitionLink}
@@ -283,9 +279,13 @@ function TeamsTab({leagueId, data}: {leagueId: number; data: ReturnType<typeof u
                 key={t.id}
                 sx={{minHeight: 68, display: "flex", alignItems: "center", gap: "8px", pl: "16px", pr: "6px", borderTop: i ? `1px solid ${color.line}` : "none", background: t.id === justAdded ? color.cream2 : "transparent"}}
               >
-                <Box sx={{flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "2px", opacity: t.active ? 1 : 0.6}}>
-                  <Box component="span" sx={{fontSize: 16, fontWeight: 600, ...ellipsis}}>
-                    {t.name}
+                <Box sx={{flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "2px", py: "10px", opacity: t.active ? 1 : 0.6}}>
+                  <Box component="span" sx={{display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 8px", minWidth: 0}}>
+                    <Box component="span" sx={{fontSize: 16, fontWeight: 600, ...ellipsis}}>
+                      {t.name}
+                    </Box>
+                    {/* Zabrana beside the name; the line under it already says Neaktivna (DECISIONS 145) */}
+                    {t.ban && <TeamChipBadge chip={teamTag({ban: t.ban})!} />}
                   </Box>
                   <Box component="span" sx={{fontSize: 13, color: short ? color.red : color.muted, fontWeight: short ? 600 : undefined, ...ellipsis}}>
                     {!t.active ? "Neaktivna · ne ulazi u nova kola" : short ?? (n != null ? count(n, NOUN.odigranoKolo) : "Još nije igrala")}
@@ -497,6 +497,7 @@ function DatesTab({leagueId, defaults}: {leagueId: number; defaults: GatheringDe
             )}
           </Box>
           <Box component="span" sx={{fontSize: 14, color: color.cream}}>
+            {next?.selected_only && `${selectedTeamsLabel(next.selected ?? 0)} · `}
             {nightsLeftLabel(ld.toGo, ld.nights ? ld.list.length : undefined)}
           </Box>
         </Box>
@@ -546,7 +547,7 @@ function DatesTab({leagueId, defaults}: {leagueId: number; defaults: GatheringDe
                   component="button"
                   type="button"
                   aria-haspopup="dialog"
-                  aria-label={`${nightLabel(n.date)}${gathering ? `, ${gathering}` : ""}${own ? ` (${own.toLowerCase()})` : ""}: ${NIGHT_STATUS_LABEL[status].toLowerCase()}. ${nightEditable(n, ld.today) ? "Uredi večer" : "Otvori večer"}`}
+                  aria-label={`${nightLabel(n.date)}${n.selected_only ? `, ${nightListLabel(n.selected ?? 0, true)}` : ""}${gathering ? `, ${gathering}` : ""}${own ? ` (${own.toLowerCase()})` : ""}: ${NIGHT_STATUS_LABEL[status].toLowerCase()}. ${nightEditable(n, ld.today) ? "Uredi večer" : "Otvori večer"}`}
                   onClick={() => {
                     ld.clearError();
                     setOpen(n.date);
@@ -582,6 +583,7 @@ function DatesTab({leagueId, defaults}: {leagueId: number; defaults: GatheringDe
                       ownGathering={n.gathering_time != null}
                       ownPlace={n.location != null}
                       size={12.5}
+                      lead={n.selected_only ? nightListLabel(n.selected ?? 0) : null}
                     />
                   </Box>
                   <Box component="span" sx={{flex: "none", height: 26, display: "flex", alignItems: "center", px: "9px", borderRadius: "8px", background: NIGHT_PILL[status].bg, color: NIGHT_PILL[status].ink, fontSize: 13, fontWeight: 700}}>
@@ -642,6 +644,7 @@ function DatesTab({leagueId, defaults}: {leagueId: number; defaults: GatheringDe
           <NightGatheringForm
             key={opened.date}
             night={opened}
+            leagueId={leagueId}
             today={ld.today}
             taken={ld.taken}
             leagueTime={defaults.time}

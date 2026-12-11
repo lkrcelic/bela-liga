@@ -3338,3 +3338,195 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       `blok-izreka` › Izreka dana je jednako visoka za kratku i punu izreku … (23 px short and anonymous, 15 px at 80
       characters with the author, the card as high, Nova izreka's preview and its 80 / 80), `--repeat-each=5`.
 
+
+145. **Zabrana or Neaktivna beside a team's name on every admin list of teams, in a league and at a tournament** (the
+    user, 11.12., canvas Ekipe večeri K1–K3: "na ligaški popis dodaj i pored imena ekipa di je zabrana dodaj i
+    neaktivna pill, ako su oba aktivna onda je zabrana prikazana"; package 1 of `EKIPE_VECERI_PLAN.md`).
+    - **One tag** (`teamTag`, `_lib/ui/teamTag.ts`): the ban in force on the team or one of its players ("Zabrana · 8.
+      1.", "Zabrana · trajno", red, its hover says whose ban and until when), else Neaktivna (grey) for a team the
+      league marked inactive. A team both banned and inactive shows Zabrana: it can't play at all, which says more.
+    - **Where**: Novo kolo on the computer and the phone (the tag first, then the arrival chip as before: Tu · 19:42,
+      Nije potvrdila; a banned team has the tag only), Podjela (its old "neaktivna" word becomes the tag), Ekipe lige on
+      the computer and the phone, and a tournament's Prijavljene ekipe, Lista čekanja and the day's list (computer and
+      phone). On Ekipe lige only Zabrana is added: the row's Status (computer) and the line under the name (phone)
+      already say Neaktivna, so a second word would repeat it. Where the name and the tag don't fit on one line (the
+      phone, a narrow Ekipa column) the tag goes under the name, so the name isn't cut to "Zabranje…".
+    - **A tournament's admin view** now carries each entry's ban (`ban: PlayBan | null`, from `teamPlayBans` in
+      `getAdminTournament`), in place of the never filled `ban_until`/`banned` fields. A ban doesn't take a team off a
+      tournament it signed up for; the tag only shows the organizer.
+    - `TeamChipBadge` moves to `_ui/teams/TeamChipBadge.tsx`, so tournament screens don't import Novo kolo.
+    - Novo kolo's two chips (the tag, then the arrival or "1 igrač") come from one pure function, `roundTeamChips`, in
+      place of the hook's own `baseChip`.
+    - Tests: unit `teamTag.test.ts` (ban, trajno, Neaktivna, both → Zabrana, a player's ban named in the hover, none;
+      Novo kolo: Neaktivna then Nije potvrdila / Tu · 19:42 / Otišla, a banned team's tag only, "1 igrač" in red);
+      Playwright `liga/c1-oznake-ekipa.racunalo.spec.ts` › Zabrana i Neaktivna stoje uz ime ekipe u Ekipama lige, Novom
+      kolu i prijavama turnira (a night with Potvrda dolaska, a banned team on Lista čekanja), `--repeat-each=5`.
+
+
+146. **Novo kolo pairs the teams that are here, in every league: Dolazak and one button in place of the switches**
+    (the user, 11.12., canvas Ekipe večeri K1, `EKIPE_VECERI_PLAN.md` §1: "Nema više prekidača Aktivna ni gumba Označi
+    sve. Kolo igraju ekipe koje su Tu", "Potvrdu dolaska ima svaka liga"; package 2 of the plan).
+    - **Who plays**: a Kolo is made of the teams that are here tonight and not banned, in every league. A league night
+      with a start time works as before (a team's own Tu smo, Ipak otkazujemo, Odlazimo); a night without one, or a
+      league with no night in Datumi tonight, is confirmed by the admin alone. An inactive team plays once it is here
+      and keeps its Neaktivna tag. A banned team's arrival doesn't count (as in 145: it can't play, so its arrival says
+      nothing): a Tu smo from before its ban shows Nije potvrdila, its Potvrdi dolazak is disabled, and it is in no Tu
+      count (the canvas's banned Mivi). Who plays, the counts and the filters are one pure module, `_lib/ui/nightTeams.ts`,
+      used by Novo kolo, the league's navy Novo kolo card and the place cards on Večer lige (their "N tu"). Novo kolo's saved `sitting_out` is no longer read or changed (the client sends what
+      was saved, or []); the column goes in a later migration, with `isPlaying`/`switchTeams` gone now.
+    - **Server**: `setArrivals` (the admin's buttons) and `leagueArrivals` no longer need a window or a LeagueNight row:
+      they use tonight's league night (`leagueNightString`). A player's Tu smo (`teamArrivalAction`) still needs a start
+      time. `notHereTonight` asks on tonight's night whatever its start time, so Skica's "više nije tu" and Objavi's
+      refusal (121) now hold in a league without a start time too. Novo kolo (`/api/rounds/generate-multiple`) refuses
+      a team that isn't here (`assertHereTonight`), naming it ("Kolo nije kreirano: X nije tu. Potvrdi dolazak ekipe
+      koja je došla."), after the ban check, so a stale screen or a second admin's Otišli can't pair it.
+    - **Desktop** (K1): tiles on top (Tu, Nije potvrdilo, Ekipa u ligi, Neaktivne ekipe, and Početak · Tu smo od, or "Početak
+      nije zadan"); on the left Postavke, Pušački stolovi, Bilješke and a note on how Dolazak
+      works, with Kreiraj kolo · N ekipa; on the right one table, Ekipa (with its tag and "1 igrač") · Dolazak · Akcija,
+      filters Sve / Tu / Nisu tu / Neaktivne and search by team or player. Dolazak (`ArrivalStatus`) is coloured text
+      with an icon and a time: Tu · 18:42 (green), Nije potvrdila (grey), Otišla · 21:12 (red); its hover says who.
+      Akcija (`ArrivalAction`) is the one button that changes it: Potvrdi dolazak → Otišli → Vrati ekipu; for a banned
+      team it is disabled. "Nisu tu" counts every team that doesn't play: not confirmed, gone or banned. Gone: the
+      grid of switches, Označi sve, Ne igraju ovo kolo and the reason "Isključena". The components are in
+      `_ui/arrival/` for the tournament's Prijave (package 4); the tile moved there from DayEntriesDesktop.
+    - **Phone** (until the redesign, M3/M4): the same flow, every night as on a night with Potvrda dolaska before: Tko
+      igra večeras? starts at 0 / N, a switch on is Potvrdi dolazak (Tu · 19:42), off is Otišli (Otišla · 22:10). The
+      league's navy Novo kolo card counts the teams that are here.
+    - **At the deploy**: tonight's Skica made before it, in a league without a start time, would be held by Objavi
+      until its teams are confirmed (the admin presses Potvrdi dolazak for them, or makes the Kolo again).
+    - Tests: unit `teamTag.test.ts` (Dolazak's three states and times, Akcija's three steps, the phone's chips without
+      `arrivalNight`), `nightTeams.test.ts` (who plays: here and not banned, an inactive one too; a banned team's Tu smo
+      shows Nije potvrdila; the filters, Nisu tu with the gone and the banned; the tiles' counts; search by a player;
+      the navy card's and a place's count, null until the arrivals are here); db `arrivalAnyNight.test.ts` (Potvrdi dolazak without a start time and without a night in
+      Datumi, Otišli and Vrati ekipu with their times, a player's Tu smo still refused, Novo kolo refuses the teams that
+      aren't here by name, a banned team can't be confirmed), `draftGone` (a night without a start time now holds
+      Objavi until the admin confirms; changed on purpose), `placeRounds` (its teams confirmed first); Playwright
+      `liga/c1-dolazak-novo-kolo.racunalo.spec.ts` › Potvrdi dolazak, Otišli i Vrati ekipu odlučuju koje ekipe igraju
+      novo kolo (the counts, the filters, the server's refusal by name, the Kolo of the four that are here),
+      `c1-novo-kolo` (the phone switches teams on from 0 / 8; Ne igra says Otišla or Nije tu, and its tap brings a team
+      back), `c1-jedan-igrac` follows the new chips, `c1-oznake-ekipa` checks the new row (a banned team's Tu smo shows
+      Nije potvrdila, Potvrdi dolazak disabled, the Tu tile and Kreiraj count only the inactive team that came); `publishTable` and the C1 fixture confirm and clear the arrivals, and the e2e seed confirms the teams of
+      its leagues without a start time (Scorepad, Odigrana večer) before Objavi.
+
+147. **A league night for the teams on its list only (Ekipe večeri): Tko igra ovu večer in Datumi, Dodaj and Makni in
+    Novo kolo** (the user, 11.12., canvas Ekipe večeri frames 2, K2, N1, N2, M1, M2, `EKIPE_VECERI_PLAN.md` §5 and §7:
+    the finale of the top 16; package 3 of the plan).
+    - **The list**: a stored snapshot per night (`LeagueNight.selected_only`, `selected_count`, table
+      `LeagueNightSelected`, migration `night_list`). A night without it (`selected_only` false) is every team's, as
+      before. Datumi · Uredi večer · **Tko igra ovu večer**: Sve ekipe lige or Samo odabrane; **Prvih iz Ukupnog
+      poretka** (stepper) with **Odaberi prvih N**, which takes exactly N in Ukupni poredak's order (teams level are in
+      its order too; the organizer adds one by hand); a switch per team; "16 / 28 igra". The first switch to Samo
+      odabrane with no list yet takes the first N (16, or every team of a smaller league; `withWay`). The list then changes only
+      by hand. Back to Sve keeps the stored list for the next time. `selected_count` is the N of Odaberi prvih N (the
+      "Top 16" tag); a team added or taken off by hand keeps it. Spremi sends the list with the night's other fields
+      (`selection` on PATCH `/nights/[date]`); GET `/nights/[date]/selection` gives the teams in order with their bans
+      and the last published night ("nakon 16. 12.").
+    - **My calls** (not asked; the user can change them): a list has at least two teams (TOO_FEW_ERROR); a night for
+      selected teams has one place (the user's "no second location", enforced both ways: Dodaj drugu lokaciju is off
+      under Samo odabrane, Samo odabrane isn't taken while there is a second place, and the server refuses either); a
+      banned team may be on the list and is tagged (the user's call too); a moved night takes its list (FK ON UPDATE
+      CASCADE); a team taken out of the league drops off its lists (`removeTeamFromLeague` deletes its rows: it is no
+      longer one of its teams, and Datumi's "Igra N ekipa" counts the league's teams only).
+    - **Off the list** (the user's): the team keeps its standings; it doesn't see the night at all on Početna,
+      Raspored or Natjecanja · Tvoje (`mySchedule` leaves the night out: no card, row, Tu smo, Odlazimo or Nađi zamjenu
+      for it), its Tu smo is refused (OFF_LIST_ERROR, only an old page asks), the admin can't confirm it, Novo kolo
+      refuses it by name ("Ekipa X nije na popisu večeri. Prvo je dodaj na popis.") before "nije tu", and Objavi counts
+      it as not here (`notHereTonight`), so a Skica with a team taken off is held as for one that left. Its team can't
+      ask for a substitute for that night (Burza's `onList`, "Ekipa nije na popisu te večeri."), while its players may
+      sub for a listed team: the night doesn't make them busy (`busy_team`).
+    - **A team taken off during the night** (my call): it keeps its arrival, which doesn't count while it is off (its
+      Dolazak is shown faded) and counts again once it is back. A team that already played a table that night still
+      sees the night (`seesNight`, the teams at its published tables).
+    - **Novo kolo** (the user's: one click, no limits, also during the night, from the next Kolo): POST
+      `/api/leagues/[id]/night-list` (`changeNightList`, tonight's night only, under the arrivals' lock). Desktop (K2):
+      a Popis večeri column (Na popisu with a white Makni, Izvan popisa with a navy Dodaj), the teams off the list last
+      on paper2 with their name muted, Dolazak faded (title "Ekipa nije na popisu večeri") and no Akcija; the filter
+      Izvan popisa; the tile "16 od 28 · Na popisu večeri"; Nisu tu and Nije potvrdilo count the list's teams only.
+      Phone (until the redesign, M3/M4): Ne igra has the teams off the list as **Izvan popisa**, a tap adds one; the
+      sheet lists them under the others with Dodaj, and a listed team has a Makni icon; the count is N / the list.
+      `_lib/ui/nightTeams.ts` takes the list (`playsTonight`, the filters, the counts, `listedFirst`).
+    - **Natjecanja** (N1, N2): a night for selected teams says "igra 16 ekipa" with a Top 16 tag (when picked by Odaberi
+      prvih N); to a team off the list, or anyone outside the league, it is closed (the lock, "prijave zatvorene") and
+      not under Tvoje. Datumi says Igra 16 ekipa beside the date (desktop), before the time (phone) and "Igra 16
+      odabranih ekipa" on the phone's next-night card; Gdje se koristi says what a team off the list doesn't see.
+    - Pure rules in `_lib/nightList.ts` (who is on, who sees, the labels, what Spremi sends); the server reads in
+      `service/league/nightList.ts`. Tests: unit `nightList.test.ts` (what Spremi sends, a kept list only its way;
+      the first Samo odabrane takes the first N), `nightTeams.test.ts` (the list), `natjecanja` (N1, N2, and Uživo:
+      Prati for a team off the list), `burza` (the new refusal), `nightTimes` (unchanged, the update reads the list in
+      its own select); db `nightList.test.ts` (Uredi večer saves, replaces and keeps the list, two teams of the league,
+      one place, the CHECK on the count, a moved night, the view in Ukupni poredak's order with bans and the last night
+      played, mySchedule hides the night but not from a team that played a table at it, Tu smo / Potvrdi dolazak /
+      Novo kolo refuse, Dodaj and Makni with the arrival kept, Burza, a team taken out of the league drops off); Playwright `liga/c1-ekipe-veceri.spec.ts` (phone: Datumi → the
+      off-list player's Natjecanja closed → Novo kolo's Izvan popisa → the player plays) and
+      `c1-ekipe-veceri.racunalo.spec.ts` (desktop: Datumi, the Popis večeri column, the filter, Dodaj and Makni).
+    - **At the deploy**: the migration only adds (every night stays every team's); it reaches production with the
+      deploy, after a dump.
+148. **A tournament's Prijave as one table (Ekipe večeri K3): Obrisane prijave, Otišli and Vrati ekipu, no Aktivna**
+    (the user, 11.12., canvas Ekipe večeri frame K3, `EKIPE_VECERI_PLAN.md` §6; package 4 of the plan).
+    - **The computer** (K3): Upravljanje turnirom · Prijave is one table of the teams in, the waiting list and the
+      removed teams: Ekipa (with Zabrana) · Igrači · Prijava (Prijavljena, Lista čekanja N., Obrisana or Odjavila se
+      with the day) · Dolazak · Akcija, and far right the bin (registered and waiting teams), + (waiting teams) or Vrati
+      prijavu (removed ones). The filters Sve / Tu / Nisu tu / Lista čekanja / Obrisane prijave and a search over teams
+      and players; Sve ends with an "Obrisane prijave · N" separator. The Lista čekanja tab is gone: Prijave counts
+      "16 + 2", and `?view=cekanje` opens Prijave on its Lista čekanja filter. The tiles of the day (Tu, Nije
+      potvrdilo, Lista čekanja · tu, Potvrda dolaska do) stand above it until Kolo 1. Dodaj ekipu and U 10:00 stay on
+      the right, with no left column. `DayEntriesDesktop` is gone: the same table serves the day.
+    - **Dolazak and its one button** as in the league (DECISIONS 146): Tu · 18:42 (title Potvrdio X / Označio
+      organizator), Nije potvrdila, Otišla · 21:12, and Potvrdi dolazak → Otišli → Vrati ekipu. Before the tournament's
+      day Dolazak says "Potvrda od 9:30" and there is no button. The Aktivna switch, Označi dolazak / Makni potvrdu and
+      Isključi ekipu are gone from both screens (their requests stay).
+    - **What Otišli does, by phase** (my call): before the start time the team is no longer here (`arrived_at`
+      cleared, `TournamentTeam.left_at` set), so the switch leaves it out like a team that didn't confirm, and it reads
+      Otišla, not Nije potvrdila (not counted in Nije potvrdilo); after the switch, before Kolo 1, it also stops playing
+      and a confirmed waiting team takes its place; once Kolo 1 is out it is an exclusion with the new reason **LEFT**
+      (Dolazak reads "Otišla · 21:12" with the title "… · Otišla nakon Kola 2"; the player reads "Organizator je označio da je ekipa X otišla nakon Kola
+      2."), and Vrati ekipu is `restoreTeam`. Vrati ekipu before that is Potvrdi dolazak (after the switch the team comes
+      in from the next Kolo, or waits when full). The team's own Odlazimo sets `left_at` too, so the admin sees Otišla
+      and it no longer counts as Tu (its arrival stays); its own Tu smo after the admin's Otišli clears `left_at`.
+    - **Obrisane prijave** (the user's: the bin keeps the team; my calls on the rest): the admin's bin and the team's
+      own Odjavi se both record the team in the new table `TournamentRemovedEntry` (with `by_admin`: Obrisana /
+      Odjavila se), so the admin can bring it back. The bin asks first ("Obrisati prijavu ekipe X?"; the team gets no
+      notice, the first waiting team comes in) and is there until Kolo 1 is out, on waiting teams too. Vrati prijavu is
+      Dodaj ekipu again: in when there is room, else onto the waiting list; it is there whenever Dodaj ekipu is. A new
+      sign-up, by the team or the admin, takes the team off Obrisane prijave. + (Uvrsti, the old Ubaci) only before
+      Kolo 1, the limit growing by one when full.
+    - **The phone** keeps its two lists (Prijave · Čekanje) until its redesign, with the same rules: Dolazak and the
+      one button under the team, the bin (Obrisati prijavu ekipe X? sheet) and Ubaci before Kolo 1, and Obrisane
+      prijave with Vrati under Prijave.
+    - **U 10:00** says "1 ekipa koja nije tu ne igra (ostaje prijavljena)", "2 ekipe koje nisu tu ne igraju" (the
+      plural fixed) and "X (lista čekanja, tu) ulazi umjesto njih".
+    - Pure rules in `_lib/ui/tournamentPrijave.ts` (Dolazak's label, the rows, Prijava, the filters and counts, when
+      the bin, + and Vrati prijavu show). Tests: unit `tournamentPrijave.test.ts`; db `tournamentPrijave.test.ts`
+      (Obrisane prijave from the bin and Odjavi, Vrati prijavu and a new sign-up clearing it, Otišli before the start,
+      after the switch and after Kolo 1 with Vrati ekipu, Odlazimo's Otišla not counted as Tu, Tu smo after Otišli); Playwright
+      `turniri/c3-prijave-tablica.racunalo.spec.ts` (the table, filters, search, bin, +, Vrati prijavu, Otišli) and the
+      changed `c3-dolazak`, `c7-dan-turnira` (Otišli and Vrati ekipu on the day and after Kolo 1), `c7-svoj-turnir`
+      (Obriši prijavu and Vrati on the phone), `c1-oznake-ekipa.racunalo` (`?view=cekanje`), `b-dozvole` (its restore clears Obrisane prijave).
+    - **At the deploy**: migration `tournament_prijave` only adds (the enum value, a column, a table); it reaches
+      production with the deploy, after a dump.
+149. **Novo kolo on the phone as the table (Ekipe večeri M3, M4): Dolazak and its one button under each team, Ne igra
+    says why, a note for the list and one for the bye** (the user, 11.12.: "Idemo dalje s mobitelom"; canvas Ekipe
+    večeri frames M3, M4 and the note on the table, `EKIPE_VECERI_PLAN.md` §7; package 5 of the plan, the last).
+    - **Tko igra večeras?** (M4): under each team's name and tags (Zabrana, Neaktivna, 1 igrač) the desktop's Dolazak
+      (Tu · 18:42, Nije potvrdila, Otišla · 21:12) and its one button, Potvrdi dolazak → Otišli → Vrati ekipu (disabled
+      for a banned team), laid out as the tournament's phone rows (148). The switches are gone. On a night for selected
+      teams the list's teams come first, each with Makni, then "Nisu na popisu večeri · N" with the teams off it, muted,
+      each with Dodaj; their Dolazak shows faded when they came or left (a team taken off during the night keeps its
+      arrival, 147), and not at all when they never came (my call: a column of Nije potvrdila under teams that can't
+      play is noise). The line over the list says to press Potvrdi dolazak rather than to switch a team on.
+    - **Novo kolo** (M3): Ne igra names the list's teams that don't play with why: their ban (Zabrana · 8. 1., red) or
+      their Dolazak (Otišla · 21:12, Nije potvrdila). They are no longer buttons: an arrival changes only with the verb
+      in the sheet (the table's rule; the canvas's chips are plain). The teams off a night's list are no longer chips
+      but one line, "Nisu na popisu večeri: 12 ekipa.", and a note on top says "Večer samo za odabrane · 16 od 28" and
+      that the list changes under Promijeni (the canvas said Datumi; the user's change of 11.12. put Dodaj and Makni in
+      Novo kolo). An odd number playing gets a note (canvas M3, my wording): "15 ekipa igra: jedna dobiva slobodnu
+      rundu.", and on a night for selected teams "Za paran broj dodaj još jednu ekipu na popis večeri."
+    - Kept though the frames don't show them: Kola i prozor's line on the window, the smoking tables and Bilješke lige.
+    - Pure rules in `_lib/ui/nightTeams.ts` (`sitsOutLabel`, `offListArrival`, `byeNote`); `roundTeamChips` and the
+      hook's `toggle`, `chipOf`, `tagOf`, `outReason` and `OUT_LABEL` are gone. Tests: unit `nightTeams.test.ts` (Ne
+      igra's label, the Dolazak of a team off the list, the bye note; the old chips' tests left `teamTag.test.ts`);
+      Playwright `liga/c1-novo-kolo.spec.ts` (Potvrdi dolazak, Otišli and Vrati ekipu in the sheet, Ne igra with its
+      Dolazak and no buttons, the bye note at 7), `c1-jedan-igrac.spec.ts` (1 igrač beside the name, Potvrdi dolazak),
+      `c1-ekipe-veceri.spec.ts` (2 od 3 → 3 od 3, the line for the team off the list, Dodaj, Potvrdi dolazak, Makni
+      keeping the arrival) and the new `c1-oznake-ekipa.spec.ts` (a banned team in red under Ne igra, Nije potvrdila
+      and a disabled Potvrdi dolazak in the sheet, the inactive team that came plays).

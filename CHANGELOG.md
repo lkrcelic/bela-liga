@@ -2,7 +2,91 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 11.12.2026 · Novo kolo na mobitelu kao tablica
+
+On development, not live yet. (DECISIONS 149).
+
+### Admin
+- U **Tko igra večeras?** na mobitelu svaka ekipa pod imenom ima **Dolazak** (**Tu · 18:42**, **Nije potvrdila**, **Otišla · 21:12**) i gumb kao na računalu: **Potvrdi dolazak** → **Otišli** → **Vrati ekipu**. Nema više prekidača.
+- **Ne igra** u Novom kolu piše zašto ekipa ne igra (zabrana ili dolazak). To više nisu gumbi: dolazak se mijenja u **Tko igra večeras?**.
+- Na večeri samo za odabrane gore piše **Večer samo za odabrane · 16 od 28**, ekipe izvan popisa su jedan redak (**Nisu na popisu večeri: 12 ekipa.**), a u **Tko igra večeras?** su na dnu s gumbom **Dodaj**.
+- Kad igra neparan broj ekipa, napomena kaže da jedna dobiva slobodnu rundu.
+
+## 11.12.2026 · Prijave turnira u jednoj tablici
+
+On development, not live yet. (DECISIONS 148).
+
+### Admin
+- Na računalu su **Prijave** turnira jedna tablica: prijavljene ekipe, lista čekanja i obrisane prijave, sa stupcima **Ekipa · Igrači · Prijava · Dolazak · Akcija**, filtrima **Sve / Tu / Nisu tu / Lista čekanja / Obrisane prijave** i pretragom. Nema više taba **Lista čekanja**: tab Prijave pokazuje npr. **16 + 2**.
+- **Dolazak** radi kao u ligi: **Tu · 18:42**, **Nije potvrdila** ili **Otišla · 21:12**, a mijenja ga gumb do njega: **Potvrdi dolazak** → **Otišli** → **Vrati ekipu**. Nema više prekidača **Aktivna**, **Označi dolazak** ni **Isključi ekipu**.
+- **Otišli** nakon Kola 1 vadi ekipu iz ostalih kola (odigrana ostaju u poretku), a **Vrati ekipu** je vraća.
+- Kanta (**Obriši prijavu**) pita prije i šalje ekipu u **Obrisane prijave**, odakle je vraćaš s **Vrati prijavu** (ulazi ako ima mjesta, inače na listu čekanja). Tamo su i ekipe koje su se same odjavile.
+- **+** uvrštava ekipu s liste čekanja (broj ekipa se poveća za jedan).
+- Na mobitelu ostaju dva popisa, ali s istim gumbom za dolazak, kantom i **Obrisanim prijavama** na dnu Prijava.
+
+### Igrači
+- Ako organizator označi da je ekipa otišla nakon kola, igrači to vide na turniru i znaju da ih može vratiti.
+
+## 11.12.2026 · Večer samo za odabrane ekipe
+
+On development, not live yet. (DECISIONS 147).
+
+### Admin
+- U **Datumi → Uredi večer** novi dio **Tko igra ovu večer**: **Sve ekipe lige** (kao dosad) ili **Samo odabrane**. **Odaberi prvih N** uzme prvih N iz Ukupnog poretka, a prekidačem dodaješ ili mičeš pojedinu ekipu. Popis se poslije ne mijenja sam.
+- U popisu večeri piše **Igra 16 ekipa** uz takvu večer.
+- U **Novom kolu** stupac **Popis večeri**: **Dodaj** i **Makni** mijenjaju popis jednim klikom, i tijekom večeri (vrijedi od sljedećeg kola). Ekipe izvan popisa su na dnu, bez gumba za dolazak, i imaju svoj filtar **Izvan popisa**. Na mobitelu su među ekipama koje ne igraju kao **Izvan popisa**: dodir ih doda.
+- Takva večer igra se na jednoj lokaciji.
+
+### Igrači
+- Ekipa koja nije na popisu tu večer ne vidi na Početnoj ni u Rasporedu, nema Tu smo i ne traži zamjenu za nju. U poretku ostaje, a njeni igrači mogu uskočiti kao zamjena drugim ekipama.
+- U **Natjecanjima** takva večer ima oznaku **Top 16** i piše **igra 16 ekipa**; ekipi izvan popisa je zaključana (**prijave zatvorene**) i nije pod **Tvoje**.
+
+## 11.12.2026 · Kolo igraju ekipe koje su tu
+
+On development, not live yet. (DECISIONS 146).
+
+### Admin
+- **Novo kolo** na računalu ima tablicu ekipa: **Ekipa · Dolazak · Akcija**, s filtrima **Sve / Tu / Nisu tu / Neaktivne** i pretragom po ekipi ili igraču, a gore brojke **Tu, Nije potvrdilo, Ekipa u ligi, Neaktivne ekipe** i početak večeri.
+- **Dolazak** piše **Tu · 18:42**, **Nije potvrdila** ili **Otišla · 21:12**, a mijenja ga samo gumb do njega: **Potvrdi dolazak** → **Otišli** → **Vrati ekipu**.
+- Kolo igraju samo ekipe koje su tu, u **svakoj** ligi. U ligi bez vremena početka ti potvrđuješ dolazak. Neaktivna ekipa igra kad je potvrđena.
+- Nema više prekidača po ekipi ni **Označi sve**. Na mobitelu **Tko igra večeras?** kreće od 0: uključiš ekipu kad dođe, isključiš kad ode.
+
+### Changed
+- Ako ekipa koja nije tu ipak dođe do kreiranja kola (npr. drugi admin ju je u međuvremenu označio Otišli), kolo se ne kreira i poruka kaže koja ekipa nije tu.
+- Ekipa sa zabranom ne igra ni ako je potvrdila dolazak prije zabrane: u Novom kolu piše **Nije potvrdila**, a **Potvrdi dolazak** je za nju isključen.
+
+## 11.12.2026 · Zabrana i Neaktivna uz ime ekipe
+
+On development, not live yet. (DECISIONS 145).
+
+### Admin
+- Uz ime ekipe na svim popisima ekipa stoji oznaka **Zabrana · datum** (ili **trajno**) ako ekipa ili njen igrač ima zabranu, a inače **Neaktivna** ako je ekipa neaktivna u ligi. Kad vrijedi oboje, piše Zabrana.
+- Oznaka je u **Novom kolu**, **Podjeli**, **Ekipama lige** te u **Prijavama** i **Listi čekanja** turnira, na računalu i mobitelu.
+
+## 11.12.2026 · Ručni unos sprema 1100 : 0 bez upisivanja nule
+
+On development, not live yet. (#132).
+
+### Admin
+- U **Ručnom unosu** prazno polje vrijedi 0, kao što i piše u njemu: nakon 1100 jednoj ekipi **Spremi igru** odmah sprema 1100 : 0, bez upisivanja nule drugoj ekipi.
+
+## 10.12.2026 · Dvostruki dodir na semaforu ne izbacuje admina sa stola
+
+On development, not live yet. (#131).
+
+### Admin
+- Na sporom Wi-Fiju lokala dvostruki dodir na **Dalje** ili **Nema zvanja** kod Upiši igru više ne broji dva koraka: **Spremi** vraća na ploču tog stola, a ne na Dnevni poredak ili van aplikacije.
+
+## 10.12.2026 · Ograničenje zahtjeva ne blokira duge večeri
+
+On development, not live yet. 20c11202 (#4).
+
+### Promijenjeno
+- Igrači na istom Wi-Fiju lokala više ne dobivaju **Previše zahtjeva** nakon duge večeri: brojač kreće ispočetka svake minute, a ne tek nakon minute tišine.
+
 ## 09.12.2026 · Blok nudi instalaciju aplikacije
+
+Live since 09.12. (f4c9abb9).
 
 ### Igrači
 - Otvoren u pregledniku na mobitelu, **Blok** sad nudi da se aplikacija doda na početni zaslon, isto kao Početna. **Nastavi u pregledniku** ga skloni na tjedan dana, i na Bloku i na Početnoj.

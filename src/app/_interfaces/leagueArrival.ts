@@ -35,14 +35,23 @@ export type MyLeagueArrival = LeagueArrivalTimes & {
   slot: Slot | null;
 };
 
-// The admin's Novo kolo: tonight's night, its window (null: no Potvrda dolaska tonight, so Novo kolo pairs the active
-// teams as before) and the arrival of every team that came (on a two-place night asked for one place: the teams at
+// The admin's Novo kolo: tonight's night, its window (null: no start time tonight, so no Tu smo: only the admin's
+// Potvrdi dolazak; DECISIONS 146) and the arrival of every team that came (on a two-place night asked for one place: the teams at
 // that place)
 export type LeagueArrivals = {
   night: string;
   window: LeagueArrivalTimes | null;
   teams: Record<number, LeagueArrivalView>;
+  // Ekipe večeri (DECISIONS 147): tonight is for the teams on its list only (team_ids; top: the N of Odaberi prvih N,
+  // null when picked by hand); null: every team of the league plays it
+  list: {team_ids: number[]; top: number | null} | null;
 };
+
+// Novo kolo's Dodaj and Makni (DECISIONS 147): these teams go on tonight's list or off it, from the next Kolo
+export const NightListRequestValidation = z.object({
+  team_ids: z.array(z.number().int().positive()).min(1).max(500),
+  on: z.boolean(),
+});
 
 // A player's Tu smo, or Ipak otkazujemo / Odlazimo (leave), for one of their teams
 export const LeagueArrivalRequestValidation = z.object({

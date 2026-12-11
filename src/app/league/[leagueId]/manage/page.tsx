@@ -10,6 +10,8 @@ import useLeagueTeams from "@/app/_hooks/useLeagueTeams";
 import {useLeagueStandings} from "@/app/_hooks/useStandings";
 import {count, matchesQuery, NOUN, plural} from "@/app/_lib/ui/text";
 import {shortTeamText} from "@/app/_lib/ui/shortTeam";
+import {teamTag} from "@/app/_lib/ui/teamTag";
+import {PlayBan} from "@/app/_lib/bans";
 import {addTeamToLeagueAPI, removeTeamFromLeagueAPI, setLeagueTeamActiveAPI} from "@/app/_fetchers/league/leagues";
 import {color, font, shadow, tint} from "@/app/_styles/tokens";
 import {
@@ -55,6 +57,7 @@ import {Slot, SLOTS} from "@/app/_lib/locations";
 import {kolaRows, placeStatus} from "@/app/_lib/ui/adminTonight";
 import {PlaceMenuButton, PlaceOption} from "@/app/_ui/league/PlacePicker";
 import {CreatePlace} from "@/app/_ui/round/CreateRound";
+import TeamChipBadge from "@/app/_ui/teams/TeamChipBadge";
 import {DraftPlace} from "./DraftView";
 import {placesOfNights} from "./RoundsView";
 import {leagueNightString} from "@/app/_lib/dates";
@@ -75,7 +78,7 @@ import {ReactNode, useCallback, useEffect, useMemo, useRef, useState} from "reac
 type Filter = "all" | "active" | "inactive";
 type View = "draft" | "create" | "split" | "teams" | "rounds" | "dates" | "details" | "sponsors";
 const VIEWS: View[] = ["draft", "create", "split", "teams", "rounds", "dates", "details", "sponsors"];
-type Row = {id: number; name: string; players: string[]; played: number | null; active: boolean; activePlayers?: number};
+type Row = {id: number; name: string; players: string[]; played: number | null; active: boolean; activePlayers?: number; ban?: PlayBan | null};
 type Team = NonNullable<ReturnType<typeof useLeagueTeams>["teams"]>[number];
 // a team taken out of the league waits this long for Undo before the delete is sent
 type PendingRemoval = {team: Team; index: number; timer: number};
@@ -469,9 +472,13 @@ function ManageLeagueDesktop() {
                       animation: r.id === justAdded ? "spRowIn 420ms cubic-bezier(.2,.8,.2,1) both" : "none",
                     }}
                   >
-                    <Box component="span" sx={{minWidth: 0, display: "flex", flexDirection: "column", [NARROW_DESKTOP]: {py: "8px"}}}>
-                      <Box component="span" sx={{fontSize: 16, fontWeight: 600, color: r.active ? color.ink : color.muted, ...ellipsis, [NARROW_DESKTOP]: {whiteSpace: "normal", overflowWrap: "anywhere"}}}>
-                        {r.name}
+                    <Box component="span" sx={{minWidth: 0, display: "flex", flexDirection: "column", py: "8px"}}>
+                      <Box component="span" sx={{display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 8px", minWidth: 0}}>
+                        <Box component="span" sx={{fontSize: 16, fontWeight: 600, color: r.active ? color.ink : color.muted, ...ellipsis, [NARROW_DESKTOP]: {whiteSpace: "normal", overflowWrap: "anywhere"}}}>
+                          {r.name}
+                        </Box>
+                        {/* Zabrana beside the name; Neaktivna is the Status column here (DECISIONS 145) */}
+                        {r.ban && <TeamChipBadge chip={teamTag({ban: r.ban})!} />}
                       </Box>
                       {/* #41: it can't field two players, so it is said before the night */}
                       {r.active && shortTeamText(r.activePlayers) && (

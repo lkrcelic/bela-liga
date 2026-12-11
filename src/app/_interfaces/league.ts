@@ -117,9 +117,20 @@ export const LeagueNightAddRequestValidation = z.object({
   second_location_id: secondLocation,
 });
 
+// Uredi večer · Tko igra ovu večer (Ekipe večeri, DECISIONS 147): Sve ekipe lige (selected_only false: the list is kept
+// for later) or Samo odabrane with the list (team_ids; left out: the one kept) and the N of Odaberi prvih N
+// (selected_count; null: picked by hand; left out: as it is)
+const nightSelectionChange = z.object({
+  selected_only: z.boolean(),
+  selected_count: z.number().int().min(2).max(500).nullable().optional(),
+  team_ids: z.array(z.number().int().positive()).max(500).optional(),
+});
+export type NightSelectionChange = z.infer<typeof nightSelectionChange>;
+
 // Upravljanje ligom · Datumi (Uredi večer): a night's date, its own Početak, Okupljanje, Broj kola and place, and its
-// second place with that place's own Broj kola. Any can be left out (it stays as it is); null goes back to the league's
-// (a null second place: one place; a null second Broj kola: the same as the first place's).
+// second place with that place's own Broj kola, and who plays it (selection). Any can be left out (it stays as it is);
+// null goes back to the league's (a null second place: one place; a null second Broj kola: the same as the first
+// place's).
 export const LeagueNightUpdateRequestValidation = z
   .object({
     date: z.string().refine(isIsoDate, DATE_FORMAT_ERROR).optional(),
@@ -129,6 +140,7 @@ export const LeagueNightUpdateRequestValidation = z
     second_rounds_per_night: nightRounds,
     location_id: nightLocation,
     second_location_id: secondLocation,
+    selection: nightSelectionChange.optional(),
   })
   .refine(
     (b) =>
@@ -138,7 +150,8 @@ export const LeagueNightUpdateRequestValidation = z
       b.rounds_per_night !== undefined ||
       b.second_rounds_per_night !== undefined ||
       b.location_id !== undefined ||
-      b.second_location_id !== undefined,
+      b.second_location_id !== undefined ||
+      b.selection !== undefined,
     "Nema promjene."
   );
 
@@ -178,7 +191,18 @@ export type LeagueNightRow = {
   teams: number | null;
   // the teams that said Tu smo for the night and haven't left (Odlazimo); Makni večer asks first when there are any
   arrivals: number;
+  // Ekipe večeri (DECISIONS 147): only the teams on the night's list play it ("Igra 16 ekipa"); selected: how many are
+  // on it (null while every team plays); selected_count: the N of Odaberi prvih N ("Top 16"; null: picked by hand)
+  selected_only: boolean;
+  selected: number | null;
+  selected_count: number | null;
 };
+
+// Uredi večer · Tko igra ovu večer: the night's way and list, and the league's teams in Ukupni poredak's order (rank
+// 1 first) with their ban and whether the league has them active; after: the last night played, the order counts up to
+// it (null: none yet)
+export type NightSelectionTeam = {team_id: number; name: string; rank: number; ban: PlayBan | null; active: boolean};
+export type NightSelectionView = {selected_only: boolean; selected_count: number | null; team_ids: number[]; teams: NightSelectionTeam[]; after: string | null};
 
 export const LeagueTeamAddRequestValidation = z.object({
   team_id: z.number().int(),
