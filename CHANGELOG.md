@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 12.12.2026 · Dodaj s otvorenom tipkovnicom
+
+On development, not live yet. (issue 137).
+
+### Admin
+- Na stranici ekipe i igrača na mobitelu **Dodaj igrača**, **Dodaj u ligu** i **Dodaj u ekipu** se s otvorenom tipkovnicom pomaknu gore, pa se rezultati s gumbom **Dodaj** vide iznad tipkovnice.
+
 ## 11.12.2026 · Novo kolo na mobitelu: tko igra je prvo
 
 On development, not live yet. (DECISIONS 152).
