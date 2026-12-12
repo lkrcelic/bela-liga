@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 13.12.2026 · Rejting: ime ekipe se vidi
+
+On development, not live yet. (issue 20).
+
+### Igrači
+- Na **Rejtingu** na mobitelu ime ekipe pod igračem više nije odrezano na tri-četiri slova: redak ide cijelom širinom, a **Privremeno** je na njegovom kraju. Kod privremenog rejtinga na mobitelu užem od 400 px broj kola se vidi u detalju igrača.
+
 ## 12.12.2026 · Dodaj s otvorenom tipkovnicom
 
 On development, not live yet. (issue 137).
