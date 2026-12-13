@@ -1,5 +1,6 @@
 // Tournaments (Turniri): how far one has got, its standings and the words the screens use for it. Framework free so it
 // can be unit tested.
+import {DEFAULT_MATCH_THRESHOLD} from "@/app/_lib/bela/scoring";
 import {BYE_TEAM_ID, isByeTeam} from "@/app/_lib/bye";
 import {leagueNightString} from "@/app/_lib/dates";
 import {count, NOUN, plural} from "@/app/_lib/ui/text";
@@ -469,7 +470,7 @@ export function daysUntilLabel(date: string, today: string): string {
 
 // Pravila igre's line: "1001 · zvanja" or "1001 · bez zvanja"
 export function rulesLabel(declarations: boolean): string {
-  return declarations ? "1001 · zvanja" : "1001 · bez zvanja";
+  return `${DEFAULT_MATCH_THRESHOLD} · ${declarations ? "zvanja" : "bez zvanja"}`;
 }
 
 // How the standings are ordered, as Poredak tells the admin: a win is worth 1 with one match a table (no draws then)

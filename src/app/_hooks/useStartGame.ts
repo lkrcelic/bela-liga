@@ -1,5 +1,6 @@
 "use client";
 
+import {DEFAULT_MATCH_THRESHOLD} from "@/app/_lib/bela/scoring";
 import {createOngoingMatchAPI} from "@/app/_fetchers/ongoingMatch/create";
 import {getOpenRoundByPlayerIdAPI, OpenScope} from "@/app/_fetchers/round/getOpenByPlayerId";
 import {useTransitionRouter} from "@/app/_lib/viewTransitions";
@@ -26,7 +27,7 @@ export default function useStartGame({replace = false, scope = "any"}: {replace?
         else router.push(`/round/lineup/${roundId}`);
         return;
       }
-      const id = ongoingMatchId ?? (await createOngoingMatchAPI({round_id: roundId, score_threshold: 1001})).id;
+      const id = ongoingMatchId ?? (await createOngoingMatchAPI({round_id: roundId, score_threshold: DEFAULT_MATCH_THRESHOLD})).id;
       const target = `/ongoing-match/${id}`;
       // already there (the desktop menu opened from the scoreboard): nothing will take over, so stop the spinner
       if (window.location.pathname === target) {

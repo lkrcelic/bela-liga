@@ -3,7 +3,7 @@
 import {addHandAPI, deleteHandAPI, finishTableMatchAPI, getTablePadAPI, HandTarget, NoWinnerError, updateHandAPI} from "@/app/_fetchers/admin/daily";
 import {NoWinnerAsk, NoWinnerConfirm} from "./NoWinnerConfirm";
 import {PadHand, PadMatch, TablePad} from "@/app/_interfaces/adminHand";
-import {handPreview} from "@/app/_lib/bela/scoring";
+import {DEFAULT_MATCH_THRESHOLD, handPreview} from "@/app/_lib/bela/scoring";
 import {handToShow} from "@/app/_lib/ui/handRows";
 import {currentMatchNumber, matchSlots, matchTabSub, roundWins} from "@/app/_lib/tableOverview";
 import {adminLineupHref, roundBackBy, roundHref, tableHref, tableScopeOf} from "@/app/_lib/ui/tableScope";
@@ -62,7 +62,6 @@ import {useParams, useSearchParams} from "next/navigation";
 import {UnlockBox} from "@/app/_ui/admin/UnlockTable";
 import React, {useCallback, useEffect, useRef, useState} from "react";
 
-const THRESHOLD = 1001;
 type Step = "1" | "2" | "3";
 
 // How many entry steps were opened from the board in this tab, so saving goes back to the board in the browser's
@@ -86,7 +85,7 @@ function matchSlot(pad: TablePad, n: number): PadMatch | null {
   if (found) return found;
   const next = pad.matches.filter((m) => m.kind === "finished").length + 1;
   if (pad.done || n !== next || pad.matches.some((m) => m.kind === "ongoing")) return null;
-  return {kind: "ongoing", id: 0, number: n, score1: 0, score2: 0, threshold: THRESHOLD, winner: null, hands: []};
+  return {kind: "ongoing", id: 0, number: n, score1: 0, score2: 0, threshold: DEFAULT_MATCH_THRESHOLD, winner: null, hands: []};
 }
 
 // The table's scorepad on the admin's phone (Mobilni ekrani 14s–14ab, admin-mobile 23–29), at the address of the

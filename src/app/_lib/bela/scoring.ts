@@ -92,6 +92,9 @@ export function gamePointsError(gamePoints1: number, gamePoints2: number, comple
   return null;
 }
 
+// The points a match is played to when its row has no score_threshold of its own.
+export const DEFAULT_MATCH_THRESHOLD = 1001;
+
 // A match is over once a team reaches the threshold and the two scores differ.
 export function matchWinner(score1: number, score2: number, threshold: number): Side | null {
   if (score1 === score2) return null;

@@ -4,6 +4,7 @@
 // no game has started gets the question "Jesu li … za stolom?" 4 minutes after its Kolo went out, Da, tu su
 // works at once and Ne, nisu došli from 6 minutes, and at 10 minutes the match is skipped. All times are the server's. Framework free so it can be unit
 // tested.
+import {DEFAULT_MATCH_THRESHOLD} from "@/app/_lib/bela/scoring";
 import {leagueDateString, leagueMoment, leagueNightString} from "@/app/_lib/dates";
 import {isStartTime} from "@/app/_lib/nights";
 
@@ -142,7 +143,7 @@ export function noShowStep(publishedAt: Date, now: Date): NoShowStep {
 }
 
 // A no-show is answered with these points for every match of the table (the answering team first)
-export const NO_SHOW_SCORE: [number, number] = [1001, 700];
+export const NO_SHOW_SCORE: [number, number] = [DEFAULT_MATCH_THRESHOLD, 700];
 
 // A team that didn't come in Kolo 1 (it had confirmed arrival) can't sign up for tournaments for this long
 export const NO_SHOW_BAN_MONTHS = 1;

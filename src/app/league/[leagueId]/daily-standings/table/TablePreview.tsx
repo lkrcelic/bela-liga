@@ -1,5 +1,6 @@
 "use client";
 
+import {DEFAULT_MATCH_THRESHOLD} from "@/app/_lib/bela/scoring";
 import {getTableOverviewAPI, TableNotFoundError} from "@/app/_fetchers/round/overview";
 import {TableOverview} from "@/app/_interfaces/adminHand";
 import useMyTeams from "@/app/_hooks/useMyTeams";
@@ -166,7 +167,7 @@ export default function TablePreview() {
             wins={wins[i]}
             of={table.matchesPerRound}
             total={match ? (i ? match.score2 : match.score1) : 0}
-            threshold={match?.threshold ?? 1001}
+            threshold={match?.threshold ?? DEFAULT_MATCH_THRESHOLD}
             celebrate={false}
             href={`/teams/${i ? table.team2.id : table.team1.id}`}
             mine={mine[i]}

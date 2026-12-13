@@ -1,3 +1,4 @@
+import {DEFAULT_MATCH_THRESHOLD} from "@/app/_lib/bela/scoring";
 import {Prisma} from "@prisma/client";
 import {prisma} from "@/app/_lib/prisma";
 import {SeatedPair} from "@/app/_lib/matching/smokingTables";
@@ -148,7 +149,7 @@ export async function createByeMatches(tx: Prisma.TransactionClient, roundId: nu
         round_id: roundId,
         player_pair1_score: isByeTeam1 ? 0 : 301,
         player_pair2_score: isByeTeam1 ? 301 : 0,
-        score_threshold: 1001,
+        score_threshold: DEFAULT_MATCH_THRESHOLD,
         match_date: night,
       },
     });
