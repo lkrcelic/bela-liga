@@ -3530,3 +3530,56 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       `c1-ekipe-veceri.spec.ts` (2 od 3 → 3 od 3, the line for the team off the list, Dodaj, Potvrdi dolazak, Makni
       keeping the arrival) and the new `c1-oznake-ekipa.spec.ts` (a banned team in red under Ne igra, Nije potvrdila
       and a disabled Potvrdi dolazak in the sheet, the inactive team that came plays).
+
+150. **A tournament's Prijave on the phone as one tab: Lista čekanja under the teams in, no Čekanje tab** (the user,
+    11.12.: "finish all phases"; my call for the last phase left: 148 kept the phone's two lists "until its redesign",
+    and the canvas's note on the table says "Isto u ligi i na turniru". No frame draws it, so it follows Tko igra
+    večeras? (149) and the computer's one table (148)).
+    - Tabs **Prijave · Kola · Poredak · Podaci**. Prijave has the teams in, then **Lista čekanja · 2** (with "Prva
+      ulazi kad se netko odjavi" beside it), the tournament's day card (U 18:00) and **Obrisane prijave** last: the
+      computer's order. The rows are as before (148): Dolazak and its one button from the day on, Ubaci and the bin
+      until Kolo 1 is out, Vrati on a removed one.
+    - `?view=cekanje` (the old tab's address, and the computer's Lista čekanja filter) opens Prijave scrolled to Lista
+      čekanja. A cancelled tournament still shows only who was signed up.
+    - The bin's sheet says the first waiting team comes in only on a team in, as the Čekanje tab did (now that both
+      lists share a tab, the sheet keeps which list the row is in).
+    - No filters or search on the phone (my call): the three lists are short enough to scroll, as Tko igra večeras?.
+    - `phonePrijave` (`_lib/ui/tournamentPrijave.ts`) gives the three lists, a cancelled tournament without Lista
+      čekanja. Tests: unit `tournamentPrijave.test.ts` (the three lists, none waiting when cancelled); Playwright
+      `turniri/c3-prijave.spec.ts` (the new test: ten in and two waiting, Lista čekanja below the screen until
+      `?view=cekanje` brings it into view on the Prijave panel, Ubaci only on the waiting list, the bin's two texts, a
+      waiting team to Obrisane prijave, Ubaci letting the other in with the limit one more; the sign-up test checks the
+      four tabs and Lista čekanja on Prijave), `c3-dolazak.spec.ts` (Potvrdi dolazak on a waiting team without
+      changing tabs).
+
+151. **Novo kolo's draft no longer has sitting_out** (the user, 11.12.: "if sitting_out is obsolete then delete it").
+    Nothing read it since 146 (who plays is who is here); the page only sent it back as saved. Gone from the schema,
+    the draft's validation, the service, the page and the team delete; migration `draft_sitting_out_drop` drops the
+    column. A page loaded before the deploy still sends it and the validation drops it (z.object). While a deploy
+    builds, the old code still selects the column for a minute after the migration ran, so Novo kolo's settings may
+    fail to load or save in that minute: deploy outside a league night. Tests: unit `createRoundDraft.test.ts` (an old
+    page's draft is accepted without sitting_out; the two checks of its values went with it); db
+    `createRoundDraft.test.ts` (saved and read back with the four settings; Obriši ekipu with a draft in its league
+    leaves the draft as it was).
+
+152. **Novo kolo on the phone: who plays first, Ne igra as the night's to-do list, Sve ekipe** (the user, 11.12.: "Just
+    make the phone screen logcal and usable"; my calls, no new frame).
+    - The **Tko igra večeras** card comes first, above Kola i prozor: on a league night the admin's work is who is
+      here, while the number of kola and the window are set once and rarely touched.
+    - **Ne igra** is a list of the same rows as the sheet (name, tags, Dolazak and the one button: Potvrdi dolazak →
+      Otišli → Vrati ekipu), so a team that came without a phone or one that left by mistake is fixed right there,
+      without opening the sheet. 149 made them non-buttons to keep the change in one place; with the same row and the
+      same button in both places there is nothing to confuse, and the sheet is still there for a team that plays
+      (Otišli) and for the night's list. Its heading says how many: **3 ekipe ne igraju**. A banned team is last (no
+      button to press, Potvrdi dolazak disabled with the reason in its title, as in the sheet), `bannedLast` in
+      `_lib/ui/nightTeams.ts`.
+    - **Promijeni** is **Sve ekipe** (a list icon): the sheet shows every team of the league, not a setting to
+      change. The note of a night for selected teams says "Popis dorađuješ pod Sve ekipe".
+    - In the sheet, **Makni** is a text button like the computer's (white with a navy border), not a ⊖ icon beside
+      Potvrdi dolazak, so the two can't be mistaken; Dodaj stays navy.
+    - The chips' helper `sitsOutLabel` went with the chips.
+    - Kept: Gotovo beside the sheet's ×, the search at the bottom, and the tournament phone's Prijave as in 150.
+    - Tests: unit `nightTeams.test.ts` (banned last, each part in its order); Playwright `liga/c1-novo-kolo.spec.ts`
+      (Ne igra's rows with their Dolazak and button, Vrati ekipu there brings a team back and the counts follow),
+      `c1-oznake-ekipa.spec.ts` (a banned team's red Zabrana and disabled Potvrdi dolazak under Ne igra, the plain
+      one's Potvrdi dolazak enabled), `c1-ekipe-veceri.spec.ts` and `c1-jedan-igrac.spec.ts` (Sve ekipe).

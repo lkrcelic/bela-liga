@@ -1,5 +1,5 @@
-// C1 · a banned team in Novo kolo on the phone (DECISIONS 145, 149): under Ne igra in red with its Zabrana, and in Tko
-// igra večeras? with its tag, Nije potvrdila (its Tu smo doesn't count) and a Potvrdi dolazak that can't be pressed;
+// C1 · a banned team in Novo kolo on the phone (DECISIONS 145, 149, 152): under Ne igra and in Tko igra večeras? with
+// its red Zabrana, Nije potvrdila (its Tu smo doesn't count) and a Potvrdi dolazak that can't be pressed;
 // the inactive team that came plays, with Neaktivna beside its name. The league, its night, the teams and the ban are
 // the test's own, made in the database and removed after.
 import {expect, test} from "../../helpers/fixtures";
@@ -33,16 +33,21 @@ test("na mobitelu zabranjena ekipa u Novom kolu ne igra: crvena je u Ne igra, a 
     // only the inactive team that came plays
     const who = page.getByRole("region", {name: "Tko igra večeras"});
     await expect(who.getByRole("status")).toHaveText(/^1 \/ 3\s*ekipa igra večeras$/);
-    // Ne igra: the banned team in red with its Zabrana, the one that didn't come with its Dolazak
-    const out = who.getByRole("list", {name: "Ekipe koje ne igraju"}).getByRole("listitem");
+    // Ne igra: the banned team with its Zabrana in red and a Potvrdi dolazak that can't be pressed, the one that didn't
+    // come with its Dolazak and Potvrdi dolazak (DECISIONS 152)
+    const outList = who.getByRole("list", {name: "Ekipe koje ne igraju"});
+    const out = outList.getByRole("listitem");
     const sitsOut = (name: string) => out.filter({hasText: new RegExp(`^${escape(name)}`)});
     await expect(out).toHaveCount(2);
-    await expect(sitsOut(names.banned)).toHaveText(new RegExp(`^${escape(names.banned)}\\s*${escape(chip(until))}$`));
-    await expect(sitsOut(names.banned)).toHaveCSS("color", "rgb(188, 71, 73)");
-    await expect(sitsOut(names.plain)).toHaveText(new RegExp(`^${escape(names.plain)}\\s*Nije potvrdila$`));
+    await expect(sitsOut(names.banned)).toHaveText(new RegExp(`^${escape(names.banned)}\\s*${escape(chip(until))}\\s*Nije potvrdila\\s*Potvrdi dolazak$`));
+    await expect(sitsOut(names.banned).getByText(chip(until))).toHaveCSS("color", "rgb(188, 71, 73)");
+    await expect(outList.getByRole("button", {name: `Potvrdi dolazak: ${names.banned}`})).toBeDisabled();
+    // the test's teams have no players: the plain one says so (Bez igrača), as in the sheet; a ban outweighs it
+    await expect(sitsOut(names.plain)).toHaveText(new RegExp(`^${escape(names.plain)}\\s*Bez igrača\\s*Nije potvrdila\\s*Potvrdi dolazak$`));
+    await expect(outList.getByRole("button", {name: `Potvrdi dolazak: ${names.plain}`})).toBeEnabled();
 
     // Tko igra večeras?: the banned team's Tu smo doesn't count and its Potvrdi dolazak is disabled
-    await who.getByRole("button", {name: "Promijeni"}).click();
+    await who.getByRole("button", {name: "Sve ekipe"}).click();
     const sheet = page.getByRole("dialog", {name: "Tko igra večeras?"});
     const row = (name: string) => sheet.getByRole("listitem", {name, exact: true});
     await expect(row(names.banned)).toContainText(chip(until));
