@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 14.12.2026 · Turnir: množina u porukama
+
+On development, not live yet. (issue 34).
+
+### Admin
+- Poruke turnira pišu broj kola i ekipa u ispravnoj množini: **Turnir ima 1 kolo**, **Objavljena su već 2 kola**, u **Prijavama** **3 ekipe**.
+
 ## 13.12.2026 · Rejting: ime ekipe se vidi
 
 Live since 13.12. (1b7e952c). (issue 20).
