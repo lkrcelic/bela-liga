@@ -1,6 +1,5 @@
 "use client";
 
-import {DEFAULT_MATCH_THRESHOLD} from "@/app/_lib/bela/scoring";
 import {createOngoingMatchAPI} from "@/app/_fetchers/ongoingMatch/create";
 import {getLineupAPI, saveLineupAPI} from "@/app/_fetchers/round/lineup";
 import useManagePhone from "@/app/_hooks/useManagePhone";
@@ -109,7 +108,7 @@ export default function LineupPage() {
         else router.replace(tableHref(padScope, id));
         return;
       }
-      const match = await createOngoingMatchAPI({round_id: id, score_threshold: DEFAULT_MATCH_THRESHOLD});
+      const match = await createOngoingMatchAPI({round_id: id});
       // replace: back from the scoreboard goes Home, not to this screen
       router.replace(`/ongoing-match/${match.id}`);
     } catch (e) {
