@@ -2,6 +2,16 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 14.12.2026 · Kotizacija po ekipi
+
+On development, not live yet (DECISIONS 156).
+
+### Igrači
+- Kotizacija turnira je sada **po ekipi**: na stranici turnira piše **Kotizacija 40 € po ekipi**. Iznosi postojećih turnira su udvostručeni, pa ekipa plaća isto kao dosad (20 € po igraču = 40 € po ekipi).
+
+### Admin
+- U **Novom turniru** i **Podacima** polje je **Kotizacija po ekipi · €**: upiši koliko plaća cijela ekipa.
+
 ## 14.12.2026 · Objašnjenja stupaca u Novom kolu
 
 Live since 14.12. (6ffc613c). (DECISIONS 155).
@@ -17,7 +27,6 @@ Live since 14.12. (ffb2a9a7). (DECISIONS 154).
 - Prije okupljanja **Novo kolo** više nije zaključano preko cijelog ekrana. Napomena na vrhu kaže kad je okupljanje, **Potvrdi dolazak** je onemogućen, a **popis večeri** (Dodaj, Makni) i postavke (Kola, Prozor, Pušački stolovi) uređuješ već sada i ostaju za tu večer.
 - **Kreiraj kolo** prije okupljanja otvori prozor koji kaže kad se kolo može kreirati, s gumbima **Odustani** i **Otvori Datume**.
 - Na mobitelu kartica **Novo kolo** kaže **sri 16. 12. · okupljanje u 18:45**.
-
 ## 14.12.2026 · Novo kolo se otvara s okupljanjem
 
 Live since 14.12. (2e75b35e). (DECISIONS 153).
