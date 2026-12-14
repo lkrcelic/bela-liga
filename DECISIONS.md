@@ -3795,3 +3795,15 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       5–12, 4–13, 3–14, 6–11, 7–10, 2–15 (`bracketOrder`); missing teams are free passes for the best seeds.
     - Tests: unit tournamentStages (a whole 48 and 47 team Swiss played by the logic, the drops, the line, the
       payments and their lock, the pairs with both ladders, the playoff's rounds, the final standings).
+161. **Kako će teći shows each Kolo's chance for the playoff** (the user, 15.12.: "pored ovog broja … želim da piše
+    postotak prolaznosti u playoff, odnosno šanse za ulazak u playoff"; "naravno, to je samo procjena").
+    - With a repasaž, each row of Glavna po kolima gets a column **u playoff**: the chance that a team that drops out
+      after that Kolo and buys the repasaž reaches the playoff. Kolo 1 and Kraj have none, nor a Kolo that drops
+      nobody. A line under the rows says what the number is and what it assumes.
+    - An estimate, the hidden calculator's model (3ef44c48): every team equally strong, every game 50/50, **half of
+      the teams that drop out buy** (fixed; the calculator lets one change it), the app's rules for drops, carried
+      points, the cross table and the bye. The tournament is played up to 3000 times in the browser with a fixed seed,
+      so the same settings always show the same numbers. `repechagePlayoffChances` in `_lib/repechageChances.ts`.
+    - It follows Ekipa na turniru, Broj kola, Partija po kolu and the playoff's size; not stored.
+    - Tests: unit repechageChances (all buyers fit → 100 %, later drop → better chance, more buyers → smaller early
+      chance, same numbers every time), Playwright c3-format.racunalo (the column, its order, the line).

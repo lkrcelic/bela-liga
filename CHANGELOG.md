@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 15.12.2026 · Šansa za playoff u Kako će teći
+
+On development, not live yet. (DECISIONS 161).
+
+### Admin
+- U **Novom turniru** na računalu, u **Kako će teći**, uz svako kolo u kojem se ispada piše **šansa za playoff** ekipe koja tada ispadne i plati repasaž, npr. **−8 · 32 %**. To je procjena: sve ekipe jednako jake, a repasaž kupi pola ispalih.
+
 ## 14.12.2026 · Turnir s playoffom i repasažom
 
 Live since 14.12. (8f3a92f5). (DECISIONS 157, 158, 159).
