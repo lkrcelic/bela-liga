@@ -2,9 +2,18 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 14.12.2026 · Prije okupljanja čeka samo dolazak
+
+On development, not live yet. (DECISIONS 154).
+
+### Admin
+- Prije okupljanja **Novo kolo** više nije zaključano preko cijelog ekrana. Napomena na vrhu kaže kad je okupljanje, **Potvrdi dolazak** je onemogućen, a **popis večeri** (Dodaj, Makni) i postavke (Kola, Prozor, Pušački stolovi) uređuješ već sada i ostaju za tu večer.
+- **Kreiraj kolo** prije okupljanja otvori prozor koji kaže kad se kolo može kreirati, s gumbima **Odustani** i **Otvori Datume**.
+- Na mobitelu kartica **Novo kolo** kaže **sri 16. 12. · okupljanje u 18:45**.
+
 ## 14.12.2026 · Novo kolo se otvara s okupljanjem
 
-On development, not live yet. (DECISIONS 153).
+Live since 14.12. (2e75b35e). (DECISIONS 153).
 
 ### Admin
 - **Novo kolo** se otvara s okupljanjem večeri. Prije toga preko cijelog ekrana piše kad se otvara (**Okupljanje u 18:30**), a ispod se ništa ne može stisnuti: ni **Potvrdi dolazak**, ni **Dodaj**/**Makni**, ni **Kreiraj kolo**. Treba ranije? Pomakni okupljanje u **Datumima** (gumb **Otvori Datume**).
@@ -13,7 +22,7 @@ On development, not live yet. (DECISIONS 153).
 
 ## 14.12.2026 · Turnir: množina u porukama
 
-On development, not live yet. (issue 34).
+Live since 14.12. (2e75b35e). (issue 34).
 
 ### Admin
 - Poruke turnira pišu broj kola i ekipa u ispravnoj množini: **Turnir ima 1 kolo**, **Objavljena su već 2 kola**, u **Prijavama** **3 ekipe**.
