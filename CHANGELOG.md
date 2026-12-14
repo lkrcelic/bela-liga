@@ -4,7 +4,7 @@ What the commits changed for the people using the app, newest first. The reasons
 
 ## 14.12.2026 · Novo kolo se otvara s okupljanjem
 
-On development, not live yet. (DECISIONS 153).
+Live since 14.12. (2e75b35e). (DECISIONS 153).
 
 ### Admin
 - **Novo kolo** se otvara s okupljanjem večeri. Prije toga preko cijelog ekrana piše kad se otvara (**Okupljanje u 18:30**), a ispod se ništa ne može stisnuti: ni **Potvrdi dolazak**, ni **Dodaj**/**Makni**, ni **Kreiraj kolo**. Treba ranije? Pomakni okupljanje u **Datumima** (gumb **Otvori Datume**).
@@ -13,7 +13,7 @@ On development, not live yet. (DECISIONS 153).
 
 ## 14.12.2026 · Turnir: množina u porukama
 
-On development, not live yet. (issue 34).
+Live since 14.12. (2e75b35e). (issue 34).
 
 ### Admin
 - Poruke turnira pišu broj kola i ekipa u ispravnoj množini: **Turnir ima 1 kolo**, **Objavljena su već 2 kola**, u **Prijavama** **3 ekipe**.
