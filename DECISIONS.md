@@ -3622,3 +3622,32 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       that unlocks by itself once tonight's night opens) and `c1-novo-kolo-okupljanje.spec.ts` (the phone's card,
       lock and Otvori Datume). `helpers/ekipeVeceri` gives tonight's night Okupljanje 00:00, so the tests that confirm teams there are
       open at any hour.
+154. **Before the Okupljanje only Dolazak and Kreiraj kolo wait; the list and the settings change** (the user, 14.12.,
+    the same afternoon, on 153's lock on production: "Ipak mi se ovo ne sviđa. Ono što želim da dolazak i akcija budu
+    samo disableni, a da editiranje popisa bude dozvoljeno ... kad kliknem kreiraj kolo. To se ne smije moći. I onda
+    mi ponudi gumbe otvori datume i ... odustani"). Replaces 153's screen; its rule (when Novo kolo's night opens, which
+    night it shows) stays.
+    - **Screen** (desktop and phone): no card over Novo kolo and nothing inert. Over the options a cream note (role
+      status "Okupljanje", the Skica note's look) says when: "Okupljanje sri 16. 12. u 18:45 · Liga večeras ne igra, ovo
+      je njezina sljedeća večer. Dolaske potvrđuješ i kolo kreiraš od okupljanja." (tonight: "Okupljanje u 18:45 ·
+      Dolaske potvrđuješ i kolo kreiraš od okupljanja."). **Potvrdi dolazak** (and Otišli / Vrati ekipu) is disabled,
+      its title "Dolazak od okupljanja, sri 16. 12. u 18:45". **Dodaj** and **Makni**, the steppers, Pušački stolovi and
+      the notes work as on the night.
+    - **Kreiraj kolo** stays enabled (also with 0 teams here) and opens a dialog instead of creating: the eyebrow ("LIGA
+      VEČERAS NE IGRA" / "KOLO SE KREIRA OD OKUPLJANJA"), "Okupljanje sri 16. 12. u 18:45", how to change it, and
+      **Odustani** / **Otvori Datume** (the desktop switches to Datumi, the phone goes to `?view=dates`).
+    - **Server**: `POST /night-list` no longer asks `assertNovoKoloOpen`, and `changeNightList` writes the list of Novo
+      kolo's night (`novoKoloOf`), so on Monday Dodaj changes Wednesday's list (before, tonight's, which on a day without
+      a night has none). `POST /arrivals` and Kreiraj kolo (`assertHereTonight`) still refuse, now "Dolasci i kolo čekaju
+      okupljanje u 18:45." / "Liga večeras ne igra. Dolasci i kolo čekaju okupljanje, sri 16. 12. u 18:45.".
+    - **Kola, Prozor, Pušački stolovi**: the admin's saved choice (`CreateRoundDraft`) is kept for Novo kolo's night
+      (`novoKoloOf`), not today's, so what is set on Monday is still there on Wednesday (before, it was saved under
+      Monday and thrown away on Wednesday as an earlier night's draft; the e2e reviewer found it).
+    - The phone's navy Novo kolo card says "sri 16. 12. · okupljanje u 18:45" (was "otvara se u").
+    - `NovoKoloLock` is gone; `NovoKoloWaitNote` and `NovoKoloWaitDialog` in `_ui/round/CreateRound.tsx`, the texts
+      in `novoKoloClosed` (`note`, `wait` added).
+    - Tests: unit `leagueArrival.test.ts` (the texts); db `novoKoloOpens.test.ts` (Dodaj and Makni on Monday change
+      Wednesday's list; the settings saved on Monday are read back on Wednesday); Playwright `liga/c1-novo-kolo-okupljanje.racunalo.spec.ts` (the note, a disabled Potvrdi
+      dolazak, Dodaj works, Kreiraj kolo's dialog with Odustani and Otvori Datume, the server's refusals; an open page
+      lets Potvrdi dolazak through once tonight's night opens) and `c1-novo-kolo-okupljanje.spec.ts` (the same on the
+      phone, with Dodaj in Sve ekipe).
