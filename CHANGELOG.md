@@ -2,9 +2,24 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 15.12.2026 · Ispravljen datum turnira ga opet otvara
+
+On development, not live yet. (DECISIONS 162).
+
+### Admin
+- Turnir spremljen s datumom koji je već prošao odmah dobije **Potvrda dolaska zatvorena** i zatvorene prijave. Kad u **Podacima** ispraviš datum ili Početak u budućnost (prije Kola 1), turnir se opet otvori: prijave su otvorene, a potvrda dolaska kreće na novi dan.
+- Ekipe koje su zbog toga postale neaktivne opet igraju, a lista čekanja je opet po redu prijave. Na novi datum ekipe opet potvrđuju dolazak; ako si samo pomaknuo Početak istog dana, potvrđene ekipe ostaju potvrđene.
+
+## 15.12.2026 · Šansa za playoff u Kako će teći
+
+On development, not live yet. (DECISIONS 161).
+
+### Admin
+- U **Novom turniru** na računalu, u **Kako će teći**, uz svako kolo u kojem se ispada piše **šansa za playoff** ekipe koja tada ispadne i plati repasaž, npr. **−8 · 32 %**. To je procjena: sve ekipe jednako jake, a repasaž kupi pola ispalih.
+
 ## 14.12.2026 · Turnir s playoffom i repasažom
 
-On development, not live yet (DECISIONS 157, 158, 159).
+Live since 14.12. (8f3a92f5). (DECISIONS 157, 158, 159).
 
 ### Igrači
 - Turnir može biti **Švicarac + playoff**. Na stranici turnira u **O turniru** piše npr. **9 kola švicarca + playoff 16**, a ispod **Od 2. kola ispadaju zadnji · repasaž za ispale**. Uz repasaž je i redak **Repasaž 10 € po ekipi** (kupuje se na turniru, kod organizatora).
@@ -20,7 +35,7 @@ On development, not live yet (DECISIONS 157, 158, 159).
 
 ## 14.12.2026 · Kotizacija po ekipi
 
-On development, not live yet (DECISIONS 156).
+Live since 14.12. (8f3a92f5). (DECISIONS 156).
 
 ### Igrači
 - Kotizacija turnira je sada **po ekipi**: na stranici turnira piše **Kotizacija 40 € po ekipi**. Iznosi postojećih turnira su udvostručeni, pa ekipa plaća isto kao dosad (20 € po igraču = 40 € po ekipi).

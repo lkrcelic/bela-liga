@@ -1,5 +1,5 @@
 import {BelaResultCreateRequest} from "@/app/_interfaces/belaResult";
-import {computeHandTotals, gamePointsError, sumAnnouncements} from "@/app/_lib/bela/scoring";
+import {announcementsError, computeHandTotals, gamePointsError, sumAnnouncements} from "@/app/_lib/bela/scoring";
 
 export class InvalidResultError extends Error {
   constructor(message: string) {
@@ -58,6 +58,10 @@ export function normalizeBelaResult(belaResult: BelaResultCreateRequest): BelaRe
   }
 
   const announcements = belaResult.announcements ?? [];
+  const zvanjaError = announcementsError(announcements);
+  if (zvanjaError) {
+    throw new InvalidResultError(zvanjaError);
+  }
   const announcementPoints1 = sumAnnouncements(announcements, 1);
   const announcementPoints2 = sumAnnouncements(announcements, 2);
   if (

@@ -3762,3 +3762,71 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       seed's scenario. They come with phase 2 or when the user asks.
     - Tests: unit tournaments (the rows), Playwright c3-format (phone: the rows, a team signs up; a Švicarac as
       before).
+160. **Švicarac + playoff while it is played, phase 2 package 1: the rules as pure logic** (the user, 15.12.: "ok idemo
+    sada s pisanjem plana logike i vođenja tunrira", then "Da, kreni"; the plan in FORMAT_TURNIRA_FAZA2_PLAN.md, the
+    rules in FORMAT_TURNIRA_PLAN.md §4, §5, §9, §10). `_lib/tournamentStages.ts`, no database and no screens yet.
+    The user's answers (15.12.):
+    - **Uneven drops:** when more or fewer teams drop than the plan says (a level pair on the line, extra leavers),
+      the drops still to come are made again from Glavna's size by the same rule (`dropPlan`; `spreadDrops` is the
+      rule, shared with `eliminationSchedule`). Made again after a Kolo played by the plan, it is the same plan.
+    - **Players:** no Odlazimo in the playoff; Početna opens the ladder the team is in; teams that dropped without a
+      repasaž are in no ladder (until now proposals in §9).
+    - **The playoff's rounds from the second** go out by themselves; only the first is a draft and Objavi.
+    - **Final standings:** 1–4 from the final and the match for 3rd place, then the teams out in each earlier round
+      (the later round first, by seed), then Repasaž by its standings, then the teams that dropped without one (the
+      later the higher), then the ones that left.
+    How the rules are read:
+    - The playoff's rounds are Kolos after the Swiss ones (`koloCount`, `koloStage`, `koloName`, `koloPill`); the
+      last round's place 2 is the match for 3rd place (`playoffTable`). A playoff table ends at the majority of its
+      games (`majority`, `matchWinner`, `tableOver`).
+    - Who is in Glavna and Repasaž is worked out from the tables and three facts per team (`stageState`): dropped
+      after Kolo k (stored when the next Kolo is published; counted from the standings until then), plays in Repasaž
+      from Kolo k (a payment counts only for a team that dropped before that Kolo), and left or excluded after Kolo k.
+    - A team that leaves Glavna in a Kolo is one of its drops. A level block across the line (points, difference and
+      head-to-head, `rankStage`'s tie) stays whole unless that leaves Glavna odd, then drops whole, as §10.4 says
+      word for word: with an even Glavna and even drops a level pair on the line therefore always drops, one more
+      than the plan, and with an odd Glavna it stays, one fewer.
+    - **After the last Kolo** a level block on the line always stays (the user, 15.12., "Obje ostaju"): Glavna plays
+      no more, so being odd doesn't matter, and nobody drops by the alphabet. The playoff then takes more than its
+      quarter from Glavna (playoff 16: 5) and as many fewer from Repasaž (11).
+    - Glavna odd with anyone in Repasaž: Glavna's last plays the best team of Repasaž **it hasn't met** (§5 says the
+      first; a Swiss avoids a repeat when it can, so the first it hasn't met, the first if it met them all).
+    - Seeds: Glavna's teams left (in Glavna's order), then Repasaž, cut at the playoff's size; places 1–16, 8–9,
+      5–12, 4–13, 3–14, 6–11, 7–10, 2–15 (`bracketOrder`); missing teams are free passes for the best seeds.
+    - Tests: unit tournamentStages (a whole 48 and 47 team Swiss played by the logic, the drops, the line, the
+      payments and their lock, the pairs with both ladders, the playoff's rounds, the final standings).
+161. **Kako će teći shows each Kolo's chance for the playoff** (the user, 15.12.: "pored ovog broja … želim da piše
+    postotak prolaznosti u playoff, odnosno šanse za ulazak u playoff"; "naravno, to je samo procjena").
+    - With a repasaž, each row of Glavna po kolima gets a column **u playoff**: the chance that a team that drops out
+      after that Kolo and buys the repasaž reaches the playoff. Kolo 1 and Kraj have none, nor a Kolo that drops
+      nobody. A line under the rows says what the number is and what it assumes.
+    - An estimate, the hidden calculator's model (3ef44c48): every team equally strong, every game 50/50, **half of
+      the teams that drop out buy** (fixed; the calculator lets one change it), the app's rules for drops, carried
+      points, the cross table and the bye. The tournament is played up to 3000 times in the browser with a fixed seed,
+      so the same settings always show the same numbers. `repechagePlayoffChances` in `_lib/repechageChances.ts`.
+    - It follows Ekipa na turniru, Broj kola, Partija po kolu and the playoff's size; not stored.
+    - Tests: unit repechageChances (all buyers fit → 100 %, later drop → better chance, more buyers → smaller early
+      chance, same numbers every time), Playwright c3-format.racunalo (the column, its order, the line).
+
+162. **A Početak moved back into the future before Kolo 1 reopens Potvrda dolaska** (production, 15.12. 00:38: the
+    user made "Adventski turnir" and it said "Potvrda dolaska zatvorena u 15:30" for 20.12. with its sign-ups
+    closed; "to treba biti nadolazeći turnir … ispravi pod hitno").
+    - Why: the start time's switch (`closeArrival`) runs at the first read once Početak has passed. The tournament
+      was first saved with a date already past (its `arrival_closed_at` is 0.7 s after `created_at`; the switch only
+      runs once Početak has passed, so the stored date then was not 20.12.), and Podaci then put the date right, but
+      nothing undid the switch. Format (Švicarac + playoff) had nothing to do with it: a tournament made for a later
+      day stays open.
+    - Now `updateTournament`: before Kolo 1 (`started_at` empty), when the switch has run and the new Početak is
+      still ahead, `reopenArrival` undoes it: `arrival_closed_at` empty, sign-ups open, the teams it left inactive
+      play again, and `applyLimit` puts the waiting list back in sign-up order (the switch may have let confirmed
+      waiting teams in). On another date Tu smo starts over (confirmations and Odlazimo/Otišli cleared); on the same
+      date (a later Početak) confirmed teams stay confirmed and the teams that left stay out. Excluded teams stay
+      out. Podaci that keep Početak in the past change nothing.
+    - Sign-ups open even if the admin had closed them by hand before the switch: the switch had closed them anyway,
+      and a tournament put back before its day is the one Novi turnir makes.
+    - Production's tournament 10 was put right by hand the same night (no teams, no Kolos): `arrival_closed_at`
+      NULL, `registrations_open` true.
+    - Tests: db arrivalReopen (a later day stays open when read; a past date put right opens again; the teams'
+      switch undone on another date, Otišla too; a later Početak on the same date; Kolo 1 out before Početak and
+      Podaci that keep it past change nothing), red before the fix and with the started_at guard or the left_at
+      reset taken out.
