@@ -3748,3 +3748,17 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       c3-format.racunalo (Novi turnir with playoff 8, the flags, Švicarac and back, Najveći broj ekipa below the
       playoff, Trajanje turnira, Kako će teći, stored and changed in Podaci; a started Švicarac and a started
       Švicarac + playoff locked, its games still saved).
+
+159. **The tournament's page says its format (phase 1, package 4, cut down)** (the user, 14.12.: "Jedini cilj je da
+    kreiranje i pregled radi … da ljudi vide da je kreiran … da se ljudi mogu prijaviti. Ovo ostalo mi je nebitno.").
+    - O turniru's format row: a Švicarac as before ("9 kola", "Igra se u parovima · jedan poredak"); Švicarac +
+      playoff "9 kola švicarca + playoff 16" with "Od 2. kola ispadaju zadnji · repasaž za ispale" (without a
+      repasaž "Nakon švicarca prvih 16 ide u playoff"), and the playoff's icon. Under Kotizacija a Repasaž row:
+      "Repasaž 10 € po ekipi", "Kupuje se na turniru, kod organizatora" (0 €: "Repasaž bez plaćanja", "Ekipa koja ispadne nastavlja u Repasažu"); none without
+      a repasaž. `formatRow` and `repechageRow` in `_lib/tournaments.ts`.
+    - Sign-ups to such a tournament work as to any (DECISIONS 157 left them alone).
+    - **Left out for now** (FM1 and FM2, the plan's package 4): the chips under the title, the Kako se igra card and
+      its Primjer sheet, "Prva tri mjesta" under Nagrade, the format on the tournament cards in the lists, the
+      seed's scenario. They come with phase 2 or when the user asks.
+    - Tests: unit tournaments (the rows), Playwright c3-format (phone: the rows, a team signs up; a Švicarac as
+      before).
