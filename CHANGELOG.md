@@ -4,7 +4,7 @@ What the commits changed for the people using the app, newest first. The reasons
 
 ## 14.12.2026 · Objašnjenja stupaca u Novom kolu
 
-On development, not live yet. (DECISIONS 155).
+Live since 14.12. (6ffc613c). (DECISIONS 155).
 
 ### Admin
 - Na računalu objašnjenje ispod **Bilješki** u Novom kolu više ne stoji. Sad je ikona **(i)** uz naslove stupaca **Popis večeri**, **Dolazak** i **Akcija**, a tekst se pokaže kad mišem dođeš na nju.
