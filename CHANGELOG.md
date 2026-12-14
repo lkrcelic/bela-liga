@@ -2,9 +2,16 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 14.12.2026 · Objašnjenja stupaca u Novom kolu
+
+On development, not live yet. (DECISIONS 155).
+
+### Admin
+- Na računalu objašnjenje ispod **Bilješki** u Novom kolu više ne stoji. Sad je ikona **(i)** uz naslove stupaca **Popis večeri**, **Dolazak** i **Akcija**, a tekst se pokaže kad mišem dođeš na nju.
+
 ## 14.12.2026 · Prije okupljanja čeka samo dolazak
 
-On development, not live yet. (DECISIONS 154).
+Live since 14.12. (ffb2a9a7). (DECISIONS 154).
 
 ### Admin
 - Prije okupljanja **Novo kolo** više nije zaključano preko cijelog ekrana. Napomena na vrhu kaže kad je okupljanje, **Potvrdi dolazak** je onemogućen, a **popis večeri** (Dodaj, Makni) i postavke (Kola, Prozor, Pušački stolovi) uređuješ već sada i ostaju za tu večer.
