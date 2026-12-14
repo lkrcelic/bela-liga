@@ -3807,3 +3807,26 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     - It follows Ekipa na turniru, Broj kola, Partija po kolu and the playoff's size; not stored.
     - Tests: unit repechageChances (all buyers fit → 100 %, later drop → better chance, more buyers → smaller early
       chance, same numbers every time), Playwright c3-format.racunalo (the column, its order, the line).
+
+162. **A Početak moved back into the future before Kolo 1 reopens Potvrda dolaska** (production, 15.12. 00:38: the
+    user made "Adventski turnir" and it said "Potvrda dolaska zatvorena u 15:30" for 20.12. with its sign-ups
+    closed; "to treba biti nadolazeći turnir … ispravi pod hitno").
+    - Why: the start time's switch (`closeArrival`) runs at the first read once Početak has passed. The tournament
+      was first saved with a date already past (its `arrival_closed_at` is 0.7 s after `created_at`; the switch only
+      runs once Početak has passed, so the stored date then was not 20.12.), and Podaci then put the date right, but
+      nothing undid the switch. Format (Švicarac + playoff) had nothing to do with it: a tournament made for a later
+      day stays open.
+    - Now `updateTournament`: before Kolo 1 (`started_at` empty), when the switch has run and the new Početak is
+      still ahead, `reopenArrival` undoes it: `arrival_closed_at` empty, sign-ups open, the teams it left inactive
+      play again, and `applyLimit` puts the waiting list back in sign-up order (the switch may have let confirmed
+      waiting teams in). On another date Tu smo starts over (confirmations and Odlazimo/Otišli cleared); on the same
+      date (a later Početak) confirmed teams stay confirmed and the teams that left stay out. Excluded teams stay
+      out. Podaci that keep Početak in the past change nothing.
+    - Sign-ups open even if the admin had closed them by hand before the switch: the switch had closed them anyway,
+      and a tournament put back before its day is the one Novi turnir makes.
+    - Production's tournament 10 was put right by hand the same night (no teams, no Kolos): `arrival_closed_at`
+      NULL, `registrations_open` true.
+    - Tests: db arrivalReopen (a later day stays open when read; a past date put right opens again; the teams'
+      switch undone on another date, Otišla too; a later Početak on the same date; Kolo 1 out before Početak and
+      Podaci that keep it past change nothing), red before the fix and with the started_at guard or the left_at
+      reset taken out.
