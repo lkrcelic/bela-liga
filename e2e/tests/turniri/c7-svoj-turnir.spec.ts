@@ -91,7 +91,7 @@ test("organizator mijenja svoj turnir u Podacima, a Spremi promjene to sprema", 
     await place.click();
     await page.getByRole("listbox", {name: "Lokacije"}).getByRole("option", {name: new RegExp(`^${escape(other.name)}`)}).click();
     await expect(place).toContainText(other.name);
-    await page.getByRole("spinbutton", {name: "Kotizacija po igraču · €"}).fill(String(before.entry_fee + 5));
+    await page.getByRole("spinbutton", {name: "Kotizacija po ekipi · €"}).fill(String(before.entry_fee + 5));
     await page.getByRole("button", {name: "Spremi promjene"}).click();
     await expect(page.getByRole("button", {name: "Spremljeno"})).toBeVisible();
 
@@ -115,7 +115,7 @@ test("Podaci više nemaju Pušačke stolove, a Spremi promjene ne dira stolove k
     await db.tournament.update({where: {tournament_id: id}, data: {smoking_tables: [1, 3]}});
     const page = await as("organizer");
     await page.goto(`/turniri/${id}/upravljanje?view=podaci`);
-    const fee = page.getByRole("spinbutton", {name: "Kotizacija po igraču · €"});
+    const fee = page.getByRole("spinbutton", {name: "Kotizacija po ekipi · €"});
     await expect(fee).toBeVisible();
     await expect(page.getByRole("textbox", {name: "Pušački stolovi"})).toHaveCount(0);
     await expect(page.getByText("Pušački stolovi")).toHaveCount(0);

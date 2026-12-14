@@ -460,7 +460,7 @@ test("the words of the tournament screens", () => {
   assert.equal(rulesLabel(false), "1001 · bez zvanja");
   assert.equal(formatLabel(9, 2), "9 kola");
   assert.equal(formatLabel(7, 1), "7 kola · 1 partija po kolu");
-  assert.deepEqual(feeLabel(20), {title: "Kotizacija 20 € po igraču", sub: "Plaća se na dan turnira", free: false});
+  assert.deepEqual(feeLabel(40), {title: "Kotizacija 40 € po ekipi", sub: "Plaća se na dan turnira", free: false});
   assert.equal(feeLabel(0).title, "Bez stresa, bez obveza");
   assert.equal(capacityLabel(22, 24), "22 / 24");
   assert.equal(capacityLabel(9, null), "9");

@@ -3662,3 +3662,10 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     aria-hidden, so the buttons are reachable. The phone has no such note (its sheet keeps its line). The tournament's
     Prijave (`EntriesDesktop`) keeps its own note for now. Tests: Playwright `liga/c1-dolazak-novo-kolo.racunalo.spec.ts`
     (no note, Dolazak's and Akcija's tooltips) and `c1-ekipe-veceri.racunalo.spec.ts` (Popis večeri's).
+156. **Kotizacija is per team, not per player** (the user, 14.12., while planning the repasaž, whose price is per team:
+    "sve kotizacije promjeni po ekipi", and for the amounts already set: "Udvostruči iznose").
+    - **Data**: migration `20261214120000_entry_fee_per_team` doubles every tournament's `entry_fee`, so a team pays
+      what it paid before (20 € po igraču → 40 € po ekipi). Validation and Tournament_entry_fee_check stay 0–999 €, so
+      a fee of 500 € or more would become 999 € (none on 14.12.: production's highest was 7 €, development's 20 €).
+    - **Screens**: the tournament's page says "Kotizacija 40 € po ekipi" (`feeLabel`), the form's field is "Kotizacija
+      po ekipi · €" (Novi turnir and Podaci, desktop and phone).
