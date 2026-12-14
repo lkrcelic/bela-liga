@@ -3704,3 +3704,47 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       Phase 2 (A and B, buying the repasaž, the playoff) has to be live before the day of the first such tournament.
     - **Not yet**: the form (format cards, playoff and repasaž fields, Kako će teći, Trajanje turnira) and the player's page (chips,
       the format and repasaž rows, Kako se igra, "Prva tri mjesta" under Nagrade) are the next packages.
+
+158. **Format turnira in Novi turnir and Podaci (phase 1, package 3)** (the user, 14.12.: "preimenuj pa kreni da"; the
+    canvas page Format turnira, FA1 Novi turnir on the computer and FA2 Repasaž Ne and a plain Švicarac, after the A/B
+    rename to Glavna/Repasaž).
+    - **Format i prijave** starts with the four format cards (Grupe + playoff and Playoff greyed with "Uskoro", read
+      after their name). Švicarac + playoff adds **Playoff i repasaž**: Ekipa u playoffu 4 · 8 · 16 · 32 with who goes
+      ("4 iz Glavne besplatno, 12 iz Repasaža." / without a repasaž "Prvih 16 po poretku nakon zadnjeg kola."),
+      Repasaž Da · Ne and Cijena repasaža · € po ekipi (10 € to start), then a stepper for the games of each round,
+      Za 3. mjesto before the final, odd 1–9 with "do 2 pobjede" under each. A new playoff starts at 16 with a
+      repasaž and 1, 3, 3, 5 games and 3 for 3rd place; another size keeps the games from the final back
+      (`resizeBestOf`: 8 → 3, 3, 5). Switching to Švicarac and back keeps what was picked; Švicarac sends none of it.
+    - **Trajanje turnira** under Vrijeme partije, Najveći broj ekipa and Kotizacija: Švicarac, Playoff (with its
+      range) and Pauze, the total with its shortest and longest, and from Početak when it ends
+      (`durationSummary`, DECISIONS 157), with the note that 5 minutes of break between Kolos are counted. On the
+      phone too.
+    - **Kako će teći** (the computer's right column, Novi turnir and Podaci, only for Švicarac + playoff): for
+      Ekipa na turniru (Najveći broj ekipa, 48 without one, until the admin changes it there) how many play in Glavna
+      in each Kolo and drop after it (`eliminationSchedule`), and the playoff's places from Glavna (navy) and from
+      Repasaž (cream); without a repasaž "Nitko ne ispada. Nakon 6 kola prvih 8 po poretku ide u playoff." An
+      example only: nothing is stored.
+    - **What the format allows** (the user, 14.12.; server and form alike, `withFormatRules`, `formatErrors`):
+      Prijave Cijeli turnir only with a plain Švicarac ("Cijeli turnir samo za obični Švicarac. U vrijeme početka
+      prijave se zatvaraju."), Automatska kola not with a repasaž ("S repasažom kola objavljuješ ti, da stigneš
+      naplatiti repasaž. Playoff ide sam."). Picking such a format switches the option off and greys it
+      (Segmented items can be disabled now); the server refuses a request with it, also one without `format`.
+    - **Once Kolo 1 is out** the format cards, Ekipa u playoffu, Repasaž and its price are disabled with "Turnir je
+      počeo: format, playoff i repasaž se više ne mijenjaju."; the games of each round still change. Podaci's note
+      says "osim datuma i formata". In phase 1 only a Švicarac can start (DECISIONS 157's guard).
+    - **Where it differs from FA1** (the plan: the form isn't laid out again, the new parts go into its sections,
+      league components before the frame): Playoff i repasaž and the games come right after Broj kola · Partija po
+      kolu · Zvanja, Trajanje turnira after Vrijeme partije · Najveći broj ekipa · Kotizacija and its note, before
+      Iduća kola and Prijave (which the format now touches). The phone has the same fields in one column and no Kako
+      će teći (no right column, no frame for it).
+    - **Round names** (the user, 14.12., with the A/B rename): the playoff's rounds are "1/16 finala", "1/8 finala",
+      "1/4 finala", "1/2 finala" and "Finale" everywhere, on the steppers and in Trajanje turnira, instead of
+      Šesnaestina finala, Osmina finala, Četvrtfinale and Polufinale (`playoffRounds`; its unit test changes with it).
+    - The form's format logic is pure in `_lib/ui/formatDraft.ts` (what the form holds of a stored format and sends
+      back, a field's change, which field an error belongs to, Kako će teći's number of teams).
+    - Tests: unit tournamentFormat (round names, resize, the flags, `durationSummary`) and formatDraft (a stored
+      format comes back unchanged, Švicarac and back, the errors' fields, the preview's teams), db tournamentFormat
+      (the flags from Novi turnir, Podaci and the API's validation, also without `format`), Playwright
+      c3-format.racunalo (Novi turnir with playoff 8, the flags, Švicarac and back, Najveći broj ekipa below the
+      playoff, Trajanje turnira, Kako će teći, stored and changed in Podaci; a started Švicarac and a started
+      Švicarac + playoff locked, its games still saved).
