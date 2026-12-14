@@ -3651,3 +3651,14 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       dolazak, Dodaj works, Kreiraj kolo's dialog with Odustani and Otvori Datume, the server's refusals; an open page
       lets Potvrdi dolazak through once tonight's night opens) and `c1-novo-kolo-okupljanje.spec.ts` (the same on the
       phone, with Dodaj in Sve ekipe).
+155. **Novo kolo's note goes into its column headers, shown on hover** (the user, 14.12., on the desktop's note under
+    Bilješke: "ovo stavi kao note ikonu na kolone, makni to da ne stoji više ispod bilješki, note u header se prikazuje
+    na hover"). The InfoNote under Bilješke is gone; the table's header has an (i) beside **Popis večeri** (on a night
+    for selected teams), **Dolazak** and **Akcija**, a button "O stupcu …" whose MUI Tooltip (navy, hover or focus)
+    holds that column's part of the old note: Popis večeri "dorađuješ ovdje gumbima Dodaj i Makni; ekipa izvan popisa
+    ne igra kolo"; Dolazak "pokazuje stanje. Kolo igraju ekipe koje su tu (i na popisu su). Ekipe same potvrđuju Tu smo
+    od 18:45." (or "Liga nema vrijeme početka pa dolazak potvrđuješ ti."); Akcija "Gumb jedini mijenja dolazak: Potvrdi
+    dolazak → Otišli (→ Vrati ekipu ako je greška). Kad kolo krene nema preskakanja.". The header is no longer
+    aria-hidden, so the buttons are reachable. The phone has no such note (its sheet keeps its line). The tournament's
+    Prijave (`EntriesDesktop`) keeps its own note for now. Tests: Playwright `liga/c1-dolazak-novo-kolo.racunalo.spec.ts`
+    (no note, Dolazak's and Akcija's tooltips) and `c1-ekipe-veceri.racunalo.spec.ts` (Popis večeri's).
