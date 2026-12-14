@@ -2,6 +2,15 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 14.12.2026 · Novo kolo se otvara s okupljanjem
+
+On development, not live yet. (DECISIONS 153).
+
+### Admin
+- **Novo kolo** se otvara s okupljanjem večeri. Prije toga preko cijelog ekrana piše kad se otvara (**Okupljanje u 18:30**), a ispod se ništa ne može stisnuti: ni **Potvrdi dolazak**, ni **Dodaj**/**Makni**, ni **Kreiraj kolo**. Treba ranije? Pomakni okupljanje u **Datumima** (gumb **Otvori Datume**).
+- Na dan kad liga ne igra Novo kolo pokazuje **sljedeću večer** iz Datuma, s njezinim popisom: za večer top 15 vidiš tih 15 ekipa, ne sve ekipe lige.
+- Na mobitelu kartica **Novo kolo** kaže kad se otvara (**sri 16. 12. · otvara se u 18:30**).
+
 ## 14.12.2026 · Turnir: množina u porukama
 
 On development, not live yet. (issue 34).

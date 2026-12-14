@@ -3583,3 +3583,42 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       (Ne igra's rows with their Dolazak and button, Vrati ekipu there brings a team back and the counts follow),
       `c1-oznake-ekipa.spec.ts` (a banned team's red Zabrana and disabled Potvrdi dolazak under Ne igra, the plain
       one's Potvrdi dolazak enabled), `c1-ekipe-veceri.spec.ts` and `c1-jedan-igrac.spec.ts` (Sve ekipe).
+153. **Novo kolo opens with the night's Okupljanje; before it, it is the night it waits for, locked** (the user, 14.12.,
+    after confirming a team on production on a Monday by mistake: "ne mogu potvrditi dolazak prije početka okupljanja,
+    stavi preko cijelog ekrana tekst ... kada kreće okupljanje, a ovo od iza stavi disabled ... ili si pomakni
+    okupljanje", and "ja sam za sljedeći datum stavio da se igra top 15, a on meni za novo kolo nudi sve ekipe").
+    - **Why it happened**: Novo kolo always worked on today's night (146: "any night of any league, also without a start
+      time or a night in Datumi"). On Monday 14.12. Piatnik had no night, so Novo kolo showed Monday with every team and
+      took Potvrdi dolazak (Štih happens!, 14.12. 13:56, by_admin), while Wednesday 16.12. in Datumi was for 15 teams
+      only.
+    - **The rule**: the admin's Novo kolo opens when the teams' Tu smo does, with the night's Okupljanje (without one,
+      half an hour before the start: #80). Its night is tonight's when the league has one in Datumi; otherwise the
+      league's next night there, which opens with its own Okupljanje (a night without a start time on its day, from
+      08:00). A league with no night in Datumi from tonight on stays as in 146 (any night, the admin confirms), so a
+      league that doesn't plan its nights in Datumi isn't locked out; the data had none on 14.12. (every round of every
+      league is on a night in Datumi). A night in Datumi without a start time is open the whole night, as in 146.
+      Pure: `novoKoloNight` and `novoKoloClosed` (`_lib/leagueArrival.ts`).
+    - **Server**: `leagueArrivals` answers for Novo kolo's night (`novoKoloOf`), with its window, its list and
+      `opens` (ISO, null: open). `assertNovoKoloOpen` refuses with the text the screen shows ("Novo kolo se otvara s
+      okupljanjem u 18:30." / "Liga večeras ne igra. Novo kolo se otvara s okupljanjem, sri 16. 12. u 18:30."); the
+      routes ask it before Potvrdi dolazak, Otišli, Vrati ekipu (`POST /arrivals`), Dodaj and Makni (`POST
+      /night-list`), and `assertHereTonight` before Kreiraj kolo. In the routes, not in `setArrivals`, because the e2e
+      seed confirms teams through the service at any hour of the day.
+    - **Screen** (desktop and phone, `NovoKoloLock`): over the whole of Novo kolo a white card says when it opens:
+      "NOVO KOLO SE OTVARA S OKUPLJANJEM · Okupljanje u 18:30", or on a day the league doesn't play "LIGA VEČERAS NE
+      IGRA · Okupljanje sri 16. 12. u 18:30", on a night for selected teams "Večer samo za odabrane · igra 15 ekipa s
+      popisa", how to change it (pomakni okupljanje / dodaj večer u Datumima) and **Otvori Datume** (the desktop's
+      Upravljanje ligom switches to its Datumi view, the phone goes to `?view=dates`). Under it Novo kolo
+      shows that night (its tiles, its list, its teams, the phone's date under the title) faded and inert: no click,
+      no Tab, no screen reader. The 15 s poll opens it by itself at the Okupljanje. The phone's navy Novo kolo card
+      says "sri 16. 12. · otvara se u 18:30".
+    - Not changed: a player's Tu smo (it already opens with the Okupljanje); tonight's other screens.
+    - The stray arrival on production (league 3, night 14.12., team 154) has no effect: no night 14.12., and every
+      screen reads its own night.
+    - Tests: unit `leagueArrival.test.ts` (the night and when it opens; the texts); db `novoKoloOpens.test.ts` (the
+      Monday before a night for selected teams, the night itself before and at 18:30, a league with no night ahead);
+      Playwright `liga/c1-novo-kolo-okupljanje.racunalo.spec.ts` (the lock, next week's list under it, clicks that
+      can't land, the server's refusal of Potvrdi dolazak, Dodaj and Kreiraj kolo, Otvori Datume; and an open page
+      that unlocks by itself once tonight's night opens) and `c1-novo-kolo-okupljanje.spec.ts` (the phone's card,
+      lock and Otvori Datume). `helpers/ekipeVeceri` gives tonight's night Okupljanje 00:00, so the tests that confirm teams there are
+      open at any hour.
