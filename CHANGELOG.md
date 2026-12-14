@@ -2,9 +2,35 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 14.12.2026 · Turnir s playoffom i repasažom
+
+On development, not live yet (DECISIONS 157, 158, 159).
+
+### Igrači
+- Turnir može biti **Švicarac + playoff**. Na stranici turnira u **O turniru** piše npr. **9 kola švicarca + playoff 16**, a ispod **Od 2. kola ispadaju zadnji · repasaž za ispale**. Uz repasaž je i redak **Repasaž 10 € po ekipi** (kupuje se na turniru, kod organizatora).
+- Na takav turnir ekipa se prijavljuje kao i na svaki drugi.
+
+### Admin
+- U **Novom turniru** i **Podacima** biraš **format**: Švicarac ili Švicarac + playoff (Grupe + playoff i Playoff dolaze kasnije).
+- Uz Švicarac + playoff biraš **Ekipa u playoffu** (4, 8, 16, 32), **Repasaž** Da/Ne s **cijenom po ekipi** i **broj partija** za svaku rundu playoffa i za 3. mjesto.
+- **Trajanje turnira** pokaže koliko turnir traje i kad otprilike završava. Na računalu desno **Kako će teći** pokaže koliko ekipa ispada po kolu.
+- Uz playoff **Prijave tijekom cijelog turnira** nisu moguće, a uz repasaž ni **Automatska kola**.
+- Kad počne Kolo 1, format, playoff i repasaž se više ne mijenjaju.
+- Igrati se još ne može: **Složi Kolo 1** takvog turnira još ne radi, dolazi u idućem dijelu.
+
+## 14.12.2026 · Kotizacija po ekipi
+
+On development, not live yet (DECISIONS 156).
+
+### Igrači
+- Kotizacija turnira je sada **po ekipi**: na stranici turnira piše **Kotizacija 40 € po ekipi**. Iznosi postojećih turnira su udvostručeni, pa ekipa plaća isto kao dosad (20 € po igraču = 40 € po ekipi).
+
+### Admin
+- U **Novom turniru** i **Podacima** polje je **Kotizacija po ekipi · €**: upiši koliko plaća cijela ekipa.
+
 ## 14.12.2026 · Objašnjenja stupaca u Novom kolu
 
-On development, not live yet. (DECISIONS 155).
+Live since 14.12. (6ffc613c). (DECISIONS 155).
 
 ### Admin
 - Na računalu objašnjenje ispod **Bilješki** u Novom kolu više ne stoji. Sad je ikona **(i)** uz naslove stupaca **Popis večeri**, **Dolazak** i **Akcija**, a tekst se pokaže kad mišem dođeš na nju.
@@ -17,7 +43,6 @@ Live since 14.12. (ffb2a9a7). (DECISIONS 154).
 - Prije okupljanja **Novo kolo** više nije zaključano preko cijelog ekrana. Napomena na vrhu kaže kad je okupljanje, **Potvrdi dolazak** je onemogućen, a **popis večeri** (Dodaj, Makni) i postavke (Kola, Prozor, Pušački stolovi) uređuješ već sada i ostaju za tu večer.
 - **Kreiraj kolo** prije okupljanja otvori prozor koji kaže kad se kolo može kreirati, s gumbima **Odustani** i **Otvori Datume**.
 - Na mobitelu kartica **Novo kolo** kaže **sri 16. 12. · okupljanje u 18:45**.
-
 ## 14.12.2026 · Novo kolo se otvara s okupljanjem
 
 Live since 14.12. (2e75b35e). (DECISIONS 153).

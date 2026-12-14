@@ -172,59 +172,70 @@ model VerificationToken {
 // Kolo 1 is paired at random, the later ones by the standings (Swiss). It starts when Kolo 1 is published; a
 // started one takes no sign-ups and can't be cancelled (CHECKs in the migration script).
 model Tournament {
-  tournament_id      Int       @id @default(autoincrement())
-  tournament_name    String    @db.VarChar(100)
+  tournament_id       Int              @id @default(autoincrement())
+  tournament_name     String           @db.VarChar(100)
   // the day it is played; every Kolo's tables carry it as their round_date
-  date               DateTime  @db.Date
+  date                DateTime         @db.Date
   // "HH:MM" (CHECK constraints in the migration script); Okupljanje and Početak, both optional
-  gathering_time     String?   @db.VarChar(5)
-  start_time         String?   @db.VarChar(5)
+  gathering_time      String?          @db.VarChar(5)
+  start_time          String?          @db.VarChar(5)
   // where it is played, from Lokacije
-  location_id        Int?
+  location_id         Int?
   // Broj kola (1-20)
-  rounds             Int       @default(9)
+  rounds              Int              @default(9)
   // Partija po kolu: the matches a table plays (1 or 2)
-  matches_per_round  Int       @default(2)
+  matches_per_round   Int              @default(2)
   // Zvanja: false = "bez zvanja", only bela (20) is entered
-  declarations       Boolean   @default(true)
+  declarations        Boolean          @default(true)
+  // Format turnira (DECISIONS 157, _lib/tournamentFormat.ts): SWISS for every tournament made before. The rest is
+  // Švicarac + playoff's and empty for Švicarac (CHECK constraints in the migration script): Ekipa u playoffu (4, 8, 16
+  // or 32), Repasaž and its price in euros per team (0 without one), and the games of a playoff match (odd, 1-9) in
+  // each round, the first round first and the final last, and in the match for 3rd place
+  format              TournamentFormat @default(SWISS)
+  playoff_size        Int?
+  repechage           Boolean          @default(false)
+  repechage_fee       Int              @default(0)
+  playoff_best_of     Int[]            @default([])
+  third_place_best_of Int?
   // Najveći broj ekipa; null = no limit. Teams over it wait on the waiting list
-  max_teams          Int?
-  // Kotizacija po igraču in whole euros; 0 = "Bez stresa, bez obveza"
-  entry_fee          Int       @default(0)
-  rules_url          String?   @db.VarChar(500)
+  max_teams           Int?
+  // Kotizacija po ekipi in whole euros; 0 = "Bez stresa, bez obveza". Per player until 14.12.2026, when every amount
+  // was doubled (DECISIONS 156)
+  entry_fee           Int              @default(0)
+  rules_url           String?          @db.VarChar(500)
   // the admin's Prijave otvorene; closed by itself when the tournament starts
-  registrations_open Boolean   @default(true)
+  registrations_open  Boolean          @default(true)
   // Vrijeme partije: a match's time limit in minutes (5-180), counted from the start of the match
-  game_minutes       Int       @default(35)
+  game_minutes        Int              @default(35)
   // Automatska kola: once every table of a Kolo is over, the next one is made and published at once, without the
   // admin's Skica (Kolo 1 still waits for Objavi). Read each time a Kolo is made by itself, so it can be switched on
   // or off during the tournament
-  auto_publish       Boolean   @default(false)
+  auto_publish        Boolean          @default(false)
   // Otvorene prijave: ekipe se mogu prijaviti i dok turnir traje, do zadnjeg kola (DECISIONS #88). A team that signs
   // up then counts as arrived and plays from the next Kolo. False = the start time closes sign-ups, as before.
-  open_signups       Boolean   @default(false)
+  open_signups        Boolean          @default(false)
   // Sakrij broj prijava: until the tournament starts a player sees neither how many teams signed up nor which; a team
   // over the limit learns it is on the waiting list when it signs up (DECISIONS #93). Admins and the organizer see all.
-  hide_entries       Boolean   @default(false)
+  hide_entries        Boolean          @default(false)
   // Telefon organizatora: required for a new tournament (the old ones have none); the players call it or write on
   // WhatsApp from the tournament's page
-  organizer_phone    String?   @db.VarChar(30)
+  organizer_phone     String?          @db.VarChar(30)
   // Pušački stolovi: the table numbers where smoking is allowed (empty: none). Every Kolo seats the matches with the most
   // smokers there, counting this tournament only (DECISIONS 100)
-  smoking_tables     Int[]     @default([])
+  smoking_tables      Int[]            @default([])
   // when Kolo 1 was published
-  started_at         DateTime?
-  cancelled_at       DateTime?
+  started_at          DateTime?
+  cancelled_at        DateTime?
   // the admin who pressed Otkaži
-  cancelled_by       Int?
+  cancelled_by        Int?
   // when the start time's switch ran: sign-ups closed, the teams that didn't confirm arrival became inactive and the
   // confirmed teams on the waiting list came in (up to the limit). Null until then (and for a tournament without a
   // start time, which has no arrival window)
-  arrival_closed_at  DateTime?
-  created_at         DateTime  @default(now())
+  arrival_closed_at   DateTime?
+  created_at          DateTime         @default(now())
   // Whose tournament it is: the organizer who made it, or the admin. Null for the tournaments made before the role
   // came in — nobody owns them, so only an admin touches them (_lib/auth/ownership.ts). Never changed afterwards.
-  created_by         Int?
+  created_by          Int?
 
   // Relationships
   tournamentTeams  TournamentTeam[]
@@ -232,10 +243,10 @@ model Tournament {
   tournamentRounds TournamentRound[]
   teamScore        TeamScore[]
   prizes           TournamentPrize[]
-  canceller        Player?          @relation("TournamentCanceller", fields: [cancelled_by], references: [id], onDelete: SetNull)
-  creator          Player?          @relation("TournamentCreator", fields: [created_by], references: [id], onDelete: SetNull)
+  canceller        Player?                  @relation("TournamentCanceller", fields: [cancelled_by], references: [id], onDelete: SetNull)
+  creator          Player?                  @relation("TournamentCreator", fields: [created_by], references: [id], onDelete: SetNull)
   signupBans       SignupBan[]
-  location         Location?        @relation(fields: [location_id], references: [location_id], onDelete: Restrict)
+  location         Location?                @relation(fields: [location_id], references: [location_id], onDelete: Restrict)
 
   @@index([created_by])
   @@index([location_id])
@@ -639,6 +650,14 @@ model TournamentTeam {
 
   @@id([tournament_id, team_id])
   @@index([team_id])
+}
+
+// Format turnira (DECISIONS 157). Grupe + playoff and Playoff are coming: the server refuses them until then
+enum TournamentFormat {
+  SWISS
+  SWISS_PLAYOFF
+  GROUPS_PLAYOFF
+  PLAYOFF
 }
 
 enum TournamentEntryStatus {
