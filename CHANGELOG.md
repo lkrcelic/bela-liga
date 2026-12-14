@@ -4,7 +4,7 @@ What the commits changed for the people using the app, newest first. The reasons
 
 ## 14.12.2026 · Turnir s playoffom i repasažom
 
-On development, not live yet (DECISIONS 157, 158, 159).
+Live since 14.12. (8f3a92f5). (DECISIONS 157, 158, 159).
 
 ### Igrači
 - Turnir može biti **Švicarac + playoff**. Na stranici turnira u **O turniru** piše npr. **9 kola švicarca + playoff 16**, a ispod **Od 2. kola ispadaju zadnji · repasaž za ispale**. Uz repasaž je i redak **Repasaž 10 € po ekipi** (kupuje se na turniru, kod organizatora).
@@ -20,7 +20,7 @@ On development, not live yet (DECISIONS 157, 158, 159).
 
 ## 14.12.2026 · Kotizacija po ekipi
 
-On development, not live yet (DECISIONS 156).
+Live since 14.12. (8f3a92f5). (DECISIONS 156).
 
 ### Igrači
 - Kotizacija turnira je sada **po ekipi**: na stranici turnira piše **Kotizacija 40 € po ekipi**. Iznosi postojećih turnira su udvostručeni, pa ekipa plaća isto kao dosad (20 € po igraču = 40 € po ekipi).
