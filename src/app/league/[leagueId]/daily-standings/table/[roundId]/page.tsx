@@ -1,5 +1,6 @@
 "use client";
 
+import {DEFAULT_MATCH_THRESHOLD} from "@/app/_lib/bela/scoring";
 import {addHandAPI, deleteHandAPI, finishTableMatchAPI, getTablePadAPI, HandTarget, NoWinnerError, updateHandAPI} from "@/app/_fetchers/admin/daily";
 import {PadHand, PadMatch, TablePad} from "@/app/_interfaces/adminHand";
 import useManagePhone from "@/app/_hooks/useManagePhone";
@@ -23,8 +24,6 @@ import {useParams} from "next/navigation";
 import {adminLineupHref, roundHref, scopeHomeLabel, tableScopeOf} from "@/app/_lib/ui/tableScope";
 import {useTransitionRouter} from "@/app/_lib/viewTransitions";
 import React, {useCallback, useEffect, useState} from "react";
-
-const THRESHOLD = 1001;
 
 // One Dnevni poredak table (and a tournament's Kolo's: /turniri/<id>/stol/<roundId> shows this page). For an admin it
 // is the table's scorepad: every hand of its matches, finished or being
@@ -85,7 +84,7 @@ function TableScorepadDesktop() {
   // the matches to choose from; a table still in play without a match running gets the next one to start
   const matches: PadMatch[] = pad ? [...pad.matches] : [];
   if (pad && !pad.done && !matches.some((m) => m.kind === "ongoing") && matches.length < pad.matchesPerRound) {
-    matches.push({kind: "ongoing", id: 0, number: matches.length + 1, score1: 0, score2: 0, threshold: THRESHOLD, winner: null, hands: []});
+    matches.push({kind: "ongoing", id: 0, number: matches.length + 1, score1: 0, score2: 0, threshold: DEFAULT_MATCH_THRESHOLD, winner: null, hands: []});
   }
   const match = matches.find((m) => m.number === selected) ?? matches[matches.length - 1] ?? null;
   const wins: [number, number] = [0, 0];

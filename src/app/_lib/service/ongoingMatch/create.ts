@@ -5,6 +5,7 @@ import {InvalidResultError} from "@/app/_lib/validation/validateResult";
 import {lockRound, roundPlayedMessage} from "@/app/_lib/service/round/finish";
 import {ROUND_NOT_PUBLISHED} from "@/app/_lib/roundStatus";
 import {matchClock} from "@/app/_lib/service/match/timeLimit";
+import {DEFAULT_MATCH_THRESHOLD} from "@/app/_lib/bela/scoring";
 
 export async function createOngoingMatch(createRequest: CreateOngoingMatchRequest): Promise<OngoingMatch> {
     return prisma.$transaction(async (tx) => {
@@ -39,7 +40,8 @@ export async function createOngoingMatch(createRequest: CreateOngoingMatchReques
         const now = new Date();
         // Vrijeme partije counts from here: the players were just confirmed (Tko igra · Započni igru)
         const ongoingMatch = await tx.ongoingMatch.create({
-            data: {...createRequest, match_date: now, start_time: now, ...(await matchClock(tx, createRequest.round_id, now))},
+            // the threshold is never the client's: a match is played to 1001 (issue 140)
+            data: {round_id: createRequest.round_id, score_threshold: DEFAULT_MATCH_THRESHOLD, match_date: now, start_time: now, ...(await matchClock(tx, createRequest.round_id, now))},
         });
 
         await tx.round.update({

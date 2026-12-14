@@ -26,7 +26,7 @@ export default function useStartGame({replace = false, scope = "any"}: {replace?
         else router.push(`/round/lineup/${roundId}`);
         return;
       }
-      const id = ongoingMatchId ?? (await createOngoingMatchAPI({round_id: roundId, score_threshold: 1001})).id;
+      const id = ongoingMatchId ?? (await createOngoingMatchAPI({round_id: roundId})).id;
       const target = `/ongoing-match/${id}`;
       // already there (the desktop menu opened from the scoreboard): nothing will take over, so stop the spinner
       if (window.location.pathname === target) {

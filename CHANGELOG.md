@@ -2,23 +2,39 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 14.12.2026 · Novo kolo se otvara s okupljanjem
+
+On development, not live yet. (DECISIONS 153).
+
+### Admin
+- **Novo kolo** se otvara s okupljanjem večeri. Prije toga preko cijelog ekrana piše kad se otvara (**Okupljanje u 18:30**), a ispod se ništa ne može stisnuti: ni **Potvrdi dolazak**, ni **Dodaj**/**Makni**, ni **Kreiraj kolo**. Treba ranije? Pomakni okupljanje u **Datumima** (gumb **Otvori Datume**).
+- Na dan kad liga ne igra Novo kolo pokazuje **sljedeću večer** iz Datuma, s njezinim popisom: za večer top 15 vidiš tih 15 ekipa, ne sve ekipe lige.
+- Na mobitelu kartica **Novo kolo** kaže kad se otvara (**sri 16. 12. · otvara se u 18:30**).
+
+## 14.12.2026 · Turnir: množina u porukama
+
+On development, not live yet. (issue 34).
+
+### Admin
+- Poruke turnira pišu broj kola i ekipa u ispravnoj množini: **Turnir ima 1 kolo**, **Objavljena su već 2 kola**, u **Prijavama** **3 ekipe**.
+
 ## 13.12.2026 · Rejting: ime ekipe se vidi
 
-On development, not live yet. (issue 20).
+Live since 13.12. (1b7e952c). (issue 20).
 
 ### Igrači
 - Na **Rejtingu** na mobitelu ime ekipe pod igračem više nije odrezano na tri-četiri slova: redak ide cijelom širinom, a **Privremeno** je na njegovom kraju. Kod privremenog rejtinga na mobitelu užem od 400 px broj kola se vidi u detalju igrača.
 
 ## 12.12.2026 · Dodaj s otvorenom tipkovnicom
 
-On development, not live yet. (issue 137).
+Live since 13.12. (1b7e952c). (issue 137).
 
 ### Admin
 - Na stranici ekipe i igrača na mobitelu **Dodaj igrača**, **Dodaj u ligu** i **Dodaj u ekipu** se s otvorenom tipkovnicom pomaknu gore, pa se rezultati s gumbom **Dodaj** vide iznad tipkovnice.
 
 ## 11.12.2026 · Novo kolo na mobitelu: tko igra je prvo
 
-On development, not live yet. (DECISIONS 152).
+Live since 13.12. (1b7e952c). (DECISIONS 152).
 
 ### Admin
 - **Tko igra večeras** je na vrhu Novog kola, iznad broja kola i prozora.
@@ -27,7 +43,7 @@ On development, not live yet. (DECISIONS 152).
 
 ## 11.12.2026 · Prijave turnira na mobitelu u jednom tabu
 
-On development, not live yet. (DECISIONS 150).
+Live since 13.12. (1b7e952c). (DECISIONS 150).
 
 ### Admin
 - Na mobitelu nema više taba **Čekanje**: **Lista čekanja** je u **Prijavama**, ispod prijavljenih ekipa, a **Obrisane prijave** su na dnu, istim redom kao tablica na računalu.

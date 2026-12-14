@@ -6,7 +6,7 @@ import {getRoundDataAPI} from "@/app/_fetchers/round/getOne";
 import useCountUp from "@/app/_hooks/useCountUp";
 import useIsDesktop from "@/app/_hooks/useIsDesktop";
 import useShortWindow from "@/app/_hooks/useShortWindow";
-import {matchWinner} from "@/app/_lib/bela/scoring";
+import {DEFAULT_MATCH_THRESHOLD, matchWinner} from "@/app/_lib/bela/scoring";
 import useResultStore from "@/app/_store/bela/resultStore";
 import useRoundStore from "@/app/_store/RoundStore";
 import useOngoingMatchStore from "@/app/_store/ongoingMatchStore";
@@ -131,7 +131,7 @@ export default function ScoreBoardPage() {
 
   const p = (side: 1 | 2) => (side === 1 ? match.player_pair1_score : match.player_pair2_score) ?? 0;
   const totals: [number, number] = [p(sides.left), p(sides.right)];
-  const threshold = match.score_threshold ?? 1001;
+  const threshold = match.score_threshold ?? DEFAULT_MATCH_THRESHOLD;
   const winnerSide = loading ? null : matchWinner(match.player_pair1_score ?? 0, match.player_pair2_score ?? 0, threshold);
   const winner = winnerSide == null ? null : winnerSide === sides.left ? 0 : 1;
 

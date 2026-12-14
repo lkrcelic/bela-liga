@@ -3,7 +3,7 @@ import {prisma} from "@/app/_lib/prisma";
 import {AdminHand, HandKind, PadHand, PadMatch, TablePad} from "@/app/_interfaces/adminHand";
 import {BelaResultCreateRequest} from "@/app/_interfaces/belaResult";
 import {isByeTeam, teamLabel} from "@/app/_lib/bye";
-import {matchWinner} from "@/app/_lib/bela/scoring";
+import {DEFAULT_MATCH_THRESHOLD, matchWinner} from "@/app/_lib/bela/scoring";
 import {declarationsError, InvalidResultError, NoWinnerWarning, normalizeBelaResult} from "@/app/_lib/validation/validateResult";
 import {transformBelaResult} from "@/app/_lib/helpers/databaseHelpers";
 import {createBelaResult} from "@/app/_lib/service/ongoingBelaResult/create";
@@ -25,7 +25,6 @@ import type {Viewer} from "@/app/_lib/players/privacy";
 // when the round's outcome changed, the ratings.
 
 type Tx = Prisma.TransactionClient;
-const DEFAULT_THRESHOLD = 1001;
 
 // A hand as the server stores it. A manual hand keeps its points as game points and totals, without a caller.
 export function adminHandToResult(hand: AdminHand, matchId: number): BelaResultCreateRequest {
@@ -112,7 +111,7 @@ export async function getTablePad(roundId: number): Promise<TablePad> {
   if (!round) throw new NotFoundError("Stol ne postoji.");
 
   const matches: PadMatch[] = round.matches.map((m, i) => {
-    const threshold = m.score_threshold ?? DEFAULT_THRESHOLD;
+    const threshold = m.score_threshold ?? DEFAULT_MATCH_THRESHOLD;
     return {
       kind: "finished",
       id: m.id,
@@ -127,7 +126,7 @@ export async function getTablePad(roundId: number): Promise<TablePad> {
   });
   const ongoing = round.ongoingMatches[0];
   if (ongoing) {
-    const threshold = ongoing.score_threshold ?? DEFAULT_THRESHOLD;
+    const threshold = ongoing.score_threshold ?? DEFAULT_MATCH_THRESHOLD;
     matches.push({
       kind: "ongoing",
       id: ongoing.id,
@@ -185,7 +184,7 @@ type FinishedScore = {player_pair1_score: number; player_pair2_score: number; sc
 export function finishedMatchWinner(m: FinishedScore): 1 | 2 | null {
   return m.time_expired
     ? timeWinner(m.player_pair1_score, m.player_pair2_score)
-    : matchWinner(m.player_pair1_score, m.player_pair2_score, m.score_threshold ?? DEFAULT_THRESHOLD);
+    : matchWinner(m.player_pair1_score, m.player_pair2_score, m.score_threshold ?? DEFAULT_MATCH_THRESHOLD);
 }
 
 // A change of a finished match's hands that leaves a match that had a winner without one: the warning the admin
@@ -194,7 +193,7 @@ export function finishedMatchWinner(m: FinishedScore): 1 | 2 | null {
 export function noWinnerWarning(before: FinishedScore, after: FinishedScore): string | null {
   if (finishedMatchWinner(before) == null || finishedMatchWinner(after) != null) return null;
   const score = `${after.player_pair1_score}:${after.player_pair2_score}`;
-  const why = after.player_pair1_score === after.player_pair2_score ? score : `${score} i nitko nema ${after.score_threshold ?? DEFAULT_THRESHOLD}`;
+  const why = after.player_pair1_score === after.player_pair2_score ? score : `${score} i nitko nema ${after.score_threshold ?? DEFAULT_MATCH_THRESHOLD}`;
   return `Nakon ove promjene meč je ${why}, pa se ne broji nijednoj ekipi. Rezultat stola, poredak i rejting ponovno se računaju.`;
 }
 
@@ -202,7 +201,7 @@ export function noWinnerWarning(before: FinishedScore, after: FinishedScore): st
 // admin adds the hands that were played
 export function noWinnerAddHandsWarning(after: FinishedScore, why: string): string {
   const score = `${after.player_pair1_score}:${after.player_pair2_score}`;
-  return `Nakon ove promjene meč je ${score} i nitko nema ${after.score_threshold ?? DEFAULT_THRESHOLD}. ${why}, pa se ne može ponovno otvoriti igračima: ostaje bez pobjednika dok ne dopišeš igre koje su odigrane. Rezultat stola, poredak i rejting ponovno se računaju.`;
+  return `Nakon ove promjene meč je ${score} i nitko nema ${after.score_threshold ?? DEFAULT_MATCH_THRESHOLD}. ${why}, pa se ne može ponovno otvoriti igračima: ostaje bez pobjednika dok ne dopišeš igre koje su odigrane. Rezultat stola, poredak i rejting ponovno se računaju.`;
 }
 
 // Options of a change of a finished match: allowNoWinner, the admin confirmed the "Meč ostaje bez pobjednika" warning
@@ -435,7 +434,7 @@ export async function addHand(roundId: number, target: HandTarget, hand: AdminHa
     // a table that hasn't started gets its first match here (refused when the round is over)
     const ongoing =
       (await prisma.ongoingMatch.findFirst({where: {round_id: roundId}, orderBy: {id: "desc"}, select: {id: true}})) ??
-      (await createOngoingMatch({round_id: roundId, score_threshold: DEFAULT_THRESHOLD}));
+      (await createOngoingMatch({round_id: roundId}));
     const result = adminHandToResult(hand, ongoing.id);
     await createBelaResult(result, (r) => r, {admin: true});
     return {reopened: false};

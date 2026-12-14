@@ -1,3 +1,4 @@
+import {DEFAULT_MATCH_THRESHOLD} from "@/app/_lib/bela/scoring";
 import {Prisma} from "@prisma/client";
 import {prisma} from "@/app/_lib/prisma";
 import {Viewer} from "@/app/_lib/players/privacy";
@@ -79,7 +80,7 @@ async function applyNoShow(tx: Tx, table: Table, answeringTeam: number, by: numb
         round_id: table.id,
         player_pair1_score: first ? winner : loser,
         player_pair2_score: first ? loser : winner,
-        score_threshold: 1001,
+        score_threshold: DEFAULT_MATCH_THRESHOLD,
         start_time: now,
         end_time: now,
         match_date: table.round_date,

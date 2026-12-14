@@ -108,7 +108,7 @@ export default function LineupPage() {
         else router.replace(tableHref(padScope, id));
         return;
       }
-      const match = await createOngoingMatchAPI({round_id: id, score_threshold: 1001});
+      const match = await createOngoingMatchAPI({round_id: id});
       // replace: back from the scoreboard goes Home, not to this screen
       router.replace(`/ongoing-match/${match.id}`);
     } catch (e) {

@@ -1,6 +1,6 @@
 import {prisma} from "@/app/_lib/prisma";
 import {BelaMatchAllIncluded, transformBelaMatch} from "@/app/_lib/helpers/databaseHelpers";
-import {matchWinner} from "@/app/_lib/bela/scoring";
+import {DEFAULT_MATCH_THRESHOLD, matchWinner} from "@/app/_lib/bela/scoring";
 import {InvalidResultError} from "@/app/_lib/validation/validateResult";
 import {closeRound, lockRound, roundAfterMatch, roundWinsIncrement} from "@/app/_lib/service/round/finish";
 import {combineDateAndTime} from "@/app/_lib/dates";
@@ -39,7 +39,7 @@ export async function finishOngoingMatch(ongoingMatchId: number, {byTime = false
       include: {belaResults: {include: {belaPlayerAnnouncements: true}, orderBy: {result_id: "asc"}}},
     });
 
-    const threshold = ongoingMatch.score_threshold ?? 1001;
+    const threshold = ongoingMatch.score_threshold ?? DEFAULT_MATCH_THRESHOLD;
     const reached = matchWinner(ongoingMatch.player_pair1_score, ongoingMatch.player_pair2_score, threshold);
     let winner = reached;
     if (byTime) {

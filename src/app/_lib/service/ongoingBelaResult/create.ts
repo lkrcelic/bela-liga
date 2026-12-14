@@ -2,7 +2,7 @@ import {BelaResultCreateRequest} from "@/app/_interfaces/belaResult";
 import {prisma} from "@/app/_lib/prisma";
 import {transformBelaResult} from "@/app/_lib/helpers/databaseHelpers";
 import {declarationsError, HANDS_CHANGED, HandsChangedWarning, InvalidResultError, normalizeBelaResult} from "@/app/_lib/validation/validateResult";
-import {matchWinner} from "@/app/_lib/bela/scoring";
+import {DEFAULT_MATCH_THRESHOLD, matchWinner} from "@/app/_lib/bela/scoring";
 import {closesAfterHand, handTiming} from "@/app/_lib/gameTime";
 import {closeByTime} from "@/app/_lib/service/match/timeLimit";
 
@@ -32,7 +32,7 @@ export async function createBelaResult(
         if (!match) {
             throw new InvalidResultError("Ovaj meč je već završen.");
         }
-        if (matchWinner(match.player_pair1_score, match.player_pair2_score, match.score_threshold ?? 1001) !== null) {
+        if (matchWinner(match.player_pair1_score, match.player_pair2_score, match.score_threshold ?? DEFAULT_MATCH_THRESHOLD) !== null) {
             throw new InvalidResultError("Meč je gotov – završi ga umjesto da dodaješ igru.");
         }
         if (result.expected_hands != null) {
