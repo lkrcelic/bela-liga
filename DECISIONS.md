@@ -3669,3 +3669,38 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       a fee of 500 € or more would become 999 € (none on 14.12.: production's highest was 7 €, development's 20 €).
     - **Screens**: the tournament's page says "Kotizacija 40 € po ekipi" (`feeLabel`), the form's field is "Kotizacija
       po ekipi · €" (Novi turnir and Podaci, desktop and phone).
+157. **Format turnira, phase 1: Švicarac + playoff is made and stored; nothing plays it yet** (the user, 14.12.: "idemo s
+    paketom 1, radimo samo logiku kreacije turnira i pripremu tablica za logiku"). The rules are in
+    FORMAT_TURNIRA_PLAN.md, the design on the canvas page Format turnira, the plan of the phases in
+    FORMAT_TURNIRA_FAZA1_PLAN.md.
+    - **Stored** (migration `20261214130000_tournament_format`): `format` (SWISS for every tournament made before,
+      SWISS_PLAYOFF; GROUPS_PLAYOFF and PLAYOFF are in the enum for later), `playoff_size` (4, 8, 16, 32), `repechage`
+      and `repechage_fee` (euros per team, 0 without one), `playoff_best_of` (the games of a match in each round, the
+      first round first, the final last; odd, 1–9) and `third_place_best_of`. CHECK constraints: Švicarac has none of
+      it; Švicarac + playoff has two Kolos at least, a size of 4, 8, 16 or 32 and the games of each of its rounds and
+      of 3rd place; repasaž only with Švicarac + playoff, priced 0–999 € and 0 without one.
+    - **Rules** (pure, `_lib/tournamentFormat.ts`): the drops out of A (`eliminationSchedule`: nobody after Kolo 1,
+      then even drops as equal as they can be with the bigger ones first, only the last may be odd — an odd number of
+      teams, or playoff 4 with its one team from A; 48 teams, 9 Kolos, playoff 16 → 6, 6, 6, 6, 6, 6, 4, 4 and 4 are
+      left), the playoff's quarter from A and the rest from B, its rounds' names, the games a new playoff starts with
+      (Novi turnir's design: 1 before the quarter-final, 3 to the semi-final, 5 in the final, 3 for 3rd place),
+      "1 partija" / "do 3 pobjede", and what a format may be (`formatErrors`): Grupe + playoff and Playoff "Ovaj
+      format još nije dostupan.", Najveći broj ekipa at least the playoff's size, two Kolos.
+    - **Trajanje turnira** (the user, 14.12., `durationEstimate`): how long a tournament runs, for Novi turnir. Every
+      game of the Swiss counts its full Vrijeme partije, as a Kolo lasts as long as its slowest table. A playoff match
+      lasts as many games as it takes to win and a round as long as its longest match, the final and 3rd place at the
+      same time; the estimate is the expected length between equal teams, with the shortest and the longest outcome
+      around it. 5 minutes of break after every Kolo and round but the last. The design's 9 Kolos of 2 games of 35
+      minutes with playoff 16: 10 h 30 min + 8–12 games of playoff (≈ 6 h 20 min) + 1 h of breaks ≈ 17 h 50 min
+      (16 h 10 min – 18 h 30 min), from 10:00 over at about 3:50.
+    - **API**: Novi turnir and Podaci take `format` with the rest of its settings; Švicarac drops whatever the form
+      still holds of a playoff, no repasaž drops its price. A request without `format` (today's form, which doesn't
+      know formats yet) makes a new tournament Švicarac and leaves a changed one's format as it is, and its Broj kola
+      and Najveći broj ekipa are checked against that format. Once Kolo 1 is out the format, the playoff's size and
+      the repasaž with its price stay ("Turnir je počeo: format, playoff i repasaž se više ne mijenjaju."); the games
+      of the playoff's matches still change. The tournament's card (`TournamentCard`) carries the six fields.
+    - **Guard until phase 2**: Složi Kolo 1 of a Švicarac + playoff tournament is refused ("Švicarac + playoff se još
+      ne igra u aplikaciji."), so it is never played as a plain Swiss by mistake. Sign-ups work as for any tournament.
+      Phase 2 (A and B, buying the repasaž, the playoff) has to be live before the day of the first such tournament.
+    - **Not yet**: the form (format cards, playoff and repasaž fields, Kako će teći, Trajanje turnira) and the player's page (chips,
+      the format and repasaž rows, Kako se igra, "Prva tri mjesta" under Nagrade) are the next packages.
