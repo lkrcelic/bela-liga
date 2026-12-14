@@ -98,3 +98,26 @@ test("Štiglja: the winner takes 252 and every announcement, whoever called", ()
   );
   assert.deepEqual(totals(saved), [0, 372, true]);
 });
+
+// #141: the scorepad lets a team enter only the zvanja its 16 cards can hold (a 20 takes 3, the others 4); the server
+// must refuse a longer list, or one saved hand could carry ten 200s and end the match
+test("a team's zvanja can't take more than its two players' 16 cards", () => {
+  const many = (type: "TWENTY" | "FIFTY" | "TWO_HUNDRED", n: number, team: 1 | 2 = 1) =>
+    Array.from({length: n}, () => ({team, announcement_type: type}));
+  const withZvanja = (announcements: {team: 1 | 2; announcement_type: "TWENTY" | "FIFTY" | "TWO_HUNDRED"}[]) => {
+    const points = (t: 1 | 2) =>
+      announcements.filter((a) => a.team === t).reduce((s, a) => s + {TWENTY: 20, FIFTY: 50, TWO_HUNDRED: 200}[a.announcement_type], 0);
+    return hand({player_pair1_announcement_points: points(1), player_pair2_announcement_points: points(2), announcements});
+  };
+
+  // the issue's repro: ten 200s for one team (2000 points)
+  assert.throws(() => normalizeBelaResult(withZvanja(many("TWO_HUNDRED", 10))), InvalidResultError);
+  // five 20s = 15 cards, a sixth would be 18
+  assert.doesNotThrow(() => normalizeBelaResult(withZvanja(many("TWENTY", 5))));
+  assert.throws(() => normalizeBelaResult(withZvanja(many("TWENTY", 6))), InvalidResultError);
+  // four 50s = 16 cards is the most the scorepad allows; a fifth is refused
+  assert.doesNotThrow(() => normalizeBelaResult(withZvanja(many("FIFTY", 4))));
+  assert.throws(() => normalizeBelaResult(withZvanja(many("FIFTY", 5))), InvalidResultError);
+  // each team has its own 16 cards
+  assert.doesNotThrow(() => normalizeBelaResult(withZvanja([...many("FIFTY", 4, 1), ...many("FIFTY", 4, 2)])));
+});

@@ -15,6 +15,29 @@ export const ANNOUNCEMENT_POINTS = {
 export type AnnouncementName = keyof typeof ANNOUNCEMENT_POINTS;
 export type Side = 1 | 2;
 
+// The cards a zvanje takes: a 20 three, the others four. A team's two players hold 16 cards, so its zvanja in a hand
+// can't take more (the scorepads stop there too: announcementStore, adminEntry).
+export const ANNOUNCEMENT_CARDS: Record<AnnouncementName, number> = {
+  TWENTY: 3,
+  FIFTY: 4,
+  ONE_HUNDRED: 4,
+  ONE_HUNDRED_FIFTY: 4,
+  TWO_HUNDRED: 4,
+};
+export const MAX_TEAM_ANNOUNCEMENT_CARDS = 16;
+export const TOO_MANY_ANNOUNCEMENTS_ERROR = "Ekipa ne može imati toliko zvanja u jednoj igri.";
+
+// Null when each team's zvanja fit in its 16 cards, else the error to show
+export function announcementsError(announcements: {team?: Side; announcement_type?: AnnouncementName}[]): string | null {
+  for (const team of [1, 2] as const) {
+    const cards = announcements
+      .filter((a) => a.team === team)
+      .reduce((sum, a) => sum + (a.announcement_type ? ANNOUNCEMENT_CARDS[a.announcement_type] : 0), 0);
+    if (cards > MAX_TEAM_ANNOUNCEMENT_CARDS) return TOO_MANY_ANNOUNCEMENTS_ERROR;
+  }
+  return null;
+}
+
 export type HandInput = {
   gamePoints1: number;
   gamePoints2: number;
