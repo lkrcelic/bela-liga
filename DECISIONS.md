@@ -4069,6 +4069,38 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       Poredak i rezultati too), the 1/2 finala table being played
       (Nastavi igru, no Odlazimo, the games and the game's points), the winner's Finale uskoro, the loser's Za 3.
       mjesto uskoro, the team out of the playoff's Kraj turnira, and Poredak i rezultati's line under the 4th.
+171. **Kolo preko cijelog ekrana for Švicarac + playoff (phase 2, package 5)** (the user, 15.12. night: "Sve roka i sve
+    faze odradi"; canvas Format turnira FD7–FD9, note ft-d5; the plan FORMAT_TURNIRA_FAZA2_PLAN.md §8). Local commits
+    only, nothing pushed.
+    - **A Swiss Kolo with Repasaž playing:** the tables in two columns, "Glavna · 4 stola" and "Repasaž · 1 stol"
+      (`koloColumns`). A table is Repasaž's when its teams (the bye aside) play in Repasaž that Kolo; the table of both
+      (Glavna's last against a Repasaž team, when Glavna is odd) stays in Glavna's column, whichever side its teams sit
+      on. The rows are the dense ones (half the card each), so the names keep their words. Without a repasaž, in Kolos before
+      anyone paid, and for a plain Švicarac the screen is as before.
+    - **The standings turn by themselves every 10 s** (`SCREEN_TURN_MS`, `screenPages`, `screenPageAt`): Glavna with
+      its red line, then Repasaž with its blue playoff line, again and again; the pills "Glavna 8 · Repasaž 1" show
+      where it is, a bar under the pill fills in the 10 s, and a pill click shows that standings at once and starts
+      the turn from there. Without a repasaž the card is "Poredak" and nothing turns. A standings longer than the card
+      is cut into pages as equal as they come (22 rows, 20 fit: 11 and 11; 25 rows, 12 fit: 9, 8 and 8), each its own
+      turn, its places going on from the page before; a line takes a row's place and stays on the page of the row
+      above it. My call (ft-d5 doesn't say): equal pages rather than full pages and a short last one.
+    - **A playoff round is the playoff's tree** (FD9, `playoffBracket`, `PlayoffTree`): the title "Playoff · 1/2
+      finala", one column per round with its games ("do 2 pobjede") and Odigrano / Uživo / Čeka; each table a card
+      with both teams, games won and, while a game is played, its points; the winner in bold; the live table in red.
+      A round to come shows its places with the team already through, or where it comes from: "Pobjednik stola 1"
+      when the round before is out, else by its pill ("Pobjednik 1/4 · stol 2"); the match for 3rd place under the
+      final, "Poraženi 1/2 · stol 1". A free pass reads "Slobodan prolaz". The screen's arrows go back to the Swiss
+      Kolos as before.
+    - Tests: unit tournamentScreen (columns, the mixed table in Glavna's on either side, pages as equal as they come
+      in two, three and five, the line's page, the places on page 2 and 3, the turn's page and progress, a pill's
+      restart, the tree from a published round, the placeholders, a free pass, the final round with the 3rd place
+      match; the three-page split and the mixed table with Repasaž's team first were red on the first version);
+      Playwright c3-ekran-playoff on the computer: Kup s repasažem with Kolo 3 published (columns by the database's
+      tables, the payer in Repasaž's; the turn Glavna → Repasaž → Glavna on a fake clock paused once the screen is
+      open; a pill), and Kup u playoffu's 1/2 finala (the tree's rounds, table 1 live and table 2 over by the
+      database's games, the final and the 3rd place match with the team through; back on Kolo 2 the line "U playoff
+      idu prvih 4" and nothing turning).
+
 
 176. **Završeno natjecanje: the start screen of a finished tournament and of a played league night, and Moje partije**
     (the user, 17.12.: "lets desing new view for the finshed natjecanje … a simple view with cards like on zajednica",
