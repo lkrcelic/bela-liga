@@ -51,7 +51,8 @@ export type Entry = {
 // with another team picked, and nobody in a tournament of today or a league table of tonight (so no other table, and no
 // question about another table, reaches their phones). The first `phones` of them have a player who is onboarded. By
 // team id, so every run picks the same. notIn: tournaments (of any day) none of their players may be in either.
-export async function pickTeams(db: Db, n: number, {phones = 0, notIn = []}: {phones?: number; notIn?: number[]} = {}): Promise<Entry[]> {
+// among: only these teams (e.g. the teams in no league)
+export async function pickTeams(db: Db, n: number, {phones = 0, notIn = [], among}: {phones?: number; notIn?: number[]; among?: number[]} = {}): Promise<Entry[]> {
   const today = new Date(`${day()}T00:00:00.000Z`);
   const busy = new Set<number>();
   const entries = await db.tournamentTeam.findMany({
@@ -70,7 +71,7 @@ export async function pickTeams(db: Db, n: number, {phones = 0, notIn = []}: {ph
   const onboarded = new Set((await db.player.findMany({where: ONBOARDED, select: {id: true}})).map((p) => p.id));
 
   const teams = await db.team.findMany({
-    where: {team_id: {not: 0}},
+    where: {team_id: among ? {in: among.filter((id) => id !== 0)} : {not: 0}},
     orderBy: {team_id: "asc"},
     select: {
       team_id: true,

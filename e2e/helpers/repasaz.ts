@@ -1,8 +1,10 @@
-// Švicarac + playoff's seeded tournament (world.tournaments.staged, e2e/seed/scenarios/tournamentStages.ts): 12 teams,
+// Švicarac + playoff's seeded tournaments (e2e/seed/scenarios/tournamentStages.ts). world.tournaments.staged: 12 teams,
 // 4 Swiss Kolos, playoff 4 with a repasaž; Kolo 1 and 2 played, Kolo 3 waits as a draft, one dropped team paid. The
 // tests change it through the admin's routes and put it back (restore), so every run starts from the seeded state.
+// world.tournaments.playoff ("Kup u playoffu"): 8 teams, 2 Swiss Kolos, playoff 4 without a repasaž, its 1/2 finala with
+// table 1 being played and table 2 over; the tests only read it.
 import type {AdminTournament, TournamentStage} from "@/app/_interfaces/tournament";
-import type {Db} from "./db";
+import {ONBOARDED, type Db} from "./db";
 import {expect, koloTables, type Admin} from "./c3";
 
 const admin = (id: number) => `/api/admin/tournaments/${id}`;
@@ -74,3 +76,14 @@ export async function standingsAfter(db: Db, id: number, kolos: number): Promise
   }
   return Array.from(row.values()).sort((x, y) => y.points - x.points || y.diff - x.diff);
 }
+
+// A team's player who opens Početna without an onboarding sheet (the seed gives every team of these tournaments one)
+export async function phoneOf(db: Db, teamId: number): Promise<string> {
+  const p = await db.player.findFirst({where: {...ONBOARDED, deleted_at: null, teamPlayers: {some: {team_id: teamId}}}, orderBy: {id: "asc"}, select: {username: true}});
+  expect(p, `team ${teamId} has an onboarded player`).not.toBeNull();
+  return p!.username;
+}
+
+// "1 pobjeda", "2 pobjede", "5 pobjeda"; a difference as the app writes it: +12, −77, 0
+export const winsWord = (n: number) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? "pobjeda" : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? "pobjede" : "pobjeda"}`;
+export const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "0");

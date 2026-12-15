@@ -2,9 +2,17 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
-## 17.12.2026 · Turnir s playoffom: kola, poredak i repasaž za organizatora
+## 17.12.2026 · Turnir s playoffom: kola, poredak i repasaž za organizatora i igrače
 
-Not live yet (local, branch faza2). (DECISIONS 168, 169).
+Not live yet (local, branch faza2). (DECISIONS 168, 169, 170).
+
+### Igrači
+- Na **Početnoj** turnir s playoffom ima **Glavnu** i **Repasaž** (ili Poredak bez repasaža) i sva kola po imenu (Kolo 1, 1/2 finala, Finale). Otvara se poredak u kojem je tvoja ekipa.
+- Kartica stola kaže gdje igrate: **Kolo 3/4 · Glavna**, **Kolo 3/4 · Repasaž** ili **1/2 finala · do 2 pobjede**. Između kola piše što slijedi: **Kolo 3 uskoro**, **Playoff uskoro**, **Finale uskoro** ili **Za 3. mjesto uskoro**.
+- Kad ekipa ispadne iz Glavne, kartica **Ispali iz Glavne** kaže na kojem ste mjestu, koliko košta repasaž i do kada ga možete platiti organizatoru. Nema gumba Odlazimo, a nema ga ni u playoffu.
+- Ekipe koje su ispale i nisu platile repasaž ne vide se u poretku drugih igrača dok turnir traje. Crvena crta i dalje kaže koliko ih je ispalo.
+- Stol playoffa pokazuje dobivene partije i bodove partije koja se igra (**Stol 1 · 2. partija**), bez razlike.
+- Kad je turnir za ekipu gotov, dolazi **Kraj turnira**: **Niste u playoffu**, **Ispali u 1/4 finala** ili mjesto nakon finala.
 
 ### Admin
 - Turnir **Švicarac + playoff** se vodi do kraja: nakon svakog kola od 2. zadnji iz **Glavne** ispadaju, ekipe koje plate repasaž igraju u **Repasažu**, a nakon zadnjeg kola slaže se **playoff** (1/2 finala, Finale i za 3. mjesto). Organizator ga još ne može pokrenuti: Kolo 1 dolazi u zadnjem dijelu.

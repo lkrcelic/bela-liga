@@ -4012,6 +4012,64 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       lock, a late payment from Kolo 4, Poredak's line and pills) and on the phone (Kola's lines, the switch and the
       filter, the lone Repasaž team's bye in Skica).
 
+170. **Švicarac + playoff on the players' phones (phase 2, package 4: Početna, the team's card, Poredak i rezultati)**
+    (the user, 15.12. night, as 168; §11 B1–B3; the canvas Format turnira FP1–FP5, the plan FORMAT_TURNIRA_FAZA2_PLAN.md
+    §7). Local commits only.
+    - **Početna's pills** (`homePills`): Glavna and Repasaž (or Poredak without a repasaž), then every Kolo by its name
+      (Kolo 1, 1/2 finala, Finale). Open at first (B2, `homeOpenPill`): the standings the team is in, Repasaž for a
+      team out of Glavna (paid or not); once the playoff is published, the round being played or the last one.
+      Glavna's red line and Repasaž's navy line as on the organizer's Poredak (169); a line that falls after the last
+      row shown is drawn under it.
+    - **The team's card:** the table says where it is played: "Kolo 3/4 · Glavna", "Kolo 3/4 · Repasaž" or "1/2 finala ·
+      do 2 pobjede" (`stageTableLabel`; Kolo n/m counts the Swiss Kolos). Between Kolos the next one ("Kolo 3 uskoro"),
+      after the Swiss Kolos "Playoff uskoro", then "Finale uskoro" or, for a 1/2 finala loser with a match for 3rd
+      place, "Za 3. mjesto uskoro" (`stagedNext`). A team out of Glavna that hasn't paid gets **Ispali iz Glavne**: its
+      place and numbers after the Kolo it dropped in, the price ("Repasaž je 10 € po ekipi.") and when to pay; before
+      the last Swiss Kolo "Možete i kasnije, prije bilo kojeg kola" (`droppedCard`). Paying is its way back in, so it
+      has no Odlazimo; nor has a team once the playoff is out (B1). Kraj turnira comes when the team's tournament is
+      over: out of the playoff ("Niste u playoffu"), out in a round ("Ispali u 1/4 finala"), the final or the match
+      for 3rd place played ("1. mjesto"…, from the final standings once the final is over; `stagedTeamDone`,
+      `stagedEndTitle`).
+    - **A playoff table** on the phone: its header "Stol 1 · 2. partija" while a game is played, "Stol 1 · Finale · do 3
+      pobjede" when the round has more than one match (`tableHeading`); its rows the games won and the game's points,
+      never a difference (169).
+    - **Who players see (B3):** while the tournament is played, a team out of Glavna without a repasaž is in nobody's
+      standings but its own (`stageForPlayers`, `hiddenFromPlayers`): not in Glavna, not in the flat Poredak, not on
+      the results page; the red line still counts it ("Ispali nakon Kola 2 · 4 ekipe") and, when nobody under it
+      paid, closes the list (`glavnaLine` lets the line sit after the last row). The team itself sees itself under the
+      line. The organizer and the admin see every team. Once the final standings exist, everyone is shown.
+    - **Dropping is not out:** a team under the line of the Kolo still being played is only dropping by the standings
+      now, and still plays: the players see it, it gets no Ispali iz Glavne card and Početna opens Glavna for it. A team
+      is out once the Kolo it went out after is played to the end, or a later one is out (`final` on the stage's
+      teams). Found by the db test of B3, which saw 4 Glavna teams hidden while Kolo 3 was not played at all.
+    - **Poredak i rezultati:** the same pills (Glavna, Repasaž, the Kolos by name), open on the viewer's own
+      standings; with the final played, the final standings (§11 D) and the Kolos.
+    - **A team that is out is not a team joining late:** "Uskačete sljedeće kolo" is for a team added after the start
+      of a Švicarac tournament only. Švicarac + playoff takes nobody in after the start, so a team without a table in
+      the last Kolo (out of Glavna, out of the playoff) no longer gets that card (`playsFrom`). Found by the test of
+      the team out of the playoff, red before the fix.
+    - **Waiting for a Kolo** (`waitsForKolo`, `liveProgressLabel`) counts the playoff's rounds (`kolo_count`): after
+      the last Swiss Kolo the tournament is still played.
+    - **Generated world:** "Kup u playoffu" (`tournaments.playoff`): 8 teams, 2 Swiss Kolos played, playoff 4 without a
+      repasaž, its 1/2 finala published with table 1 being played (a game won, the second under way) and table 2 over.
+      Every team of both staged tournaments has an onboarded player, and their teams come from the leagues, so the
+      teams in no league that tests pick stay free (`pickTeams` › `among`).
+    - Tests: unit tournamentStageUi (pills, the open pill, the card's label, Ispali iz Glavne and none while dropping,
+      the line closing the list, the next round, Kraj turnira's title), tournamentStageView (players' Glavna without
+      the unpaid, the line, the own team, the dropped place counting hidden teams, nobody hidden while the Kolo is
+      played), ui (a playoff table's heading), tournaments (waiting counts the playoff's rounds); db tournamentStages
+      (with Kolo 3 out: a Glavna player, a guest, an unpaid team's player and the organizer each get the teams they
+      should; plays_from null for a team out, red before the fix); seed:verify checks a playoff table's last game is
+      its winner's; Playwright
+      c3-playoff on the phone: a Glavna player (the line, the payer under it, the unpaid nowhere, also for a guest on
+      Poredak i rezultati; the payer switched off and the line closes the list), a dropped team (the last one: its
+      place counts the hidden teams above it; numbers by the test's own count, price, no Odlazimo, Repasaž open on
+      Početna and on Poredak i rezultati; the organizer takes the money and its card says Kolo 3/4 · Repasaž; a guest's
+      Repasaž pill stays in the address, ?repasaz=1, red without it; with the payer off the line closes the list on
+      Poredak i rezultati too), the 1/2 finala table being played
+      (Nastavi igru, no Odlazimo, the games and the game's points), the winner's Finale uskoro, the loser's Za 3.
+      mjesto uskoro, the team out of the playoff's Kraj turnira, and Poredak i rezultati's line under the 4th.
+
 176. **Završeno natjecanje: the start screen of a finished tournament and of a played league night, and Moje partije**
     (the user, 17.12.: "lets desing new view for the finshed natjecanje … a simple view with cards like on zajednica",
     then on the canvas "NZ · Završeno natjecanje · početni ekran (T1–T2, L1–L4)" and "MP1–MP2 · Moje partije", and
