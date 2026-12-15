@@ -4100,6 +4100,34 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       open; a pill), and Kup u playoffu's 1/2 finala (the tree's rounds, table 1 live and table 2 over by the
       database's games, the final and the 3rd place match with the team through; back on Kolo 2 the line "U playoff
       idu prvih 4" and nothing turning).
+172. **Švicarac + playoff can be started (phase 2, package 6)** (the user, 15.12. night: "Sve roka i sve faze odradi …
+    pametno napiši player testove da stvarno propitkuju realne slučajeve"; the plan FORMAT_TURNIRA_FAZA2_PLAN.md §9).
+    Local commits only, nothing pushed; production only on an explicit request, and not on a tournament's day.
+    - `playable` takes Švicarac + playoff: the organizer starts it with Složi Kolo 1 as any Švicarac, and everything
+      after it (Glavna, Repasaž, the playoff, the end) runs as DECISIONS 168–171 describe. The guard of DECISIONS 159
+      and 169 is gone. Grupe + playoff and Playoff stay closed: the form can't choose them (FORMAT_SOON_ERROR), and one
+      stored anyway is refused at Složi Kolo 1 and by the service.
+    - Tests: unit tournamentFormat (playable), db tournamentFormat (Složi Kolo 1's route takes Švicarac + playoff and
+      draws Kolo 1; Grupe + playoff refused by the route and the service); Playwright c3-turnir-do-finala plays a whole
+      tournament through the organizer's routes, red before this change at Složi Kolo 1: 8 teams, 3 Kolos, playoff 4,
+      repasaž 10 €. Kolo 1 (the card "Kolo 1/3 · Glavna"), Kolo 2, the last 4 out by the test's own count (8 → 4 → 1),
+      the card Ispali iz Glavne with the price; the best and the last of them pay, so Kolo 3 seats Glavna's 4 at two
+      tables and the two payers together in Repasaž ("Kolo 3/3 · Repasaž"), the two that didn't pay sit nowhere. After
+      Kolo 3 Glavna keeps one; the best of the 3 out pays late and joins Repasaž, so the 1/2 finala draft is seed 1
+      (Glavna's) against seed 4 and Repasaž's best two; once it is out a payment is refused ("Playoff je počeo"). A
+      team out without paying has Kraj turnira · Niste u playoffu. The final round goes out by itself; the final to 2
+      wins closes at 2:0 with no third game; while the match for 3rd place is played the final's teams read 1. and 2.
+      mjesto; at the end the results' standings are 1–4 from the final and the match for 3rd place, then the 2 out
+      after Kolo 3, then the 2 out after Kolo 2 (§11 D), and Natjecanja · Završeno shows four of the teams that place
+      (the champion, a payer, one out after Kolo 3 and one after Kolo 2). The semi-final loser's phone has its Za 3.
+      mjesto table; a third game at the closed final is refused. Who wins a table: the stronger team, by a margin of a
+      power of two by the loser, so the teams at a drop line never end level whatever Kolo 1's draw; two teams lower
+      down can (each beat only the next weaker one, in 15 of the 105 draws), and the test's count (`standingsAfter`)
+      breaks them by head-to-head as the rule does (found by the e2e reviewer's simulation of all 105 draws).
+      --repeat-each=20 20/20.
+    - `removeTournament` (e2e) takes a played Švicarac + playoff apart from its last Kolo down (Obriši kolo deletes the
+      last one only).
+
 
 
 176. **Završeno natjecanje: the start screen of a finished tournament and of a played league night, and Moje partije**

@@ -243,13 +243,21 @@ export async function makeTournament(a: Admin, spec: Spec): Promise<{id: number;
 // Removes a tournament of this section with everything that hangs on it. A tournament whose table was played to the end
 // first loses its Kolos through Obriši kolo with the results (the server counts the ratings again without them).
 export async function removeTournament(a: Admin, db: Db, id: number) {
-  const t = await db.tournament.findUnique({where: {tournament_id: id}, select: {rounds: true}});
+  const t = await db.tournament.findUnique({where: {tournament_id: id}, select: {rounds: true, format: true}});
   if (!t) return;
   const played = await db.match.count({
     // a no-show's 1001 : 700 and a bye's 301 : 0 are not play
     where: {round: {tournamentRounds: {some: {tournament_id: id}}, OR: [{attendance: null}, {attendance: "PRESENT"}], team1_id: {not: 0}, team2_id: {not: 0}}},
   });
-  if (played > 0) {
+  if (played > 0 && t.format === "SWISS_PLAYOFF") {
+    // Švicarac + playoff deletes only its last Kolo (STAGED_DELETE_LAST): from the last made down to Kolo 1
+    for (let left = 20; left > 0; left--) {
+      const last = await db.round.aggregate({where: {tournamentRounds: {some: {tournament_id: id}}}, _max: {round_number: true}});
+      const n = last._max.round_number;
+      if (!n) break;
+      await ok(await a.delete(`${admin(id)}/kola/${n}?rezultati=1`), `Obriši kolo ${n} s rezultatima`);
+    }
+  } else if (played > 0) {
     if (t.rounds < 2) await ok(await a.put(`${admin(id)}/kola/${t.rounds + 1}`), "Dodaj kolo");
     await ok(await a.delete(`${admin(id)}/kola/1?rezultati=1`), "Obriši kolo s rezultatima");
   }
