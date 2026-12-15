@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 16.12.2026 · Gumb Prijavi se da vidiš broj u oglasu
+
+On development, not live yet. (fixes #143)
+
+### Igrači
+- Posjetitelj bez prijave koji otvori oglas na **Burzi** opet vidi gumb **Prijavi se da vidiš broj** pune visine, kao Nazovi i WhatsApp; bio je stisnut na tanku traku.
+
 ## 15.12.2026 · Ispravljen datum turnira ga opet otvara
 
 Live since 15.12. (0710cd2b). (DECISIONS 162).
