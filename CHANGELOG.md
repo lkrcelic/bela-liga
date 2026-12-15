@@ -4,7 +4,7 @@ What the commits changed for the people using the app, newest first. The reasons
 
 ## 17.12.2026 · Turnir s playoffom: kola, poredak i repasaž za organizatora i igrače
 
-Not live yet (local, branch faza2). (DECISIONS 168, 169, 170, 171, 172).
+Not live yet (local, branch faza2). (DECISIONS 168, 169, 170, 171, 172, 174).
 
 ### Igrači
 - Na **Početnoj** turnir s playoffom ima **Glavnu** i **Repasaž** (ili Poredak bez repasaža) i sva kola po imenu (Kolo 1, 1/2 finala, Finale). Otvara se poredak u kojem je tvoja ekipa.
@@ -13,6 +13,7 @@ Not live yet (local, branch faza2). (DECISIONS 168, 169, 170, 171, 172).
 - Ekipe koje su ispale i nisu platile repasaž ne vide se u poretku drugih igrača dok turnir traje. Crvena crta i dalje kaže koliko ih je ispalo.
 - Stol playoffa pokazuje dobivene partije i bodove partije koja se igra (**Stol 1 · 2. partija**), bez razlike.
 - Kad je turnir za ekipu gotov, dolazi **Kraj turnira**: **Niste u playoffu**, **Ispali u 1/4 finala** ili mjesto nakon finala.
+- Kad protivnik ne dođe za stol playoffa, pitanje i potvrda kažu rundu (**1/2 finala · Stol 2**, **Čekate Finale**). Ekipa koja nije došla ne igra dalje, ni za 3. mjesto: njezin protivnik u toj rundi prolazi bez igre. Na stranici turnira između stolova piše isto što i na Početnoj, a u playoffu nema gumba Odlazimo.
 
 ### Admin
 - Turnir **Švicarac + playoff** se vodi do kraja: nakon svakog kola od 2. zadnji iz **Glavne** ispadaju, ekipe koje plate repasaž igraju u **Repasažu**, a nakon zadnjeg kola slaže se **playoff** (1/2 finala, Finale i za 3. mjesto). Organizator ga pokreće kao i obični Švicarac: **Složi Kolo 1**.
@@ -20,6 +21,7 @@ Not live yet (local, branch faza2). (DECISIONS 168, 169, 170, 171, 172).
 - **Poredak** ima **Glavnu** i **Repasaž**. U Glavnoj crvena crta stoji iznad ekipa koje ispadaju (**Ispadaju nakon Kola 3**, a kad kolo završi **Ispali nakon Kola 3**), u Repasažu plava crta iznad ekipa koje idu u playoff.
 - U **Prijavama** uz svaku ekipu piše gdje je (Glavna, Ispali nakon Kola 2, Repasaž od Kola 3). Kad ekipa ispadne i plati, uključi joj **Repasaž**: već iduće kolo igra u Repasažu. Kad se to kolo objavi, prekidač se zaključa. Filtar **Ispali bez repasaža** pokaže tko još nije platio.
 - **Kolo preko cijelog ekrana**: kad igra Repasaž, stolovi su u dva stupca, **Glavna** i **Repasaž**, a poredak desno se sam izmjenjuje svakih 10 sekundi (Glavna pa Repasaž). Klik na pilulu odmah pokaže taj poredak. Dugi poredak ide po stranicama.
+- Ekipa koja ne dođe za stol playoffa (ili je isključena) u konačnom poretku je ispod svih ekipa koje su tu rundu odigrale: nakon 1/2 finala četvrta, a finalist koji ne dođe na finale isto četvrti (pobjednik meča za 3. mjesto je tada drugi).
 - Runda playoffa preko cijelog ekrana je **stablo**: 1/2 finala, Finale i za 3. mjesto, sa stolom koji se igra, partijama i ekipama koje su već prošle.
 
 ## 18.12.2026 · Obriši ekipu

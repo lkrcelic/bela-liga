@@ -4159,6 +4159,43 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       `correctHand`; c3-turnir-do-finala uses them too. Each test --repeat-each=10 green, and after the review's
       fixes --repeat-each=5 again (15/15).
 
+174. **A team that doesn't come to a playoff table** (found by the tests of 173: a team not coming to its 1/2 finala, a
+    thing that happens). Švicarac + playoff, 15.12. night, taken alone; local commit, nothing pushed.
+    - The bug: Nedolazak at a 1/2 finala table excluded the team that didn't come (as at any table), but the next round
+      still seated it: it played for 3rd place against the loser of the other 1/2 finala. That team then waited at a
+      table for a team gone home, and at 10 minutes the skip (`applySkip`) excluded it too. The final standings left
+      the excluded team out altogether.
+    - Now a team out of the tournament (excluded, left, inactive: `outAfter` of the stage entries) is not seated in the
+      next playoff round (`nextPlayoffTables`'s `out`): its opponent goes on alone, a free pass won at once, as a
+      playoff bye. So the loser of the other 1/2 finala is 3rd without playing.
+    - Final standings (§11 D, by the round a team went out in): a team that didn't play its table never ranks above a
+      team that played that round. Who didn't play is read from the table (`absentOf`: Nedolazak's team that didn't
+      come, both teams of a skipped table), not from the team's status now, so a team that played and went home or
+      was taken out afterwards keeps its place; a team taken out before a round isn't seated in it and is placed
+      with the round before. After a 1/2 finala: 1st and 2nd from the final, 3rd the free pass, 4th the team that
+      didn't come, then the Swiss standings. In a playoff 8, a team that doesn't come to its 1/4 finala is 8th, below
+      the three that lost theirs at the table. A finalist that doesn't come (or is taken out before the final) is 4th:
+      the winner of the match for 3rd place is 2nd, its loser 3rd. `finalPlaces` places every real team of each
+      playoff round, so none is left out. TO CONFIRM with the user: the alternative is a finalist that didn't come
+      still 2nd (it reached the final).
+    - Every screen names the playoff's rounds, never "Kolo 3" of a tournament of 2 Kolos: Jesu li … za stolom? says
+      "1/2 finala · Stol 2", its confirmation "Čekate Finale" (after the last Swiss Kolo "Čekate playoff", since that
+      team may not be in it, as Početna's Playoff uskoro; after the last round "Zadnje kolo"); Isključeni ste
+      "… za Stol 2 u 1/2 finala"; Početna's chip "1/2 FINALA" (it said "KOLO 3/2"); Pobjeda bez igre "Čekate Finale";
+      Poredak i rezultati "1/2 finala uživo"; the Kolos that stay in the standings are the Swiss ones ("Kola 1 i 2", not
+      "Kola 1–3" for a team excluded in the final). Helpers `nextKoloName`, `tableKoloNames`, `cardKolo`, `inKolo`,
+      `excludedStays`.
+    - The tournament page between the tables (Tvoja ekipa) says what Početna's card says (`waitingWords`,
+      `stagedWaiting`): Ispali iz Glavne with the price, Kraj turnira's title ("3. mjesto") once the team is done, or
+      its next round; Odlazimo only in the Swiss and not out of Glavna (§11 B1 and 170 had it on Početna alone; the
+      page still offered Odlazimo in the playoff).
+    - Tests: unit for each helper and for the free pass and the standings (red before; the Swiss cap of
+      `excludedStays` red without it; the stage view's final standings red without the tables' `absent`), the db
+      attention test with the round's names, and Playwright `c3-playoff-nedolazak` through the phones, two cases: a
+      1/2 finala no-show, red with the `out` guard taken out (the match for 3rd place seated the team that didn't
+      come), and a final no-show, red without `absent` from the service (the finalist that didn't come was 2nd);
+      both green --repeat-each=5.
+
 
 
 
