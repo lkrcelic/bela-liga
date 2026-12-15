@@ -4,7 +4,7 @@ What the commits changed for the people using the app, newest first. The reasons
 
 ## 15.12.2026 · Ispravljen datum turnira ga opet otvara
 
-On development, not live yet. (DECISIONS 162).
+Live since 15.12. (0710cd2b). (DECISIONS 162).
 
 ### Admin
 - Turnir spremljen s datumom koji je već prošao odmah dobije **Potvrda dolaska zatvorena** i zatvorene prijave. Kad u **Podacima** ispraviš datum ili Početak u budućnost (prije Kola 1), turnir se opet otvori: prijave su otvorene, a potvrda dolaska kreće na novi dan.
@@ -12,7 +12,7 @@ On development, not live yet. (DECISIONS 162).
 
 ## 15.12.2026 · Šansa za playoff u Kako će teći
 
-On development, not live yet. (DECISIONS 161).
+Live since 15.12. (0710cd2b). (DECISIONS 161).
 
 ### Admin
 - U **Novom turniru** na računalu, u **Kako će teći**, uz svako kolo u kojem se ispada piše **šansa za playoff** ekipe koja tada ispadne i plati repasaž, npr. **−8 · 32 %**. To je procjena: sve ekipe jednako jake, a repasaž kupi pola ispalih.
