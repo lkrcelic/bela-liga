@@ -3926,6 +3926,54 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       zalbe/knjiga-zalbi.racunalo (the admin's two panes and menu counts) on their own seeded players
       (e2e/seed/scenarios/zalbe.ts, seeded last), page crawl rows for /zalbe.
 
+168. **Švicarac + playoff is played (phase 2, package 2: database and services)** (the user, 15.12. night: "rokaj sve do
+    jutra do kraja, nemoj pushati nigdje … Sve roka i sve faze odradi"; the plan FORMAT_TURNIRA_FAZA2_PLAN.md §5, the
+    rules DECISIONS 160). Local commits only, nothing pushed.
+    - **Migration** `tournament_stages` (columns and checks only, safe at any time): TournamentTeam `eliminated_kolo`,
+      `repechage_from`, `repechage_at`, `repechage_by`; Round `majority`, `bracket_slot`; a playoff table plays 1, 3,
+      5, 7 or 9 games, never an even number (Round_matches_per_round_check), a Swiss table 1 or 2 as before.
+    - **Kolos** (`service/tournament/stages.ts`, called from `kola.ts`): Kolo 1 is drawn as in any tournament; Kolo 2…N
+      pair Glavna and Repasaž (`nextSwissTables`); Kolo N+1 is the playoff's first round from the seeds, its tables
+      numbered by their place (the final 1, 3rd place 2; smoking tables not looked at, §11 E); later rounds from the
+      winners. The tournament keeps Broj kola: Dodaj kolo and a changed Broj kola after the start are refused (§11 H).
+    - **Objavi** stores the drops after the Kolo before (`eliminated_kolo`) and takes the repasaž from a team that a
+      correction kept in Glavna. A draft seating other teams than its plan seats now is refused (Složi ponovo), and is
+      made again by itself after a repasaž switched, a team leaving or coming back, or a corrected result
+      (`remakeStaleStagedDraft`).
+    - **Objavi by itself:** with a repasaž no Swiss Kolo (Automatska kola can't be on, DECISIONS 157); without one as
+      Automatska kola says; the playoff's first round never (the last Kolo's repasaži are collected first); its later
+      rounds as soon as the round before is played (§11 C), but only after a table closes: a round the admin deleted
+      comes back as a draft on the page's next read, so a result can be corrected first.
+    - **Repasaž** (`setRepechage`, `PATCH …/teams/[teamId]` `{repechage}`): on only for a team that dropped after a
+      Kolo played to the end, from the first Kolo not published (a team out after the last Kolo from the playoff:
+      only Repasaž's standings); off until that Kolo is published, then "Repasaž je zaključan"; none once the playoff
+      is out.
+    - **A playoff table** closes at the majority (`roundAfterMatch` with the wins, `finishOngoingMatch`); no game opens
+      after it; Nedolazak and Uredi ishod give it the majority (3:0 of 5), the bye's table too. A correction that
+      leaves it without a winner, decides a table still played, or changes who goes on once the next round is made is
+      refused (§11 F). No Novi stol and no changed pair in a playoff round (its tables are the bracket's places).
+    - **Leaving:** no Odlazimo in the playoff; once started only a team of Kolo 1 comes back, and not in the playoff:
+      by its Tu smo · Želimo uskočiti, and by the organizer's Vrati ekipu or Aktivna alike. A team that doesn't play now (Odlazimo, Otišli, excluded) left after the last
+      Swiss Kolo it has a table in: from Glavna it is one of that Kolo's drops (§10.2).
+    - **Obriši kolo:** only the last Kolo made; a published one counts the drops before it from the standings again.
+    - **The end:** the tournament is finished when the final round is played (`tournamentPhase` with `koloCount`);
+      the standings are the Swiss Kolos' only.
+    - **Still closed to organizers:** `playable` stays Švicarac only, and Složi kolo's route (`refuseUnplayable`)
+      refuses Kolo 1 of Švicarac + playoff as in phase 1 until its screens are done (package 6 opens it). The service
+      plays the format already, so its tests reach it.
+    - Tests: db tournamentStages, all through the services with every game played in hands and corrected on the
+      admin scorepad (`updateHand`, `deleteHand`): A, 12 teams, 4 Kolos, playoff 4 with a repasaž, from Kolo 1 to the
+      final (drops, Platili repasaž, its lock and a late one, a correction lifting a paid team back into Glavna, Obriši
+      kolo of a published Kolo and of the final round, a Glavna team going home, playoff games changed in Podaci and
+      Pušački stolovi left out of its tables, a correction changing seed 1, the majority, §11 F refusals, no Novi stol
+      and no changed pair, no Odlazimo and no way back in the playoff, the end, the checks); B, 3 teams without a
+      repasaž and with Automatska kola (the playoff's first round waits, free passes, a final nobody sat at given by
+      Uredi ishod, no way in for a team that didn't play Kolo 1); C, 7 teams (a team going home while Kolo 2 waits and
+      coming back by Tu smo and by Vrati ekipu, the mixed table). Kolo 1 is seated by the test, so a
+      run is the same every time. db tournamentFormat (the route refuses Kolo 1, the service draws it), unit
+      tournamentStages (the planned tables, the winner of a playoff table), roundClose (a table closed at the
+      majority), tournamentFormat (playable).
+
 176. **Završeno natjecanje: the start screen of a finished tournament and of a played league night, and Moje partije**
     (the user, 17.12.: "lets desing new view for the finshed natjecanje … a simple view with cards like on zajednica",
     then on the canvas "NZ · Završeno natjecanje · početni ekran (T1–T2, L1–L4)" and "MP1–MP2 · Moje partije", and
