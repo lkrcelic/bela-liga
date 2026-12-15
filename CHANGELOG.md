@@ -2,6 +2,16 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 17.12.2026 · Turnir s playoffom: kola, poredak i repasaž za organizatora
+
+Not live yet (local, branch faza2). (DECISIONS 168, 169).
+
+### Admin
+- Turnir **Švicarac + playoff** se vodi do kraja: nakon svakog kola od 2. zadnji iz **Glavne** ispadaju, ekipe koje plate repasaž igraju u **Repasažu**, a nakon zadnjeg kola slaže se **playoff** (1/2 finala, Finale i za 3. mjesto). Organizator ga još ne može pokrenuti: Kolo 1 dolazi u zadnjem dijelu.
+- U **Kolima** uz svako kolo piše koliko ekipa ispada (**ispada 4**, nakon kola **ispalo 4**), a uz rundu playoffa koliko stolova i do koliko pobjeda. Stol playoffa pokazuje **partije** (npr. 2 : 1), a dok se igra koja je partija i njezine bodove. Parovi playoffa se ne mijenjaju.
+- **Poredak** ima **Glavnu** i **Repasaž**. U Glavnoj crvena crta stoji iznad ekipa koje ispadaju (**Ispadaju nakon Kola 3**, a kad kolo završi **Ispali nakon Kola 3**), u Repasažu plava crta iznad ekipa koje idu u playoff.
+- U **Prijavama** uz svaku ekipu piše gdje je (Glavna, Ispali nakon Kola 2, Repasaž od Kola 3). Kad ekipa ispadne i plati, uključi joj **Repasaž**: već iduće kolo igra u Repasažu. Kad se to kolo objavi, prekidač se zaključa. Filtar **Ispali bez repasaža** pokaže tko još nije platio.
+
 ## 18.12.2026 · Obriši ekipu
 
 ### Admin

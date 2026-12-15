@@ -3974,6 +3974,44 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       tournamentStages (the planned tables, the winner of a playoff table), roundClose (a table closed at the
       majority), tournamentFormat (playable).
 
+169. **Švicarac + playoff on the organizer's screens (phase 2, package 3: Kola, Poredak, Prijave)** (the user, 15.12.
+    night, as 168; the canvas Format turnira FD1–FD6, the plan FORMAT_TURNIRA_FAZA2_PLAN.md §6). Local commits only.
+    - **Kola** (computer and phone): every Kolo by its name (Kolo 3, 1/2 finala, Finale) and the playoff's pills, a
+      Swiss Kolo's line with its drops ("ispada 4" while it is played, "ispalo 4" once it is, the last one "u Glavnoj
+      ostaje 1"), a playoff round's tables and games ("2 stola · do 2 pobjede", the final with the match for 3rd
+      place). Kolo N od M counts the playoff's rounds too (`kolo_count`).
+    - **A playoff table** shows its games, never a point difference: on the phone as any table, on the computer the
+      games big and under them "partije" once it is over, or the game being played with its points ("2. partija ·
+      312 : 280", `gamesCaption`). A playoff round has no Uredi stolove (its pairs are fixed, 168); its Skica says
+      "Iz kostura playoffa". Obriši kolo only on the last Kolo made (`stagedKoloRemovalOf`).
+    - **Poredak:** pills Glavna N and Repasaž N; Glavna's red line above the teams that drop: "Ispadaju nakon Kola 3 ·
+      4 ekipe" with "Po trenutnom poretku. Nakon Kola 4 ispada 3." while the Kolo is played, "Ispali nakon Kola 3"
+      once it is played to the end (then they are out); Repasaž's navy line "U playoff idu prva 3"; without a repasaž
+      only the navy line in Glavna. Kako se računa says who drops and how many the playoff takes from each.
+    - **Prijave:** each team's line (Glavna, Ispali nakon Kola 2, Repasaž od Kola 3, Otišli nakon Kola 3), the
+      Repasaž column with its switch (grey until the team drops, locked once it plays in Repasaž), the filter Ispali
+      bez repasaža with its count and, on the computer, the card "Kolo 2 je gotovo" (dropped, paid, unpaid). The phone
+      has the switch in each row and the same filter.
+    - **The draft's warning** "Popis ekipa se promijenio" compares a Švicarac + playoff draft with the teams its plan
+      seats (Glavna's and the payers, the playoff's seeds: `nextSeats`), as Objavi does; before, it compared it with
+      every team still playing and so warned on every Kolo after Kolo 1.
+    - **The final standings** (§11 D, `finalOrder`): once the final is played, Poredak, the winner and Vaše mjesto
+      follow the playoff's places (final, 3rd place, then by the round a team went out in, Repasaž, the rest); each
+      team's numbers still count the Swiss Kolos only (168). Složi offers a playoff round too: the Kolos to make
+      count the playoff's rounds (`kolo_count`), not Broj kola.
+    - **The route's gate** (`refuseUnplayable`) refuses only the first Kolo; a tournament the service started (the
+      tests', the generated world's) is run from the screens to its end. Package 6 opens Kolo 1.
+    - **Generated world:** "Kup s repasažem" (`tournaments.staged`): 12 teams, 4 Kolos, playoff 4 with a repasaž, Kolo 1
+      and 2 played, Kolo 3 waiting as a draft, one of the 4 out of Glavna paid.
+    - Tests: unit tournamentStageUi (the words of each screen), tournamentStageView (the next Kolo's seats, the line
+      with a team gone from the top), ui (a playoff table's games, the computer's row), tournaments (Obriši kolo of the
+      last Kolo only, Broj kola kept), tournamentPrijave (the filter); db tournamentFormat (a started tournament passes
+      the gate), tournamentStages (the screens' read: playoff tables named, Složi for the final round, the winner and
+      the final standings' top 4); Playwright c3-repasaz on the computer (who dropped by
+      the test's own count of the standings, a team paying, a wrong one switched on and off, Objavi Kolo 3 and the
+      lock, a late payment from Kolo 4, Poredak's line and pills) and on the phone (Kola's lines, the switch and the
+      filter, the lone Repasaž team's bye in Skica).
+
 176. **Završeno natjecanje: the start screen of a finished tournament and of a played league night, and Moje partije**
     (the user, 17.12.: "lets desing new view for the finshed natjecanje … a simple view with cards like on zajednica",
     then on the canvas "NZ · Završeno natjecanje · početni ekran (T1–T2, L1–L4)" and "MP1–MP2 · Moje partije", and
