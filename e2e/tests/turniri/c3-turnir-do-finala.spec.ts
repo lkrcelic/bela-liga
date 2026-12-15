@@ -13,52 +13,20 @@
 // rule's head-to-head sets them apart). Expected values come from the test's own count (standingsAfter, which breaks
 // ties by head-to-head as the rule does) and the rules, not from the app.
 import type {Page} from "@playwright/test";
-import {addHands, startMatch} from "../../helpers/scorepad";
-import {addTeams, day, escape, expect, koloTables, markArrived, pickTeams, setSignUps, test} from "../../helpers/c3";
+import {escape, expect, koloTables, pickTeams, test} from "../../helpers/c3";
 import {publishKolo, setRepechage, stageOf, standingsAfter} from "../../helpers/repasaz";
-
-const admin = (id: number) => `/api/admin/tournaments/${id}`;
+import {playByStrength, slozi as sloziKolo, stagedCup} from "../../helpers/turnir";
 
 test("Švicarac + playoff od Kola 1 do finala: ispadanje, repasaž i kasni repasaž, playoff koji ide sam i konačni poredak po rundi ispadanja", async ({as, admin: a, db, tournaments, healthy}) => {
   test.setTimeout(300_000);
   const teams = await pickTeams(db, 8, {phones: 8});
   const rank = (teamId: number) => teams.findIndex((t) => t.id === teamId);
   const team = (teamId: number) => teams[rank(teamId)];
-  const t = await tournaments.make({
-    name: "Nedjeljni kup s repasažem",
-    date: day(),
-    rounds: 3,
-    max_teams: 8,
-    format: "SWISS_PLAYOFF",
-    playoff_size: 4,
-    repechage: true,
-    repechage_fee: 10,
-    playoff_best_of: [1, 3],
-    third_place_best_of: 1,
-  });
+  const t = await stagedCup(tournaments.make, a, teams, "Nedjeljni kup s repasažem");
   const id = t.id;
-  await addTeams(a, id, teams);
-  await markArrived(a, id, teams);
-  await setSignUps(a, id, false);
-
-  // a table played to its end: the stronger team takes each game, by 1007 + 2^(loser's rank − 1) of the 7 hands' 1134
-  const playGame = async (roundId: number, winnerIsTeam1: boolean, loser: number) => {
-    const total = 1007 + 2 ** (rank(loser) - 1);
-    const hands = Array.from({length: 7}, (_, i) => Math.floor(total / 7) + (i < total % 7 ? 1 : 0));
-    const matchId = await startMatch(a, roundId);
-    await addHands(a, matchId, hands.map((g) => ({caller: winnerIsTeam1 ? 1 : 2, game1: winnerIsTeam1 ? g : 162 - g})));
-    const done = await a.post("/api/matches", {data: matchId});
-    expect(done.ok(), `Završi meč: ${await done.text()}`).toBeTruthy();
-  };
-  const playTable = async (r: {id: number; team1_id: number; team2_id: number}, games = 1) => {
-    const team1Wins = rank(r.team1_id) < rank(r.team2_id);
-    for (let g = 0; g < games; g++) await playGame(r.id, team1Wins, team1Wins ? r.team2_id : r.team1_id);
-  };
-  const slozi = async (n: number) => {
-    const res = await a.post(`${admin(id)}/kola`, {data: {}});
-    expect(res.ok(), `Složi kolo ${n}: ${await res.text()}`).toBeTruthy();
-    expect(((await res.json()) as {made: {number: number}}).made.number).toBe(n);
-  };
+  // a table played to its end: the stronger team takes each game (helpers/turnir.ts)
+  const playTable = playByStrength(a, teams.map((x) => x.id));
+  const slozi = async (n: number) => expect(await sloziKolo(a, id), `Složi kolo ${n}`).toBe(n);
   const seated = (tables: {team1_id: number; team2_id: number}[]) => tables.flatMap((r) => [r.team1_id, r.team2_id]).filter((x) => x !== 0);
   const sorted = (ids: number[]) => [...ids].sort((x, y) => x - y);
 
@@ -129,7 +97,7 @@ test("Švicarac + playoff od Kola 1 do finala: ispadanje, repasaž i kasni repas
   expect([at(2).team1_id, at(2).team2_id], "seeds 2 and 3, Repasaž's best").toEqual([repasaz[0], repasaz[1]]);
   await publishKolo(a, id, 4);
   // the playoff has started: nobody pays any more
-  const tooLate = await a.patch(`${admin(id)}/teams/${out3[0]}`, {data: {repechage: true}});
+  const tooLate = await a.patch(`/api/admin/tournaments/${id}/teams/${out3[0]}`, {data: {repechage: true}});
   expect(tooLate.status()).toBe(400);
   expect(await tooLate.text()).toContain("Playoff je počeo");
 

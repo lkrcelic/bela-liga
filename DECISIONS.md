@@ -4127,6 +4127,38 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       --repeat-each=20 20/20.
     - `removeTournament` (e2e) takes a played Švicarac + playoff apart from its last Kolo down (Obriši kolo deletes the
       last one only).
+173. **Tournament tests from real life** (the user, 15.12. night: "pametno napiši player testove da stvarno propitkuju
+    realne slučajeve koji se mogu desiti u stvarnom životu", after the production case of 162). Three Playwright tests
+    of things that happen at a real tournament, each through the organizer's routes and the players' phones, expected
+    values from the rules and the test's own count. Tests only, no change to the app. Local commit, nothing pushed.
+    - `c3-turnir-sljedece-nedjelje`: 162's production case replayed: a Švicarac + playoff saved with yesterday's date
+      and three teams, the start time's switch runs (`runClock`), Podaci (`editTournament`, the whole form as the
+      organizer's screen sends it) put it on next Sunday. Asserted: arrival open, sign-ups open, every team signed up
+      and active; the player's Početna shows Sljedeći turnir with its date and Prijavljeni, no Potvrda dolaska, Tu smo
+      or STOL; its page says Prijavljeni ste and Prijavljene ekipe · 3, and to a guest Prijave otvorene · otvoreno
+      with Prijavi se; the organizer's screen has no Potvrda dolaska zatvorena. Red with 162's reopen branch taken
+      out, at the database and on the tournament page and the organizer's screen. The player's Početna alone did not
+      catch it: it shows Sljedeći turnir either way, so a test of one screen is not enough for this kind of bug.
+    - `c3-odlazak-iz-glavne`: a team at the top of Glavna presses Odlazimo nakon ovog kola during Kolo 2. After Kolo 2
+      it is one of the 4 out (stage `gone`), so only the last 3 of the others drop; the team 5th of the standings
+      plays Kolo 3 in Glavna (its phone: Kolo 3/3 · Glavna, no Ispali iz Glavne card), the team that left sees Ekipa
+      ne igra with Tu smo · Želimo uskočiti (it may come back, 168) and no Ispali iz Glavne nor a table, and Kolo 3's
+      draft seats exactly the 4 left above the line. Red with `dropsAfter` not counting the team that left among the
+      drops (5 out instead of 4): at the stage, and a copy with the phones alone at the saved team's card (no Kolo 3/3
+      · Glavna).
+    - `c3-ispravak-crte`: after Kolo 2 the 5th team sees Ispali iz Glavne, 5. mjesto. The organizer corrects a short
+      hand of a table it won (Ispravi igru on a finished match); the team climbs to the top of the teams with one win,
+      its phone now says Kolo 3/3 · Glavna, the team that falls under the line gets Ispali iz Glavne with its new
+      place. Who drops is counted from the standings until Kolo 3 is published, so a correction before then moves the
+      line (DECISIONS 168). Kolo 3's draft, made by itself when Kolo 2's last table closed, is made again by the
+      correction (`afterStagedCorrection`) and seats the new four before the organizer touches it. Red with that remake
+      taken out: the phones were right (the stage is counted on every read), the waiting draft kept the old four, a
+      draft the organizer would have published with the wrong team.
+    - Shared helpers `e2e/helpers/turnir.ts`: `playByStrength` (the stronger team wins each game by a power-of-two
+      margin, so no drop hangs on a tie), `stagedCup` (8 teams here, 3 Kolos, playoff 4, repasaž 10 €), `slozi`,
+      `correctHand`; c3-turnir-do-finala uses them too. Each test --repeat-each=10 green, and after the review's
+      fixes --repeat-each=5 again (15/15).
+
 
 
 

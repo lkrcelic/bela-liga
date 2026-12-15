@@ -240,6 +240,11 @@ export async function makeTournament(a: Admin, spec: Spec): Promise<{id: number;
   return {id, name: body.name};
 }
 
+// Podaci · Spremi promjene: the whole form again, as the organizer's screen sends it (the name keeps its prefix)
+export async function editTournament(a: Admin, id: number, spec: Spec) {
+  await ok(await a.patch(admin(id), {data: request(spec)}), "Podaci · Spremi promjene");
+}
+
 // Removes a tournament of this section with everything that hangs on it. A tournament whose table was played to the end
 // first loses its Kolos through Obriši kolo with the results (the server counts the ratings again without them).
 export async function removeTournament(a: Admin, db: Db, id: number) {
