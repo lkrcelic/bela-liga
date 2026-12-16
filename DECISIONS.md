@@ -3830,3 +3830,19 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       switch undone on another date, Otišla too; a later Početak on the same date; Kolo 1 out before Početak and
       Podaci that keep it past change nothing), red before the fix and with the started_at guard or the left_at
       reset taken out.
+
+163. **Dnevni poredak lige: Ukupni poredak is its first tab, and it is the season table after the night shown** (the
+    user, 16.12.: "Želim da je na početku svakog dnevnog poretka i ukupni poredak … da neki igrači koji nisu dio lige
+    mogu vidjeti ukupni poredak"; then "ukupni poredak se isto mijenja ovisno koji datum se gleda").
+    - The tabs are Ukupni poredak · Tablica okupljanja · Kolo 1 … on every night, also one without a Kolo. The
+      night's table still opens first; `?tab=ukupni` keeps Ukupni poredak in the address (a reload, Back, and the
+      computer not jumping to the live Kolo).
+    - The date arrows move Ukupni poredak with the night: it stays open and shows the table as it was after that
+      night (`/api/leagues/[id]/standings?date=`, `seasonAfterNight` in `_lib/movement.ts`): the tables played by
+      then, won/drawn/lost as TeamScore counts them, the head-to-head of those tables only, and the +/− since the
+      league's night before it (none after its first night). The league's last night is the table now, as
+      /league/[id]/standings shows it (no +/− once the league is over, DECISIONS 104). A Kolo's tab goes back to the
+      night's table on another date.
+    - Dnevni poredak itself still needs a login, as before; the season table read stays public.
+    - Tests: unit dailyTabs, seasonAfterNight; db standings (the table after night 1, the last night = now, also
+      for a league that is over); Playwright navigacija/nav-dnevni-ukupni.
