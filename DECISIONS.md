@@ -3830,3 +3830,19 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       switch undone on another date, Otišla too; a later Početak on the same date; Kolo 1 out before Početak and
       Podaci that keep it past change nothing), red before the fix and with the started_at guard or the left_at
       reset taken out.
+
+163. **Nagrade: each prize of a place on its own line** (16.12., the user: on the phone the opened Nagrade card was
+    hard to read; "kada ekspandam jedno ispod drugog … svaka nagrada ekstra ide u novi red").
+    - The card shows a place's prizes as a list, one per line (`prizeItems`): the prize field's items bold, the
+      description's below them, with a dot before each when there is more than one.
+    - The fields stay text: a new line, a comma, ";" and "+" separate prizes, and a leading "i", "te" or "plus" goes
+      ("200 € + pehar", "i medalje" → 200 €, Pehar, Medalje). A comma always splits, also inside a description
+      written as a phrase ("domaći, iz Drniša" → Domaći, Iz Drniša): listing prizes with commas is the common case,
+      and the form's description field is now multi-line with "svaka u svoj red", so an organizer writes a phrase
+      without a comma.
+    - The closed card's line stays "Ukupno … €" when every place's prize is euros (descriptions don't change it), and
+      the names when there are no descriptions and they fit 32 characters; else how many prizes there are
+      ("12 nagrada · prva četiri mjesta"), so it never runs over two lines.
+    - No new column: the existing prize and description fields carry the list, so tournaments already saved show the
+      new way at once.
+    - Tests: unit tournaments (prizeItems, prizeSummary). Layout of the card and the form: no test (testovi).

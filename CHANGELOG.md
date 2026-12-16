@@ -2,6 +2,17 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 16.12.2026 · Nagrade turnira jedna ispod druge
+
+On development, not live yet. (DECISIONS 163)
+
+### Igrači
+- Otvorena kartica **Nagrade** na turniru prikazuje svaku nagradu u svom redu, kao popis s točkicom: najprije nagrade za mjesto (podebljano), ispod njih ostale iz opisa. Nagrade napisane u jednom retku („300 € + pehar”, „Pehar, medalje”, „i medalje”) aplikacija sama rastavi u redove.
+- Zatvorena kartica, kad se nagrade ne mogu kratko nabrojati, kaže koliko ih je („12 nagrada · prva četiri mjesta”) umjesto dugog niza u dva retka.
+
+### Admin
+- U **Novom turniru** i **Podacima** polje opisa nagrade ima više redaka: svaku dodatnu nagradu za to mjesto upiši u novi red.
+
 ## 16.12.2026 · Back zatvara Sjedni za stol.
 
 On development, not live yet. (fixes #142)
