@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 17.12.2026 · Večer lige ne piše „Sezona je završila” dok se učitava
+
+On development, not live yet. (fixes #39)
+
+### Admin
+- Na **Večeri lige** (mobitel) redak ispod naslova ostaje prazan dok se večeri, stolovi i kola učitavaju, umjesto da na sporoj vezi najprije piše „Sezona je završila” i broj ekipa lige. Kartica večeri čeka i na večeri lige, pa ne kaže „Nema više večeri” prije vremena.
+
 ## 16.12.2026 · Nagrade turnira jedna ispod druge
 
 On development, not live yet. (DECISIONS 163)
