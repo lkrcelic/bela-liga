@@ -10,30 +10,22 @@ import useNavStack from "@/app/_hooks/useNavStack";
 import useShortWindow from "@/app/_hooks/useShortWindow";
 import {useLeagueStandings} from "@/app/_hooks/useStandings";
 import {leagueStatusLine} from "@/app/_lib/ui/profiles";
-import {highlightParam, splitPodium, standingsTeamHref, toStandingsRows} from "@/app/_lib/ui/standings";
+import {highlightParam, standingsTeamHref, toStandingsRows} from "@/app/_lib/ui/standings";
 import {color} from "@/app/_styles/tokens";
 import {
-  Card,
   DesktopShell,
   Display,
-  EmptyState,
-  ErrorNote,
   IconCircleButton,
   LeagueEyebrowButton,
   LeagueMenuButton,
-  LoadingRows,
-  MovementNote,
-  Podium,
   PrimaryButton,
   Screen,
-  ScrollCard,
   scrollIntoMiddle,
   PageBar,
   ActionBar,
-  StandingsGrid,
-  StandingsRows,
 } from "@/app/_ui/sp";
 import {DesktopFrame} from "@/app/_ui/profiles/PageParts";
+import {LeagueStandingsBody} from "@/app/_ui/league/LeagueStandingsBody";
 import ChevronLeftRoundedIcon from "@mui/icons-material/ChevronLeftRounded";
 import LoginRoundedIcon from "@mui/icons-material/LoginRounded";
 import useAuthStore from "@/app/_store/authStore";
@@ -67,7 +59,6 @@ function LeagueStandings() {
   const myTeamNames = useMemo(() => teams.map((t) => t.team_name), [teams]);
   const {standings, movement, loading, error, reload} = useLeagueStandings(leagueId);
   const rows = useMemo(() => toStandingsRows(standings, {myTeamNames, highlightTeamId}), [standings, myTeamNames, highlightTeamId]);
-  const {podium, rest} = splitPodium(rows);
   const leagueName = leagues.find((l) => l.id === leagueId)?.name ?? "";
   // the list itself (useLeagues has a stand-in "Bela Liga" for the picker until it is in, and when it didn't load)
   const list = useLeagueList();
@@ -102,63 +93,19 @@ function LeagueStandings() {
     scrollIntoMiddle(row, box, pinned?.offsetHeight ?? 0);
   }, [highlightTeamId, leagueId, isDesktop, loading, rows, scroller]);
 
-  const content = (desktop: boolean) => {
-    if (error) return <ErrorNote onRetry={reload}>{error}</ErrorNote>;
-    if (loading) {
-      return desktop ? (
-        <Card sx={{flex: 1, overflow: "hidden"}}>
-          <LoadingRows rows={10} height={56} />
-        </Card>
-      ) : (
-        <ScrollCard>
-          <LoadingRows rows={8} />
-        </ScrollCard>
-      );
-    }
-    if (rows.length === 0) {
-      return (
-        <Card>
-          <EmptyState>Još nema rezultata u ovoj ligi.</EmptyState>
-        </Card>
-      );
-    }
-    if (desktop) {
-      // the +/− (since the league's previous night) is the last column, a pill on the podium and a note under the
-      // table, which stays put while the rows scroll
-      const grid = (
-        <StandingsGrid
-          rows={podium.length ? rest : rows}
-          columns={["played", "wins", "draws", "losses"]}
-          showLive={false}
-          showMovement={movement.show}
-          caption={`Ukupni poredak: ${leagueName}`}
-          rowHref={rowHref}
-        />
-      );
-      return (
-        <>
-          <Podium rows={podium} showMovement={movement.show} rowHref={rowHref} />
-          {movement.show && movement.since ? (
-            <Card sx={{flex: 1, minHeight: 0, display: "flex", flexDirection: "column", overflow: "hidden", borderRadius: "24px"}}>
-              <Box ref={scroller.ref} sx={{flex: 1, minHeight: 0, overflowY: "auto"}}>
-                {grid}
-              </Box>
-              <MovementNote since={movement.since} />
-            </Card>
-          ) : (
-            <Card ref={scroller.ref} sx={{flex: 1, minHeight: 0, overflowY: "auto", borderRadius: "24px"}}>
-              {grid}
-            </Card>
-          )}
-        </>
-      );
-    }
-    return (
-      <ScrollCard ref={scroller.ref} aria-label={`Ukupni poredak: ${leagueName}`}>
-        <StandingsRows rows={podium.length ? rest : rows} podium={podium} withPlayed head showMovement={movement.show} rowHref={rowHref} />
-      </ScrollCard>
-    );
-  };
+  const content = (desktop: boolean) => (
+    <LeagueStandingsBody
+      desktop={desktop}
+      rows={rows}
+      movement={movement}
+      loading={loading}
+      error={error}
+      onRetry={reload}
+      leagueName={leagueName}
+      rowHref={rowHref}
+      scrollRef={scroller.ref}
+    />
+  );
 
   // the league's name over the title (13d), once the list is in
   const eyebrow = settled ? leagueName || "\u00a0" : "\u00a0";
