@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 16.12.2026 · Back zatvara Sjedni za stol.
+
+On development, not live yet. (fixes #142)
+
+### Igrači
+- Posjetitelju bez prijave tipka **Natrag** na mobitelu zatvara **Sjedni za stol.** i ostavlja ga na stranici (oglas na Burzi, turnir, Blok), kao kod svih drugih ploča. Ploča više ne ostaje otvorena preko Burze nakon što izađe s oglasa.
+
 ## 16.12.2026 · Gumb Prijavi se da vidiš broj u oglasu
 
 On development, not live yet. (fixes #143)
