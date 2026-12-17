@@ -2,9 +2,49 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 17.12.2026 · Ukupni poredak u Dnevnom poretku lige
+
+On development, not live yet. (DECISIONS 164)
+
+### Igrači
+- **Dnevni poredak** lige ima novu prvu karticu **Ukupni poredak**, na svakoj večeri: tko otvori večer iz Natjecanja, i igrač koji nije u ligi, odmah vidi i poredak cijele sezone. Otvara se i dalje Tablica okupljanja.
+- Strelice datuma pomiču i Ukupni poredak: kartica ostaje otvorena i pokazuje poredak kakav je bio nakon te večeri, s promjenom mjesta (+/−) od večeri prije.
+
+## 17.12.2026 · Večer lige ne piše „Sezona je završila” dok se učitava
+
+On development, not live yet. (fixes #39)
+
+### Admin
+- Na **Večeri lige** (mobitel) redak ispod naslova ostaje prazan dok se večeri, stolovi i kola učitavaju, umjesto da na sporoj vezi najprije piše „Sezona je završila” i broj ekipa lige. Kartica večeri čeka i na večeri lige, pa ne kaže „Nema više večeri” prije vremena.
+
+## 16.12.2026 · Nagrade turnira jedna ispod druge
+
+On development, not live yet. (DECISIONS 163)
+
+### Igrači
+- Otvorena kartica **Nagrade** na turniru prikazuje svaku nagradu u svom redu, kao popis s točkicom: najprije nagrade za mjesto (podebljano), ispod njih ostale iz opisa. Nagrade napisane u jednom retku („300 € + pehar”, „Pehar, medalje”, „i medalje”) aplikacija sama rastavi u redove.
+- Zatvorena kartica, kad se nagrade ne mogu kratko nabrojati, kaže koliko ih je („12 nagrada · prva četiri mjesta”) umjesto dugog niza u dva retka.
+
+### Admin
+- U **Novom turniru** i **Podacima** polje opisa nagrade ima više redaka: svaku dodatnu nagradu za to mjesto upiši u novi red.
+
+## 16.12.2026 · Back zatvara Sjedni za stol.
+
+On development, not live yet. (fixes #142)
+
+### Igrači
+- Posjetitelju bez prijave tipka **Natrag** na mobitelu zatvara **Sjedni za stol.** i ostavlja ga na stranici (oglas na Burzi, turnir, Blok), kao kod svih drugih ploča. Ploča više ne ostaje otvorena preko Burze nakon što izađe s oglasa.
+
+## 16.12.2026 · Gumb Prijavi se da vidiš broj u oglasu
+
+On development, not live yet. (fixes #143)
+
+### Igrači
+- Posjetitelj bez prijave koji otvori oglas na **Burzi** opet vidi gumb **Prijavi se da vidiš broj** pune visine, kao Nazovi i WhatsApp; bio je stisnut na tanku traku.
+
 ## 15.12.2026 · Ispravljen datum turnira ga opet otvara
 
-On development, not live yet. (DECISIONS 162).
+Live since 15.12. (0710cd2b). (DECISIONS 162).
 
 ### Admin
 - Turnir spremljen s datumom koji je već prošao odmah dobije **Potvrda dolaska zatvorena** i zatvorene prijave. Kad u **Podacima** ispraviš datum ili Početak u budućnost (prije Kola 1), turnir se opet otvori: prijave su otvorene, a potvrda dolaska kreće na novi dan.
@@ -12,7 +52,7 @@ On development, not live yet. (DECISIONS 162).
 
 ## 15.12.2026 · Šansa za playoff u Kako će teći
 
-On development, not live yet. (DECISIONS 161).
+Live since 15.12. (0710cd2b). (DECISIONS 161).
 
 ### Admin
 - U **Novom turniru** na računalu, u **Kako će teći**, uz svako kolo u kojem se ispada piše **šansa za playoff** ekipe koja tada ispadne i plati repasaž, npr. **−8 · 32 %**. To je procjena: sve ekipe jednako jake, a repasaž kupi pola ispalih.

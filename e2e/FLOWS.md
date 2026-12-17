@@ -264,6 +264,7 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Javna Burza za gosta, objava traži prijavu | gost | `burza/c8-gost.spec.ts` › gost čita svaki otvoreni oglas javne Burze, nema Moje oglase, a za… |
 | Gost s Objavi na Prijavu i natrag na obrazac (#79) | gost | `burza/c8-gost.spec.ts` › gost poslan na Prijavu s Objavi nakon prijave se vraća na obrazac (#79) |
 | Gost bez broja, prijava s oglasa vraća broj (#11) | gost | `burza/c8-gost.spec.ts` › gost ne dobiva broj mobitela, a prijava s oglasa vraća ga na oglas s brojem (#11) |
+| Back zatvara Sjedni za stol. na oglasu, ne ostaje preko Burze (#142) | gost | `burza/c8-gost.spec.ts` › Back zatvara Sjedni za stol. otvoren s oglasa i ostaje na oglasu,… (#142) |
 
 ## Profil
 
