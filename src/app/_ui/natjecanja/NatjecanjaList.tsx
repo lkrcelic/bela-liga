@@ -61,8 +61,9 @@ export default function NatjecanjaList() {
 }
 
 // The list under the tabs (N1*): a card of month sections, each a header and its rows; loading rows while it reads, or
-// what an empty tab says. Karta's place card draws its rows with it too (DECISIONS 116), so both look the same.
-export function NatGroupsCard({groups, loading, empty, rows = 5}: {groups: NatGroup[]; loading: boolean; empty: React.ReactNode; rows?: number}) {
+// what an empty tab says. Karta's place card draws its rows with it too (DECISIONS 116), so both look the same, and
+// Moj profil's Moja natjecanja. heading: the months' level (h3 under a section that has its own h2).
+export function NatGroupsCard({groups, loading, empty, rows = 5, heading = "h2"}: {groups: NatGroup[]; loading: boolean; empty: React.ReactNode; rows?: number; heading?: "h2" | "h3"}) {
   if (loading) {
     return (
       <Card>
@@ -76,7 +77,7 @@ export function NatGroupsCard({groups, loading, empty, rows = 5}: {groups: NatGr
       {groups.map((g, i) => (
         <Box component="section" key={g.key} aria-label={g.label}>
           <Box
-            component="h2"
+            component={heading}
             sx={{m: 0, p: "10px 16px 6px", fontSize: 12, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", color: color.muted, background: color.paper2, borderTop: i ? `1px solid ${tint.navy[8]}` : "none"}}
           >
             {g.label}

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import {chipLabel, notHereNight, natjecanjaGroups, natjecanjaRows, nightPlace, nightPlaceIds, placeMedal, tabOfNight, tabOfTournament, type NatLeague, type NatTournament} from "@/app/_lib/ui/natjecanja";
+import {chipLabel, mojaNatjecanja, notHereNight, natjecanjaGroups, natjecanjaRows, nightPlace, nightPlaceIds, placeMedal, tabOfNight, tabOfTournament, type NatLeague, type NatTournament} from "@/app/_lib/ui/natjecanja";
 
 // Natjecanja (REDESIGN_PLAN.md package 3): one list of tournaments and league nights, four tabs, by month
 
@@ -390,4 +390,27 @@ test("tonight's night for selected teams in Uživo: the list's team plays it (Ig
   const tonight = (onList: boolean) => rows("uzivo", {leagues: [league({mine: true, nights: [night(TODAY, {rounds: 1, over: false, list: {count: 16, top: 16}, onList})]})]})[0];
   assert.deepEqual(tonight(true).chip, {kind: "igras"});
   assert.deepEqual(tonight(false).chip, {kind: "prati"});
+});
+
+test("Moja natjecanja: only what is over and the player's team played, with its place, newest first; not a cancelled tournament, a missed night or someone else's", () => {
+  const list = mojaNatjecanja({
+    today: TODAY,
+    night: TODAY,
+    tournaments: [
+      t({id: 1, date: "2026-11-01", phase: "finished", me: {status: "REGISTERED", active: true, excluded: null}, my_place: 2}),
+      t({id: 2, date: "2026-11-08", phase: "finished"}),
+      t({id: 3, date: "2026-11-15", phase: "cancelled", me: {status: "REGISTERED", active: true, excluded: null}}),
+      t({id: 4, date: TODAY, phase: "upcoming", me: {status: "REGISTERED", active: true, excluded: null}}),
+    ],
+    leagues: [league({mine: true, nights: [night("2026-11-18", {rounds: 3, myPlace: 5}), night("2026-11-25", {rounds: 3})]})],
+  });
+  assert.deepEqual(
+    list.map((r) => [r.key, r.chip]),
+    [
+      ["l3-2026-11-18", {kind: "mjesto", place: 5}],
+      ["t1", {kind: "mjesto", place: 2}],
+    ]
+  );
+  // grouped by month as Završeno
+  assert.deepEqual(natjecanjaGroups(list, "zavrseno", TODAY).map((g) => g.rows.length), [2]);
 });

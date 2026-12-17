@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 17.12.2026 · Moja natjecanja na profilu
+
+On development, not live yet.
+
+### Igrači
+- **Moj profil** ima novu sekciju **Moja natjecanja**, ispod Moje ekipe: završeni turniri i večeri lige koje je tvoja ekipa igrala, po mjesecima i najnovije prvo, s tvojim mjestom (prva tri s medaljom), isto kao u **Natjecanja · Završeno**. Otkazani turniri i večeri koje nisi igrao nisu na popisu.
+
 ## 17.12.2026 · Ukupni poredak u Dnevnom poretku lige
 
 On development, not live yet. (DECISIONS 165)

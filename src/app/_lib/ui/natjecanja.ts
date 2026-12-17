@@ -311,3 +311,10 @@ export function notHereNight(
   if (mine.arrival) return mine.arrival.arrival?.here ? null : mine.arrival.night;
   return mine.nights.includes(night) && mine.times[night] ? night : null;
 }
+
+// Moj profil's Moja natjecanja: Završeno's rows the player's team played, with the place it took (a tournament it
+// finished in, a league night it played); a cancelled tournament or a night it missed isn't one of them. Same rows,
+// same order, so natjecanjaGroups(rows, "zavrseno", night) groups them by month as Završeno does.
+export function mojaNatjecanja(input: Omit<Parameters<typeof natjecanjaRows>[0], "tab">): NatRow[] {
+  return natjecanjaRows({...input, tab: "zavrseno"}).filter((r) => r.chip?.kind === "mjesto");
+}
