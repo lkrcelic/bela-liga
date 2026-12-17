@@ -7,7 +7,7 @@ What the commits changed for the people using the app, newest first. The reasons
 On development, not live yet. (DECISIONS 177)
 
 ### Igrači
-- Na dnu **Zajednice** je sekcija **Javi se adminu** ("Pitanja, žalbe i prijedlozi za lige i turnire") s dva reda: **Pitanja** (svi, i bez prijave) i **Žalbe / prijedlozi** (s prijavom).
+- Na dnu **Zajednice** je sekcija **Javi se adminu** ("Žalbe, prijedlozi i pitanja za lige i turnire") s dva reda: prvo **Žalbe / prijedlozi** (s prijavom), pa **Pitanja** (svi, i bez prijave).
 - Knjiga žalbi se sada zove **Žalbe / prijedlozi**, i na računalu u izborniku.
 
 ### Admin

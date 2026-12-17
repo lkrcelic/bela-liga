@@ -3973,14 +3973,14 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
 177. **Zajednica: Pitanja and the complaints book are one section, "Javi se adminu", and the book is Žalbe / prijedlozi**
     (the user, 17.12.: "Žalbe / prijedlozi se ipak treba zvat. I druga stvar, to trebamo spojiti zajedno sa pitanjima i
     dati neki podnaslov toj sekciji. Ali da ostane na ekranu zajednica.").
-    - The last thing on Zajednica is a section with the heading **Javi se adminu** and the line "Pitanja, žalbe i
-      prijedlozi za lige i turnire", over one card: Pitanja (everyone; opens to the admin's name, number, Nazovi and
-      WhatsApp, as before) and, for a signed-in player, the Žalbe / prijedlozi row (DECISIONS 167, its count and the
-      tab's dot unchanged). The rows Igrači, Ekipe, Rejting and Karta stay in the card above. A guest sees only Pitanja.
+    - The last thing on Zajednica is a section with the heading **Javi se adminu** and the line "Žalbe, prijedlozi
+      i pitanja za lige i turnire", over one card: first, for a signed-in player, the Žalbe / prijedlozi row
+      (DECISIONS 167, its count and the tab's dot unchanged), then Pitanja (everyone; opens to the admin's name, number,
+      Nazovi and WhatsApp, as before). The order is the user's, the same day: "Prvo zalbe a ond apriejdlozi". The rows Igrači, Ekipe, Rejting and Karta stay in the card above. A guest sees only Pitanja.
     - The name **Žalbe / prijedlozi** everywhere the book was "Knjiga žalbi" (the row, the page's title, the computer's
       menu, the back links), and the admin's "Žalbe" too (Večer's row, the page, the menu item under Admin), so both
       sides call it the same. Inside, a single complaint is still "žalba" (Nova žalba, Pošalji žalbu); the empty row
       says "Pošalji žalbu ili prijedlog adminu". The routes stay /zalbe.
     - Tests: unit zalbeRules (the empty row's line); Playwright navigacija/nav-zajednica (the section with its heading
-      and line, Pitanja and the Žalbe / prijedlozi row for a player, only Pitanja for a guest), zalbe/knjiga-zalbi and
+      and line, the Žalbe / prijedlozi row and then Pitanja for a player, only Pitanja for a guest), zalbe/knjiga-zalbi and
       its računalo spec (the new names, the player's menu has exactly one Žalbe / prijedlozi), page crawl headings.
