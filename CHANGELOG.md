@@ -8,7 +8,7 @@ On development, not live yet. (DECISIONS 165)
 
 ### Igrači
 - **Dnevni poredak** lige ima novu prvu karticu **Ukupni poredak**, na svakoj večeri: tko otvori večer iz Natjecanja, i igrač koji nije u ligi, odmah vidi i poredak cijele sezone. Otvara se i dalje Tablica okupljanja.
-- Strelice datuma pomiču i Ukupni poredak: kartica ostaje otvorena i pokazuje poredak kakav je bio nakon te večeri, s promjenom mjesta (+/−) od večeri prije.
+- Strelice datuma pomiču i Ukupni poredak: kartica ostaje otvorena i pokazuje poredak kakav je bio nakon te večeri, s promjenom mjesta (+/−) od večeri prije, na svakoj večeri osim prve, i na zadnjoj večeri lige koja je završila.
 
 ## 17.12.2026 · Nagrade: jedno polje po mjestu
 

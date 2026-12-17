@@ -3871,9 +3871,12 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     - The date arrows move Ukupni poredak with the night: it stays open and shows the table as it was after that
       night (`/api/leagues/[id]/standings?date=`, `seasonAfterNight` in `_lib/movement.ts`): the tables played by
       then, won/drawn/lost as TeamScore counts them, the head-to-head of those tables only, and the +/− since the
-      league's night before it (none after its first night). The league's last night is the table now, as
-      /league/[id]/standings shows it (no +/− once the league is over, DECISIONS 104). A Kolo's tab goes back to the
-      night's table on another date.
+      league's night before it (none after its first night). A Kolo's tab goes back to the night's table on another
+      date.
+    - The +/− is on every night's table but the league's first, also the last night of a league that is over (the
+      user, 17.12., on Pitanik 2024/25's last night: "zašto ne piše promjena mjesta za svaku ukupnu tablicu"): a
+      night's table says what that night changed. The league's own Ukupni poredak (/league/[id]/standings, the table
+      now) still drops it once the league is over (DECISIONS 104).
     - Dnevni poredak itself still needs a login, as before; the season table read stays public.
-    - Tests: unit dailyTabs, seasonAfterNight; db standings (the table after night 1, the last night = now, also
-      for a league that is over); Playwright navigacija/nav-dnevni-ukupni.
+    - Tests: unit dailyTabs, seasonAfterNight; db standings (the table after night 1, the last night = now, and a
+      league that is over: its last night keeps the +/−, the table now doesn't); Playwright navigacija/nav-dnevni-ukupni.
