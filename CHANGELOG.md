@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 17.12.2026 · Kolo turnira se objavljuje tek na dan turnira
+
+Not live yet (local, branch faza2). (DECISIONS 175)
+
+### Admin
+- Kolo 1 turnira koji je tek za nekoliko dana možeš **složiti** da vidiš kako izgleda: skica je od svih prijavljenih ekipa. **Objavi kolo** je zaključan do dana turnira, a na skici piše kojeg dana se objavljuje. Na dan turnira složi ponovo, od ekipa koje potvrde dolazak.
+
 ## 17.12.2026 · Turnir s playoffom: kola, poredak i repasaž za organizatora i igrače
 
 Not live yet (local, branch faza2). (DECISIONS 168, 169, 170, 171, 172, 174).

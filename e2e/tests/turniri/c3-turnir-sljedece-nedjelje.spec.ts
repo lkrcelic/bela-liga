@@ -6,7 +6,11 @@
 // From then on everybody sees a tournament to come: the player's Početna its date and Prijavljeni with no Potvrda
 // dolaska nor Tu smo, its page has its sign-ups open (a guest sees Prijavi se), and the organizer's screen says nothing
 // of a closed arrival. Its teams are signed up and active again.
-import {addTeams, day, editTournament, escape, expect, pickTeams, runClock, test, type Spec} from "../../helpers/c3";
+// The organizer may try Složi Kolo 1 on it to see how it goes, but it stays a sketch until the tournament's day
+// (DECISIONS 175): made of every team signed up (nobody can confirm arrival yet), Objavi kolo locked with the day said,
+// the route refusing it too, the players seeing no table. On its day the teams that come confirm, the sketch is stale,
+// Složi ponovo makes it of them, and Objavi kolo starts the tournament.
+import {addTeams, day, editTournament, escape, expect, markArrived, pickTeams, runClock, test, type Spec} from "../../helpers/c3";
 import type {Db} from "../../helpers/db";
 
 // teams in no league: a league team's Početna leads with its league night, not with this tournament
@@ -86,4 +90,66 @@ test("turnir s krivim datumom ispravljen na sljedeću nedjelju: igrač ga vidi k
   await expect(organizer.getByRole("main")).toContainText(t.name);
   await expect(organizer.getByText(/Potvrda dolaska zatvorena/)).toHaveCount(0);
   await healthy(organizer);
+});
+
+test("organizator složi Kolo 1 turnira sljedeće nedjelje da vidi kako ide: samo skica od prijavljenih ekipa, Objavi kolo zaključan do dana turnira, a na dan turnira skicu složi ponovo od ekipa koje su došle i objavi", async ({as, admin, db, tournaments, healthy}) => {
+  // four teams in, a fifth on the waiting list (Najviše ekipa 4)
+  const teams = await teamsInNoLeague(db, 5, 2);
+  const [mine, other, third, fourth, waiting] = teams;
+  const sunday = day(toSunday());
+  const spec: Spec = {name: "Nedjeljni kup", date: sunday, gathering_time: "17:30", start_time: "18:00", rounds: 3, max_teams: 4};
+  const t = await tournaments.make(spec);
+  await addTeams(admin, t.id, teams);
+
+  // the organizer's phone: Kola says what Složi makes before the day, and makes it of the four signed up
+  const organizer = await as("admin");
+  await organizer.goto(`/turniri/${t.id}/upravljanje?view=kola`);
+  await expect(organizer.getByText("Do dana turnira Kolo 1 je samo skica, od svih prijavljenih ekipa. Objavljuje se na dan turnira.")).toBeVisible();
+  await organizer.getByRole("button", {name: "Složi Kolo 1"}).click();
+  await expect(organizer.getByRole("heading", {name: "Skica kola"})).toBeVisible();
+  const skica = organizer.getByRole("list", {name: "Skica Kola 1, stolovi"});
+  await expect(skica.getByRole("listitem")).toHaveCount(2);
+  for (const x of [mine, other, third, fourth]) await expect(skica).toContainText(x.name);
+  await expect(skica).not.toContainText(waiting.name);
+  const [, m, d] = sunday.split("-").map(Number);
+  await expect(organizer.getByText(`Samo skica, od svih prijavljenih ekipa. Kolo se objavljuje na dan turnira (ned ${d}. ${m}.): tada ga složi ponovo, od ekipa koje potvrde dolazak.`)).toBeVisible();
+  await expect(organizer.getByRole("button", {name: "Objavi kolo"})).toBeDisabled();
+  await healthy(organizer);
+
+  // the route refuses it too, and nothing has started
+  const refused = await admin.post(`/api/admin/tournaments/${t.id}/kola/1/publish`);
+  expect(refused.ok()).toBe(false);
+  expect(await refused.text()).toContain("Kolo se objavljuje na dan turnira. Do tada je samo skica.");
+  const before = await db.tournament.findUniqueOrThrow({where: {tournament_id: t.id}});
+  expect([before.started_at, before.arrival_closed_at, before.registrations_open]).toEqual([null, null, true]);
+
+  // the player: the tournament to come, no table, nothing of the day
+  const page = await as(mine.phone!);
+  await page.goto("/");
+  await expect(page.getByRole("link", {name: `Sljedeći turnir: ${t.name}`})).toBeVisible();
+  await expect(page.getByRole("button", {name: /^STOL /})).toHaveCount(0);
+  await expect(page.getByText(/Potvrda dolaska/)).toHaveCount(0);
+  await healthy(page);
+
+  // Sunday comes (the date moves to today, Okupljanje 00:00 and Početak 23:59): three of the four come, and the
+  // waiting team too; the fourth doesn't. The sketch still seats the fourth, so it is stale
+  await db.tournament.update({where: {tournament_id: t.id}, data: {date: new Date(`${day()}T00:00:00.000Z`), gathering_time: "00:00", start_time: "23:59"}});
+  await markArrived(admin, t.id, [mine, other, third, waiting]);
+  await organizer.reload();
+  await expect(organizer.getByText("Popis ekipa se promijenio nakon što je kolo složeno. Složi ga ponovo pa objavi.")).toBeVisible();
+  await expect(organizer.getByRole("button", {name: "Objavi kolo"})).toBeDisabled();
+  await organizer.getByRole("button", {name: "Složi ponovo"}).click();
+  await expect(organizer.getByText(/Popis ekipa se promijenio/)).toHaveCount(0);
+  await expect(skica).not.toContainText(fourth.name);
+  for (const x of [mine, other, third, waiting]) await expect(skica).toContainText(x.name);
+  await organizer.getByRole("button", {name: "Objavi kolo"}).click();
+  await expect(organizer.getByRole("heading", {name: "Kolo 1", level: 1})).toBeVisible();
+  const started = await db.tournament.findUniqueOrThrow({where: {tournament_id: t.id}});
+  expect(started.started_at).not.toBeNull();
+  await healthy(organizer);
+
+  // the player's table is on Početna now
+  await page.goto("/");
+  await expect(page.getByRole("button", {name: /^STOL /})).toBeVisible();
+  await healthy(page);
 });

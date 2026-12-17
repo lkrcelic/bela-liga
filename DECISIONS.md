@@ -4201,6 +4201,37 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       come), and a final no-show (the finalist that didn't come is 2nd, the winner of the match for 3rd place 3rd);
       both green --repeat-each=5.
 
+175. **Before its day a tournament's Kolo is only a sketch** (the user, 17.12., to the morning report's question that
+    nothing stopped Složi Kolo 1 of a tournament dated later: "Može slagati kolo tako da vidi kako radi, ali samo
+    skicu, nema objave. Ovo je generalno."). Every format; local commit on faza2, nothing pushed.
+    - Objavi kolo is refused before the tournament's day (`beforeTournamentDay`: its date after today's in Zagreb; a
+      tournament of today is on its day from midnight, and its night lasts until 08:00 as DECISIONS 104 has it) with
+      "Kolo se objavljuje na dan turnira. Do tada je samo skica." (`publishKolo`, so the route says it too). Nothing
+      starts: no start time's switch, sign-ups stay open, the teams stay active.
+    - Before its day nobody can confirm arrival (Potvrda dolaska opens at Okupljanje), so Kolo 1's sketch pairs every
+      team signed up and active, none of the waiting list (`koloTeams`'s `before`, as for a tournament without a start
+      time). Until now Složi Kolo 1 said "Za kolo trebaju barem dvije aktivne ekipe s potvrđenim dolaskom." unless the
+      admin had marked arrivals, and with arrivals marked nothing stopped its Objavi: the morning report's "nothing
+      stops Složi" was true only then.
+    - On its day the sketch is checked against the teams that play then, the confirmed ones (DECISIONS 103): it is
+      stale, so Objavi waits for Složi ponovo, as after any change of teams.
+    - The organizer's screens (phone and computer, `before_day` in the admin read): Kola's card says "Do dana turnira
+      Kolo 1 je samo skica, od svih prijavljenih ekipa. Objavljuje se na dan turnira."; Skica kola says "Samo skica,
+      od svih prijavljenih ekipa. Kolo se objavljuje na dan turnira (ned 20. 12.): tada ga složi ponovo, od ekipa koje
+      potvrde dolazak." and Objavi kolo is off.
+    - A league night already works so: Kreiraj kolo waits for its Okupljanje (DECISIONS 154), so "generalno" needs
+      nothing more there.
+    - Tests: unit tournamentDay (the day's edges in Zagreb, the note; the sketch's teams in a test of their own, red
+      without `before`); db tournamentEntries (next Sunday's sketch, Objavi refused and nothing started, on its day
+      stale, made again and published; red without the guard). The db tests that published or drew a Kolo of a
+      tournament a week ahead (tournamentEntries' Ubaci after Početak's switch, its stale Kolo 1 and reopened sign-ups,
+      tournamentPrijave, arrivalReopen) now do it on the tournament's day, Okupljanje 00:00 and Početak 23:59, skipped
+      in the day's last two minutes, since this rule refuses the week ahead and drafts every team before it.
+      Playwright c3-turnir-sljedece-nedjelje's second test through the organizer's phone: Složi Kolo 1 next Sunday,
+      the note, Objavi off, the route refused, the player with no table; then the day, three teams and the waiting one
+      confirm, stale, Složi ponovo, Objavi, the player's table. c3-turnir-sljedece-nedjelje.racunalo: the same sketch,
+      note and Objavi off on the computer's Kola.
+
 
 
 
