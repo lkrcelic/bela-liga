@@ -544,10 +544,11 @@ function placesLabel(n: number): string {
 
 // One place's prizes, one per line of the open Nagrade card: the prize and its description, split where the organizer
 // listed several (a new line, a comma, ";" or "+"), each without a leading "i" / "+" and with a capital first letter.
+// A decimal comma between digits ("150,50 €", "1,5 kg") is part of the number, not a split.
 // "200 € + pehar", "i medalje" → ["200 €", "Pehar", "Medalje"]
 export function prizeItems(p: Pick<Prize, "prize" | "description">): string[] {
   return [p.prize, p.description]
-    .flatMap((text) => text.split(/\r?\n|[,;+]/))
+    .flatMap((text) => text.split(/\r?\n|[;+]|(?<!\d),|,(?!\d)/))
     .map((item) => item.trim().replace(/^(i|te|plus)\s+/i, "").trim())
     .filter(Boolean)
     .map((item) => item.charAt(0).toLocaleUpperCase("hr") + item.slice(1));

@@ -514,6 +514,9 @@ test("each prize of a place is its own line: new lines, commas, ';' and '+' spli
   assert.deepEqual(prizeItems({prize: "Pehar", description: "te medalje\nplus boca vina\n+ medalje"}), ["Pehar", "Medalje", "Boca vina", "Medalje"]);
   // a comma always splits, also inside a phrase (DECISIONS 163): the form asks for one prize per line
   assert.deepEqual(prizeItems({prize: "Pršut", description: "domaći, iz Drniša"}), ["Pršut", "Domaći", "Iz Drniša"]);
+  // a decimal comma stays in its number: "150,50 €" is one prize, as MONEY reads it
+  assert.deepEqual(prizeItems({prize: "150,50 € + pehar", description: "1,5 kg pršuta, vino"}), ["150,50 €", "Pehar", "1,5 kg pršuta", "Vino"]);
+  assert.equal(prizeSummary([{place: 1, prize: "150,50 € + pehar", description: ""}]), "150,50 €, Pehar · prvo mjesto");
   // "i" only goes as its own word: Igra, Iznenađenje stay whole
   assert.deepEqual(prizeItems({prize: "Iznenađenje", description: "igra pikada"}), ["Iznenađenje", "Igra pikada"]);
 });
