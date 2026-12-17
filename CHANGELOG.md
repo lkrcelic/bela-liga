@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 17.12.2026 · Pitanja na Zajednici
+
+On development, not live yet.
+
+### Igrači
+- Na **Zajednici** je ispod popisa nova kartica **Pitanja** (vide je svi, i bez prijave). Dodir je otvori: "Za sve upite pošaljite WhatsApp poruku ili nazovite.", ime **Lovro Krčelić**, broj i gumbi **Nazovi** i **WhatsApp**.
+
 ## 17.12.2026 · Završeno natjecanje i Moje partije
 
 On development, not live yet. (DECISIONS 176)
