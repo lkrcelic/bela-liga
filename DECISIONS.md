@@ -3846,3 +3846,18 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     - No new column: the existing prize and description fields carry the list, so tournaments already saved show the
       new way at once.
     - Tests: unit tournaments (prizeItems, prizeSummary). Layout of the card and the form: no test (testovi).
+
+164. **Nagrade: one field per place, every prize in the same black text** (17.12., the user on development after 163:
+    "želim jedno polje za unos … da mogu lupiti enter i da mogu scrollat gore dole, a ne scrollat lijevo desno …
+    ne treba mi onaj sivi tekst ispod, sve je lijepo u crnom tekstu").
+    - The form (Novi turnir, Podaci, phone and computer) has one field per place instead of Nagrada and Opis: a
+      textarea that wraps long lines and grows downwards (`field-sizing: content`, rows as a fallback), Enter starts
+      a new line. No placeholder.
+    - Stored without a migration in the two columns there are: the first non-empty line is `prize` (VarChar 100), the
+      other lines `description` (VarChar 200), empty lines dropped (`prizeOfText`); a saved place reads back as
+      prize + new line + description (`prizeText`). The form says which place is too long (`prizeTextError`) before
+      the server's limits would.
+    - The Nagrade card shows every prize alike (15 px, 600, ink), a dot before each when there are more than one;
+      163's bold prize over a grey description is gone. The splitting rules of 163 stay.
+    - Tests: unit tournaments (prizeOfText, prizeText, prizeTextError); Playwright c7-svoj-turnir (one field, Enter,
+      no sideways scroll, the columns stored, the card's list, Podaci reads it back).

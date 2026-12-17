@@ -2,6 +2,16 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 17.12.2026 · Nagrade: jedno polje po mjestu
+
+On development, not live yet. (DECISIONS 164)
+
+### Admin
+- U **Novom turniru** i **Podacima** svako mjesto ima jedno polje za nagrade umjesto dva. **Enter** prelazi u novi red za sljedeću nagradu, a dug tekst se lomi u novi red i polje raste prema dolje, pa nema pomicanja lijevo-desno. Spremljeni turniri otvaraju se s nagradama mjesta u tom jednom polju, svaka u svom redu.
+
+### Igrači
+- Na kartici **Nagrade** sve nagrade su istim crnim slovima, jedna ispod druge; nema više sivog teksta ispod.
+
 ## 17.12.2026 · Večer lige ne piše „Sezona je završila” dok se učitava
 
 On development, not live yet. (fixes #39)
