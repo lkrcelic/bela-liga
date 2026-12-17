@@ -2,9 +2,24 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 17.12.2026 · Natjecanja: dan u tjednu i veća imena
+
+On development, not live yet. (DECISIONS 166)
+
+### Igrači
+- U **Natjecanjima** kartica datuma je veća i na vrhu ima dan u tjednu (PON, UTO … NED), plavo za turnir i zeleno za večer lige. Isto na Karti i u **Moja natjecanja** na profilu.
+- Dugo ime natjecanja ide u dva retka istom veličinom slova, umjesto u dva sitna retka.
+
+## 17.12.2026 · Moja natjecanja na profilu
+
+Live since 17.12. (93a258d9).
+
+### Igrači
+- **Moj profil** ima novu sekciju **Moja natjecanja**, ispod Moje ekipe: završeni turniri i večeri lige koje je tvoja ekipa igrala, po mjesecima i najnovije prvo, s tvojim mjestom (prva tri s medaljom), isto kao u **Natjecanja · Završeno**. Otkazani turniri i večeri koje nisi igrao nisu na popisu. Vidi se zadnjih 5, a **Prikaži sve** ispod otvara ostala.
+
 ## 17.12.2026 · Ukupni poredak u Dnevnom poretku lige
 
-On development, not live yet. (DECISIONS 165)
+Live since 17.12. (93a258d9). (DECISIONS 165)
 
 ### Igrači
 - **Dnevni poredak** lige ima novu prvu karticu **Ukupni poredak**, na svakoj večeri: tko otvori večer iz Natjecanja, i igrač koji nije u ligi, odmah vidi i poredak cijele sezone. Otvara se i dalje Tablica okupljanja.
@@ -12,7 +27,7 @@ On development, not live yet. (DECISIONS 165)
 
 ## 17.12.2026 · Nagrade: jedno polje po mjestu
 
-On development, not live yet. (DECISIONS 164)
+Live since 17.12. (93a258d9). (DECISIONS 164)
 
 ### Admin
 - U **Novom turniru** i **Podacima** svako mjesto ima jedno polje za nagrade umjesto dva. **Enter** prelazi u novi red za sljedeću nagradu, a dug tekst se lomi u novi red i polje raste prema dolje, pa nema pomicanja lijevo-desno. Spremljeni turniri otvaraju se s nagradama mjesta u tom jednom polju, svaka u svom redu.
@@ -22,14 +37,14 @@ On development, not live yet. (DECISIONS 164)
 
 ## 17.12.2026 · Večer lige ne piše „Sezona je završila” dok se učitava
 
-On development, not live yet. (fixes #39)
+Live since 17.12. (93a258d9). (fixes #39)
 
 ### Admin
 - Na **Večeri lige** (mobitel) redak ispod naslova ostaje prazan dok se večeri, stolovi i kola učitavaju, umjesto da na sporoj vezi najprije piše „Sezona je završila” i broj ekipa lige. Kartica večeri čeka i na večeri lige, pa ne kaže „Nema više večeri” prije vremena.
 
 ## 16.12.2026 · Nagrade turnira jedna ispod druge
 
-On development, not live yet. (DECISIONS 163)
+Live since 17.12. (93a258d9). (DECISIONS 163)
 
 ### Igrači
 - Otvorena kartica **Nagrade** na turniru prikazuje svaku nagradu u svom redu, kao popis s točkicom: najprije nagrade za mjesto (podebljano), ispod njih ostale iz opisa. Nagrade napisane u jednom retku („300 € + pehar”, „Pehar, medalje”, „i medalje”) aplikacija sama rastavi u redove.
@@ -40,14 +55,14 @@ On development, not live yet. (DECISIONS 163)
 
 ## 16.12.2026 · Back zatvara Sjedni za stol.
 
-On development, not live yet. (fixes #142)
+Live since 17.12. (93a258d9). (fixes #142)
 
 ### Igrači
 - Posjetitelju bez prijave tipka **Natrag** na mobitelu zatvara **Sjedni za stol.** i ostavlja ga na stranici (oglas na Burzi, turnir, Blok), kao kod svih drugih ploča. Ploča više ne ostaje otvorena preko Burze nakon što izađe s oglasa.
 
 ## 16.12.2026 · Gumb Prijavi se da vidiš broj u oglasu
 
-On development, not live yet. (fixes #143)
+Live since 17.12. (93a258d9). (fixes #143)
 
 ### Igrači
 - Posjetitelj bez prijave koji otvori oglas na **Burzi** opet vidi gumb **Prijavi se da vidiš broj** pune visine, kao Nazovi i WhatsApp; bio je stisnut na tanku traku.
