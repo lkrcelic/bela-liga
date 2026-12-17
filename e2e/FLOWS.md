@@ -50,11 +50,12 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Natjecanja · Završeno: mjesto ekipe na večeri lige koju je igrala (iz Dnevnog poretka), Rezultati na večeri koju nije | igrač | `navigacija/nav-natjecanja.spec.ts` › Natjecanja · Završeno: večer lige koju je ekipa igrala… |
 | Dnevni poredak lige: prva kartica je uvijek Ukupni poredak (i igraču koji nije u ligi, otvorenom iz Natjecanja · Završeno), ostaje u adresi | igrač bez ekipe | `navigacija/nav-dnevni-ukupni.spec.ts` › igrač koji nije u ligi otvori prošlu večer lige iz Natjecanja… |
 | Dnevni poredak lige · Ukupni poredak: strelice datuma ostaju na kartici i pokazuju ukupni poredak nakon te večeri (prethodna večer, pa opet sadašnji) | igrač bez ekipe | `navigacija/nav-dnevni-ukupni.spec.ts` › strelice datuma na kartici Ukupni poredak ostaju na njoj… |
+| Dnevni poredak lige · Ukupni poredak: zadnja večer lige koja je završila ima promjenu mjesta (+/−), sadašnji Ukupni poredak te lige nema | igrač bez ekipe | `navigacija/nav-dnevni-ukupni.spec.ts` › zadnja večer lige koja je završila… |
 | Natjecanja · Uživo: kolo lige objavljeno dok je kartica otvorena dođe na čitanju od 30 s | igrač | `navigacija/nav-natjecanja-uzivo.spec.ts` › Natjecanja · Uživo: kolo lige objavljeno dok je kartica otvorena… |
 | Natjecanja · Uživo: večer lige koja odigra svoj Broj kola prelazi u Završeno s mjestom ekipe, bez čekanja 08:00 | igrač | `navigacija/nav-natjecanja-uzivo.spec.ts` › Natjecanja · Uživo: večer lige koja odigra svoj Broj kola… |
 | Natjecanja · Završeno: konačno mjesto ekipe na turniru koji je odigrala | igrač | `navigacija/nav-natjecanja-zavrseno.spec.ts` › Natjecanja · Završeno: turnir koji je ekipa odigrala do kraja… |
 | Natjecanja kao gost: bez Igraš, Tvoje traži prijavu | gost | `navigacija/nav-natjecanja.spec.ts` › Natjecanja kao gost… |
-| Natjecanja: dugo ime turnira manjim slovima pa u dva sitna retka (kao ime ekipe), redak ispod jedan redak (manje pa …), kratko ostaje puno (DECISIONS 141) | gost | `navigacija/nav-natjecanja-imena.spec.ts` › Natjecanja: dugo ime turnira ide manjim slovima… |
+| Natjecanja: dugo ime turnira u dva retka punom veličinom, redak ispod jedan redak (manje pa …), kratko ostaje puno, dan u tjednu na kartici datuma (DECISIONS 141, 166) | gost | `navigacija/nav-natjecanja-imena.spec.ts` › Natjecanja: dugo ime turnira ide u dva retka punom veličinom… |
 | Zajednica: Igrači, Ekipe, Rejting i Karta za igrača, gost samo Kartu koju otvara bez prijave; gostu Tvoje na kartici mjesta daje Prijavi se koja se vraća na Kartu | igrač, gost | `navigacija/nav-zajednica.spec.ts` › Zajednica: igrač ima Igrače, Ekipe, Rejting i Kartu… |
 | Igrači i Ekipe na igračevom mobitelu: popis za čitanje (bez Pozovi igrača, poretka, oznaka i Nova ekipa), traženje, red otvara igrača ili ekipu, Natrag na popis | igrač | `navigacija/nav-zajednica.spec.ts` › Igrači i Ekipe na igračevom mobitelu… |
 | Karta: otvara se na svim mjestima bez odabranog (karta stane sva mjesta), dodir na pin otvara karticu mjesta s karticama Natjecanja: Sljedeće po mjesecima sa svakom večeri lige na svoj datum, Završeno sa završenim i otkazanim turnirom i zadnjom večeri lige s mjestom ekipe ili Rezultati (nova kartica počinje na vrhu), Uživo s točkom i turnirom koji se igra, kartica ostaje odabrana na drugom mjestu, Tvoje na mjestu kaže Ovdje nisi prijavljen…; Otvori u Kartama stoji dolje dok se popis pomiče, ručica je povlači gore i dolje, a kartica smanjena kratkom karticom ostaje pola; povlačenje dolje, Escape, Zatvori karticu i dodir na kartu je zatvaraju; Lige i Turniri ostavljaju mjesta s tom vrstom, traženje zatvara karticu i radi bez č i po adresi, Natrag na Zajednicu | igrač | `navigacija/nav-zajednica.spec.ts` › Karta: otvara se na svim mjestima bez odabrane lokacije… |
@@ -288,6 +289,13 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Admin: Zabrani novu sliku | admin, igrač | `profil/c9-admin-slika.spec.ts` › Zabrani novu sliku: slika ostaje, ali igrač ne… |
 | Admin (mobitel): Igrači i Ekipe, nova pretraga i novi poredak od vrha popisa (#67); Back s igrača vraća popis gdje je bio | admin | `profil/c9-imenik.spec.ts` › Igrači: nova pretraga, obrisana pretraga i novi redoslijed počinju s vrha popisa (#67); › Ekipe: nova pretraga počinje s vrha…; › Igrači: Natrag sa stranice igrača vraća popis gdje… |
 | Admin: Makni sliku sa Zabrani i novu sliku | admin, igrač | `profil/c9-admin-slika.spec.ts` › Makni sliku sa Zabrani i novu sliku: slike nema… |
+
+## Knjiga žalbi (DECISIONS 167)
+
+| Tok | Uloga | Test |
+|---|---|---|
+| Igrač iz Zajednice šalje žalbu (bez naslova ne ide), admin je nađe pod Čekaju (red Žalbe na Večeri broji), odgovori; igrač vidi točku na Zajednici i broj na redu, pročita i piše natrag; admin je označi riješenom, igrač je čita bez polja za pisanje | igrač, admin | `zalbe/knjiga-zalbi.spec.ts` › Knjiga žalbi: igrač šalje žalbu, admin odgovara… |
+| Admin na računalu: Žalbe u izborniku s brojem, žalba pokraj popisa, odgovor je seli iz Čekaju, zatvaranje; igrač ima Knjigu žalbi u izborniku s brojem novih odgovora | admin, igrač | `zalbe/knjiga-zalbi.racunalo.spec.ts` › Žalbe na računalu: izbornik broji… |
 
 ## Nema testa
 
