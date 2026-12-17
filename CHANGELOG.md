@@ -21,7 +21,7 @@ Not live yet (local, branch faza2). (DECISIONS 168, 169, 170, 171, 172, 174).
 - **Poredak** ima **Glavnu** i **Repasaž**. U Glavnoj crvena crta stoji iznad ekipa koje ispadaju (**Ispadaju nakon Kola 3**, a kad kolo završi **Ispali nakon Kola 3**), u Repasažu plava crta iznad ekipa koje idu u playoff.
 - U **Prijavama** uz svaku ekipu piše gdje je (Glavna, Ispali nakon Kola 2, Repasaž od Kola 3). Kad ekipa ispadne i plati, uključi joj **Repasaž**: već iduće kolo igra u Repasažu. Kad se to kolo objavi, prekidač se zaključa. Filtar **Ispali bez repasaža** pokaže tko još nije platio.
 - **Kolo preko cijelog ekrana**: kad igra Repasaž, stolovi su u dva stupca, **Glavna** i **Repasaž**, a poredak desno se sam izmjenjuje svakih 10 sekundi (Glavna pa Repasaž). Klik na pilulu odmah pokaže taj poredak. Dugi poredak ide po stranicama.
-- Ekipa koja ne dođe za stol playoffa (ili je isključena) u konačnom poretku je ispod svih ekipa koje su tu rundu odigrale: nakon 1/2 finala četvrta, a finalist koji ne dođe na finale isto četvrti (pobjednik meča za 3. mjesto je tada drugi).
+- Ekipa koja ne dođe za stol playoffa (ili je isključena) u konačnom poretku je ispod ekipa koje su tu rundu odigrale, nakon 1/2 finala četvrta. Finalist je iznimka: i kad ne dođe na finale, ostaje drugi.
 - Runda playoffa preko cijelog ekrana je **stablo**: 1/2 finala, Finale i za 3. mjesto, sa stolom koji se igra, partijama i ekipama koje su već prošle.
 
 ## 18.12.2026 · Obriši ekipu

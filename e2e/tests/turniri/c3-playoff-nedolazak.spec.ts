@@ -5,9 +5,8 @@
 //   3rd place, so the loser of the other 1/2 finala is 3rd without playing (a free pass), instead of waiting at a table
 //   for a team that went home and being skipped with it at 10 minutes. The final standings: the final, the free pass
 //   3rd, the team that didn't come 4th (it went out in the 1/2 finala), then the Swiss standings.
-// - Finale: one finalist never shows up; the other wins it by Ne, nisu došli. A team that didn't play its table never
-//   ranks above one that played that round, so the finalist that didn't come is below the match for 3rd place, whose
-//   winner is 2nd (to be confirmed with the user, DECISIONS 174).
+// - Finale: one finalist never shows up; the other wins it by Ne, nisu došli. The finalist that didn't come stays 2nd,
+//   above the match for 3rd place (the user, 17.12.: "ako ode finalist ostaje drugi"; DECISIONS 174).
 // Every screen names the playoff's rounds ("1/2 finala · Stol 2", "Čekate Finale", "1/2 finala uživo", "u 1/2
 // finala", "u finalu", "Zadnje kolo"), never "Kolo 3" or "Kolo 4" of a tournament of 2 Kolos, and the Kolos that stay
 // in the standings are the Swiss ones (Kola 1 i 2).
@@ -142,7 +141,7 @@ test("ekipa ne dođe za stol 1/2 finala: protivnik ide u finale, ona ne igra za 
   await placeShown(absentPage, t.name, 4);
 });
 
-test("finalist ne dođe na finale: protivnik je prvi bez igre, a pobjednik meča za 3. mjesto drugi, ispred ekipe koja nije došla", async ({as, admin: a, db, tournaments, healthy}) => {
+test("finalist ne dođe na finale: protivnik je prvi bez igre, a finalist koji nije došao ostaje drugi, ispred meča za 3. mjesto", async ({as, admin: a, db, tournaments, healthy}) => {
   test.setTimeout(180_000);
   const {t, play, team, byStrength, swiss, semi1, semi2} = await toSemis(a, db, tournaments.make);
   await play(semi1);
@@ -182,14 +181,14 @@ test("finalist ne dođe na finale: protivnik je prvi bez igre, a pobjednik meča
   await expect(excluded).toContainText("Kola 1 i 2 ostaju u poretku.");
   await healthy(absentPage);
 
-  // the match for 3rd place played: the end. 1st the team that answered, then the match for 3rd place, then the
-  // finalist that didn't come, then the Swiss standings
+  // the match for 3rd place played: the end. 1st the team that answered, 2nd the finalist that didn't come, then the
+  // match for 3rd place, then the Swiss standings
   await play(third);
   const [thirdWinner, thirdLoser] = byStrength(loser1, loser2);
-  const places = [here.id, thirdWinner, thirdLoser, absent.id, ...swiss.slice(4)];
+  const places = [here.id, absent.id, thirdWinner, thirdLoser, ...swiss.slice(4)];
   const results = (await (await a.get(`/api/tournaments/${t.id}/results`)).json()) as {phase: string; standings: {team_id?: number}[]};
   expect(results.phase).toBe("finished");
   expect(results.standings.map((s) => s.team_id)).toEqual(places);
-  await placeShown(await as(team(thirdWinner).phone!), t.name, 2);
-  await placeShown(absentPage, t.name, 4);
+  await placeShown(absentPage, t.name, 2);
+  await placeShown(await as(team(thirdWinner).phone!), t.name, 3);
 });
