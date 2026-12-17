@@ -3925,3 +3925,47 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       during a resolve); Playwright zalbe/knjiga-zalbi (phone: player → admin → player → resolved) and
       zalbe/knjiga-zalbi.racunalo (the admin's two panes and menu counts) on their own seeded players
       (e2e/seed/scenarios/zalbe.ts, seeded last), page crawl rows for /zalbe.
+
+176. **Završeno natjecanje: the start screen of a finished tournament and of a played league night, and Moje partije**
+    (the user, 17.12.: "lets desing new view for the finshed natjecanje … a simple view with cards like on zajednica",
+    then on the canvas "NZ · Završeno natjecanje · početni ekran (T1–T2, L1–L4)" and "MP1–MP2 · Moje partije", and
+    "ok idemo programirati ovo"; 168–175 are kept for the local faza2 branch).
+    - A finished tournament (/turniri/[id], phase finished) shows, under its head, a navy card and a white card of rows
+      in place of Pobjednici, Poredak i rezultati, Vaš rezultat and Vaši mečevi. The navy card is Vaš turnir when the
+      viewer's team played it (its place of N, the team with the viewer's rating change, pobjede · poraz · razlika,
+      the winner in a line) and otherwise Pobjednik with the 2nd and 3rd. The rows: Poredak turnira, Rezultati kola
+      (Poredak i rezultati at Kolo 1), Moje partije (only for a team that played), Statistika, Ekipe, the place (its
+      map link).
+    - A played league night in Natjecanja · Završeno and Moja natjecanja opens /league/[id]/okupljanje/[date] instead
+      of that night's Dnevni poredak. Its navy card is always that night's, also once the league is over (the user's
+      answer, 17.12.: "Sve večeri otvaraju ekran pregleda, samo što se u plavoj kartici na vrhu prikazuju podatci tog
+      okupljanja. Čak i kada je liga gotova."): Vaša večer (place of the night's table, P-N-I, razlika, the season
+      place after that night, the rating pill) when the team played it, otherwise Pobjednik večeri with the 2nd and 3rd
+      and who leads the season (prvak lige once it is over). So the canvas's L3/L4 cards (Vaša liga, Prvak lige) are
+      not built; only the rows change when the league is over: Ukupni poredak says Konačni poredak, Raspored has every
+      night. The rows: Ukupni poredak, Okupljanja (the night's Dnevni poredak and kola: "isti prikaz kao dnevni poredak
+      i kola"), Statistika, Moje partije, Ekipe (the Ekipe list: a list of one league's teams for players doesn't
+      exist yet), Raspored.
+    - The place and "od N" are the night's table as Dnevni poredak lists it (a team that came and played nothing is
+      in it), so the card says what Natjecanja's row says.
+    - Moje partije stays whenever the league is the player's team's, also on a night the team didn't play (the user:
+      "dodaj Moje partije da su uvijek pristupne kada je moja liga").
+    - Statistika is a row that is off, greyed with USKORO and "Uskoro dolazi" (the user: "Statistiku za sada stavi
+      uskoro dolazi i disabled").
+    - Moje partije (/league/[id]/moje-partije, /turniri/[id]/moje-partije): the team's closed tables (no bye) as the
+      app's table cards (PhoneRoundTables), "Kolo 2 · Stol 4" on top and POBJEDA / PORAZ / NERIJEŠENO in place of
+      Završeno; a draw is a table won alike, 1 : 1 or 2 : 2 ("0:0 je nemoguće"). Each night under the Natjecanja date
+      tile (NatDateTile) with "7. okupljanje", its place · kola, the team's place and P-N-I · razlika, newest first; a
+      league has the season's tiles on top (partija, P-N-I, razlika). A table opens its Pregled stola.
+    - Where the canvas drifts from the app (design vs league patterns): the top row keeps Početna and takes Podijeli
+      beside it (PageBar's right), instead of Podijeli in Početna's place; the table cards keep the app's avatars
+      (photo or letter) rather than a dark avatar for the team.
+    - Server: GET /api/rounds with team_id and league_id carries the matches' scores (each table's difference), still
+      capped at MAX_ROUNDS; a player's rating history has each night's change.
+    - Tests: unit zavrseno (the navy card, the rows and their links, outcomes, Moje partije's groups, a night's facts,
+      the season line, the tournament's games and winner line), roundsQuery, natjecanja (the new href); db ratingsOf
+      (each night's change); Playwright navigacija/nav-zavrseno-liga (Završeno → the night with its record, razlika,
+      season place and rating → Podijeli → Moje partije; a night without the team: the winner, 2nd and 3rd, who leads,
+      and Moje partije for a team of the league that hasn't played yet, on the new seed scenario league "E2E · Moje
+      partije" with its account `newcomer`), turniri/c3-kolo2 (Vaš turnir, the rows, Podijeli only when
+      finished, Moje partije; a guest's Pobjednik), page crawl rows for the three pages.

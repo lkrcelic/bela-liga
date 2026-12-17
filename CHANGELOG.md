@@ -2,6 +2,16 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 17.12.2026 · Završeno natjecanje i Moje partije
+
+On development, not live yet. (DECISIONS 176)
+
+### Igrači
+- **Završeni turnir** ima novi početni ekran: gore plava kartica **Vaš turnir** (mjesto, pobjede, porazi, razlika i promjena rejtinga) ako je tvoja ekipa igrala, inače **Pobjednik** s drugim i trećim. Ispod su kartice **Poredak turnira**, **Rezultati kola**, **Moje partije**, **Statistika**, **Ekipe** i mjesto igranja s kartom. Gore desno je **Podijeli**.
+- Večer lige u **Natjecanja · Završeno** (i u Moja natjecanja na profilu) sada otvara pregled te večeri, a ne odmah Dnevni poredak. Gore je **Vaša večer** (mjesto, P-N-I, razlika, mjesto u ukupnom poretku) ili **Pobjednik večeri**, a ispod kartice **Ukupni poredak**, **Okupljanja**, **Statistika**, **Moje partije**, **Ekipe** i **Raspored**. Kad je liga gotova, Ukupni poredak je konačni, a Raspored pokazuje sve večeri.
+- Novi ekran **Moje partije**: sve partije tvoje ekipe, po okupljanjima (najnovije gore), svaka kao stol s oznakom POBJEDA, PORAZ ili NERIJEŠENO. U ligi je dostupan uvijek kad je liga tvoja.
+- **Statistika** je na popisu, ali je siva s oznakom USKORO i još se ne otvara.
+
 ## 17.12.2026 · Knjiga žalbi
 
 Live since 17.12. (136408b7). (DECISIONS 167)

@@ -2,7 +2,8 @@
 // teams are paired as in a Swiss system — neighbours in the standings meet, nobody meets twice while another pairing is
 // possible, and with an odd number of teams the lowest team that hasn't had a bye gets Slobodna runda (301 : 0, a win).
 // A table won is a point (one match per table), then the difference counts. Once the last Kolo is played the
-// tournament is over: Pobjednici, Konačni poredak and Vaš rezultat; tournaments.finished shows the same to a guest.
+// tournament is over: its start screen (Završeno natjecanje, DECISIONS 176: Vaš turnir or the winner, the rows Poredak
+// turnira, Moje partije …), Konačni poredak; tournaments.finished shows the winner's card to a guest.
 // The first test makes its own tournament of five teams and plays its tables through the app (Tko igra, the hands,
 // Završi meč); removing it deletes its Kolos with their results, so the ratings are counted again without them.
 import type {Page} from "@playwright/test";
@@ -71,15 +72,34 @@ test("Kolo 2 spaja susjede na poretku, slobodna runda ide najnižoj ekipi, a nak
   // over: W1 2 points +1988, Y 2 points +1003, W2 1 point −292, L1 1 point −693, L2 0 points −1404
   const player = await as(w1.phone!);
   await player.goto(`/turniri/${t.id}`);
-  const winners = player.getByRole("region", {name: "Pobjednici"});
-  await expect(winners).toContainText(w1.name);
-  await expect(winners).toContainText(/2\s*POB\s*0\s*NER\s*0\s*IZG/);
-  const mine = player.getByRole("region", {name: "Vaš rezultat"});
-  await expect(mine.getByLabel("1. mjesto od 5")).toBeVisible();
-  await expect(mine).toContainText(/2\s*POB\s*0\s*NER\s*0\s*IZG/);
+  // the winner played it: Vaš turnir, its place of five, two wins and no loss, the difference
+  const mine = player.getByRole("region", {name: "Vaš turnir"});
+  await expect(mine).toContainText(/1\. mjesto\s*od 5/);
+  await expect(mine).toContainText(w1.name);
+  await expect(mine.getByRole("list", {name: "Rezultati"})).toContainText(/^2\s*pobjede\s*0\s*poraza\s*\+1988\s*razlika$/);
+  const rows = player.getByRole("navigation", {name: "Turnir"});
+  await expect(rows.getByRole("link", {name: /^Poredak turnira/})).toContainText(`Pobjednik ${w1.name}`);
+  await expect(rows.getByRole("link", {name: /^Moje partije/})).toContainText("2 kola · 2 pobjede");
+  // Statistika is there, off: no link (the user, 17.12.: "uskoro dolazi i disabled")
+  await expect(rows.getByText("Uskoro dolazi")).toBeVisible();
   expect(await openTable(await api(w1.phone!)), "no table of the tournament is left to play").toBeNull();
   await healthy(player);
-  await player.getByRole("link", {name: /^Poredak i rezultati/}).click();
+  // Podijeli (a finished tournament only) copies its address
+  await player.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await player.getByRole("button", {name: "Podijeli"}).click();
+  await expect(player.getByRole("status")).toHaveText("Poveznica je kopirana.");
+  expect(await player.evaluate(() => navigator.clipboard.readText())).toBe(player.url());
+  // Moje partije: the team's two tables, Kolo by Kolo, each won
+  await rows.getByRole("link", {name: /^Moje partije/}).click();
+  await expect(player).toHaveURL(new RegExp(`/turniri/${t.id}/moje-partije$`));
+  await expect(player.getByRole("heading", {name: "Moje partije", level: 1})).toBeVisible();
+  const cards = player.getByRole("region", {name: t.name}).getByRole("listitem");
+  await expect(cards).toHaveCount(2);
+  await expect(cards.nth(0)).toContainText(/^Kolo 1 · Stol \d+POBJEDA/);
+  await expect(cards.nth(1)).toContainText(/^Kolo 2 · Stol \d+POBJEDA/);
+  await healthy(player);
+  await player.goBack();
+  await player.getByRole("navigation", {name: "Turnir"}).getByRole("link", {name: /^Poredak turnira/}).click();
   await expect(player).toHaveURL(new RegExp(`/turniri/${t.id}/poredak$`));
   await expect(player.getByText("Konačni poredak", {exact: true})).toBeVisible();
   await expect(player.getByLabel("Poredak turnira").getByRole("listitem")).toHaveText(
@@ -93,7 +113,7 @@ test("Kolo 2 spaja susjede na poretku, slobodna runda ide najnižoj ekipi, a nak
 
   const theirs = await as(l2.phone!);
   await theirs.goto(`/turniri/${t.id}`);
-  await expect(theirs.getByRole("region", {name: "Vaš rezultat"}).getByLabel("5. mjesto od 5")).toBeVisible();
+  await expect(theirs.getByRole("region", {name: "Vaš turnir"})).toContainText(/5\. mjesto\s*od 5/);
   await healthy(theirs);
 });
 
@@ -121,6 +141,8 @@ test("dok je stranica turnira otvorena, igračev stol upravo objavljenog kola do
   // between the Kolos the team waits, with no table to play
   await expect(page.getByRole("region", {name: "Tvoja ekipa"})).toBeVisible();
   await expect(page.getByRole("button", {name: /Započni igru$/})).toHaveCount(0);
+  // Podijeli is for a finished tournament only (DECISIONS 176)
+  await expect(page.getByRole("button", {name: "Podijeli"})).toHaveCount(0);
 
   const kolo2 = await publishNextKolo(admin, db, t.id);
   const mine = kolo2.tables.find((r) => r.team1_id === me.id || r.team2_id === me.id);
@@ -343,7 +365,7 @@ test("gost na Turnirima nikad ne traži stol za igru, ni na osvježavanju od 30 
   expect(asked).toEqual([]);
 });
 
-test("završeni turnir (tournaments.finished) kako ga vidi gost: Pobjednici, Konačni poredak svih ekipa i njegovih pet kola", async ({
+test("završeni turnir (tournaments.finished) kako ga vidi gost: Pobjednik, Konačni poredak svih ekipa i njegovih pet kola", async ({
   as,
   db,
   world,
@@ -373,11 +395,13 @@ test("završeni turnir (tournaments.finished) kako ga vidi gost: Pobjednici, Kon
   await page.goto(`/turniri/${finished.id}`);
   await expect(page.getByRole("heading", {name: finished.name, level: 1})).toBeVisible();
   await expect(page.getByRole("main")).toContainText(new RegExp(`Završeno .* · ${teams} ekipa`));
-  await expect(page.getByRole("region", {name: "Pobjednici"})).toContainText(winner.team_name);
-  await expect(page.getByRole("region", {name: "Vaš rezultat"})).toHaveCount(0);
+  await expect(page.getByRole("region", {name: "Pobjednik"})).toContainText(winner.team_name);
+  await expect(page.getByRole("region", {name: "Vaš turnir"})).toHaveCount(0);
+  // a guest has no team in it: no Moje partije
+  await expect(page.getByRole("navigation", {name: "Turnir"}).getByText("Moje partije")).toHaveCount(0);
   await expect(page.getByRole("region", {name: /^Prijave/})).toHaveCount(0);
   await healthy(page);
-  await page.getByRole("link", {name: "Poredak i rezultati Konačni poredak i sva kola"}).click();
+  await page.getByRole("navigation", {name: "Turnir"}).getByRole("link", {name: /^Poredak turnira/}).click();
   await expect(page).toHaveURL(new RegExp(`/turniri/${finished.id}/poredak$`));
   await expect(page.getByText("Konačni poredak", {exact: true})).toBeVisible();
   const rows = page.getByLabel("Poredak turnira").getByRole("listitem");
