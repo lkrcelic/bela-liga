@@ -3969,3 +3969,18 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       and Moje partije for a team of the league that hasn't played yet, on the new seed scenario league "E2E · Moje
       partije" with its account `newcomer`), turniri/c3-kolo2 (Vaš turnir, the rows, Podijeli only when
       finished, Moje partije; a guest's Pobjednik), page crawl rows for the three pages.
+
+177. **Zajednica: Pitanja and the complaints book are one section, "Javi se adminu", and the book is Žalbe / prijedlozi**
+    (the user, 17.12.: "Žalbe / prijedlozi se ipak treba zvat. I druga stvar, to trebamo spojiti zajedno sa pitanjima i
+    dati neki podnaslov toj sekciji. Ali da ostane na ekranu zajednica.").
+    - The last thing on Zajednica is a section with the heading **Javi se adminu** and the line "Pitanja, žalbe i
+      prijedlozi za lige i turnire", over one card: Pitanja (everyone; opens to the admin's name, number, Nazovi and
+      WhatsApp, as before) and, for a signed-in player, the Žalbe / prijedlozi row (DECISIONS 167, its count and the
+      tab's dot unchanged). The rows Igrači, Ekipe, Rejting and Karta stay in the card above. A guest sees only Pitanja.
+    - The name **Žalbe / prijedlozi** everywhere the book was "Knjiga žalbi" (the row, the page's title, the computer's
+      menu, the back links), and the admin's "Žalbe" too (Večer's row, the page, the menu item under Admin), so both
+      sides call it the same. Inside, a single complaint is still "žalba" (Nova žalba, Pošalji žalbu); the empty row
+      says "Pošalji žalbu ili prijedlog adminu". The routes stay /zalbe.
+    - Tests: unit zalbeRules (the empty row's line); Playwright navigacija/nav-zajednica (the section with its heading
+      and line, Pitanja and the Žalbe / prijedlozi row for a player, only Pitanja for a guest), zalbe/knjiga-zalbi and
+      its računalo spec (the new names, the player's menu has exactly one Žalbe / prijedlozi), page crawl headings.

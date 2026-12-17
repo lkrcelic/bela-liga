@@ -2,6 +2,17 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 17.12.2026 · Žalbe / prijedlozi i Pitanja zajedno
+
+On development, not live yet. (DECISIONS 177)
+
+### Igrači
+- Na dnu **Zajednice** je sekcija **Javi se adminu** ("Pitanja, žalbe i prijedlozi za lige i turnire") s dva reda: **Pitanja** (svi, i bez prijave) i **Žalbe / prijedlozi** (s prijavom).
+- Knjiga žalbi se sada zove **Žalbe / prijedlozi**, i na računalu u izborniku.
+
+### Admin
+- Žalbe se i kod admina zovu **Žalbe / prijedlozi** (red na Večeri, stranica i stavka u izborniku).
+
 ## 17.12.2026 · Pitanja na Zajednici
 
 On development, not live yet.
