@@ -48,6 +48,8 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Natjecanja · Uživo: liga igrača sa Stol N, turnir s Prati, crvena točka na kartici; liga otvara večerašnji Dnevni poredak | igrač | `navigacija/nav-natjecanja.spec.ts` › Natjecanja · Uživo: večeras liga igrača sa Stol N… |
 | Natjecanja · Završeno: Rezultati, Otkazano, večer lige s brojem okupljanja i svojim Dnevnim poretkom; Natrag s turnira vraća na Završeno | igrač | `navigacija/nav-natjecanja.spec.ts` › Natjecanja · Završeno: najnovije prvo… |
 | Natjecanja · Završeno: mjesto ekipe na večeri lige koju je igrala (iz Dnevnog poretka), Rezultati na večeri koju nije | igrač | `navigacija/nav-natjecanja.spec.ts` › Natjecanja · Završeno: večer lige koju je ekipa igrala… |
+| Dnevni poredak lige: prva kartica je uvijek Ukupni poredak (i igraču koji nije u ligi, otvorenom iz Natjecanja · Završeno), ostaje u adresi | igrač bez ekipe | `navigacija/nav-dnevni-ukupni.spec.ts` › igrač koji nije u ligi otvori prošlu večer lige iz Natjecanja… |
+| Dnevni poredak lige · Ukupni poredak: strelice datuma ostaju na kartici i pokazuju ukupni poredak nakon te večeri (prethodna večer, pa opet sadašnji) | igrač bez ekipe | `navigacija/nav-dnevni-ukupni.spec.ts` › strelice datuma na kartici Ukupni poredak ostaju na njoj… |
 | Natjecanja · Uživo: kolo lige objavljeno dok je kartica otvorena dođe na čitanju od 30 s | igrač | `navigacija/nav-natjecanja-uzivo.spec.ts` › Natjecanja · Uživo: kolo lige objavljeno dok je kartica otvorena… |
 | Natjecanja · Uživo: večer lige koja odigra svoj Broj kola prelazi u Završeno s mjestom ekipe, bez čekanja 08:00 | igrač | `navigacija/nav-natjecanja-uzivo.spec.ts` › Natjecanja · Uživo: večer lige koja odigra svoj Broj kola… |
 | Natjecanja · Završeno: konačno mjesto ekipe na turniru koji je odigrala | igrač | `navigacija/nav-natjecanja-zavrseno.spec.ts` › Natjecanja · Završeno: turnir koji je ekipa odigrala do kraja… |
@@ -216,6 +218,7 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | --- | --- | --- |
 | Početna i traka organizatora na mobitelu (52ef6b3) | organizator | `turniri/c7-svoj-turnir.spec.ts` › Početna otvara organizatorov mobitel na njegovim Turnirima, ispod trake samo s… |
 | Novi turnir | organizator | `turniri/c7-svoj-turnir.spec.ts` › organizator s Novi turnir radi turnir, i turnir je njegov |
+| Nagrade: jedno polje po mjestu, svaka nagrada u svoj red (Enter), kartica Nagrade jedna ispod druge (DECISIONS 163, 164) | organizator | `turniri/c7-svoj-turnir.spec.ts` › organizator upisuje nagrade u jedno polje, svaku u svoj red, i kartica Nagrade… |
 | Podaci · Spremi promjene (svoj turnir) | organizator | `turniri/c7-svoj-turnir.spec.ts` › organizator mijenja svoj turnir u Podacima, a Spremi promjene… |
 | Podaci bez Pušačkih stolova; Spremi promjene ne dira stolove sa Skice kola (DECISIONS 127) | organizator | `turniri/c7-svoj-turnir.spec.ts` › Podaci više nemaju Pušačke stolove, a Spremi promjene ne dira… |
 | Prijave otvorene / zatvorene, Dodaj ekipu | organizator | `turniri/c7-svoj-turnir.spec.ts` › organizator zatvara i ponovno otvara prijave i dodaje ekipu s Dodaj ekipu |
@@ -262,6 +265,7 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Javna Burza za gosta, objava traži prijavu | gost | `burza/c8-gost.spec.ts` › gost čita svaki otvoreni oglas javne Burze, nema Moje oglase, a za… |
 | Gost s Objavi na Prijavu i natrag na obrazac (#79) | gost | `burza/c8-gost.spec.ts` › gost poslan na Prijavu s Objavi nakon prijave se vraća na obrazac (#79) |
 | Gost bez broja, prijava s oglasa vraća broj (#11) | gost | `burza/c8-gost.spec.ts` › gost ne dobiva broj mobitela, a prijava s oglasa vraća ga na oglas s brojem (#11) |
+| Back zatvara Sjedni za stol. na oglasu, ne ostaje preko Burze (#142) | gost | `burza/c8-gost.spec.ts` › Back zatvara Sjedni za stol. otvoren s oglasa i ostaje na oglasu,… (#142) |
 
 ## Profil
 
@@ -276,6 +280,7 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Moj profil: uređivanje s otvorenom tipkovnicom (polje i Spremi na ekranu) | igrač | `profil/c9-podaci.spec.ts` › Mobitel, Korisničko ime, Datum rođenja: s otvorenom tipkovnicom polje i Spremi… (#36) |
 | Ekipa i Igrač (admin, mobitel): Dodaj igrača, Dodaj u ligu i Dodaj u ekipu s otvorenom tipkovnicom pomaknu se gore, polje i prvi rezultat s Dodaj su iznad tipkovnice (#137) | admin | `profil/c9-dodaj-tipkovnica.spec.ts` › Ekipa (admin, mobitel): s otvorenom tipkovnicom Dodaj igrača i Dodaj u ligu…; › Igrač (admin, mobitel): s otvorenom tipkovnicom Dodaj u ekipu… |
 | Moj profil: Pušač | igrač | `profil/c9-podaci.spec.ts` › Pušač: prekidač se sprema čim se prebaci, kao odgovor na Pušiš li?, i… |
+| Moj profil: Moja natjecanja, zadnjih 5 (najnovije prvo, s mjestom), Prikaži sve (N) otvara ostala na istom mjestu | igrač | `profil/c9-moja-natjecanja.spec.ts` › Moja natjecanja: zadnjih 5 po redu od najnovijeg, a Prikaži sve… |
 | Moj profil: Moje ekipe | igrač | `profil/c9-podaci.spec.ts` › Moje ekipe: igračeve ekipe s igračima, svaka otvara stranicu ekipe;… |
 | Izađi iz ekipe na stranici svoje ekipe (pita prije, ekipa nestaje iz Mojih ekipa); suigrača igrač ne može maknuti (#119) | igrač | `profil/c9-izadi-iz-ekipe.spec.ts` › Izađi iz ekipe: igrač sam izlazi iz svoje ekipe… |
 | Odjava s profila | igrač | `profil/c9-podaci.spec.ts` › Odjava: mobitel je odjavljen, profil traži Prijavu, a… |

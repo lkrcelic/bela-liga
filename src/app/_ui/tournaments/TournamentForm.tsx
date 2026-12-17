@@ -5,13 +5,14 @@ import {isIsoDate, isSafeUrl} from "@/app/_lib/nights";
 import {tournamentTimesErrors} from "@/app/_lib/tournamentDay";
 import {GAME_MINUTES_ERROR, GAME_MINUTES_MAX, GAME_MINUTES_MIN} from "@/app/_lib/gameTime";
 import {isValidPhone, phoneInput, PHONE_ERROR} from "@/app/_lib/phone";
+import {PRIZE_FIRST_LINE_MAX, PRIZE_REST_MAX, prizeOfText, prizeText, prizeTextError} from "@/app/_lib/tournaments";
 import {autoPublishAllowed, FORMAT_LOCKED, openSignupsAllowed} from "@/app/_lib/tournamentFormat";
 import {changeFormatDraft, FormatDraft, formatDraftErrors, formatDraftOf, formatOfDraft, PLAYOFF_START} from "@/app/_lib/ui/formatDraft";
 import useAuthStore from "@/app/_store/authStore";
 import {color, font, tint} from "@/app/_styles/tokens";
 import {LocationPicker} from "@/app/_ui/locations/LocationPicker";
 import {NightLocation} from "@/app/_lib/nights";
-import {buttonBase, Field, mergeSx, TextField, TextInput, TimeField} from "@/app/_ui/sp";
+import {buttonBase, Field, inputSx, mergeSx, TextField, TextInput, TimeField} from "@/app/_ui/sp";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import DeleteRoundedIcon from "@mui/icons-material/DeleteRounded";
 import {Box, SxProps, Theme} from "@mui/material";
@@ -21,7 +22,8 @@ import {Choice, DurationBlock, FormatCards, Hint, PlayoffFields} from "./FormatF
 // Novi turnir and Upravljanje turnirom · Podaci (desktop and phone): one form for the whole tournament. Every field
 // as it is typed, the checks before anything is sent, and the request the server takes.
 
-export type PrizeDraft = {prize: string; description: string};
+// one field per place: each prize on its own line (prizeOfText)
+export type PrizeDraft = {text: string};
 
 export type TournamentDraft = {
   name: string;
@@ -64,7 +66,7 @@ export const EMPTY_TOURNAMENT: TournamentDraft = {
   maxTeams: "",
   fee: "0",
   rulesUrl: DEFAULT_RULES_URL,
-  prizes: [{prize: "", description: ""}],
+  prizes: [{text: ""}],
   phone: "",
   gameMinutes: "35",
   autoPublish: false,
@@ -114,7 +116,7 @@ export function draftOf(t: Source): TournamentDraft {
     maxTeams: t.max_teams == null ? "" : String(t.max_teams),
     fee: String(t.entry_fee),
     rulesUrl: t.rules_url ?? "",
-    prizes: t.prizes.length ? t.prizes.map((p) => ({prize: p.prize, description: p.description})) : [{prize: "", description: ""}],
+    prizes: t.prizes.length ? t.prizes.map((p) => ({text: prizeText(p)})) : [{text: ""}],
     phone: t.organizer_phone ?? "",
     gameMinutes: String(t.game_minutes),
     autoPublish: t.auto_publish,
@@ -126,7 +128,7 @@ export function draftOf(t: Source): TournamentDraft {
 
 // Kopiraj turnir: everything but the date, the sign-ups and the prizes
 export function copyOf(t: Source): TournamentDraft {
-  return {...draftOf(t), date: "", prizes: [{prize: "", description: ""}]};
+  return {...draftOf(t), date: "", prizes: [{text: ""}]};
 }
 
 const wholeNumber = (v: string) => /^\d+$/.test(v.trim());
@@ -170,7 +172,8 @@ export function draftErrors(d: TournamentDraft): FormErrors {
   if (d.maxTeams.trim() && (!wholeNumber(d.maxTeams) || Number(d.maxTeams) < 2)) e.maxTeams = "Najmanje dvije ekipe, ili ostavi prazno.";
   if (!wholeNumber(d.fee || "0") || Number(d.fee || "0") > 999) e.fee = "Kotizacija je od 0 do 999 €.";
   if (d.rulesUrl.trim() && !isSafeUrl(d.rulesUrl)) e.rulesUrl = "Link mora počinjati s https://.";
-  if (d.prizes.some((p) => !p.prize.trim() && p.description.trim())) e.prizes = "Upiši nagradu za svako mjesto ili makni redak.";
+  const prizeError = d.prizes.map((p, i) => prizeTextError(p.text, i + 1)).find((m) => m != null);
+  if (prizeError) e.prizes = prizeError;
   if (!d.phone.trim()) e.phone = PHONE_REQUIRED;
   else if (!isValidPhone(d.phone)) e.phone = PHONE_ERROR;
   if (!wholeNumber(d.gameMinutes) || Number(d.gameMinutes) < GAME_MINUTES_MIN || Number(d.gameMinutes) > GAME_MINUTES_MAX) e.gameMinutes = GAME_MINUTES_ERROR;
@@ -193,7 +196,7 @@ export function draftPayload(d: TournamentDraft): TournamentRequest {
     max_teams: d.maxTeams.trim() ? Number(d.maxTeams) : null,
     entry_fee: Number(d.fee || "0"),
     rules_url: text(d.rulesUrl),
-    prizes: d.prizes.filter((p) => p.prize.trim()).map((p) => ({prize: p.prize.trim(), description: p.description.trim()})),
+    prizes: d.prizes.map((p) => prizeOfText(p.text)).filter((p) => p.prize),
     game_minutes: Number(d.gameMinutes),
     auto_publish: d.autoPublish,
     open_signups: d.openSignups,
@@ -265,45 +268,62 @@ function SectionTitle({children}: {children: React.ReactNode}) {
 
 const rule = {height: "1px", background: color.line, border: 0, m: "4px 0"} as const;
 
-// The prizes: one row per place (1., 2., …), with Dodaj nagradu
-function PrizeRows({prizes, onChange, compact}: {prizes: PrizeDraft[]; onChange: (p: PrizeDraft[]) => void; compact: boolean}) {
-  const setRow = (i: number, k: keyof PrizeDraft, v: string) => onChange(prizes.map((p, j) => (j === i ? {...p, [k]: v} : p)));
+// One place's prizes: one field that wraps and grows downwards, Enter starts the next prize on a new line
+function PrizeField({label, value, onChange}: {label: string; value: string; onChange: (v: string) => void}) {
+  return (
+    <Box
+      component="textarea"
+      aria-label={label}
+      maxLength={PRIZE_FIRST_LINE_MAX + PRIZE_REST_MAX + 10}
+      rows={Math.min(8, Math.max(1, value.split("\n").length))}
+      value={value}
+      onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => onChange(e.target.value)}
+      sx={mergeSx(inputSx, {
+        display: "block",
+        height: "auto",
+        minHeight: 48,
+        py: "11px",
+        lineHeight: "24px",
+        resize: "none",
+        overflowX: "hidden",
+        overflowWrap: "anywhere",
+        whiteSpace: "pre-wrap",
+        fieldSizing: "content",
+        background: color.paper2,
+      })}
+    />
+  );
+}
+
+// The prizes: one row per place (1., 2., …), each with its field, with Dodaj nagradu
+function PrizeRows({prizes, onChange}: {prizes: PrizeDraft[]; onChange: (p: PrizeDraft[]) => void}) {
   return (
     <Box sx={{display: "flex", flexDirection: "column", gap: "8px"}}>
       {prizes.map((p, i) => (
-        <Box
-          key={i}
-          sx={{display: "grid", gridTemplateColumns: compact ? "36px minmax(0,1fr) 40px" : "36px minmax(0,0.8fr) minmax(0,1.2fr) 40px", gap: "8px", alignItems: "center"}}
-        >
+        <Box key={i} sx={{display: "grid", gridTemplateColumns: "36px minmax(0,1fr) 40px", gap: "8px", alignItems: "start"}}>
           <Box
             component="span"
             aria-hidden
-            sx={{width: 36, height: 36, borderRadius: "10px", background: i < 3 ? color.medalBg[i] : color.lineFill, color: i < 3 ? color.medal[i] : color.muted, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", ...(compact && {gridRow: "span 2"})}}
+            sx={{width: 36, height: 36, borderRadius: "10px", background: i < 3 ? color.medalBg[i] : color.lineFill, color: i < 3 ? color.medal[i] : color.muted, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", mt: "6px"}}
           >
             {i + 1}
           </Box>
-          <TextInput soft aria-label={`${i + 1}. mjesto · nagrada`} placeholder="npr. 300 €" maxLength={100} value={p.prize} onChange={(e) => setRow(i, "prize", e.target.value)} sx={{height: 48}} />
-          {!compact && (
-            <TextInput soft aria-label={`${i + 1}. mjesto · opis`} placeholder="npr. Pehar i medalje" maxLength={200} value={p.description} onChange={(e) => setRow(i, "description", e.target.value)} sx={{height: 48}} />
-          )}
+          <PrizeField label={`${i + 1}. mjesto · nagrade`} value={p.text} onChange={(v) => onChange(prizes.map((q, j) => (j === i ? {text: v} : q)))} />
           <Box
             component="button"
             type="button"
             onClick={() => onChange(prizes.filter((_, j) => j !== i))}
             aria-label={`Makni nagradu za ${i + 1}. mjesto`}
-            sx={{...buttonBase, width: 40, height: 40, borderRadius: "12px", color: color.faint, display: "flex", alignItems: "center", justifyContent: "center", "&:hover": {background: tint.red[10], color: color.red}, ...(compact && {gridRow: "span 2"})}}
+            sx={{...buttonBase, width: 40, height: 40, borderRadius: "12px", color: color.faint, display: "flex", alignItems: "center", justifyContent: "center", mt: "4px", "&:hover": {background: tint.red[10], color: color.red}}}
           >
             <DeleteRoundedIcon sx={{fontSize: 20}} />
           </Box>
-          {compact && (
-            <TextInput soft aria-label={`${i + 1}. mjesto · opis`} placeholder="npr. Pehar i medalje" maxLength={200} value={p.description} onChange={(e) => setRow(i, "description", e.target.value)} sx={{height: 48}} />
-          )}
         </Box>
       ))}
       <Box
         component="button"
         type="button"
-        onClick={() => onChange([...prizes, {prize: "", description: ""}])}
+        onClick={() => onChange([...prizes, {text: ""}])}
         sx={{...buttonBase, alignSelf: "flex-start", height: 42, display: "flex", alignItems: "center", gap: "6px", px: "12px", borderRadius: "12px", color: color.navy, fontSize: 14, fontWeight: 700, "&:hover": {background: color.paper}, "& svg": {fontSize: 20}}}
       >
         <AddRoundedIcon aria-hidden />
@@ -448,7 +468,7 @@ export function TournamentFields({form, locks, compact = false, sx}: {form: Tour
 
       <Box component="hr" sx={rule} />
       <SectionTitle>Nagrade</SectionTitle>
-      <PrizeRows prizes={d.prizes} onChange={(p) => set("prizes", p)} compact={compact} />
+      <PrizeRows prizes={d.prizes} onChange={(p) => set("prizes", p)} />
       {errors.prizes && (
         <Box role="alert" sx={{pl: "4px", fontSize: 14, fontWeight: 600, color: color.red}}>
           {errors.prizes}

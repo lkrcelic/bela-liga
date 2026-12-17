@@ -18,6 +18,10 @@ import {
   koloTimes,
   liveKolo,
   opponentsOf,
+  prizeItems,
+  prizeOfText,
+  prizeText,
+  prizeTextError,
   prizeSummary,
   rankTeams,
   repechageRow,
@@ -494,6 +498,32 @@ test("the prizes' summary: the total of amounts in euros, else the prizes", () =
   assert.equal(prizeSummary([]), null);
 });
 
+test("the prizes' summary counts the prizes when a place has more than one or the names don't fit one short line", () => {
+  const p = (place: number, prize: string, description = "") => ({place, prize, description});
+  assert.equal(prizeSummary([p(1, "Pršut", "Pehar\nMedalje"), p(2, "Vino")]), "4 nagrade · prva dva mjesta");
+  assert.equal(prizeSummary([p(1, "Pršut, vino, sir"), p(2, "Kobasice i čvarci"), p(3, "Dvije boce vina")]), "5 nagrada · prva tri mjesta");
+  assert.equal(prizeSummary([p(1, "Pehar, medalje")]), "Pehar, Medalje · prvo mjesto");
+  // the names fit up to 32 characters, one more and they are counted
+  assert.equal(prizeSummary([p(1, "Pehar"), p(2, "Medalje"), p(3, "Boca vina, Pršut")]), "Pehar, Medalje, Boca vina, Pršut · prva tri mjesta");
+  assert.equal(prizeSummary([p(1, "Pehar"), p(2, "Medalje"), p(3, "Boca vina, Pršutt")]), "4 nagrade · prva tri mjesta");
+  // a place's euros stay the total, whatever its description adds
+  assert.equal(prizeSummary([p(1, "200 €", "i pehar"), p(2, "100 €")]), "Ukupno 300 € · prva dva mjesta");
+});
+
+test("each prize of a place is its own line: new lines, commas, ';' and '+' split them, a leading 'i' goes", () => {
+  assert.deepEqual(prizeItems({prize: "200 € + pehar", description: "i medalje"}), ["200 €", "Pehar", "Medalje"]);
+  assert.deepEqual(prizeItems({prize: "Pršut", description: "Vino\r\nsir; kobasice,  čvarci\n\n"}), ["Pršut", "Vino", "Sir", "Kobasice", "Čvarci"]);
+  assert.deepEqual(prizeItems({prize: "Pehar", description: ""}), ["Pehar"]);
+  assert.deepEqual(prizeItems({prize: "Pehar", description: "te medalje\nplus boca vina\n+ medalje"}), ["Pehar", "Medalje", "Boca vina", "Medalje"]);
+  // a comma always splits, also inside a phrase (DECISIONS 163): the form asks for one prize per line
+  assert.deepEqual(prizeItems({prize: "Pršut", description: "domaći, iz Drniša"}), ["Pršut", "Domaći", "Iz Drniša"]);
+  // a decimal comma stays in its number: "150,50 €" is one prize, as MONEY reads it
+  assert.deepEqual(prizeItems({prize: "150,50 € + pehar", description: "1,5 kg pršuta, vino"}), ["150,50 €", "Pehar", "1,5 kg pršuta", "Vino"]);
+  assert.equal(prizeSummary([{place: 1, prize: "150,50 € + pehar", description: ""}]), "150,50 €, Pehar · prvo mjesto");
+  // "i" only goes as its own word: Igra, Iznenađenje stay whole
+  assert.deepEqual(prizeItems({prize: "Iznenađenje", description: "igra pikada"}), ["Iznenađenje", "Igra pikada"]);
+});
+
 test("a tournament's status in the admin's list", () => {
   assert.equal(tournamentStatus("upcoming", true, 3).label, "Lista čekanja · 3");
   assert.equal(tournamentStatus("upcoming", true, 0).label, "Prijave otvorene");
@@ -802,4 +832,24 @@ test("the Turniri card shows a tournament being played only to a team still wait
   // a guest, or a team on the waiting list, and nothing coming up: no card
   assert.equal(turniriTopTournament([{...live, me: null}], today), null);
   assert.equal(turniriTopTournament([{...live, me: {...me, status: "WAITING" as const}}], today), null);
+});
+
+// Nagrade in the form: one field per place, stored as the prize (first line) and the description (the rest; DECISIONS 164)
+test("a place's one prize field keeps its first line as the prize and the other lines as the description", () => {
+  assert.deepEqual(prizeOfText("300 €\nPehar\r\n\n  Pršut iz Drniša  \n"), {prize: "300 €", description: "Pehar\nPršut iz Drniša"});
+  assert.deepEqual(prizeOfText("\n\nPehar"), {prize: "Pehar", description: ""});
+  assert.deepEqual(prizeOfText("  \n "), {prize: "", description: ""});
+});
+
+test("a saved place reads back into the form as one text, a line per prize", () => {
+  assert.equal(prizeText({prize: "200 €", description: "i pehar"}), "200 €\ni pehar");
+  assert.equal(prizeText({prize: "Pršut", description: ""}), "Pršut");
+  const text = "300 €\nPehar\nMedalje";
+  assert.equal(prizeText(prizeOfText(text)), text);
+});
+
+test("a place's field fits the columns: the first line up to 100 characters, the rest up to 200", () => {
+  assert.equal(prizeTextError("a".repeat(100) + "\n" + "b".repeat(200), 1), null);
+  assert.equal(prizeTextError("a".repeat(101), 2), "2. mjesto: prvi red može imati najviše 100 znakova.");
+  assert.equal(prizeTextError("Pehar\n" + "b".repeat(201), 3), "3. mjesto: nagrade ispod prvog reda mogu imati najviše 200 znakova.");
 });

@@ -3830,3 +3830,50 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       switch undone on another date, Otišla too; a later Početak on the same date; Kolo 1 out before Početak and
       Podaci that keep it past change nothing), red before the fix and with the started_at guard or the left_at
       reset taken out.
+
+163. **Nagrade: each prize of a place on its own line** (16.12., the user: on the phone the opened Nagrade card was
+    hard to read; "kada ekspandam jedno ispod drugog … svaka nagrada ekstra ide u novi red").
+    - The card shows a place's prizes as a list, one per line (`prizeItems`): the prize field's items bold, the
+      description's below them, with a dot before each when there is more than one.
+    - The fields stay text: a new line, a comma, ";" and "+" separate prizes, and a leading "i", "te" or "plus" goes
+      ("200 € + pehar", "i medalje" → 200 €, Pehar, Medalje). A comma always splits, also inside a description
+      written as a phrase ("domaći, iz Drniša" → Domaći, Iz Drniša): listing prizes with commas is the common case,
+      and the form's description field is now multi-line with "svaka u svoj red", so an organizer writes a phrase
+      without a comma.
+    - The closed card's line stays "Ukupno … €" when every place's prize is euros (descriptions don't change it), and
+      the names when there are no descriptions and they fit 32 characters; else how many prizes there are
+      ("12 nagrada · prva četiri mjesta"), so it never runs over two lines.
+    - No new column: the existing prize and description fields carry the list, so tournaments already saved show the
+      new way at once.
+    - Tests: unit tournaments (prizeItems, prizeSummary). Layout of the card and the form: no test (testovi).
+
+164. **Nagrade: one field per place, every prize in the same black text** (17.12., the user on development after 163:
+    "želim jedno polje za unos … da mogu lupiti enter i da mogu scrollat gore dole, a ne scrollat lijevo desno …
+    ne treba mi onaj sivi tekst ispod, sve je lijepo u crnom tekstu").
+    - The form (Novi turnir, Podaci, phone and computer) has one field per place instead of Nagrada and Opis: a
+      textarea that wraps long lines and grows downwards (`field-sizing: content`, rows as a fallback), Enter starts
+      a new line. No placeholder.
+    - Stored without a migration in the two columns there are: the first non-empty line is `prize` (VarChar 100), the
+      other lines `description` (VarChar 200), empty lines dropped (`prizeOfText`); a saved place reads back as
+      prize + new line + description (`prizeText`). The form says which place is too long (`prizeTextError`) before
+      the server's limits would.
+    - The Nagrade card shows every prize alike (15 px, 600, ink), a dot before each when there are more than one;
+      163's bold prize over a grey description is gone. The splitting rules of 163 stay.
+    - Tests: unit tournaments (prizeOfText, prizeText, prizeTextError); Playwright c7-svoj-turnir (one field, Enter,
+      no sideways scroll, the columns stored, the card's list, Podaci reads it back).
+
+165. **Dnevni poredak lige: Ukupni poredak is its first tab, and it is the season table after the night shown** (the
+    user, 16.12.: "Želim da je na početku svakog dnevnog poretka i ukupni poredak … da neki igrači koji nisu dio lige
+    mogu vidjeti ukupni poredak"; then "ukupni poredak se isto mijenja ovisno koji datum se gleda").
+    - The tabs are Ukupni poredak · Tablica okupljanja · Kolo 1 … on every night, also one without a Kolo. The
+      night's table still opens first; `?tab=ukupni` keeps Ukupni poredak in the address (a reload, Back, and the
+      computer not jumping to the live Kolo).
+    - The date arrows move Ukupni poredak with the night: it stays open and shows the table as it was after that
+      night (`/api/leagues/[id]/standings?date=`, `seasonAfterNight` in `_lib/movement.ts`): the tables played by
+      then, won/drawn/lost as TeamScore counts them, the head-to-head of those tables only, and the +/− since the
+      league's night before it (none after its first night). The league's last night is the table now, as
+      /league/[id]/standings shows it (no +/− once the league is over, DECISIONS 104). A Kolo's tab goes back to the
+      night's table on another date.
+    - Dnevni poredak itself still needs a login, as before; the season table read stays public.
+    - Tests: unit dailyTabs, seasonAfterNight; db standings (the table after night 1, the last night = now, also
+      for a league that is over); Playwright navigacija/nav-dnevni-ukupni.
