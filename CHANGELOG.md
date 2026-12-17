@@ -4,7 +4,7 @@ What the commits changed for the people using the app, newest first. The reasons
 
 ## 17.12.2026 · Knjiga žalbi
 
-On development, not live yet. (DECISIONS 167)
+Live since 17.12. (136408b7). (DECISIONS 167)
 
 ### Igrači
 - Na **Zajednici** je zadnji red **Knjiga žalbi**: tu šalješ žalbu adminu (naslov i tekst) i dopisuješ se s njim dok je ne zatvori. Žalbe vidiš samo ti i admin.
@@ -16,7 +16,7 @@ On development, not live yet. (DECISIONS 167)
 
 ## 17.12.2026 · Natjecanja: dan u tjednu i veća imena
 
-On development, not live yet. (DECISIONS 166)
+Live since 17.12. (136408b7). (DECISIONS 166)
 
 ### Igrači
 - U **Natjecanjima** kartica datuma je veća i na vrhu ima dan u tjednu (PON, UTO … NED), plavo za turnir i zeleno za večer lige. Isto na Karti i u **Moja natjecanja** na profilu.
