@@ -280,6 +280,7 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Moj profil: uređivanje s otvorenom tipkovnicom (polje i Spremi na ekranu) | igrač | `profil/c9-podaci.spec.ts` › Mobitel, Korisničko ime, Datum rođenja: s otvorenom tipkovnicom polje i Spremi… (#36) |
 | Ekipa i Igrač (admin, mobitel): Dodaj igrača, Dodaj u ligu i Dodaj u ekipu s otvorenom tipkovnicom pomaknu se gore, polje i prvi rezultat s Dodaj su iznad tipkovnice (#137) | admin | `profil/c9-dodaj-tipkovnica.spec.ts` › Ekipa (admin, mobitel): s otvorenom tipkovnicom Dodaj igrača i Dodaj u ligu…; › Igrač (admin, mobitel): s otvorenom tipkovnicom Dodaj u ekipu… |
 | Moj profil: Pušač | igrač | `profil/c9-podaci.spec.ts` › Pušač: prekidač se sprema čim se prebaci, kao odgovor na Pušiš li?, i… |
+| Moj profil: Moja natjecanja, zadnjih 5 (najnovije prvo, s mjestom), Prikaži sve (N) otvara ostala na istom mjestu | igrač | `profil/c9-moja-natjecanja.spec.ts` › Moja natjecanja: zadnjih 5 po redu od najnovijeg, a Prikaži sve… |
 | Moj profil: Moje ekipe | igrač | `profil/c9-podaci.spec.ts` › Moje ekipe: igračeve ekipe s igračima, svaka otvara stranicu ekipe;… |
 | Izađi iz ekipe na stranici svoje ekipe (pita prije, ekipa nestaje iz Mojih ekipa); suigrača igrač ne može maknuti (#119) | igrač | `profil/c9-izadi-iz-ekipe.spec.ts` › Izađi iz ekipe: igrač sam izlazi iz svoje ekipe… |
 | Odjava s profila | igrač | `profil/c9-podaci.spec.ts` › Odjava: mobitel je odjavljen, profil traži Prijavu, a… |

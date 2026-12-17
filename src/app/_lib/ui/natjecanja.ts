@@ -318,3 +318,10 @@ export function notHereNight(
 export function mojaNatjecanja(input: Omit<Parameters<typeof natjecanjaRows>[0], "tab">): NatRow[] {
   return natjecanjaRows({...input, tab: "zavrseno"}).filter((r) => r.chip?.kind === "mjesto");
 }
+
+// Moja natjecanja shows the last five until Prikaži sve (the user, 17.12.: "zadnjih 5"); hidden: how many more there are
+export const MOJA_NATJECANJA_PRVIH = 5;
+export function mojaNatjecanjaShown(rows: NatRow[], all: boolean): {rows: NatRow[]; hidden: number} {
+  if (all || rows.length <= MOJA_NATJECANJA_PRVIH) return {rows, hidden: 0};
+  return {rows: rows.slice(0, MOJA_NATJECANJA_PRVIH), hidden: rows.length - MOJA_NATJECANJA_PRVIH};
+}

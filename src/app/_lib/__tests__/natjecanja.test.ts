@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import {chipLabel, mojaNatjecanja, notHereNight, natjecanjaGroups, natjecanjaRows, nightPlace, nightPlaceIds, placeMedal, tabOfNight, tabOfTournament, type NatLeague, type NatTournament} from "@/app/_lib/ui/natjecanja";
+import {chipLabel, mojaNatjecanja, mojaNatjecanjaShown, notHereNight, natjecanjaGroups, natjecanjaRows, nightPlace, nightPlaceIds, placeMedal, tabOfNight, tabOfTournament, type NatLeague, type NatTournament} from "@/app/_lib/ui/natjecanja";
 
 // Natjecanja (REDESIGN_PLAN.md package 3): one list of tournaments and league nights, four tabs, by month
 
@@ -413,4 +413,19 @@ test("Moja natjecanja: only what is over and the player's team played, with its 
   );
   // grouped by month as Završeno
   assert.deepEqual(natjecanjaGroups(list, "zavrseno", TODAY).map((g) => g.rows.length), [2]);
+});
+
+test("Moja natjecanja shows the last five until Prikaži sve; five or fewer are all shown", () => {
+  const list = mojaNatjecanja({
+    today: TODAY,
+    night: TODAY,
+    tournaments: [],
+    leagues: [league({mine: true, nights: Array.from({length: 7}, (_, i) => night(`2026-11-0${i + 1}`, {rounds: 3, myPlace: i + 1}))})],
+  });
+  const short = mojaNatjecanjaShown(list, false);
+  // the newest five
+  assert.deepEqual(short.rows.map((r) => r.date), ["2026-11-07", "2026-11-06", "2026-11-05", "2026-11-04", "2026-11-03"]);
+  assert.equal(short.hidden, 2);
+  assert.deepEqual(mojaNatjecanjaShown(list, true), {rows: list, hidden: 0});
+  assert.deepEqual(mojaNatjecanjaShown(list.slice(0, 5), false), {rows: list.slice(0, 5), hidden: 0});
 });

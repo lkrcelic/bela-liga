@@ -7,7 +7,7 @@ What the commits changed for the people using the app, newest first. The reasons
 On development, not live yet.
 
 ### Igrači
-- **Moj profil** ima novu sekciju **Moja natjecanja**, ispod Moje ekipe: završeni turniri i večeri lige koje je tvoja ekipa igrala, po mjesecima i najnovije prvo, s tvojim mjestom (prva tri s medaljom), isto kao u **Natjecanja · Završeno**. Otkazani turniri i večeri koje nisi igrao nisu na popisu.
+- **Moj profil** ima novu sekciju **Moja natjecanja**, ispod Moje ekipe: završeni turniri i večeri lige koje je tvoja ekipa igrala, po mjesecima i najnovije prvo, s tvojim mjestom (prva tri s medaljom), isto kao u **Natjecanja · Završeno**. Otkazani turniri i večeri koje nisi igrao nisu na popisu. Vidi se zadnjih 5, a **Prikaži sve** ispod otvara ostala.
 
 ## 17.12.2026 · Ukupni poredak u Dnevnom poretku lige
 
