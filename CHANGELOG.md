@@ -4,11 +4,21 @@ What the commits changed for the people using the app, newest first. The reasons
 
 ## 17.12.2026 · Ukupni poredak u Dnevnom poretku lige
 
-On development, not live yet. (DECISIONS 164)
+On development, not live yet. (DECISIONS 165)
 
 ### Igrači
 - **Dnevni poredak** lige ima novu prvu karticu **Ukupni poredak**, na svakoj večeri: tko otvori večer iz Natjecanja, i igrač koji nije u ligi, odmah vidi i poredak cijele sezone. Otvara se i dalje Tablica okupljanja.
 - Strelice datuma pomiču i Ukupni poredak: kartica ostaje otvorena i pokazuje poredak kakav je bio nakon te večeri, s promjenom mjesta (+/−) od večeri prije.
+
+## 17.12.2026 · Nagrade: jedno polje po mjestu
+
+On development, not live yet. (DECISIONS 164)
+
+### Admin
+- U **Novom turniru** i **Podacima** svako mjesto ima jedno polje za nagrade umjesto dva. **Enter** prelazi u novi red za sljedeću nagradu, a dug tekst se lomi u novi red i polje raste prema dolje, pa nema pomicanja lijevo-desno. Spremljeni turniri otvaraju se s nagradama mjesta u tom jednom polju, svaka u svom redu.
+
+### Igrači
+- Na kartici **Nagrade** sve nagrade su istim crnim slovima, jedna ispod druge; nema više sivog teksta ispod.
 
 ## 17.12.2026 · Večer lige ne piše „Sezona je završila” dok se učitava
 
