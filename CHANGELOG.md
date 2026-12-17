@@ -2,6 +2,18 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 17.12.2026 · Knjiga žalbi
+
+On development, not live yet. (DECISIONS 167)
+
+### Igrači
+- Na **Zajednici** je zadnji red **Knjiga žalbi**: tu šalješ žalbu adminu (naslov i tekst) i dopisuješ se s njim dok je ne zatvori. Žalbe vidiš samo ti i admin.
+- Kad admin odgovori, kartica **Zajednica** dobije crvenu točku, a red Knjiga žalbi broj novih odgovora, dok odgovor ne otvoriš.
+- Riješenu žalbu možeš čitati, ali ne i pisati u nju; za novo pitanje otvoriš novu žalbu. Na računalu je Knjiga žalbi u izborniku.
+
+### Admin
+- Nove **Žalbe**: na mobitelu red na **Večeri** (iznad Bilješki lige), na računalu stavka u izborniku pod Admin, obje s brojem žalbi koje čekaju odgovor. Kartice **Čekaju**, **Odgovorene** i **Riješene**; odgovaraš u žalbi i zatvaraš je s **Označi kao riješenu**. Na računalu je žalba otvorena pokraj popisa.
+
 ## 17.12.2026 · Natjecanja: dan u tjednu i veća imena
 
 On development, not live yet. (DECISIONS 166)

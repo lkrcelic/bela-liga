@@ -3894,3 +3894,34 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     - The main canvas's N1–N3 frames show the same tile.
     - Tests: unit fitText (option D); Playwright navigacija/nav-natjecanja-imena (16 px on two lines, the weekday on
       the tile).
+
+167. **Knjiga žalbi: a player's complaints to the admin, as a thread, on Zajednica** (the user, 17.12.: "Na ekranu
+    zajednica treba dodati knjigu žalbi kao zadnju sekciju … igrači vide samo svoje žalbe"; answers in
+    KNJIGA_ZALBI_PLAN.md; canvas frames "Z3–Z7 · Knjiga žalbi · igrač" and "ZA1–ZA3 · admin", where the user asked for
+    a row like Rejting and Ekipe and a small circle for the count).
+    - Zajednica's last row is Knjiga žalbi, for a signed-in player. Its line says what is new: "Novi odgovor na tvoju
+      žalbu" with the red count, "N žalba čeka odgovor admina", "Admin je odgovorio", "Sve žalbe su riješene", or
+      "Pošalji žalbu adminu". The Zajednica tab gets the red dot only while an answer is unread: the one exception to
+      answer 12 of the redesign (nothing counted on Zajednica).
+    - /zalbe: Moje žalbe, Otvorene (a new answer first) and Riješene, each with its state: Novi odgovor, Čeka admina,
+      Odgovoreno, Riješena. Nova žalba: a title (60) and the text (1000), text only, no link to a league or table, at
+      most 5 open a player. The thread: the player's messages on the right, the admin's on the left, by day (Zagreb
+      time). Nothing is edited or deleted; a player writes more messages while it is open.
+    - Only the admin (new capability `complaint.manage`, ADMIN only, not the organizer) reads every complaint,
+      answers and marks it resolved (with a confirmation). A resolved complaint is read only; a new question is a new
+      complaint. Someone else's complaint is "Žalba ne postoji." to a player.
+    - The admin's ways in (the plan left them open, decided here): on the phone a Žalbe row on Večer above Bilješke
+      lige, with the count of those waiting; on the computer the menu item Žalbe under Admin with the count, and the
+      list beside the picked complaint (/zalbe?z=). Tabs Čekaju (the player wrote last, oldest first, with the count
+      circle), Odgovorene, Riješene. A player on the computer has Knjiga žalbi in the menu, with the count of new
+      answers.
+    - New answers are found by reading (the lists at most once a minute, an open thread every 20 s); no push, no email.
+    - Tables Complaint and ComplaintMessage (migration 20261217120000_knjiga_zalbi, new tables only): who wrote last
+      and when are kept on the complaint, and the player's last opening (`player_read_at`); CHECKs on the lengths and
+      on resolved ⇔ resolved_at. A message and Označi kao riješenu take the complaint's row lock and their time after
+      it, so a message lands before resolved_at or is refused; Nova žalba counts the open ones under the player's row
+      lock, so two at once never make a sixth.
+    - Tests: unit zalbeRules, pageGate; db zalbe (also two Nova žalba at once, red without the lock, and messages
+      during a resolve); Playwright zalbe/knjiga-zalbi (phone: player → admin → player → resolved) and
+      zalbe/knjiga-zalbi.racunalo (the admin's two panes and menu counts) on their own seeded players
+      (e2e/seed/scenarios/zalbe.ts, seeded last), page crawl rows for /zalbe.
