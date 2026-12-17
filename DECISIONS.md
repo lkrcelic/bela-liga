@@ -3877,3 +3877,17 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     - Dnevni poredak itself still needs a login, as before; the season table read stays public.
     - Tests: unit dailyTabs, seasonAfterNight; db standings (the table after night 1, the last night = now, also
       for a league that is over); Playwright navigacija/nav-dnevni-ukupni.
+
+166. **Natjecanja: the date tile has the weekday, and a competition's name goes on two lines at full size** (the user,
+    17.12., with a screenshot of Završeno: "povećati svaku ikonu natjecanja da se na box doda dan u tjednu na hrv. I
+    onda … da se poveća font za imena natjecanja koja idu u dva reda"; sketches on the canvas "Natjecanja · datumska
+    kartica i imena", the user picked C: "C je najbolji", after "smanji malo broj").
+    - The tile in a Natjecanja row (NatRowLink, also Karta's place card and Moj profil · Moja natjecanja) is 54×64:
+      a band on top with the weekday (PON … NED, dateTile's weekday), navy for a tournament and green for a league
+      night, then the day (18 px) and the month. The live corner stays.
+    - The name uses FitText option D (ROW_NAME_STEPS): one line at 16 px, then two lines at 16 px, then "…" on the
+      second line, instead of a team name's steps (smaller, then two tiny lines, DECISIONS 141). The line under it
+      stays option B.
+    - The main canvas's N1–N3 frames show the same tile.
+    - Tests: unit fitText (option D); Playwright navigacija/nav-natjecanja-imena (16 px on two lines, the weekday on
+      the tile).

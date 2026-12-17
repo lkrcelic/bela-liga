@@ -2,6 +2,14 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 17.12.2026 · Natjecanja: dan u tjednu i veća imena
+
+On development, not live yet. (DECISIONS 166)
+
+### Igrači
+- U **Natjecanjima** kartica datuma je veća i na vrhu ima dan u tjednu (PON, UTO … NED), plavo za turnir i zeleno za večer lige. Isto na Karti i u **Moja natjecanja** na profilu.
+- Dugo ime natjecanja ide u dva retka istom veličinom slova, umjesto u dva sitna retka.
+
 ## 17.12.2026 · Moja natjecanja na profilu
 
 Live since 17.12. (93a258d9).
