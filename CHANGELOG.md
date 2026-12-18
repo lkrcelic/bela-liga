@@ -2,6 +2,11 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 18.12.2026 · Obriši ekipu
+
+### Admin
+- **Obriši ekipu** za ekipu koja samo ima stol u skici ili u kolu koje još nije počelo više ne kaže "Ekipa je već igrala", nego "Ekipa je za stolom u skici ili u kolu koje još nije odigrano. Makni je sa stola ili obriši to kolo, pa obriši ekipu." (#42)
+
 ## 17.12.2026 · Žalbe / prijedlozi i Pitanja zajedno
 
 Live since 18.12. (bfb60b45). (DECISIONS 177)
