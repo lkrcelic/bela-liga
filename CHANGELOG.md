@@ -4,7 +4,7 @@ What the commits changed for the people using the app, newest first. The reasons
 
 ## 17.12.2026 · Žalbe / prijedlozi i Pitanja zajedno
 
-On development, not live yet. (DECISIONS 177)
+Live since 18.12. (bfb60b45). (DECISIONS 177)
 
 ### Igrači
 - Na dnu **Zajednice** je sekcija **Javi se adminu** ("Žalbe, prijedlozi i pitanja za lige i turnire") s dva reda: prvo **Žalbe / prijedlozi** (s prijavom), pa **Pitanja** (svi, i bez prijave).
@@ -15,14 +15,14 @@ On development, not live yet. (DECISIONS 177)
 
 ## 17.12.2026 · Pitanja na Zajednici
 
-On development, not live yet.
+Live since 18.12. (bfb60b45).
 
 ### Igrači
 - Na **Zajednici** je ispod popisa nova kartica **Pitanja** (vide je svi, i bez prijave). Dodir je otvori: "Za sve upite pošaljite WhatsApp poruku ili nazovite.", ime **Lovro Krčelić**, broj i gumbi **Nazovi** i **WhatsApp**.
 
 ## 17.12.2026 · Završeno natjecanje i Moje partije
 
-On development, not live yet. (DECISIONS 176)
+Live since 18.12. (bfb60b45). (DECISIONS 176)
 
 ### Igrači
 - **Završeni turnir** ima novi početni ekran: gore plava kartica **Vaš turnir** (mjesto, pobjede, porazi, razlika i promjena rejtinga) ako je tvoja ekipa igrala, inače **Pobjednik** s drugim i trećim. Ispod su kartice **Poredak turnira**, **Rezultati kola**, **Moje partije**, **Statistika**, **Ekipe** i mjesto igranja s kartom. Gore desno je **Podijeli**.
