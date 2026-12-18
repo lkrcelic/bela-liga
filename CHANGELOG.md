@@ -4,14 +4,14 @@ What the commits changed for the people using the app, newest first. The reasons
 
 ## 17.12.2026 · Kolo turnira se objavljuje tek na dan turnira
 
-Not live yet (local, branch faza2). (DECISIONS 175)
+Live since 18.12. (fc945feb). (DECISIONS 175)
 
 ### Admin
 - Kolo 1 turnira koji je tek za nekoliko dana možeš **složiti** da vidiš kako izgleda: skica je od svih prijavljenih ekipa. **Objavi kolo** je zaključan do dana turnira, a na skici piše kojeg dana se objavljuje. Na dan turnira složi ponovo, od ekipa koje potvrde dolazak.
 
 ## 17.12.2026 · Turnir s playoffom: kola, poredak i repasaž za organizatora i igrače
 
-Not live yet (local, branch faza2). (DECISIONS 168, 169, 170, 171, 172, 174).
+Live since 18.12. (fc945feb). (DECISIONS 168, 169, 170, 171, 172, 174).
 
 ### Igrači
 - Na **Početnoj** turnir s playoffom ima **Glavnu** i **Repasaž** (ili Poredak bez repasaža) i sva kola po imenu (Kolo 1, 1/2 finala, Finale). Otvara se poredak u kojem je tvoja ekipa.
@@ -32,6 +32,8 @@ Not live yet (local, branch faza2). (DECISIONS 168, 169, 170, 171, 172, 174).
 - Runda playoffa preko cijelog ekrana je **stablo**: 1/2 finala, Finale i za 3. mjesto, sa stolom koji se igra, partijama i ekipama koje su već prošle.
 
 ## 18.12.2026 · Obriši ekipu
+
+Live since 18.12. (fc945feb).
 
 ### Admin
 - **Obriši ekipu** za ekipu koja samo ima stol u skici ili u kolu koje još nije počelo više ne kaže "Ekipa je već igrala", nego "Ekipa je za stolom u skici ili u kolu koje još nije odigrano. Makni je sa stola ili obriši to kolo, pa obriši ekipu." (#42)
