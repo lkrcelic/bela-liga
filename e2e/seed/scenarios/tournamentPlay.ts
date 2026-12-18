@@ -4,7 +4,9 @@
 //   no-show with its automatic one-month ban, exactly the rows the app leaves behind.
 // - Today's are made through the app's services: one live (Kolo 1 played, Kolo 2 with a no-show, a skipped table the
 //   admin gave to a team, a finished table and one being played; dated at the league night, so before 08:00 it is
-//   yesterday's), one in its arrival window, one ready for Kolo 1.
+//   yesterday's), one in its arrival window, one ready for Kolo 1, and Švicarac + playoff with Kolo 2 played and one
+//   in its 1/2 finala
+//   (tournamentStages.ts).
 import type {Team} from "@prisma/client";
 import {BYE_TEAM_ID} from "@/app/_lib/bye";
 import {leagueDateString} from "@/app/_lib/dates";
@@ -19,6 +21,7 @@ import {swissRound} from "./history";
 import type {People} from "./people";
 import {disjointTeams, enter, tournamentRequest, type TeamPool} from "./tournaments";
 import {atPitanik, placeId} from "./places";
+import {seedPlayoffTournament, seedStagedTournament} from "./tournamentStages";
 
 type FinishedSpec = {
   key: string;
@@ -362,5 +365,18 @@ export async function seedTodayTournaments(ctx: Ctx, people: People, pool: TeamP
   await prisma.$transaction((tx) => closeArrival(tx, ready, ctx.now));
   ctx.catalog.tournaments.ready = {id: ready, name: "Turnir spreman za start", state: "Danas, svi stigli, prijave zatvorene, Kolo 1 nije napravljeno"};
 
-  ctx.log("tournaments (today): live, arrival, ready");
+  // --- Švicarac + playoff (tournamentStages.ts), at the same night as the live one: one after Kolo 2 with Kolo 3 waiting,
+  // one in its 1/2 finala. Their teams come from the leagues, so the teams in no league that tests pick for a tournament
+  // of their own (nav-pocetna-turnir) stay as many as without them.
+  const inLeague = new Set((await prisma.leagueTeam.findMany({select: {team_id: true}})).map((t) => t.team_id));
+  const noLeague = pool.eligible.filter((t) => !inLeague.has(t.team_id)).map((t) => t.team_id);
+  const pickInLeague = (n: number, label: string) => {
+    const teams = disjointTeams(ctx, pool, n, label, new Set([...Array.from(usedToday), ...noLeague]));
+    teams.forEach(reserve);
+    return teams;
+  };
+  await seedStagedTournament(ctx, people, pool, pickInLeague(12, "staged"), night, gatheredAt, startedAt);
+  await seedPlayoffTournament(ctx, people, pool, pickInLeague(8, "playoff"), night, gatheredAt, startedAt);
+
+  ctx.log("tournaments (today): live, arrival, ready, staged, playoff");
 }

@@ -35,6 +35,7 @@ import {
   tournamentLastDay,
   tournamentPhase,
   koloRemovalOf,
+  stagedKoloRemovalOf,
   koloRemovalWarns,
   joinsAsPresent,
   signUpsCloseWithSwitch,
@@ -771,8 +772,10 @@ test("Uživo and Nadolazeći: the lists behind Početna's rows and their pages",
   assert.deepEqual(liveTournaments(list).map((t) => t.id), [4, 3, 2, 1]);
   // coming up: the soonest first, the viewer's first on the same day
   assert.deepEqual(upcomingTournaments(list, today).map((t) => t.id), [8, 7, 6]);
-  assert.equal(liveProgressLabel({live_kolo: 3, completed_kolos: 2, rounds: 7}), "Kolo 3 od 7");
-  assert.equal(liveProgressLabel({live_kolo: null, completed_kolos: 2, rounds: 7}), "Nakon 2 od 7 kola");
+  assert.equal(liveProgressLabel({live_kolo: 3, completed_kolos: 2, kolo_count: 7}), "Kolo 3 od 7");
+  assert.equal(liveProgressLabel({live_kolo: null, completed_kolos: 2, kolo_count: 7}), "Nakon 2 od 7 kola");
+  // Švicarac + playoff: 2 Swiss Kolos and a playoff of 4 are 4 Kolos; its 1/2 finala is Kolo 3 of 4, not of 2
+  assert.equal(liveProgressLabel({live_kolo: 3, completed_kolos: 2, kolo_count: 4}), "Kolo 3 od 4");
   assert.equal(liveDayLabel(today, today), "Danas");
   assert.equal(liveDayLabel("2026-11-12", today), "Jučer");
   assert.equal(liveDayLabel("2026-11-08", today), "08.11.2026");
@@ -818,7 +821,7 @@ test("the Turniri card shows a tournament being played only to a team still wait
   const {turniriTopTournament, waitsForKolo} = await import("@/app/_lib/tournaments");
   const today = "2026-12-08";
   const me = {status: "REGISTERED" as const, active: true, excluded: null as unknown};
-  const live = {id: 1, phase: "active" as const, date: today, rounds: 5, live_kolo: 2 as number | null, completed_kolos: 1, me: me as typeof me | null};
+  const live = {id: 1, phase: "active" as const, date: today, kolo_count: 5, live_kolo: 2 as number | null, completed_kolos: 1, me: me as typeof me | null};
   const next = {...live, id: 2, phase: "upcoming" as const, date: "2026-12-15", live_kolo: null, completed_kolos: 0, me: null};
   // a team in it, between its tables: the card
   assert.equal(turniriTopTournament([next, live], today)?.id, 1);
@@ -829,6 +832,9 @@ test("the Turniri card shows a tournament being played only to a team still wait
   // done: the last Kolo is out (its table no longer open) or every Kolo is done
   assert.equal(turniriTopTournament([{...live, live_kolo: 5, completed_kolos: 4}, next], today)?.id, 2);
   assert.equal(waitsForKolo({...live, live_kolo: null, completed_kolos: 5}), false);
+  // Švicarac + playoff (2 Swiss Kolos, playoff of 4: 4 Kolos): a team in the 1/2 finala, Kolo 3, still waits for the
+  // Finale
+  assert.equal(waitsForKolo({...live, kolo_count: 4, live_kolo: 3, completed_kolos: 2}), true);
   // a guest, or a team on the waiting list, and nothing coming up: no card
   assert.equal(turniriTopTournament([{...live, me: null}], today), null);
   assert.equal(turniriTopTournament([{...live, me: {...me, status: "WAITING" as const}}], today), null);
@@ -852,4 +858,19 @@ test("a place's field fits the columns: the first line up to 100 characters, the
   assert.equal(prizeTextError("a".repeat(100) + "\n" + "b".repeat(200), 1), null);
   assert.equal(prizeTextError("a".repeat(101), 2), "2. mjesto: prvi red može imati najviše 100 znakova.");
   assert.equal(prizeTextError("Pehar\n" + "b".repeat(201), 3), "3. mjesto: nagrade ispod prvog reda mogu imati najviše 200 znakova.");
+});
+
+test("Obriši kolo of Švicarac + playoff: only the last Kolo made, the tournament keeps its Kolos and makes it again", () => {
+  const kolo = (number: number, published: boolean, played: boolean, done: boolean) => ({number, published, played, done});
+  const played = [1, 2, 3].map((n) => kolo(n, true, true, true));
+  // Broj kola 3 (the Swiss Kolos): the first playoff round as a draft, out and untouched, being played, played. Broj kola
+  // stays 3, and no deletion ends the tournament
+  assert.deepEqual(stagedKoloRemovalOf(3, 4, [...played, kolo(4, false, false, false)]), {number: 4, step: "draft", alsoGo: [], rounds: 3, ends: false, resultsGo: false, keeps: true});
+  assert.deepEqual(stagedKoloRemovalOf(3, 4, [...played, kolo(4, true, false, false)]), {number: 4, step: "out", alsoGo: [], rounds: 3, ends: false, resultsGo: false, keeps: true});
+  assert.deepEqual(stagedKoloRemovalOf(3, 4, [...played, kolo(4, true, true, false)])?.step, "live");
+  assert.deepEqual(stagedKoloRemovalOf(3, 4, [...played, kolo(4, true, true, true)])?.resultsGo, true);
+  // a Kolo before the last made, one not made, and nothing made: nothing to delete
+  assert.equal(stagedKoloRemovalOf(3, 2, played), null);
+  assert.equal(stagedKoloRemovalOf(3, 4, played), null);
+  assert.equal(stagedKoloRemovalOf(3, 1, []), null);
 });

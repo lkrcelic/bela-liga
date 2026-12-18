@@ -51,7 +51,8 @@ export type Entry = {
 // with another team picked, and nobody in a tournament of today or a league table of tonight (so no other table, and no
 // question about another table, reaches their phones). The first `phones` of them have a player who is onboarded. By
 // team id, so every run picks the same. notIn: tournaments (of any day) none of their players may be in either.
-export async function pickTeams(db: Db, n: number, {phones = 0, notIn = []}: {phones?: number; notIn?: number[]} = {}): Promise<Entry[]> {
+// among: only these teams (e.g. the teams in no league)
+export async function pickTeams(db: Db, n: number, {phones = 0, notIn = [], among}: {phones?: number; notIn?: number[]; among?: number[]} = {}): Promise<Entry[]> {
   const today = new Date(`${day()}T00:00:00.000Z`);
   const busy = new Set<number>();
   const entries = await db.tournamentTeam.findMany({
@@ -70,7 +71,7 @@ export async function pickTeams(db: Db, n: number, {phones = 0, notIn = []}: {ph
   const onboarded = new Set((await db.player.findMany({where: ONBOARDED, select: {id: true}})).map((p) => p.id));
 
   const teams = await db.team.findMany({
-    where: {team_id: {not: 0}},
+    where: {team_id: among ? {in: among.filter((id) => id !== 0)} : {not: 0}},
     orderBy: {team_id: "asc"},
     select: {
       team_id: true,
@@ -239,16 +240,29 @@ export async function makeTournament(a: Admin, spec: Spec): Promise<{id: number;
   return {id, name: body.name};
 }
 
+// Podaci · Spremi promjene: the whole form again, as the organizer's screen sends it (the name keeps its prefix)
+export async function editTournament(a: Admin, id: number, spec: Spec) {
+  await ok(await a.patch(admin(id), {data: request(spec)}), "Podaci · Spremi promjene");
+}
+
 // Removes a tournament of this section with everything that hangs on it. A tournament whose table was played to the end
 // first loses its Kolos through Obriši kolo with the results (the server counts the ratings again without them).
 export async function removeTournament(a: Admin, db: Db, id: number) {
-  const t = await db.tournament.findUnique({where: {tournament_id: id}, select: {rounds: true}});
+  const t = await db.tournament.findUnique({where: {tournament_id: id}, select: {rounds: true, format: true}});
   if (!t) return;
   const played = await db.match.count({
     // a no-show's 1001 : 700 and a bye's 301 : 0 are not play
     where: {round: {tournamentRounds: {some: {tournament_id: id}}, OR: [{attendance: null}, {attendance: "PRESENT"}], team1_id: {not: 0}, team2_id: {not: 0}}},
   });
-  if (played > 0) {
+  if (played > 0 && t.format === "SWISS_PLAYOFF") {
+    // Švicarac + playoff deletes only its last Kolo (STAGED_DELETE_LAST): from the last made down to Kolo 1
+    for (let left = 20; left > 0; left--) {
+      const last = await db.round.aggregate({where: {tournamentRounds: {some: {tournament_id: id}}}, _max: {round_number: true}});
+      const n = last._max.round_number;
+      if (!n) break;
+      await ok(await a.delete(`${admin(id)}/kola/${n}?rezultati=1`), `Obriši kolo ${n} s rezultatima`);
+    }
+  } else if (played > 0) {
     if (t.rounds < 2) await ok(await a.put(`${admin(id)}/kola/${t.rounds + 1}`), "Dodaj kolo");
     await ok(await a.delete(`${admin(id)}/kola/1?rezultati=1`), "Obriši kolo s rezultatima");
   }

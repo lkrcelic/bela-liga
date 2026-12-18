@@ -146,6 +146,8 @@ export const TeamIdValidation = z.object({team_id: z.number().int()});
 export const RegistrationsOpenValidation = z.object({open: z.boolean()});
 // Složi Kolo 1's card when it can be made: whenever the admin wants, from the teams that confirmed arrival (DECISIONS 103)
 export const KOLO_1_TEXT = "Kolo 1 se slaže nasumično, od ekipa koje su potvrdile dolazak.";
+// before the tournament's day (DECISIONS 175): a sketch from every team signed up, to see how it goes
+export const KOLO_1_BEFORE_DAY_TEXT = "Do dana turnira Kolo 1 je samo skica, od svih prijavljenih ekipa. Objavljuje se na dan turnira.";
 
 // Složi Kolo N, Složi ponovo (redo) and Skica kola's Pušački stolovi (smoking_tables, empty: none; DECISIONS 127)
 export const KoloRequestValidation = z.object({redo: z.boolean().optional(), smoking_tables: SmokingTablesValidation.optional()});
@@ -219,7 +221,9 @@ export type TournamentCard = {
   gathering_time: string | null;
   start_time: string | null;
   location: TournamentPlace;
+  // Broj kola: the Swiss Kolos; kolo_count: every Kolo, with a playoff its rounds too (koloCount)
   rounds: number;
+  kolo_count: number;
   matches_per_round: number;
   declarations: boolean;
   entry_fee: number;
@@ -326,6 +330,8 @@ export type TournamentDetail = TournamentCard & {
 export type MyLastTable = {
   round_id: number;
   kolo: number;
+  // the Kolo in words: "Kolo 3", a playoff table "1/2 finala", "Finale", "Za 3. mjesto" (DECISIONS 174)
+  kolo_name: string;
   table_number: number | null;
   attendance: "NO_SHOW" | "SKIPPED";
   // NO_SHOW: the viewer's team won (it answered) or didn't come
@@ -355,11 +361,22 @@ export type KoloTable = {
   status: "DRAFT" | "APPROVED" | "PUBLISHED";
   // the admin's status of the table (Upit · 1:52, Nedolazak, Vrijeme isteklo, Preskočen…) and its line of explanation
   state?: TableState;
+  // a playoff table (Švicarac + playoff, DECISIONS 168): its place in the round, its name ("1/4 finala", "Finale",
+  // "Za 3. mjesto") and its games; the wins are its games won. null for a Swiss table.
+  playoff?: {slot: number; name: string; best_of: number} | null;
 };
 
 // started_at: when the Kolo was published; ended_at: when its last table closed (null while one is open), for the
 // admin's timer (koloTimes)
-export type KoloView = {number: number; published: boolean; tables: KoloTable[]; started_at: string | null; ended_at: string | null};
+export type KoloView = {
+  number: number;
+  published: boolean;
+  tables: KoloTable[];
+  started_at: string | null;
+  ended_at: string | null;
+  // "Kolo 3", "1/4 finala", "Finale" (koloName)
+  name?: string;
+};
 
 // A standings row: the league's shape (StandingsRows / StandingsGrid read it) with the team's players; an excluded team
 // stays with its Kolos played (Isključena nakon Kola 3 · nedolazak)
@@ -382,6 +399,67 @@ export type TournamentResults = {
   // the viewer's rating change over the tournament's day (PlayerRatingHistory), for Početna's Kraj turnira; null when the
   // viewer has no team in it or the day isn't rated yet
   my_rating_change?: number | null;
+  // every Kolo of the tournament: Broj kola, and with a playoff its rounds too (koloCount)
+  kolo_count: number;
+  // Švicarac + playoff: Glavna, Repasaž and the playoff (null for a plain Švicarac)
+  stage: TournamentStage | null;
+};
+
+// A Kolo of Švicarac + playoff (tournamentStageView.ts): its name and pill; a Swiss Kolo how many drop out of Glavna
+// after it (dropped: it is played to the end, "ispalo 6", else "ispada 6") and, the last one, how many stay; a playoff
+// round its tables and games (the last round's match for 3rd place its own)
+export type TournamentStageKolo = {
+  number: number;
+  name: string;
+  pill: string;
+  playoff: boolean;
+  drops: number | null;
+  dropped: boolean;
+  keep: number | null;
+  tables: number | null;
+  best_of: number | null;
+  third_best_of: number | null;
+};
+
+// What a team is in: Glavna; dropped out after Kolo `after`; Repasaž from Kolo `from`; gone (left or excluded) after
+// Kolo `after`; null before Kolo 1. repechage: Prijave's switch. seed: its place in the playoff (1 the best).
+export type TournamentStageTeam = {
+  team_id: number;
+  stage: "glavna" | "dropped" | "repasaz" | "gone" | null;
+  after: number | null;
+  from: number | null;
+  repechage: "off" | "open" | "locked";
+  seed: number | null;
+  // dropped or gone: the Kolo it went out after is over (before, a team under the line of the Kolo being played is
+  // only dropping by the standings now)
+  final: boolean;
+  // dropped: its place in Glavna when it dropped (Ispali iz Glavne, FP3); null otherwise
+  place?: number | null;
+};
+
+export type TournamentStage = {
+  kolo_count: number;
+  swiss_kolos: number;
+  repechage: boolean;
+  repechage_fee: number;
+  kolos: TournamentStageKolo[];
+  // Glavna of the last Swiss Kolo published; drop_line: the index of its first row below the line (they drop after
+  // Kolo dropping_after), null without a line
+  glavna: TournamentStandingsItem[];
+  drop_line: number | null;
+  dropping_after: number | null;
+  // Repasaž; its first playoff_line go to the playoff (and from_glavna from Glavna)
+  repasaz: TournamentStandingsItem[];
+  playoff_line: number;
+  from_glavna: number;
+  swiss_over: boolean;
+  // the playoff is out (its first round published)
+  playoff_started: boolean;
+  teams: TournamentStageTeam[];
+  // Ispali, bez repasaža: only for whoever runs the tournament (the players don't see them, §11 B3)
+  unpaid: {team_id: number; team_name: string; after: number; wins: number}[];
+  // the final standings once the final is played (team ids, 1st first)
+  final_places: number[] | null;
 };
 
 // ---------- admin ----------
@@ -411,6 +489,8 @@ export type AdminTournament = TournamentCard & {
   next_kolo: {number: number; ready: boolean; reason: string | null} | null;
   // the waiting draft (of any Kolo) seats other teams than the ones that play now: it has to be made again before it is published
   stale_draft: boolean;
+  // the tournament's day hasn't come: a Kolo is only a sketch, from every team signed up, and Objavi kolo waits (DECISIONS 175)
+  before_day: boolean;
   organizer_phone: string | null;
   // who pressed Otkaži
   cancelled_by: string | null;

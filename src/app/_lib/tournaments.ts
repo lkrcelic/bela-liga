@@ -91,11 +91,12 @@ export function mainTournament<T extends {phase: TournamentPhase; date: string; 
 // The card on top of the Turniri tab on the phone (the user, 8.12., DECISIONS 139): a tournament being played only for a
 // team that still plays in it, waiting for its next Kolo. A team that is excluded, didn't confirm or left (not active),
 // or has played its last Kolo (the last Kolo is out and its table isn't open any more) gets what someone not playing
-// gets: the next tournament coming up, or none. It follows the one being played from the Uživo row.
-export function waitsForKolo(t: {phase: TournamentPhase; rounds: number; live_kolo: number | null; completed_kolos: number; me: {status: "REGISTERED" | "WAITING"; active: boolean; excluded: unknown} | null}): boolean {
+// gets: the next tournament coming up, or none. It follows the one being played from the Uživo row. kolo_count: every
+// Kolo, a playoff's rounds too (a team in the playoff waits for its next round after the Swiss Kolos).
+export function waitsForKolo(t: {phase: TournamentPhase; kolo_count: number; live_kolo: number | null; completed_kolos: number; me: {status: "REGISTERED" | "WAITING"; active: boolean; excluded: unknown} | null}): boolean {
   const me = t.me;
   if (t.phase !== "active" || me?.status !== "REGISTERED" || me.excluded || !me.active) return false;
-  return (t.live_kolo ?? t.completed_kolos) < t.rounds;
+  return (t.live_kolo ?? t.completed_kolos) < t.kolo_count;
 }
 
 export function turniriTopTournament<T extends Parameters<typeof waitsForKolo>[0] & {date: string}>(list: T[], today: string): T | null {
@@ -117,9 +118,10 @@ export function upcomingTournaments<T extends Listed>(list: T[], today: string):
   return list.filter((t) => isComingUp(t, today)).sort((a, b) => a.date.localeCompare(b.date) || Number(!!b.me) - Number(!!a.me));
 }
 
-// How far a tournament being played has got: "Kolo 3 od 7" while a Kolo is played, "Nakon 2 od 7 kola" between Kolos
-export function liveProgressLabel(t: {live_kolo: number | null; completed_kolos: number; rounds: number}): string {
-  return t.live_kolo ? `Kolo ${t.live_kolo} od ${t.rounds}` : `Nakon ${t.completed_kolos} od ${count(t.rounds, NOUN.kolo)}`;
+// How far a tournament being played has got: "Kolo 3 od 7" while a Kolo is played, "Nakon 2 od 7 kola" between Kolos;
+// of every Kolo, a playoff's rounds too (kolo_count)
+export function liveProgressLabel(t: {live_kolo: number | null; completed_kolos: number; kolo_count: number}): string {
+  return t.live_kolo ? `Kolo ${t.live_kolo} od ${t.kolo_count}` : `Nakon ${t.completed_kolos} od ${count(t.kolo_count, NOUN.kolo)}`;
 }
 
 const MONTHS = ["Siječanj", "Veljača", "Ožujak", "Travanj", "Svibanj", "Lipanj", "Srpanj", "Kolovoz", "Rujan", "Listopad", "Studeni", "Prosinac"];
@@ -270,6 +272,8 @@ export type KoloRemoval = {
   rounds: number;
   ends: boolean;
   resultsGo: boolean;
+  // Švicarac + playoff: the tournament keeps its Kolos (Broj kola is fixed), the Kolo is made again (DECISIONS 168)
+  keeps?: boolean;
 };
 
 export type KoloState = {number: number; published: boolean; played: boolean; done: boolean};
@@ -288,6 +292,16 @@ export function koloRemovalOf(rounds: number, n: number, kolos: KoloState[]): Ko
   const ends = left === n - 1 && Array.from({length: n - 1}, (_, i) => byNumber.get(i + 1)).every((k) => k != null && k.published && k.done);
   const resultsGo = kolos.some((k) => k.number >= n && k.played);
   return {number: n, step, alsoGo: made.filter((x) => x !== n), rounds: left, ends, resultsGo};
+}
+
+// Obriši kolo of Švicarac + playoff: only the last Kolo made, and the tournament keeps its Kolos, Broj kola (rounds)
+// with them (DECISIONS 168)
+export function stagedKoloRemovalOf(rounds: number, n: number, kolos: KoloState[]): KoloRemoval | null {
+  const last = Math.max(0, ...kolos.map((k) => k.number));
+  const mine = kolos.find((k) => k.number === n);
+  if (!mine || n !== last) return null;
+  const step = !mine.published ? "draft" : !mine.played ? "out" : mine.done ? "played" : "live";
+  return {number: n, step, alsoGo: [], rounds, ends: false, resultsGo: mine.played, keeps: true};
 }
 
 // Deleting this Kolo deletes results too: its own, or those of the made Kolos that go with it. The confirmation then

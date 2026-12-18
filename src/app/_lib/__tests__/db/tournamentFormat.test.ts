@@ -7,6 +7,7 @@ import {adminAddTeam} from "@/app/_lib/service/tournament/entries";
 import {adminSetArrival} from "@/app/_lib/service/tournament/day";
 import {TournamentRequest, TournamentRequestValidation} from "@/app/_interfaces/tournament";
 import {AUTO_PUBLISH_REPECHAGE, FORMAT_LOCKED, FORMAT_SOON_ERROR, OPEN_SIGNUPS_SWISS_ONLY, maxTeamsBelowPlayoffError, notPlayableError, playoffDefaults, PLAYOFF_ROUNDS_ERROR} from "@/app/_lib/tournamentFormat";
+import {refuseUnplayable} from "@/app/_lib/service/tournament/routes";
 
 // Format turnira (DECISIONS 157) against a real Postgres: Novi turnir stores Švicarac + playoff with its playoff and
 // repasaž, a tournament made without a format is Švicarac, the database refuses a format that doesn't hold together,
@@ -188,16 +189,20 @@ test("once Kolo 1 is out the format, the playoff's size and the repasaž stay, a
   assert.deepEqual([after.playoff_size, after.repechage_fee, after.playoff_best_of, after.third_place_best_of], [16, 10, [1, 1, 3, 7], 1]);
 });
 
-test("Složi Kolo 1 refuses Švicarac + playoff until the app can play it, though its teams are here", async () => {
+test("Složi Kolo 1's route takes Švicarac + playoff (DECISIONS 172); a format not built yet is still refused", async () => {
   const id = await make(swissPlayoff);
   for (const teamId of [await team("A"), await team("B")]) {
     assert.equal(await adminAddTeam(id, teamId), "REGISTERED");
     await adminSetArrival(id, teamId, true);
   }
-  await assert.rejects(makeKoloDraft(id), {message: notPlayableError("SWISS_PLAYOFF")});
-  assert.equal(await prisma.tournamentRound.count({where: {tournament_id: id}}), 0);
-  // the same tournament as Švicarac makes its Kolo 1 of these two teams: the format is what stopped it
-  await updateTournament(id, request({format: "SWISS"}));
+  await refuseUnplayable(id);
+  // Kolo 1 is drawn of the confirmed teams, all in Glavna
   assert.deepEqual(await makeKoloDraft(id), {number: 1, tables: 1, repeats: []});
   assert.equal(await prisma.tournamentRound.count({where: {tournament_id: id}}), 1);
+
+  // Grupe + playoff can't be chosen in the form (FORMAT_SOON_ERROR); one stored anyway is not started
+  const groups = await make(swissPlayoff);
+  await prisma.tournament.update({where: {tournament_id: groups}, data: {format: "GROUPS_PLAYOFF", repechage: false, repechage_fee: 0}});
+  await assert.rejects(refuseUnplayable(groups), {message: notPlayableError("GROUPS_PLAYOFF")});
+  await assert.rejects(makeKoloDraft(groups), {message: notPlayableError("GROUPS_PLAYOFF")});
 });

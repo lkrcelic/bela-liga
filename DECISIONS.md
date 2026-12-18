@@ -3926,6 +3926,315 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       zalbe/knjiga-zalbi.racunalo (the admin's two panes and menu counts) on their own seeded players
       (e2e/seed/scenarios/zalbe.ts, seeded last), page crawl rows for /zalbe.
 
+168. **Švicarac + playoff is played (phase 2, package 2: database and services)** (the user, 15.12. night: "rokaj sve do
+    jutra do kraja, nemoj pushati nigdje … Sve roka i sve faze odradi"; the plan FORMAT_TURNIRA_FAZA2_PLAN.md §5, the
+    rules DECISIONS 160). Local commits only, nothing pushed.
+    - **Migration** `tournament_stages` (columns and checks only, safe at any time): TournamentTeam `eliminated_kolo`,
+      `repechage_from`, `repechage_at`, `repechage_by`; Round `majority`, `bracket_slot`; a playoff table plays 1, 3,
+      5, 7 or 9 games, never an even number (Round_matches_per_round_check), a Swiss table 1 or 2 as before.
+    - **Kolos** (`service/tournament/stages.ts`, called from `kola.ts`): Kolo 1 is drawn as in any tournament; Kolo 2…N
+      pair Glavna and Repasaž (`nextSwissTables`); Kolo N+1 is the playoff's first round from the seeds, its tables
+      numbered by their place (the final 1, 3rd place 2; smoking tables not looked at, §11 E); later rounds from the
+      winners. The tournament keeps Broj kola: Dodaj kolo and a changed Broj kola after the start are refused (§11 H).
+    - **Objavi** stores the drops after the Kolo before (`eliminated_kolo`) and takes the repasaž from a team that a
+      correction kept in Glavna. A draft seating other teams than its plan seats now is refused (Složi ponovo), and is
+      made again by itself after a repasaž switched, a team leaving or coming back, or a corrected result
+      (`remakeStaleStagedDraft`).
+    - **Objavi by itself:** with a repasaž no Swiss Kolo (Automatska kola can't be on, DECISIONS 157); without one as
+      Automatska kola says; the playoff's first round never (the last Kolo's repasaži are collected first); its later
+      rounds as soon as the round before is played (§11 C), but only after a table closes: a round the admin deleted
+      comes back as a draft on the page's next read, so a result can be corrected first.
+    - **Repasaž** (`setRepechage`, `PATCH …/teams/[teamId]` `{repechage}`): on only for a team that dropped after a
+      Kolo played to the end, from the first Kolo not published (a team out after the last Kolo from the playoff:
+      only Repasaž's standings); off until that Kolo is published, then "Repasaž je zaključan"; none once the playoff
+      is out.
+    - **A playoff table** closes at the majority (`roundAfterMatch` with the wins, `finishOngoingMatch`); no game opens
+      after it; Nedolazak and Uredi ishod give it the majority (3:0 of 5), the bye's table too. A correction that
+      leaves it without a winner, decides a table still played, or changes who goes on once the next round is made is
+      refused (§11 F). No Novi stol and no changed pair in a playoff round (its tables are the bracket's places).
+    - **Leaving:** no Odlazimo in the playoff; once started only a team of Kolo 1 comes back, and not in the playoff:
+      by its Tu smo · Želimo uskočiti, and by the organizer's Vrati ekipu or Aktivna alike. A team that doesn't play now (Odlazimo, Otišli, excluded) left after the last
+      Swiss Kolo it has a table in: from Glavna it is one of that Kolo's drops (§10.2).
+    - **Obriši kolo:** only the last Kolo made; a published one counts the drops before it from the standings again.
+    - **The end:** the tournament is finished when the final round is played (`tournamentPhase` with `koloCount`);
+      the standings are the Swiss Kolos' only.
+    - **Still closed to organizers:** `playable` stays Švicarac only, and Složi kolo's route (`refuseUnplayable`)
+      refuses Kolo 1 of Švicarac + playoff as in phase 1 until its screens are done (package 6 opens it). The service
+      plays the format already, so its tests reach it.
+    - Tests: db tournamentStages, all through the services with every game played in hands and corrected on the
+      admin scorepad (`updateHand`, `deleteHand`): A, 12 teams, 4 Kolos, playoff 4 with a repasaž, from Kolo 1 to the
+      final (drops, Platili repasaž, its lock and a late one, a correction lifting a paid team back into Glavna, Obriši
+      kolo of a published Kolo and of the final round, a Glavna team going home, playoff games changed in Podaci and
+      Pušački stolovi left out of its tables, a correction changing seed 1, the majority, §11 F refusals, no Novi stol
+      and no changed pair, no Odlazimo and no way back in the playoff, the end, the checks); B, 3 teams without a
+      repasaž and with Automatska kola (the playoff's first round waits, free passes, a final nobody sat at given by
+      Uredi ishod, no way in for a team that didn't play Kolo 1); C, 7 teams (a team going home while Kolo 2 waits and
+      coming back by Tu smo and by Vrati ekipu, the mixed table). Kolo 1 is seated by the test, so a
+      run is the same every time. db tournamentFormat (the route refuses Kolo 1, the service draws it), unit
+      tournamentStages (the planned tables, the winner of a playoff table), roundClose (a table closed at the
+      majority), tournamentFormat (playable).
+
+169. **Švicarac + playoff on the organizer's screens (phase 2, package 3: Kola, Poredak, Prijave)** (the user, 15.12.
+    night, as 168; the canvas Format turnira FD1–FD6, the plan FORMAT_TURNIRA_FAZA2_PLAN.md §6). Local commits only.
+    - **Kola** (computer and phone): every Kolo by its name (Kolo 3, 1/2 finala, Finale) and the playoff's pills, a
+      Swiss Kolo's line with its drops ("ispada 4" while it is played, "ispalo 4" once it is, the last one "u Glavnoj
+      ostaje 1"), a playoff round's tables and games ("2 stola · do 2 pobjede", the final with the match for 3rd
+      place). Kolo N od M counts the playoff's rounds too (`kolo_count`).
+    - **A playoff table** shows its games, never a point difference: on the phone as any table, on the computer the
+      games big and under them "partije" once it is over, or the game being played with its points ("2. partija ·
+      312 : 280", `gamesCaption`). A playoff round has no Uredi stolove (its pairs are fixed, 168); its Skica says
+      "Iz kostura playoffa". Obriši kolo only on the last Kolo made (`stagedKoloRemovalOf`).
+    - **Poredak:** pills Glavna N and Repasaž N; Glavna's red line above the teams that drop: "Ispadaju nakon Kola 3 ·
+      4 ekipe" with "Po trenutnom poretku. Nakon Kola 4 ispada 3." while the Kolo is played, "Ispali nakon Kola 3"
+      once it is played to the end (then they are out); Repasaž's navy line "U playoff idu prva 3"; without a repasaž
+      only the navy line in Glavna. Kako se računa says who drops and how many the playoff takes from each.
+    - **Prijave:** each team's line (Glavna, Ispali nakon Kola 2, Repasaž od Kola 3, Otišli nakon Kola 3), the
+      Repasaž column with its switch (grey until the team drops, locked once it plays in Repasaž), the filter Ispali
+      bez repasaža with its count and, on the computer, the card "Kolo 2 je gotovo" (dropped, paid, unpaid). The phone
+      has the switch in each row and the same filter.
+    - **The draft's warning** "Popis ekipa se promijenio" compares a Švicarac + playoff draft with the teams its plan
+      seats (Glavna's and the payers, the playoff's seeds: `nextSeats`), as Objavi does; before, it compared it with
+      every team still playing and so warned on every Kolo after Kolo 1.
+    - **The final standings** (§11 D, `finalOrder`): once the final is played, Poredak, the winner and Vaše mjesto
+      follow the playoff's places (final, 3rd place, then by the round a team went out in, Repasaž, the rest); each
+      team's numbers still count the Swiss Kolos only (168). Složi offers a playoff round too: the Kolos to make
+      count the playoff's rounds (`kolo_count`), not Broj kola.
+    - **The route's gate** (`refuseUnplayable`) refuses only the first Kolo; a tournament the service started (the
+      tests', the generated world's) is run from the screens to its end. Package 6 opens Kolo 1.
+    - **Generated world:** "Kup s repasažem" (`tournaments.staged`): 12 teams, 4 Kolos, playoff 4 with a repasaž, Kolo 1
+      and 2 played, Kolo 3 waiting as a draft, one of the 4 out of Glavna paid.
+    - Tests: unit tournamentStageUi (the words of each screen), tournamentStageView (the next Kolo's seats, the line
+      with a team gone from the top), ui (a playoff table's games, the computer's row), tournaments (Obriši kolo of the
+      last Kolo only, Broj kola kept), tournamentPrijave (the filter); db tournamentFormat (a started tournament passes
+      the gate), tournamentStages (the screens' read: playoff tables named, Složi for the final round, the winner and
+      the final standings' top 4); Playwright c3-repasaz on the computer (who dropped by
+      the test's own count of the standings, a team paying, a wrong one switched on and off, Objavi Kolo 3 and the
+      lock, a late payment from Kolo 4, Poredak's line and pills) and on the phone (Kola's lines, the switch and the
+      filter, the lone Repasaž team's bye in Skica).
+
+170. **Švicarac + playoff on the players' phones (phase 2, package 4: Početna, the team's card, Poredak i rezultati)**
+    (the user, 15.12. night, as 168; §11 B1–B3; the canvas Format turnira FP1–FP5, the plan FORMAT_TURNIRA_FAZA2_PLAN.md
+    §7). Local commits only.
+    - **Početna's pills** (`homePills`): Glavna and Repasaž (or Poredak without a repasaž), then every Kolo by its name
+      (Kolo 1, 1/2 finala, Finale). Open at first (B2, `homeOpenPill`): the standings the team is in, Repasaž for a
+      team out of Glavna (paid or not); once the playoff is published, the round being played or the last one.
+      Glavna's red line and Repasaž's navy line as on the organizer's Poredak (169); a line that falls after the last
+      row shown is drawn under it.
+    - **The team's card:** the table says where it is played: "Kolo 3/4 · Glavna", "Kolo 3/4 · Repasaž" or "1/2 finala ·
+      do 2 pobjede" (`stageTableLabel`; Kolo n/m counts the Swiss Kolos). Between Kolos the next one ("Kolo 3 uskoro"),
+      after the Swiss Kolos "Playoff uskoro", then "Finale uskoro" or, for a 1/2 finala loser with a match for 3rd
+      place, "Za 3. mjesto uskoro" (`stagedNext`). A team out of Glavna that hasn't paid gets **Ispali iz Glavne**: its
+      place and numbers after the Kolo it dropped in, the price ("Repasaž je 10 € po ekipi.") and when to pay; before
+      the last Swiss Kolo "Možete i kasnije, prije bilo kojeg kola" (`droppedCard`). Paying is its way back in, so it
+      has no Odlazimo; nor has a team once the playoff is out (B1). Kraj turnira comes when the team's tournament is
+      over: out of the playoff ("Niste u playoffu"), out in a round ("Ispali u 1/4 finala"), the final or the match
+      for 3rd place played ("1. mjesto"…, from the final standings once the final is over; `stagedTeamDone`,
+      `stagedEndTitle`).
+    - **A playoff table** on the phone: its header "Stol 1 · 2. partija" while a game is played, "Stol 1 · Finale · do 3
+      pobjede" when the round has more than one match (`tableHeading`); its rows the games won and the game's points,
+      never a difference (169).
+    - **Who players see (B3):** while the tournament is played, a team out of Glavna without a repasaž is in nobody's
+      standings but its own (`stageForPlayers`, `hiddenFromPlayers`): not in Glavna, not in the flat Poredak, not on
+      the results page; the red line still counts it ("Ispali nakon Kola 2 · 4 ekipe") and, when nobody under it
+      paid, closes the list (`glavnaLine` lets the line sit after the last row). The team itself sees itself under the
+      line. The organizer and the admin see every team. Once the final standings exist, everyone is shown.
+    - **Dropping is not out:** a team under the line of the Kolo still being played is only dropping by the standings
+      now, and still plays: the players see it, it gets no Ispali iz Glavne card and Početna opens Glavna for it. A team
+      is out once the Kolo it went out after is played to the end, or a later one is out (`final` on the stage's
+      teams). Found by the db test of B3, which saw 4 Glavna teams hidden while Kolo 3 was not played at all.
+    - **Poredak i rezultati:** the same pills (Glavna, Repasaž, the Kolos by name), open on the viewer's own
+      standings; with the final played, the final standings (§11 D) and the Kolos.
+    - **A team that is out is not a team joining late:** "Uskačete sljedeće kolo" is for a team added after the start
+      of a Švicarac tournament only. Švicarac + playoff takes nobody in after the start, so a team without a table in
+      the last Kolo (out of Glavna, out of the playoff) no longer gets that card (`playsFrom`). Found by the test of
+      the team out of the playoff, red before the fix.
+    - **Waiting for a Kolo** (`waitsForKolo`, `liveProgressLabel`) counts the playoff's rounds (`kolo_count`): after
+      the last Swiss Kolo the tournament is still played.
+    - **Generated world:** "Kup u playoffu" (`tournaments.playoff`): 8 teams, 2 Swiss Kolos played, playoff 4 without a
+      repasaž, its 1/2 finala published with table 1 being played (a game won, the second under way) and table 2 over.
+      Every team of both staged tournaments has an onboarded player, and their teams come from the leagues, so the
+      teams in no league that tests pick stay free (`pickTeams` › `among`).
+    - Tests: unit tournamentStageUi (pills, the open pill, the card's label, Ispali iz Glavne and none while dropping,
+      the line closing the list, the next round, Kraj turnira's title), tournamentStageView (players' Glavna without
+      the unpaid, the line, the own team, the dropped place counting hidden teams, nobody hidden while the Kolo is
+      played), ui (a playoff table's heading), tournaments (waiting counts the playoff's rounds); db tournamentStages
+      (with Kolo 3 out: a Glavna player, a guest, an unpaid team's player and the organizer each get the teams they
+      should; plays_from null for a team out, red before the fix); seed:verify checks a playoff table's last game is
+      its winner's; Playwright
+      c3-playoff on the phone: a Glavna player (the line, the payer under it, the unpaid nowhere, also for a guest on
+      Poredak i rezultati; the payer switched off and the line closes the list), a dropped team (the last one: its
+      place counts the hidden teams above it; numbers by the test's own count, price, no Odlazimo, Repasaž open on
+      Početna and on Poredak i rezultati; the organizer takes the money and its card says Kolo 3/4 · Repasaž; a guest's
+      Repasaž pill stays in the address, ?repasaz=1, red without it; with the payer off the line closes the list on
+      Poredak i rezultati too), the 1/2 finala table being played
+      (Nastavi igru, no Odlazimo, the games and the game's points), the winner's Finale uskoro, the loser's Za 3.
+      mjesto uskoro, the team out of the playoff's Kraj turnira, and Poredak i rezultati's line under the 4th.
+171. **Kolo preko cijelog ekrana for Švicarac + playoff (phase 2, package 5)** (the user, 15.12. night: "Sve roka i sve
+    faze odradi"; canvas Format turnira FD7–FD9, note ft-d5; the plan FORMAT_TURNIRA_FAZA2_PLAN.md §8). Local commits
+    only, nothing pushed.
+    - **A Swiss Kolo with Repasaž playing:** the tables in two columns, "Glavna · 4 stola" and "Repasaž · 1 stol"
+      (`koloColumns`). A table is Repasaž's when its teams (the bye aside) play in Repasaž that Kolo; the table of both
+      (Glavna's last against a Repasaž team, when Glavna is odd) stays in Glavna's column, whichever side its teams sit
+      on. The rows are the dense ones (half the card each), so the names keep their words. Without a repasaž, in Kolos before
+      anyone paid, and for a plain Švicarac the screen is as before.
+    - **The standings turn by themselves every 10 s** (`SCREEN_TURN_MS`, `screenPages`, `screenPageAt`): Glavna with
+      its red line, then Repasaž with its blue playoff line, again and again; the pills "Glavna 8 · Repasaž 1" show
+      where it is, a bar under the pill fills in the 10 s, and a pill click shows that standings at once and starts
+      the turn from there. Without a repasaž the card is "Poredak" and nothing turns. A standings longer than the card
+      is cut into pages as equal as they come (22 rows, 20 fit: 11 and 11; 25 rows, 12 fit: 9, 8 and 8), each its own
+      turn, its places going on from the page before; a line takes a row's place and stays on the page of the row
+      above it. My call (ft-d5 doesn't say): equal pages rather than full pages and a short last one.
+    - **A playoff round is the playoff's tree** (FD9, `playoffBracket`, `PlayoffTree`): the title "Playoff · 1/2
+      finala", one column per round with its games ("do 2 pobjede") and Odigrano / Uživo / Čeka; each table a card
+      with both teams, games won and, while a game is played, its points; the winner in bold; the live table in red.
+      A round to come shows its places with the team already through, or where it comes from: "Pobjednik stola 1"
+      when the round before is out, else by its pill ("Pobjednik 1/4 · stol 2"); the match for 3rd place under the
+      final, "Poraženi 1/2 · stol 1". A free pass reads "Slobodan prolaz". The screen's arrows go back to the Swiss
+      Kolos as before.
+    - Tests: unit tournamentScreen (columns, the mixed table in Glavna's on either side, pages as equal as they come
+      in two, three and five, the line's page, the places on page 2 and 3, the turn's page and progress, a pill's
+      restart, the tree from a published round, the placeholders, a free pass, the final round with the 3rd place
+      match; the three-page split and the mixed table with Repasaž's team first were red on the first version);
+      Playwright c3-ekran-playoff on the computer: Kup s repasažem with Kolo 3 published (columns by the database's
+      tables, the payer in Repasaž's; the turn Glavna → Repasaž → Glavna on a fake clock paused once the screen is
+      open; a pill), and Kup u playoffu's 1/2 finala (the tree's rounds, table 1 live and table 2 over by the
+      database's games, the final and the 3rd place match with the team through; back on Kolo 2 the line "U playoff
+      idu prvih 4" and nothing turning).
+172. **Švicarac + playoff can be started (phase 2, package 6)** (the user, 15.12. night: "Sve roka i sve faze odradi …
+    pametno napiši player testove da stvarno propitkuju realne slučajeve"; the plan FORMAT_TURNIRA_FAZA2_PLAN.md §9).
+    Local commits only, nothing pushed; production only on an explicit request, and not on a tournament's day.
+    - `playable` takes Švicarac + playoff: the organizer starts it with Složi Kolo 1 as any Švicarac, and everything
+      after it (Glavna, Repasaž, the playoff, the end) runs as DECISIONS 168–171 describe. The guard of DECISIONS 159
+      and 169 is gone. Grupe + playoff and Playoff stay closed: the form can't choose them (FORMAT_SOON_ERROR), and one
+      stored anyway is refused at Složi Kolo 1 and by the service.
+    - Tests: unit tournamentFormat (playable), db tournamentFormat (Složi Kolo 1's route takes Švicarac + playoff and
+      draws Kolo 1; Grupe + playoff refused by the route and the service); Playwright c3-turnir-do-finala plays a whole
+      tournament through the organizer's routes, red before this change at Složi Kolo 1: 8 teams, 3 Kolos, playoff 4,
+      repasaž 10 €. Kolo 1 (the card "Kolo 1/3 · Glavna"), Kolo 2, the last 4 out by the test's own count (8 → 4 → 1),
+      the card Ispali iz Glavne with the price; the best and the last of them pay, so Kolo 3 seats Glavna's 4 at two
+      tables and the two payers together in Repasaž ("Kolo 3/3 · Repasaž"), the two that didn't pay sit nowhere. After
+      Kolo 3 Glavna keeps one; the best of the 3 out pays late and joins Repasaž, so the 1/2 finala draft is seed 1
+      (Glavna's) against seed 4 and Repasaž's best two; once it is out a payment is refused ("Playoff je počeo"). A
+      team out without paying has Kraj turnira · Niste u playoffu. The final round goes out by itself; the final to 2
+      wins closes at 2:0 with no third game; while the match for 3rd place is played the final's teams read 1. and 2.
+      mjesto; at the end the results' standings are 1–4 from the final and the match for 3rd place, then the 2 out
+      after Kolo 3, then the 2 out after Kolo 2 (§11 D), and Natjecanja · Završeno shows four of the teams that place
+      (the champion, a payer, one out after Kolo 3 and one after Kolo 2). The semi-final loser's phone has its Za 3.
+      mjesto table; a third game at the closed final is refused. Who wins a table: the stronger team, by a margin of a
+      power of two by the loser, so the teams at a drop line never end level whatever Kolo 1's draw; two teams lower
+      down can (each beat only the next weaker one, in 15 of the 105 draws), and the test's count (`standingsAfter`)
+      breaks them by head-to-head as the rule does (found by the e2e reviewer's simulation of all 105 draws).
+      --repeat-each=20 20/20.
+    - `removeTournament` (e2e) takes a played Švicarac + playoff apart from its last Kolo down (Obriši kolo deletes the
+      last one only).
+173. **Tournament tests from real life** (the user, 15.12. night: "pametno napiši player testove da stvarno propitkuju
+    realne slučajeve koji se mogu desiti u stvarnom životu", after the production case of 162). Three Playwright tests
+    of things that happen at a real tournament, each through the organizer's routes and the players' phones, expected
+    values from the rules and the test's own count. Tests only, no change to the app. Local commit, nothing pushed.
+    - `c3-turnir-sljedece-nedjelje`: 162's production case replayed: a Švicarac + playoff saved with yesterday's date
+      and three teams, the start time's switch runs (`runClock`), Podaci (`editTournament`, the whole form as the
+      organizer's screen sends it) put it on next Sunday. Asserted: arrival open, sign-ups open, every team signed up
+      and active; the player's Početna shows Sljedeći turnir with its date and Prijavljeni, no Potvrda dolaska, Tu smo
+      or STOL; its page says Prijavljeni ste and Prijavljene ekipe · 3, and to a guest Prijave otvorene · otvoreno
+      with Prijavi se; the organizer's screen has no Potvrda dolaska zatvorena. Red with 162's reopen branch taken
+      out, at the database and on the tournament page and the organizer's screen. The player's Početna alone did not
+      catch it: it shows Sljedeći turnir either way, so a test of one screen is not enough for this kind of bug.
+    - `c3-odlazak-iz-glavne`: a team at the top of Glavna presses Odlazimo nakon ovog kola during Kolo 2. After Kolo 2
+      it is one of the 4 out (stage `gone`), so only the last 3 of the others drop; the team 5th of the standings
+      plays Kolo 3 in Glavna (its phone: Kolo 3/3 · Glavna, no Ispali iz Glavne card), the team that left sees Ekipa
+      ne igra with Tu smo · Želimo uskočiti (it may come back, 168) and no Ispali iz Glavne nor a table, and Kolo 3's
+      draft seats exactly the 4 left above the line. Red with `dropsAfter` not counting the team that left among the
+      drops (5 out instead of 4): at the stage, and a copy with the phones alone at the saved team's card (no Kolo 3/3
+      · Glavna).
+    - `c3-ispravak-crte`: after Kolo 2 the 5th team sees Ispali iz Glavne, 5. mjesto. The organizer corrects a short
+      hand of a table it won (Ispravi igru on a finished match); the team climbs to the top of the teams with one win,
+      its phone now says Kolo 3/3 · Glavna, the team that falls under the line gets Ispali iz Glavne with its new
+      place. Who drops is counted from the standings until Kolo 3 is published, so a correction before then moves the
+      line (DECISIONS 168). Kolo 3's draft, made by itself when Kolo 2's last table closed, is made again by the
+      correction (`afterStagedCorrection`) and seats the new four before the organizer touches it. Red with that remake
+      taken out: the phones were right (the stage is counted on every read), the waiting draft kept the old four, a
+      draft the organizer would have published with the wrong team.
+    - Shared helpers `e2e/helpers/turnir.ts`: `playByStrength` (the stronger team wins each game by a power-of-two
+      margin, so no drop hangs on a tie), `stagedCup` (8 teams here, 3 Kolos, playoff 4, repasaž 10 €), `slozi`,
+      `correctHand`; c3-turnir-do-finala uses them too. Each test --repeat-each=10 green, and after the review's
+      fixes --repeat-each=5 again (15/15).
+
+174. **A team that doesn't come to a playoff table** (found by the tests of 173: a team not coming to its 1/2 finala, a
+    thing that happens). Švicarac + playoff, 15.12. night, taken alone; the finalist's place the user's, 17.12.; local
+    commits, nothing pushed.
+    - The bug: Nedolazak at a 1/2 finala table excluded the team that didn't come (as at any table), but the next round
+      still seated it: it played for 3rd place against the loser of the other 1/2 finala. That team then waited at a
+      table for a team gone home, and at 10 minutes the skip (`applySkip`) excluded it too. The final standings left
+      the excluded team out altogether.
+    - Now a team out of the tournament (excluded, left, inactive: `outAfter` of the stage entries) is not seated in the
+      next playoff round (`nextPlayoffTables`'s `out`): its opponent goes on alone, a free pass won at once, as a
+      playoff bye. So the loser of the other 1/2 finala is 3rd without playing.
+    - Final standings (§11 D, by the round a team went out in): a team that didn't play its table never ranks above a
+      team that played that round. Who didn't play is read from the table (`absentOf`: Nedolazak's team that didn't
+      come, both teams of a skipped table), not from the team's status now, so a team that played and went home or
+      was taken out afterwards keeps its place; a team taken out before a round isn't seated in it and is placed
+      with the round before. After a 1/2 finala: 1st and 2nd from the final, 3rd the free pass, 4th the team that
+      didn't come, then the Swiss standings. In a playoff 8, a team that doesn't come to its 1/4 finala is 8th, below
+      the three that lost theirs at the table. The final is the exception: a finalist is 2nd unless it wins the final,
+      also one that doesn't come to it or is taken out before it (not seated, the other's free pass; the user, 17.12.:
+      "ako ode finalist ostaje drugi". Taken alone on 15.12. as 4th, below the match for 3rd place; the user chose
+      2nd, it reached the final). A 1/2 finala's loser taken out before the match for 3rd place is 4th, the other 3rd
+      by its free pass. `finalPlaces` places every real team of each playoff round, so none is left out.
+    - Every screen names the playoff's rounds, never "Kolo 3" of a tournament of 2 Kolos: Jesu li … za stolom? says
+      "1/2 finala · Stol 2", its confirmation "Čekate Finale" (after the last Swiss Kolo "Čekate playoff", since that
+      team may not be in it, as Početna's Playoff uskoro; after the last round "Zadnje kolo"); Isključeni ste
+      "… za Stol 2 u 1/2 finala"; Početna's chip "1/2 FINALA" (it said "KOLO 3/2"); Pobjeda bez igre "Čekate Finale";
+      Poredak i rezultati "1/2 finala uživo"; the Kolos that stay in the standings are the Swiss ones ("Kola 1 i 2", not
+      "Kola 1–3" for a team excluded in the final). Helpers `nextKoloName`, `tableKoloNames`, `cardKolo`, `inKolo`,
+      `excludedStays`.
+    - The tournament page between the tables (Tvoja ekipa) says what Početna's card says (`waitingWords`,
+      `stagedWaiting`): Ispali iz Glavne with the price, Kraj turnira's title ("3. mjesto") once the team is done, or
+      its next round; Odlazimo only in the Swiss and not out of Glavna (§11 B1 and 170 had it on Početna alone; the
+      page still offered Odlazimo in the playoff).
+    - Tests: unit for each helper and for the free pass and the standings (red before; the Swiss cap of
+      `excludedStays` red without it; the stage view's final standings red without the tables' `absent`, a 1/4 finala
+      no-show of a playoff 8), db tournamentStages D (a playoff 8 played through the services, seed 1's opponent answered Ne,
+      nisu došli at seed 1's 1/4 finala; seed 1 is 8th in the organizer's read, red without `absentOf` in the
+      service), the db
+      attention test with the round's names, and Playwright `c3-playoff-nedolazak` through the phones, two cases: a
+      1/2 finala no-show, red with the `out` guard taken out (the match for 3rd place seated the team that didn't
+      come), and a final no-show (the finalist that didn't come is 2nd, the winner of the match for 3rd place 3rd);
+      both green --repeat-each=5.
+
+175. **Before its day a tournament's Kolo is only a sketch** (the user, 17.12., to the morning report's question that
+    nothing stopped Složi Kolo 1 of a tournament dated later: "Može slagati kolo tako da vidi kako radi, ali samo
+    skicu, nema objave. Ovo je generalno."). Every format; local commit on faza2, nothing pushed.
+    - Objavi kolo is refused before the tournament's day (`beforeTournamentDay`: its date after today's in Zagreb; a
+      tournament of today is on its day from midnight, and its night lasts until 08:00 as DECISIONS 104 has it) with
+      "Kolo se objavljuje na dan turnira. Do tada je samo skica." (`publishKolo`, so the route says it too). Nothing
+      starts: no start time's switch, sign-ups stay open, the teams stay active.
+    - Before its day nobody can confirm arrival (Potvrda dolaska opens at Okupljanje), so Kolo 1's sketch pairs every
+      team signed up and active, none of the waiting list (`koloTeams`'s `before`, as for a tournament without a start
+      time). Until now Složi Kolo 1 said "Za kolo trebaju barem dvije aktivne ekipe s potvrđenim dolaskom." unless the
+      admin had marked arrivals, and with arrivals marked nothing stopped its Objavi: the morning report's "nothing
+      stops Složi" was true only then.
+    - On its day the sketch is checked against the teams that play then, the confirmed ones (DECISIONS 103): it is
+      stale, so Objavi waits for Složi ponovo, as after any change of teams.
+    - The organizer's screens (phone and computer, `before_day` in the admin read): Kola's card says "Do dana turnira
+      Kolo 1 je samo skica, od svih prijavljenih ekipa. Objavljuje se na dan turnira."; Skica kola says "Samo skica,
+      od svih prijavljenih ekipa. Kolo se objavljuje na dan turnira (ned 20. 12.): tada ga složi ponovo, od ekipa koje
+      potvrde dolazak." and Objavi kolo is off.
+    - A league night already works so: Kreiraj kolo waits for its Okupljanje (DECISIONS 154), so "generalno" needs
+      nothing more there.
+    - Tests: unit tournamentDay (the day's edges in Zagreb, the note; the sketch's teams in a test of their own, red
+      without `before`); db tournamentEntries (next Sunday's sketch, Objavi refused and nothing started, on its day
+      stale, made again and published; red without the guard). The db tests that published or drew a Kolo of a
+      tournament a week ahead (tournamentEntries' Ubaci after Početak's switch, its stale Kolo 1 and reopened sign-ups,
+      tournamentPrijave, arrivalReopen) now do it on the tournament's day, Okupljanje 00:00 and Početak 23:59, skipped
+      in the day's last two minutes, since this rule refuses the week ahead and drafts every team before it.
+      Playwright c3-turnir-sljedece-nedjelje's second test through the organizer's phone: Složi Kolo 1 next Sunday,
+      the note, Objavi off, the route refused, the player with no table; then the day, three teams and the waiting one
+      confirm, stale, Složi ponovo, Objavi, the player's table. c3-turnir-sljedece-nedjelje.racunalo: the same sketch,
+      note and Objavi off on the computer's Kola.
+
+
+
+
 176. **Završeno natjecanje: the start screen of a finished tournament and of a played league night, and Moje partije**
     (the user, 17.12.: "lets desing new view for the finshed natjecanje … a simple view with cards like on zajednica",
     then on the canvas "NZ · Završeno natjecanje · početni ekran (T1–T2, L1–L4)" and "MP1–MP2 · Moje partije", and

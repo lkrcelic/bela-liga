@@ -10,6 +10,7 @@ import {canManageTournament} from "@/app/_lib/auth/ownership";
 import {displayName} from "@/app/_lib/players/names";
 import {playerPhotoUrls, teamPhotoUrls} from "@/app/_lib/service/players/photos";
 import {completedKolos, KoloSummary, koloSummaries, liveKolo, rankTeams, TableResult, tableStarted, TeamTotals, tournamentPhase, TournamentPhase, tournamentTotals} from "@/app/_lib/tournaments";
+import {koloCount} from "@/app/_lib/tournamentStages";
 
 // Everything the tournament screens are built from, read in a few queries: the tournament, its entries with their
 // players, and the tables of its Kolos. A player and a visitor see only the published Kolos; an admin sees the draft too.
@@ -39,6 +40,10 @@ export type LoadedEntry = {
   excluded_reason: "NO_SHOW" | "SKIPPED" | "ADMIN" | "LEFT" | null;
   // Otišla before Kolo 1, or Odlazimo (null once it is back)
   left_at: Date | null;
+  // Švicarac + playoff (DECISIONS 168): dropped out of Glavna after this Kolo (stored when the next one was published),
+  // and plays in Repasaž from this Kolo (Platili repasaž)
+  eliminated_kolo: number | null;
+  repechage_from: number | null;
 };
 
 export type LoadedTable = {
@@ -69,6 +74,10 @@ export type LoadedTable = {
   // the players who played it (Tko igra)
   lineup: {player_id: number; team_id: number}[];
   matches_per_round: number;
+  // a playoff table (DECISIONS 168): won by the majority of its games; its place in the round (1 at the top; in the
+  // last round 1 is the final, 2 the match for 3rd place)
+  majority: boolean;
+  bracket_slot: number | null;
   // Vrijeme partije of this table alone (an admin set it when they unlocked it); null: the tournament's
   game_minutes: number | null;
   // Nedolazak za stol: the answer (or SKIPPED), which team gave it and when
@@ -158,6 +167,8 @@ export async function loadSnapshots(ids: number[], viewer: Viewer | null, db: Db
         status: true,
         published_at: true,
         matches_per_round: true,
+        majority: true,
+        bracket_slot: true,
         game_minutes: true,
         attendance: true,
         attendance_team_id: true,
@@ -203,6 +214,8 @@ export async function loadSnapshots(ids: number[], viewer: Viewer | null, db: Db
         excluded_kolo: e.excluded_kolo,
         excluded_reason: e.excluded_reason,
         left_at: e.left_at,
+        eliminated_kolo: e.eliminated_kolo,
+        repechage_from: e.repechage_from,
       }));
 
       // Upravljanje turnirom: an admin on any tournament, an organizer on the one they made (ownership.ts)
@@ -241,6 +254,8 @@ export async function loadSnapshots(ids: number[], viewer: Viewer | null, db: Db
         ongoing: r.ongoingMatches[0] ?? null,
         lineup: r.roundPlayers,
         matches_per_round: r.matches_per_round,
+        majority: r.majority,
+        bracket_slot: r.bracket_slot,
         game_minutes: r.game_minutes,
         attendance: r.attendance,
         attendance_team_id: r.attendance_team_id,
@@ -255,12 +270,14 @@ export async function loadSnapshots(ids: number[], viewer: Viewer | null, db: Db
       for (const e of loadedEntries) teams.set(e.team_id, {name: e.team_name, photo_url: e.photo_url});
 
       const kolos = koloSummaries(tables);
+      // Švicarac + playoff ends with its final (koloCount: the Swiss Kolos and the playoff's rounds, DECISIONS 168)
       const phase = tournamentPhase(
-        {startedAt: tournament.started_at, cancelledAt: tournament.cancelled_at, rounds: tournament.rounds, date: tournament.date.toISOString().slice(0, 10)},
+        {startedAt: tournament.started_at, cancelledAt: tournament.cancelled_at, rounds: koloCount(tournament), date: tournament.date.toISOString().slice(0, 10)},
         kolos
       );
       const published = tables.filter((t) => t.status === "PUBLISHED");
-      const results = published.map(toResult);
+      // the standings are the Swiss Kolos' (the playoff's tables don't count in them)
+      const results = published.filter((t) => t.kolo <= tournament.rounds).map(toResult);
       // the teams in that play or played (an inactive team that never sat at a table isn't listed), and any team that
       // played and left. Before Kolo 1 only the teams that confirmed arrival, so the players see they are on the list.
       const seated = new Set(published.flatMap((t) => [t.team1_id, t.team2_id]));

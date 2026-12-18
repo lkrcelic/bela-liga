@@ -2,9 +2,43 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 17.12.2026 · Kolo turnira se objavljuje tek na dan turnira
+
+Not live yet (local, branch faza2). (DECISIONS 175)
+
+### Admin
+- Kolo 1 turnira koji je tek za nekoliko dana možeš **složiti** da vidiš kako izgleda: skica je od svih prijavljenih ekipa. **Objavi kolo** je zaključan do dana turnira, a na skici piše kojeg dana se objavljuje. Na dan turnira složi ponovo, od ekipa koje potvrde dolazak.
+
+## 17.12.2026 · Turnir s playoffom: kola, poredak i repasaž za organizatora i igrače
+
+Not live yet (local, branch faza2). (DECISIONS 168, 169, 170, 171, 172, 174).
+
+### Igrači
+- Na **Početnoj** turnir s playoffom ima **Glavnu** i **Repasaž** (ili Poredak bez repasaža) i sva kola po imenu (Kolo 1, 1/2 finala, Finale). Otvara se poredak u kojem je tvoja ekipa.
+- Kartica stola kaže gdje igrate: **Kolo 3/4 · Glavna**, **Kolo 3/4 · Repasaž** ili **1/2 finala · do 2 pobjede**. Između kola piše što slijedi: **Kolo 3 uskoro**, **Playoff uskoro**, **Finale uskoro** ili **Za 3. mjesto uskoro**.
+- Kad ekipa ispadne iz Glavne, kartica **Ispali iz Glavne** kaže na kojem ste mjestu, koliko košta repasaž i do kada ga možete platiti organizatoru. Nema gumba Odlazimo, a nema ga ni u playoffu.
+- Ekipe koje su ispale i nisu platile repasaž ne vide se u poretku drugih igrača dok turnir traje. Crvena crta i dalje kaže koliko ih je ispalo.
+- Stol playoffa pokazuje dobivene partije i bodove partije koja se igra (**Stol 1 · 2. partija**), bez razlike.
+- Kad je turnir za ekipu gotov, dolazi **Kraj turnira**: **Niste u playoffu**, **Ispali u 1/4 finala** ili mjesto nakon finala.
+- Kad protivnik ne dođe za stol playoffa, pitanje i potvrda kažu rundu (**1/2 finala · Stol 2**, **Čekate Finale**). Ekipa koja nije došla ne igra dalje, ni za 3. mjesto: njezin protivnik u toj rundi prolazi bez igre. Na stranici turnira između stolova piše isto što i na Početnoj, a u playoffu nema gumba Odlazimo.
+
+### Admin
+- Turnir **Švicarac + playoff** se vodi do kraja: nakon svakog kola od 2. zadnji iz **Glavne** ispadaju, ekipe koje plate repasaž igraju u **Repasažu**, a nakon zadnjeg kola slaže se **playoff** (1/2 finala, Finale i za 3. mjesto). Organizator ga pokreće kao i obični Švicarac: **Složi Kolo 1**.
+- U **Kolima** uz svako kolo piše koliko ekipa ispada (**ispada 4**, nakon kola **ispalo 4**), a uz rundu playoffa koliko stolova i do koliko pobjeda. Stol playoffa pokazuje **partije** (npr. 2 : 1), a dok se igra koja je partija i njezine bodove. Parovi playoffa se ne mijenjaju.
+- **Poredak** ima **Glavnu** i **Repasaž**. U Glavnoj crvena crta stoji iznad ekipa koje ispadaju (**Ispadaju nakon Kola 3**, a kad kolo završi **Ispali nakon Kola 3**), u Repasažu plava crta iznad ekipa koje idu u playoff.
+- U **Prijavama** uz svaku ekipu piše gdje je (Glavna, Ispali nakon Kola 2, Repasaž od Kola 3). Kad ekipa ispadne i plati, uključi joj **Repasaž**: već iduće kolo igra u Repasažu. Kad se to kolo objavi, prekidač se zaključa. Filtar **Ispali bez repasaža** pokaže tko još nije platio.
+- **Kolo preko cijelog ekrana**: kad igra Repasaž, stolovi su u dva stupca, **Glavna** i **Repasaž**, a poredak desno se sam izmjenjuje svakih 10 sekundi (Glavna pa Repasaž). Klik na pilulu odmah pokaže taj poredak. Dugi poredak ide po stranicama.
+- Ekipa koja ne dođe za stol playoffa (ili je isključena) u konačnom poretku je ispod ekipa koje su tu rundu odigrale, nakon 1/2 finala četvrta. Finalist je iznimka: i kad ne dođe na finale, ostaje drugi.
+- Runda playoffa preko cijelog ekrana je **stablo**: 1/2 finala, Finale i za 3. mjesto, sa stolom koji se igra, partijama i ekipama koje su već prošle.
+
+## 18.12.2026 · Obriši ekipu
+
+### Admin
+- **Obriši ekipu** za ekipu koja samo ima stol u skici ili u kolu koje još nije počelo više ne kaže "Ekipa je već igrala", nego "Ekipa je za stolom u skici ili u kolu koje još nije odigrano. Makni je sa stola ili obriši to kolo, pa obriši ekipu." (#42)
+
 ## 17.12.2026 · Žalbe / prijedlozi i Pitanja zajedno
 
-On development, not live yet. (DECISIONS 177)
+Live since 18.12. (bfb60b45). (DECISIONS 177)
 
 ### Igrači
 - Na dnu **Zajednice** je sekcija **Javi se adminu** ("Žalbe, prijedlozi i pitanja za lige i turnire") s dva reda: prvo **Žalbe / prijedlozi** (s prijavom), pa **Pitanja** (svi, i bez prijave).
@@ -15,14 +49,14 @@ On development, not live yet. (DECISIONS 177)
 
 ## 17.12.2026 · Pitanja na Zajednici
 
-On development, not live yet.
+Live since 18.12. (bfb60b45).
 
 ### Igrači
 - Na **Zajednici** je ispod popisa nova kartica **Pitanja** (vide je svi, i bez prijave). Dodir je otvori: "Za sve upite pošaljite WhatsApp poruku ili nazovite.", ime **Lovro Krčelić**, broj i gumbi **Nazovi** i **WhatsApp**.
 
 ## 17.12.2026 · Završeno natjecanje i Moje partije
 
-On development, not live yet. (DECISIONS 176)
+Live since 18.12. (bfb60b45). (DECISIONS 176)
 
 ### Igrači
 - **Završeni turnir** ima novi početni ekran: gore plava kartica **Vaš turnir** (mjesto, pobjede, porazi, razlika i promjena rejtinga) ako je tvoja ekipa igrala, inače **Pobjednik** s drugim i trećim. Ispod su kartice **Poredak turnira**, **Rezultati kola**, **Moje partije**, **Statistika**, **Ekipe** i mjesto igranja s kartom. Gore desno je **Podijeli**.
@@ -163,6 +197,7 @@ Live since 14.12. (ffb2a9a7). (DECISIONS 154).
 - Prije okupljanja **Novo kolo** više nije zaključano preko cijelog ekrana. Napomena na vrhu kaže kad je okupljanje, **Potvrdi dolazak** je onemogućen, a **popis večeri** (Dodaj, Makni) i postavke (Kola, Prozor, Pušački stolovi) uređuješ već sada i ostaju za tu večer.
 - **Kreiraj kolo** prije okupljanja otvori prozor koji kaže kad se kolo može kreirati, s gumbima **Odustani** i **Otvori Datume**.
 - Na mobitelu kartica **Novo kolo** kaže **sri 16. 12. · okupljanje u 18:45**.
+
 ## 14.12.2026 · Novo kolo se otvara s okupljanjem
 
 Live since 14.12. (2e75b35e). (DECISIONS 153).
