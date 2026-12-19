@@ -60,6 +60,7 @@ import InfoRoundedIcon from "@mui/icons-material/InfoRounded";
 import {Box} from "@mui/material";
 import {useParams, useSearchParams} from "next/navigation";
 import {UnlockBox} from "@/app/_ui/admin/UnlockTable";
+import useEvery from "@/app/_hooks/useEvery";
 import React, {useCallback, useEffect, useRef, useState} from "react";
 
 type Step = "1" | "2" | "3";
@@ -126,19 +127,10 @@ export default function TablePhone() {
     window.addEventListener("popstate", load);
     return () => window.removeEventListener("popstate", load);
   }, [load]);
-  // while the table is played, its matches come in every 15 s and when the app is back in front (not while a hand
-  // is being entered, which keeps what it opened)
+  // while the table is played, its matches come in every 15 s while the app is in front, and when it is back (#52)
+  // (not while a hand is being entered, which keeps what it opened)
   const live = pad != null && !pad.done && !korak;
-  useEffect(() => {
-    if (!live) return;
-    const t = window.setInterval(load, 15000);
-    const onShow = () => document.visibilityState === "visible" && load();
-    document.addEventListener("visibilitychange", onShow);
-    return () => {
-      window.clearInterval(t);
-      document.removeEventListener("visibilitychange", onShow);
-    };
-  }, [live, load]);
+  useEvery(live ? 15000 : undefined, load);
 
   // every time the table is opened, who plays (or played) it first, as players do on Započni igru (the ratings need it)
   const needsLineup = pad != null && !pad.bye && !lineupPassed(roundId);

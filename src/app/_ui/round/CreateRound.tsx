@@ -9,6 +9,7 @@ import {updateCachedLeague} from "@/app/_hooks/useLeagues";
 import {LeagueArrivals, LeagueArrivalView} from "@/app/_interfaces/leagueArrival";
 import {leagueClock, leagueNightString} from "@/app/_lib/dates";
 import {novoKoloClosed} from "@/app/_lib/leagueArrival";
+import {pollWhileVisible} from "@/app/_lib/ui/polling";
 import {useTransitionRouter} from "@/app/_lib/viewTransitions";
 import {CreateRoundDraft, MAX_ROUNDS, MAX_WINDOW} from "@/app/_lib/createRoundDraft";
 import {onBeforeLogout} from "@/app/_utils/beforeLogout";
@@ -155,13 +156,11 @@ export function useCreateRound(
     };
     setArrivalsStatus("loading");
     load(true);
-    const id = window.setInterval(() => load(false), ARRIVALS_POLL_MS);
-    const onVisible = () => load(false);
-    document.addEventListener("visibilitychange", onVisible);
+    // again while the app is in front, and when it is back (#52)
+    const stop = pollWhileVisible(ARRIVALS_POLL_MS, () => load(false));
     return () => {
       cancelled = true;
-      window.clearInterval(id);
-      document.removeEventListener("visibilitychange", onVisible);
+      stop();
     };
   }, [leagueId, slot, arrivalsNonce]);
 

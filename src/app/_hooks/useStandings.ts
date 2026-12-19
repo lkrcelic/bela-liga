@@ -7,6 +7,7 @@ import {getRoundsAPI} from "@/app/_fetchers/round/getRounds";
 import {RoundExtendedResponse} from "@/app/_interfaces/round";
 import {isByeTeam} from "@/app/_lib/bye";
 import {NO_MOVEMENT, readLeagueStandings, StandingsItem, StandingsMovement} from "@/app/_lib/ui/standings";
+import {pollWhileVisible} from "@/app/_lib/ui/polling";
 import {useCallback, useEffect, useRef, useState} from "react";
 
 const withoutBye = (items: unknown): StandingsItem[] =>
@@ -95,8 +96,8 @@ export function useDailyData(leagueId: MaybeLeague, date: string | null, slot: n
     setData(null);
     hasData.current = false;
     load(false);
-    const t = setInterval(() => load(true), 30000);
-    return () => clearInterval(t);
+    // again every 30 s while the app is in front (#52)
+    return pollWhileVisible(30000, () => load(true));
   }, [date, load]);
 
   // refresh: reload without the loading state (after an admin edit)
