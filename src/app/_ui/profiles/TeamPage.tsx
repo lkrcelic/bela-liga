@@ -10,7 +10,7 @@ import useShortWindow from "@/app/_hooks/useShortWindow";
 import useTeamOverview from "@/app/_hooks/useTeamOverview";
 import type {TeamNight, TeamOverview, TeamOverviewLeague, TeamOverviewPlayer} from "@/app/_interfaces/profiles";
 import {leagueAddOptions, playerAddOptions} from "@/app/_lib/ui/directory";
-import {leagueStatusParts, nightParts, rosterSubline, teamInitial, teamTiles} from "@/app/_lib/ui/profiles";
+import {leagueStatusParts, nightParts, rosterSubline, teamInitial} from "@/app/_lib/ui/profiles";
 import {formatChange, shortDate} from "@/app/_lib/ui/ratings";
 import {nightHref} from "@/app/_lib/ui/standings";
 import {count, NOUN} from "@/app/_lib/ui/text";
@@ -48,8 +48,6 @@ import {PhotoDialog} from "@/app/_ui/photo/PhotoDialog";
 import {PhotoAdminBadge, PhotoAdminCard} from "@/app/_ui/photo/PhotoAdmin";
 import {
   DesktopFrame,
-  heroAvatarSize,
-  HeroCard,
   PageColumns,
   PageStatus,
   PhoneFrame,
@@ -62,6 +60,12 @@ import {
   TEAM_STACKED_GRID,
 } from "./PageParts";
 import {TeammateAdd} from "@/app/_ui/teams/TeammateAdd";
+import useTeamHistory from "@/app/_hooks/useTeamHistory";
+import {WholeColumnContext} from "@/app/_ui/sp/Profile";
+import {BadgesList, CompetitionsList, GamesList, headToHeadRows, TeamBoxes, TeamCard, teamPath, type BoxRow} from "./TeamParts";
+import EventNoteOutlinedIcon from "@mui/icons-material/EventNoteOutlined";
+import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
+import StyleOutlinedIcon from "@mui/icons-material/StyleOutlined";
 import {LeaveTeam} from "@/app/_ui/teams/LeaveTeam";
 import {AddError, DeleteTeam, NameButton, NameEditing, RemoveButton, TeamAdmin, TeamNameInput, useNameFocus, useTeamAdmin} from "./TeamAdmin";
 
@@ -98,67 +102,6 @@ function useTeamPhoto(overview: Overview<TeamOverview>) {
     setData((d) => ({...d, photo: {...d.photo, ...next}}));
     teamsList.update((list) => list.map((t) => (t.id === teamId ? {...t, photo_url: next.photo_url} : t)));
   });
-}
-
-// rename: the admin's pencil next to the name (desktop). photo: the team's player changes the photo from its avatar
-// (the camera badge; onPhoto opens the sheet or the dialog). adminPhoto: the computer's admin badge on the photo
-// (PhotoAdminBadge), which takes the camera badge's place; an admin in the team still changes the photo by clicking it.
-// aside: the computer admin's Obriši ekipu, at the right of the name.
-function Hero({
-  team,
-  desktop,
-  short = false,
-  rename,
-  photo,
-  onPhoto,
-  adminPhoto,
-  aside,
-}: {
-  team: TeamOverview;
-  desktop: boolean;
-  short?: boolean;
-  rename?: NameEditing;
-  photo?: PhotoControls;
-  onPhoto?: () => void;
-  adminPhoto?: React.ReactNode;
-  aside?: React.ReactNode;
-}) {
-  const focus = useNameFocus(rename?.editing ?? false);
-  const letters = teamInitial(team.team.name);
-  const editable = photo && onPhoto && photoSettings(team)?.can_edit;
-  const blocked = photo?.info.photo_blocked ?? false;
-  return (
-    <HeroCard
-      desktop={desktop}
-      short={short}
-      avatarName={team.team.name}
-      avatarLetters={letters}
-      avatarSrc={team.photo.photo_url}
-      avatar={
-        editable ? (
-          <EditableAvatar
-            name={team.team.name}
-            letters={letters}
-            src={photo.info.photo_url}
-            size={heroAvatarSize(desktop, short)}
-            badge={adminPhoto ? 0 : desktop && short ? 24 : 28}
-            hover={desktop}
-            blocked={blocked}
-            label={photo.info.photo_url ? "Promijeni sliku ekipe" : "Dodaj sliku ekipe"}
-            onClick={() => onPhoto()}
-            sx={desktop ? {fontSize: short ? 20 : 28} : undefined}
-          />
-        ) : undefined
-      }
-      avatarOverlay={adminPhoto}
-      title={team.team.name}
-      titleEditor={rename?.editing ? <TeamNameInput edit={rename} short={short} inputRef={focus.inputRef} /> : undefined}
-      nameTag={rename ? <NameButton edit={rename} short={short} onStart={rename.start} buttonRef={focus.buttonRef} /> : undefined}
-      cornerTag={team.team.mine ? <Tag variant="mine" size={desktop ? "md" : "sm"} /> : undefined}
-      aside={aside}
-      tiles={teamTiles(team.stats)}
-    />
-  );
 }
 
 // A player's name, and under it "Neaktivan" (when deactivated) and @username or the team's name. The tag sits on the
@@ -199,13 +142,11 @@ export function TeamPagePhone({teamId}: {teamId: number}) {
   const photo = useTeamPhoto(overview);
   const [photoOpen, setPhotoOpen] = useState(false);
   const settings = photoSettings(team);
-  // the viewer's own row: they play in this team
-  const me = team?.players.find((p) => p.me) ?? null;
   return (
     <PhoneFrame eyebrow="Ekipa" nav={nav}>
       {team ? (
         <>
-          <Hero team={team} desktop={false} rename={admin?.rename} photo={photo} onPhoto={() => setPhotoOpen(true)} />
+          <TeamCard team={team} avatar={cardAvatar(team, photo, () => setPhotoOpen(true), false)} nameSlot={admin ? <CardName team={team} rename={admin.rename} /> : undefined} />
           {admin && canModerate && (
             <PhotoAdminCard
               target={{kind: "team", id: team.team.id}}
@@ -218,20 +159,143 @@ export function TeamPagePhone({teamId}: {teamId: number}) {
           {settings?.can_edit && (
             <PhotoSheet kind="team" photo={photo} name={team.team.name} letters={teamInitial(team.team.name)} open={photoOpen} onClose={() => setPhotoOpen(false)} />
           )}
-          <PhonePlayers team={team} admin={admin} onAdded={overview.reload} />
-          <PhoneLeagues team={team} admin={canLeagues ? admin : null} />
-          <PhoneNights nights={team.nights} teamId={team.team.id} />
+          <TeamBoxes label="Ekipa" rows={boxRows(team)} />
+          {team.card.head_to_head.length > 0 && <TeamBoxes label="Vi protiv njih" rows={headToHeadRows(team.card.head_to_head, team.team.id)} />}
+          {admin && canLeagues && <PhoneLeagues team={team} admin={admin} />}
           {admin && canBan && (
             <BanSection target={{kind: "team", id: team.team.id, name: team.team.name, players: team.players.map((p) => ({id: p.id, name: p.name, username: p.username}))}} />
           )}
           {admin && canDelete && <DeleteTeam team={team} phone />}
-          {/* the team's own player takes themselves out (issue 119); an admin or organizer removes players in the list above */}
+        </>
+      ) : (
+        <PageStatus kind="team" overview={overview} nav={nav} />
+      )}
+    </PhoneFrame>
+  );
+}
+
+// The card's photo: the team's player changes it from there (the camera badge); anyone else sees the plain circle
+function cardAvatar(team: TeamOverview, photo: PhotoControls, onPhoto: () => void, desktop: boolean, adminBadge = false): React.ReactNode | undefined {
+  if (!photoSettings(team)?.can_edit) return undefined;
+  const size = desktop ? 72 : 56;
+  return (
+    <EditableAvatar
+      name={team.team.name}
+      letters={teamInitial(team.team.name)}
+      src={photo.info.photo_url}
+      size={size}
+      badge={adminBadge ? 0 : desktop ? 26 : 24}
+      hover={desktop}
+      blocked={photo.info.photo_blocked}
+      label={photo.info.photo_url ? "Promijeni sliku ekipe" : "Dodaj sliku ekipe"}
+      onClick={onPhoto}
+      sx={{fontSize: desktop ? 24 : 18}}
+    />
+  );
+}
+
+// The admin's name on the card: the pencil beside it, and the field in its place while renaming
+function CardName({team, rename, short = false}: {team: TeamOverview; rename: NameEditing; short?: boolean}) {
+  const focus = useNameFocus(rename.editing);
+  return (
+    <Box sx={{display: "flex", alignItems: "center", gap: "10px", minWidth: 0}}>
+      {rename.editing ? (
+        <Box sx={{flex: 1, minWidth: 0}}>
+          <TeamNameInput edit={rename} short={short} inputRef={focus.inputRef} />
+        </Box>
+      ) : (
+        <Box component="h1" sx={{m: 0, flex: 1, minWidth: 0, fontFamily: font.display, fontSize: 24, fontWeight: 800, lineHeight: 1.1, overflowWrap: "anywhere"}}>
+          {team.team.name}
+        </Box>
+      )}
+      <NameButton edit={rename} short={short} onStart={rename.start} buttonRef={focus.buttonRef} />
+    </Box>
+  );
+}
+
+// The boxes under the card (E1, E2): Igrači, (Moja) natjecanja, (Moje) partije
+function boxRows(team: TeamOverview): BoxRow[] {
+  const c = team.card;
+  const mine = team.team.mine;
+  const id = team.team.id;
+  return [
+    {key: "igraci", title: "Igrači", sub: team.players.map((p) => p.name).join(", ") || "Još nema igrača", href: teamPath(id, "igraci"), icon: <GroupsOutlinedIcon />},
+    {
+      key: "natjecanja",
+      title: mine ? "Moja natjecanja" : "Natjecanja",
+      sub: [count(c.leagues, NOUN.liga), count(c.tournaments, NOUN.turnir), count(c.trophies.length, NOUN.trofej)].join(" · "),
+      href: teamPath(id, "natjecanja"),
+      icon: <EventNoteOutlinedIcon />,
+    },
+    {
+      key: "partije",
+      title: mine ? "Moje partije" : "Partije",
+      sub: `${count(c.partije, NOUN.partija)} · ${count(c.won, NOUN.pobjeda)}`,
+      href: teamPath(id, "partije"),
+      icon: <StyleOutlinedIcon />,
+    },
+  ];
+}
+
+// Igrači (E3): the roster with the ratings; a player of the team adds a teammate and can leave; an admin or organizer
+// adds and removes players
+export function TeamPlayersPhone({teamId}: {teamId: number}) {
+  const overview = useTeamOverview(teamId);
+  const team = overview.data;
+  const nav = useNavStack("Igrači", teamPath(teamId));
+  const editPhone = useManagePhone("team.edit");
+  const actions = useTeamAdmin(overview);
+  const admin = editPhone && team ? actions : null;
+  const me = team?.players.find((p) => p.me) ?? null;
+  return (
+    <PhoneFrame eyebrow="Igrači" nav={nav} heading>
+      {team ? (
+        <>
+          <PageSub>{`${team.team.name} · ${count(team.players.length, NOUN.igrač)}`}</PageSub>
+          <PhonePlayers team={team} admin={admin} onAdded={overview.reload} />
+          {/* the team's own player takes themselves out (issue 119); an admin or organizer removes players in the list */}
           {!admin && me && <LeaveTeam teamId={team.team.id} teamName={team.team.name} playerId={me.id} onLeft={overview.reload} />}
         </>
       ) : (
         <PageStatus kind="team" overview={overview} nav={nav} />
       )}
     </PhoneFrame>
+  );
+}
+
+// Moja natjecanja (E4), Moje partije (E5) and Bedževi (B2) on the phone: the team's name under the title, then the list
+export function TeamHistoryPhone({teamId, page, against = null}: {teamId: number; page: "natjecanja" | "partije" | "bedzevi"; against?: number | null}) {
+  const overview = useTeamOverview(teamId);
+  const team = overview.data;
+  const history = useTeamHistory(teamId);
+  const mine = team?.team.mine ?? false;
+  const title = page === "bedzevi" ? "Bedževi" : page === "natjecanja" ? (mine ? "Moja natjecanja" : "Natjecanja") : mine ? "Moje partije" : "Partije";
+  const nav = useNavStack(title, teamPath(teamId));
+  return (
+    <PhoneFrame eyebrow={title} nav={nav} heading>
+      {team ? (
+        <>
+          <PageSub>{team.team.name}</PageSub>
+          {page === "natjecanja" ? (
+            <CompetitionsList history={history} teamId={teamId} />
+          ) : page === "partije" ? (
+            <GamesList history={history} teamId={teamId} against={against} />
+          ) : (
+            <BadgesList history={history} teamId={teamId} />
+          )}
+        </>
+      ) : (
+        <PageStatus kind="team" overview={overview} nav={nav} />
+      )}
+    </PhoneFrame>
+  );
+}
+
+function PageSub({children}: {children: React.ReactNode}) {
+  return (
+    <Box component="p" sx={{m: "-4px 4px 0", fontSize: 14, color: color.muted}}>
+      {children}
+    </Box>
   );
 }
 
@@ -259,7 +323,7 @@ const phoneRowLink = {
   "&:focus-visible": rowFocus,
 } as const;
 
-function PhonePlayers({team, admin, onAdded}: {team: TeamOverview; admin: TeamAdmin | null; onAdded: () => void}) {
+export function PhonePlayers({team, admin, onAdded}: {team: TeamOverview; admin: TeamAdmin | null; onAdded: () => void}) {
   const pending = admin?.pending.filter((p) => !team.players.some((x) => x.id === p.id)) ?? [];
   return (
     <PhoneSection title="Igrači">
@@ -383,31 +447,6 @@ function PhoneLeagues({team, admin}: {team: TeamOverview; admin: TeamAdmin | nul
   );
 }
 
-function PhoneNights({nights, teamId}: {nights: TeamNight[]; teamId: number}) {
-  return (
-    <PhoneSection title="Zadnje večeri">
-      {nights.length === 0 ? (
-        <EmptyState icon>{EMPTY.nights}</EmptyState>
-      ) : (
-        <Box component="ol" sx={phoneRows}>
-          {nights.map((n) => (
-            <Box component="li" key={`${n.date}|${n.league_id}`}>
-              <Box
-                component={TransitionLink}
-                href={nightHref(n.league_id, n.date, teamId)}
-                sx={{...phoneRowLink, minHeight: 56, boxSizing: "border-box", display: "grid", gridTemplateColumns: "50px minmax(0,1fr) auto 22px", gap: "10px", p: "8px 10px 8px 16px"}}
-              >
-                <NightCells night={n} desktop={false} />
-                <RowChevron />
-              </Box>
-            </Box>
-          ))}
-        </Box>
-      )}
-    </PhoneSection>
-  );
-}
-
 // "● Jesen 2026 · U tijeku": the dot green while the league runs; in a narrow column the line breaks before the
 // separator ("Sezona 2025" / "· Završeno"), never after it
 function LeagueStatus({league: l, phone = false}: {league: TeamOverviewLeague; phone?: boolean}) {
@@ -471,28 +510,26 @@ const GRID = {
 
 // The desktop Team page (13f; 13n loading, 13o a new team). embedded: inside the admin's Ekipe directory (13h), which
 // brings its own frame. An admin gets the controls (the server says so in viewer.admin).
-export function TeamPageDesktop({teamId, embedded = false}: {teamId: number; embedded?: boolean}) {
+export function TeamPageDesktop({teamId, embedded = false, against = null}: {teamId: number; embedded?: boolean; against?: number | null}) {
   const overview = useTeamOverview(teamId);
   const team = overview.data;
+  const history = useTeamHistory(teamId);
   const nav = useNavStack(team?.team.name ?? null);
   const short = useShortWindow();
   const actions = useTeamAdmin(overview);
   const admin = team?.viewer.admin ? actions : null;
+  const canLeagues = useCan("league.manage");
   const photo = useTeamPhoto(overview);
   const [photoOpen, setPhotoOpen] = useState(false);
   return (
     <DesktopFrame embedded={embedded} short={short} nav={nav}>
       {team ? (
         <>
-          <Hero
+          <TeamCard
             team={team}
             desktop
-            short={short}
-            rename={admin?.rename}
-            photo={photo}
-            onPhoto={() => setPhotoOpen(true)}
-            aside={admin && !admin.rename.editing ? <DeleteTeam team={team} /> : undefined}
-            adminPhoto={
+            avatar={cardAvatar(team, photo, () => setPhotoOpen(true), true, admin != null)}
+            avatarOverlay={
               admin && (
                 <PhotoAdminBadge
                   size={short ? 24 : 30}
@@ -507,8 +544,26 @@ export function TeamPageDesktop({teamId, embedded = false}: {teamId: number; emb
                 />
               )
             }
+            nameSlot={admin ? <CardName team={team} rename={admin.rename} short={short} /> : undefined}
+            extra={admin && !admin.rename.editing ? <DeleteTeam team={team} /> : undefined}
           />
-          <TeamColumns team={team} admin={admin} />
+          <PageColumns template={NEW_TEAM_GRID} stackedTemplate={TEAM_STACKED_GRID}>
+            <WholeColumnContext.Provider value>
+              <Box sx={columnSx}>
+                <DesktopPlayers team={team} admin={admin} empty={EMPTY.players} />
+                {team.card.head_to_head.length > 0 && <TeamBoxes label="Vi protiv njih" rows={headToHeadRows(team.card.head_to_head, team.team.id)} />}
+                {admin && canLeagues && <DesktopLeagues team={team} admin={admin} empty={EMPTY.leagues} />}
+              </Box>
+            </WholeColumnContext.Provider>
+            <Box sx={columnSx}>
+              <ColumnTitle title={team.team.mine ? "Moja natjecanja" : "Natjecanja"} right={count(team.card.competitions, NOUN.natjecanje)} />
+              <CompetitionsList history={history} teamId={team.team.id} />
+            </Box>
+            <Box sx={columnSx}>
+              <ColumnTitle title={team.team.mine ? "Moje partije" : "Partije"} right={count(team.card.partije, NOUN.partija)} />
+              <GamesList history={history} teamId={team.team.id} against={against} />
+            </Box>
+          </PageColumns>
           {admin && <BanSection desktop target={{kind: "team", id: team.team.id, name: team.team.name, players: team.players.map((p) => ({id: p.id, name: p.name, username: p.username}))}} />}
           {photoOpen && <PhotoDialog kind="team" photo={photo} onClose={() => setPhotoOpen(false)} />}
         </>
@@ -516,6 +571,52 @@ export function TeamPageDesktop({teamId, embedded = false}: {teamId: number; emb
         <PageStatus kind="team" overview={overview} nav={nav} desktop template={TEAM_GRID} />
       )}
     </DesktopFrame>
+  );
+}
+
+// Bedževi on the computer (B4): the team's trophies as cards, Lige and Turniri side by side
+export function TeamBadgesDesktop({teamId, embedded = false}: {teamId: number; embedded?: boolean}) {
+  const overview = useTeamOverview(teamId);
+  const team = overview.data;
+  const history = useTeamHistory(teamId);
+  const nav = useNavStack("Bedževi", teamPath(teamId));
+  const short = useShortWindow();
+  return (
+    <DesktopFrame embedded={embedded} short={short} nav={nav}>
+      {team ? (
+        <Box sx={{flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", gap: "16px", pb: "8px", "& > *": {flex: "none"}}}>
+          <Box sx={{display: "flex", flexDirection: "column", gap: "2px", px: "4px"}}>
+            <Box component="span" sx={{fontSize: 12.5, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: color.muted}}>
+              {team.team.name}
+            </Box>
+            <Box component="h1" sx={{m: 0, fontFamily: font.display, fontSize: 32, fontWeight: 800}}>
+              Bedževi
+            </Box>
+          </Box>
+          <BadgesList history={history} teamId={teamId} desktop />
+        </Box>
+      ) : (
+        <PageStatus kind="team" overview={overview} nav={nav} desktop template={TEAM_GRID} />
+      )}
+    </DesktopFrame>
+  );
+}
+
+// T1: Igrači a little narrower than the lists beside it
+const NEW_TEAM_GRID = "minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.25fr)";
+// each column scrolls on its own
+const columnSx = {minHeight: 0, minWidth: 0, overflowY: "auto", overscrollBehavior: "contain", display: "flex", flexDirection: "column", gap: "14px", pb: "8px", "& > *": {flex: "none"}} as const;
+
+function ColumnTitle({title, right}: {title: string; right: string}) {
+  return (
+    <Box sx={{display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: "10px", px: "4px"}}>
+      <Box component="h2" sx={{m: 0, fontFamily: font.display, fontSize: 22, fontWeight: 800, letterSpacing: "-.01em"}}>
+        {title}
+      </Box>
+      <Box component="span" sx={{fontSize: 13, color: color.muted, whiteSpace: "nowrap"}}>
+        {right}
+      </Box>
+    </Box>
   );
 }
 
@@ -532,7 +633,7 @@ export function TeamColumns({team, admin, empty = EMPTY}: {team: TeamOverview; a
 
 const rightLabel = {textAlign: "right"} as const;
 
-function DesktopPlayers({team, admin, empty}: {team: TeamOverview; admin: TeamAdmin | null; empty: string}) {
+export function DesktopPlayers({team, admin, empty}: {team: TeamOverview; admin: TeamAdmin | null; empty: string}) {
   const pending = admin?.pending.filter((p) => !team.players.some((x) => x.id === p.id)) ?? [];
   return (
     <ColumnCard
@@ -667,7 +768,7 @@ function LeaguesAddField({team, admin}: {team: TeamOverview; admin: TeamAdmin}) 
   );
 }
 
-function DesktopLeagues({team, admin, empty}: {team: TeamOverview; admin: TeamAdmin | null; empty: string}) {
+export function DesktopLeagues({team, admin, empty}: {team: TeamOverview; admin: TeamAdmin | null; empty: string}) {
   return (
     <ColumnCard
       title="Lige"

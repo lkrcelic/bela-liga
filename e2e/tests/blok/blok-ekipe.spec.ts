@@ -99,7 +99,8 @@ test("igrač ekipe dodaje suigrača s računom na stranici ekipe", async ({as, d
   const team = await blokTeam(db, `${PREFIX}Dodaj`, [p1.id, p2.id]);
   try {
     const page = await as(p1.username);
-    await page.goto(`/teams/${team.id}`);
+    // Dodaj suigrača is on the team's Igrači (since the redesign, STATISTIKA_PLAN.md package 0)
+    await page.goto(`/teams/${team.id}/igraci`);
     await page.getByRole("searchbox", {name: "Dodaj igrača u ekipu"}).fill(p3.username);
     await page.getByRole("button", {name: `Dodaj ${p3.name} u ekipu`}).click();
     await expect(page.getByRole("link", {name: new RegExp(p3.name)})).toBeVisible();

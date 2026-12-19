@@ -2,6 +2,19 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 19.12.2026 · Stranica ekipe, redizajn
+
+On development, not live yet. Prvi korak statistike: stranica ekipe izgleda kao početni ekran završenog natjecanja. (DECISIONS 183).
+
+### Igrači
+- Na vrhu ekipe je **plava kartica**: Moja ekipa ili Ekipa, od kada igra, ime i igrači, pa **natjecanja · % pobjeda · trofeji**.
+- **Trofeji su bedževi**: prva tri mjesta završenih liga (pehar) i turnira (medalja), u zlatu, srebru i bronci. Do četiri stoje jedan do drugog s imenom, a od pet nadalje složeni su jedan preko drugog. Dodir otvara **Bedževe** sa svim trofejima.
+- Ispod kartice su **Igrači**, **Moja natjecanja** i **Moje partije**. Moja natjecanja su sva natjecanja ekipe po godinama s mjestom, pretragom i Lige / Turniri. Moje partije su jedna lista kroz sva natjecanja: po dva stola svake večeri ili turnira, a **Još N partija** otvara ostale.
+- Na tuđoj ekipi je **Vi protiv njih**: koliko je partija vaša ekipa dobila i izgubila protiv njih. Dodir otvara samo te partije.
+- **Dodaj suigrača** i **Izađi iz ekipe** sada su na **Igračima**.
+
+### Računalo
+- Kartica je preko cijele širine, a ispod su Igrači, Moja natjecanja i Moje partije jedno do drugog. Bedževi su stranica s karticama.
 ## 19.12.2026 · Playoff: nacrtani kostur (paket 4)
 
 On development, not live yet. (DECISIONS 182).

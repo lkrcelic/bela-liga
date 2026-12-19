@@ -491,6 +491,11 @@ export const PAGES: Row[] = [
   {route: "/players/[playerId]", path: (ids) => `/players/${ids.player.id}`, all: h((ids) => ids.player.name)},
   {route: "/teams", path: () => "/teams", player: per(h("Ekipe"), "home"), all: per(h("Ekipe"), at("prva ekipa", () => /^\/teams\/\d+$/, h("Ekipe")))},
   {route: "/teams/[teamId]", path: (ids) => `/teams/${ids.team.id}`, all: h((ids) => ids.team.name)},
+  // the team page's own pages (STATISTIKA_PLAN.md package 0); on the computer the team page holds the first three
+  {route: "/teams/[teamId]/igraci", path: (ids) => `/teams/${ids.team.id}/igraci`, all: per(h("Igrači"), h((ids) => ids.team.name))},
+  {route: "/teams/[teamId]/natjecanja", path: (ids) => `/teams/${ids.team.id}/natjecanja`, all: per(h(/^(Moja n|N)atjecanja$/), h((ids) => ids.team.name))},
+  {route: "/teams/[teamId]/partije", path: (ids) => `/teams/${ids.team.id}/partije`, all: per(h(/^(Moje p|P)artije$/), h((ids) => ids.team.name))},
+  {route: "/teams/[teamId]/bedzevi", path: (ids) => `/teams/${ids.team.id}/bedzevi`, all: h("Bedževi")},
   {route: "/profile", path: () => "/profile", player: h("player"), organizer: h("organizer"), admin: h("admin")},
   {route: "/raspored", path: () => "/raspored", all: h("Raspored")},
   {route: "/ratings", path: () => "/ratings", all: per(h("Rejting"), h("Rejting igrača"))},

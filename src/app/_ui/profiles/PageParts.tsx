@@ -46,10 +46,12 @@ export const PLAYER_GRID = "repeat(3, minmax(0,1fr))";
 // ---------- frames ----------
 
 // The phone page (P:28-34; package 1b): the top row (Back, "Ekipa", Home) stays, the rest scrolls under it
-export function PhoneFrame({eyebrow, nav, children}: {eyebrow: string; nav: NavStackControls; children: React.ReactNode}) {
+// heading: the title is the page's heading (a team's Igrači, Moja natjecanja, Moje partije, Bedževi); the Team and Player
+// pages have theirs in the card
+export function PhoneFrame({eyebrow, nav, heading = false, children}: {eyebrow: string; nav: NavStackControls; heading?: boolean; children: React.ReactNode}) {
   return (
     <Screen fill gap={8}>
-      <PageBar title={eyebrow} heading={false} nav={nav} />
+      <PageBar title={eyebrow} heading={heading} nav={nav} />
       <ScrollArea bleed sx={{pt: "6px", pb: "16px"}}>
         {children}
       </ScrollArea>

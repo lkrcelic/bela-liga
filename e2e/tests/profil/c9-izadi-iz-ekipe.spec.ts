@@ -53,8 +53,10 @@ test("Izađi iz ekipe: igrač sam izlazi iz svoje ekipe (prvo pita), a suigrača
     const moje = page.getByRole("region", {name: "Moje ekipe"});
     await expect(moje.getByRole("article", {name: piece.teamName})).toBeVisible();
 
+    // Izađi iz ekipe is on the team's Igrači (since the redesign, STATISTIKA_PLAN.md package 0)
     await page.goto(`/teams/${piece.teamId}`);
     await expect(page.getByRole("heading", {name: piece.teamName, level: 1})).toBeVisible();
+    await page.getByRole("navigation", {name: "Ekipa"}).getByRole("link", {name: /^Igrači/}).click();
     const leave = page.getByRole("button", {name: "Izađi iz ekipe"});
 
     // it asks first; Odustani leaves the player in the team

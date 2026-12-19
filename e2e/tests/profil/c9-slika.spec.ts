@@ -78,6 +78,8 @@ test("Dodaj sliku: odabrana slika prolazi kroz rezanje i Spremi, a vidi se na Mo
   // the team's page, from Stranica ekipe: the player's row has the photo
   await card.getByRole("link", {name: `Stranica ekipe ${me.team.name}`}).click();
   await expect(page.getByRole("heading", {name: me.team.name, level: 1})).toBeVisible();
+  // the players are on the team's Igrači (since the redesign, STATISTIKA_PLAN.md package 0)
+  await page.getByRole("navigation", {name: "Ekipa"}).getByRole("link", {name: /^Igrači/}).click();
   const row = page.getByRole("region", {name: "Igrači"}).getByRole("link", {name: new RegExp(`^${me.name} @${me.username}`)});
   await expect(photoOf(row, me.id)).toHaveAttribute("src", url);
   await expect.poll(() => loadedWidth(photoOf(row, me.id))).toBe(512);
@@ -85,7 +87,7 @@ test("Dodaj sliku: odabrana slika prolazi kroz rezanje i Spremi, a vidi se na Mo
 
   // and the teammate sees it there too ("Ja i suigrači", as seeded)
   const partner = await as("partner");
-  await partner.goto(`/teams/${me.team.id}`);
+  await partner.goto(`/teams/${me.team.id}/igraci`);
   const partnerRow = partner.getByRole("region", {name: "Igrači"}).getByRole("link", {name: new RegExp(`^${me.name} @${me.username}`)});
   await expect(photoOf(partnerRow, me.id)).toHaveAttribute("src", url);
   await expect.poll(() => loadedWidth(photoOf(partnerRow, me.id))).toBe(512);

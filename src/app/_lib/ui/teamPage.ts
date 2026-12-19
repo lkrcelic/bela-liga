@@ -102,6 +102,16 @@ export function competitionYears(competitions: TeamCompetition[], filter: KindFi
   return years;
 }
 
+// What a Moja natjecanja row says beside the date tile: its line ("Turnir · 7 kola · od 52", "Liga · 6 od 10 večeri ·
+// U tijeku") and the place chip, which only a finished competition has
+export function competitionLine(c: TeamCompetition): {sub: string; place: number | null} {
+  const finished = !c.live && c.place != null;
+  return {
+    sub: [c.sub, c.live ? "U tijeku" : c.of ? `od ${c.of}` : null].filter(Boolean).join(" · "),
+    place: finished ? c.place : null,
+  };
+}
+
 // ---------- Moje partije (E5, O71, O79) ----------
 
 export const FIRST_TABLES = 2;

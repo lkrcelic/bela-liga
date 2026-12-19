@@ -6,6 +6,7 @@ import {test} from "node:test";
 import type {TeamCompetition, TeamGame} from "@/app/_interfaces/teamPage";
 import {
   badgeLayout,
+  competitionLine,
   competitionYears,
   headToHeadLine,
   headToHeadOf,
@@ -112,6 +113,13 @@ test("Moja natjecanja: by year, newest first; Lige / Turniri and the search narr
   );
   assert.deepEqual(competitionYears(list, "league").map((y) => y.items.map((c) => c.id)), [[1]]);
   assert.deepEqual(competitionYears(list, "all", "bozic").map((y) => y.items.map((c) => c.id)), [[3]]);
+});
+
+test("a Moja natjecanja row: a finished competition has its place and od N, one still on says U tijeku and has no place", () => {
+  assert.deepEqual(competitionLine(comp({kind: "tournament", id: 1, date: "2026-12-16", sub: "Turnir · 7 kola", place: 5, of: 52})), {sub: "Turnir · 7 kola · od 52", place: 5});
+  assert.deepEqual(competitionLine(comp({kind: "league", id: 2, date: "2026-10-14", sub: "Liga · 6 od 10 večeri", live: true})), {sub: "Liga · 6 od 10 večeri · U tijeku", place: null});
+  // a finished league the team played no round of the standings in: no place, no chip
+  assert.deepEqual(competitionLine(comp({kind: "league", id: 3, date: "2025-10-14", sub: "Liga · 7 večeri", of: 40})), {sub: "Liga · 7 večeri · od 40", place: null});
 });
 
 test("Moje partije: months newest first, a league night is its own group with its ordinal, two tables and Još N", () => {

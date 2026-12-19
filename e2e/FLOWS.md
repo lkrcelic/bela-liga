@@ -97,7 +97,7 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Podijeli rezultat: bez boja i bez Spremi sliku; Pošalji daje dijeljenju mobitela samo sliku, preglednik bez dijeljenja datoteka je preuzme; Poveznica | igrač | `blok/blok-rezultat.spec.ts` › Podijeli rezultat nema boja ni Spremi sliku … |
 | Ekran pobjede s dugim imenom ekipe: ime koje ne stane uz veliki broj ide manjim slovima (13 px uz 524), ne u dva retka od 18 px; uz manji broj (Ukupno) opet 18 px; kratko ime 18 px | igrač | `blok/blok-rezultat.spec.ts` › ekran pobjede: dugo ime ekipe ide manjim slovima … |
 | Kreiraj ekipu u Bloku: suigrač s računom, zauzeto ime se odbija, pa protivnik | igrač | `blok/blok-ekipe.spec.ts` › igrač bez ekipe kreira ekipu u Bloku … |
-| Igrač ekipe dodaje suigrača na stranici ekipe | igrač | `blok/blok-ekipe.spec.ts` › igrač ekipe dodaje suigrača s računom na stranici ekipe |
+| Igrač ekipe dodaje suigrača na Igračima svoje ekipe | igrač | `blok/blok-ekipe.spec.ts` › igrač ekipe dodaje suigrača s računom na stranici ekipe |
 | Izreka: igrač šalje, admin jednu odobrava, a drugu odbija na računalu, Blok pokazuje odobrenu kao izreku dana | igrač, admin, gost | `blok/blok-izreka.spec.ts` › igrač šalje izreke, admin jednu odobrava, a drugu odbija … |
 | Izreka dana: jednako visoka kartica za kratku i punu izreku (80 znakova), slova po broju znakova, @anonimni igrač na Bloku i u pregledu Nove izreke | gost, igrač | `blok/blok-izreka.spec.ts` › Izreka dana je jednako visoka za kratku i punu izreku … |
 
@@ -316,7 +316,12 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Moj profil: Pušač | igrač | `profil/c9-podaci.spec.ts` › Pušač: prekidač se sprema čim se prebaci, kao odgovor na Pušiš li?, i… |
 | Moj profil: Moja natjecanja, zadnjih 5 (najnovije prvo, s mjestom), Prikaži sve (N) otvara ostala na istom mjestu | igrač | `profil/c9-moja-natjecanja.spec.ts` › Moja natjecanja: zadnjih 5 po redu od najnovijeg, a Prikaži sve… |
 | Moj profil: Moje ekipe | igrač | `profil/c9-podaci.spec.ts` › Moje ekipe: igračeve ekipe s igračima, svaka otvara stranicu ekipe;… |
-| Izađi iz ekipe na stranici svoje ekipe (pita prije, ekipa nestaje iz Mojih ekipa); suigrača igrač ne može maknuti (#119) | igrač | `profil/c9-izadi-iz-ekipe.spec.ts` › Izađi iz ekipe: igrač sam izlazi iz svoje ekipe… |
+| Izađi iz ekipe na Igračima svoje ekipe (pita prije, ekipa nestaje iz Mojih ekipa); suigrača igrač ne može maknuti (#119) | igrač | `profil/c9-izadi-iz-ekipe.spec.ts` › Izađi iz ekipe: igrač sam izlazi iz svoje ekipe… |
+| Stranica ekipe (redizajn, STATISTIKA_PLAN.md paket 0): plava kartica s pločicama, boksovi Igrači · Moja natjecanja · Moje partije; Moja natjecanja s pretragom i Lige / Turniri | igrač | `profil/c9-ekipa-redizajn.spec.ts` › Moja ekipa: kartica, boksovi, Moja natjecanja s pretragom… |
+| Moje partije ekipe: večer lige s prva dva stola, Još N partija otvara ostale (O71) | igrač | `profil/c9-ekipa-redizajn.spec.ts` › Moje partije: večer lige pokazuje prva dva stola… |
+| Bedževi: pobjednik turnira ima bedž na kartici, dodir otvara Bedževe s tim turnirom (O92); na računalu kartice | igrač | `profil/c9-ekipa-redizajn.spec.ts` › Bedževi: pobjednik završenog turnira…; `profil/c9-ekipa-redizajn.racunalo.spec.ts` › Bedževi na računalu… |
+| Vi protiv njih na tuđoj ekipi: redak za moju ekipu otvara samo partije protiv nje, Sve partije vraća sve (O68) | igrač | `profil/c9-ekipa-redizajn.spec.ts` › Vi protiv njih: na tuđoj ekipi… |
+| Ekipa na računalu: kartica, pa Igrači, Moja natjecanja i Moje partije jedno do drugog (O91) | igrač | `profil/c9-ekipa-redizajn.racunalo.spec.ts` › Ekipa na računalu: kartica, pa Igrači… |
 | Odjava s profila | igrač | `profil/c9-podaci.spec.ts` › Odjava: mobitel je odjavljen, profil traži Prijavu, a… |
 | Admin: Makni sliku igrača | admin | `profil/c9-admin-slika.spec.ts` › Makni sliku: prvo pita, onda slike… |
 | Admin: Zabrani novu sliku | admin, igrač | `profil/c9-admin-slika.spec.ts` › Zabrani novu sliku: slika ostaje, ali igrač ne… |

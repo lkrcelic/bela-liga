@@ -4478,3 +4478,38 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       tijeku" and "Playoff završen". Two assertions of package 3 changed with it: Početna's pills (Kostur, not
       Poredak) and the organizer's Poredak while played (the bracket, not U igri / Ispali u). The tree's names for a
       screen reader are kept, so `c3-ekran-playoff.racunalo.spec.ts` passes unchanged.
+183. **The team page, redesigned (statistics package 0)** (the user, 18.–19.12., STATISTIKA_PLAN.md O8, O55, O68, O69,
+    O71, O79, O89, O91, O92; the plan STATISTIKA_PROGRAMIRANJE_PLAN.md §0; canvas Ekipa · redizajn E1–E5, T1–T2,
+    B1–B4). Before any statistics the team page looks like a finished competition's start screen.
+    - **Data (0.1, 25100c43):** `teamHistory` (`service/team/competitions.ts`) reads every closed table of the team
+      through its leagues and tournaments (no bye, no Preskočen; a Nedolazak table is listed with its mark) and the
+      competitions it took part in: a league with its final place in Ukupni poredak and "od N" once it is over, a
+      tournament with its final place (`finalPlace`, now exported from `tournament/views.ts`, so a Playoff's shared
+      place counts) once finished; a league the team is in but hasn't played yet is listed while it runs; a cancelled
+      tournament never. One route, `GET /api/teams/[id]/history` (any signed-in player), serves Moja natjecanja, Moje
+      partije and Bedževi; the overview gains `card` (since, natjecanja · % pobjeda · trofeji, the boxes' sublines,
+      Vi protiv njih). % pobjeda counts partije (a table's wins), and a Nedolazak table counts none (O20).
+    - **Trophies are the badges** (O92): the top three of a finished league or tournament, a cup for a league and a
+      medal for a tournament, gold / silver / bronze; a league's first place is "Prvaci lige". On the card up to four
+      stand side by side with their names; from five on they stack (the four newest and "+N", with the count by
+      colour). A tap opens **Bedževi** (`/teams/[id]/bedzevi`): the count by colour, then Lige and Turniri, newest
+      first, each opening its competition; achievement badges come later (round 7).
+    - **Phone (E1–E5):** the navy card (Moja ekipa / Ekipa, "Od listopada 2025.", photo, name, players, badges,
+      natjecanja · % pobjeda · trofeji), then the boxes **Igrači** (`/teams/[id]/igraci`: the roster, Dodaj suigrača,
+      Izađi iz ekipe), **Moja natjecanja / Natjecanja** (`…/natjecanja`: by year, the date tile, place or U tijeku,
+      "od N", the search and Sve · Lige · Turniri) and **Moje partije / Partije** (`…/partije`: one list by month and
+      tournament or league night, the first two tables and "Još N partija", Sve · Lige · Turniri, no search, O79).
+      Another team's page adds **Vi protiv njih**: a row per team of the viewer that played them, opening Partije with
+      `?protiv=` (only those tables, "Sve partije" takes it off). The old Lige and Zadnje večeri sections are gone for
+      the players (their content is in Moja natjecanja and Moje partije); the admin keeps Lige (Dodaj u ligu) under the
+      boxes, with the photo, the ban and Obriši ekipu. **No "Uredi ekipu" row** (E1 had one): the photo is changed
+      from the card's avatar as before, and Dodaj suigrača and Izađi iz ekipe sit on Igrači, so the row would have
+      opened nothing of its own. The Statistika row comes with package 1.
+    - **Computer (T1–T2, B4):** the card across the page (identity · badges · tiles, Obriši ekipu for the admin), then
+      three columns: Igrači (and Vi protiv njih, and the admin's Lige) · Moja natjecanja · Moje partije, each scrolling
+      on its own; `/teams/[id]/igraci|natjecanja|partije` show the same page (with `?protiv=` on Partije), Bedževi is a
+      page of cards. The admin's Ekipe directory keeps the page embedded.
+    - Tests: unit `teamPage.test.ts` (9), db `teamHistory.test.ts` (4), Playwright `profil/c9-ekipa-redizajn.spec.ts`
+      (4) and `.racunalo.spec.ts` (2), `--repeat-each=5` 30/30; six specs changed for the intended move of Igrači to its
+      own page (`c9-slika`, `c9-privatnost`, `c9-podaci`, `c9-izadi-iz-ekipe`, `c9-dodaj-tipkovnica`,
+      `blok/blok-ekipe`); the page crawl lists the four new pages.
