@@ -340,6 +340,7 @@ const ROWS: Row[] = [
   {method: "PATCH", route: "/api/teams/[id]", note: "tko vidi sliku", params: (i) => ({id: i.playerTeam.id}), body: {photo_visibility: "ALL"}, guard: "user", allowed: refused(403, "Tko vidi sliku ekipe biraju njezini igrači."), as: {player: status(200)}, keep: keepTeam((i) => i.playerTeam.id)},
   {method: "DELETE", route: "/api/teams/[id]", note: "ekipa koja je igrala", params: (i) => ({id: i.playerTeam.id}), guard: "admin", allowed: status(400)},
   {method: "GET", route: "/api/teams/[id]/overview", params: (i) => ({id: i.playerTeam.id}), guard: "user", allowed: status(200)},
+  {method: "GET", route: "/api/teams/[id]/history", params: (i) => ({id: i.playerTeam.id}), guard: "user", allowed: status(200)},
   // a player adds a teammate to their own team (REDESIGN_PLAN.md answer 16), not to another team
   {method: "POST", route: "/api/teams/[id]/players", params: (i) => ({id: i.playerTeam.id}), body: INVALID, guard: "user", allowed: status(400)},
   {method: "POST", route: "/api/teams/[id]/players", note: "tuđa ekipa", params: (i) => ({id: i.bannedTeam}), body: INVALID, guard: "user", allowed: status(400), as: {player: refused(403, "Igrače u ekipu dodaju njezini igrači.")}},

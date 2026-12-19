@@ -124,8 +124,9 @@ function playedBy(s: Snapshot, teamId: number): string[] {
 // that play (stageOf)
 const koloCountOf = (s: Snapshot) => stageOf(s)?.koloCount ?? koloCount(s.tournament);
 
-// A team's place in the final standings: a Playoff's shared one (5., 5., 5.), else its row's (0: none)
-function finalPlace(s: Snapshot, teamId: number): number {
+// A team's place in the final standings: a Playoff's shared one (5., 5., 5.), else its row's (0: none); also the team
+// page's Moja natjecanja and trophies
+export function finalPlace(s: Snapshot, teamId: number): number {
   const group = stageOf(s)?.places?.find((g) => g.teams.includes(teamId));
   if (group) return group.place ?? 0;
   return finalOrder(s).findIndex((r) => r.team_id === teamId) + 1;

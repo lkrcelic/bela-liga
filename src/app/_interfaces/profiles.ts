@@ -4,6 +4,7 @@
 import type {PlayerView} from "@/app/_interfaces/player";
 import type {RatingNight} from "@/app/_interfaces/ratings";
 import type {OwnPhoto, TeamPhotoInfo} from "@/app/_interfaces/photo";
+import type {TeamCardFacts} from "@/app/_interfaces/teamPage";
 
 // ---------- Team page ----------
 
@@ -70,6 +71,8 @@ export type TeamOverview = {
   leagues: TeamOverviewLeague[];
   // at most 4, newest first
   nights: TeamNight[];
+  // the redesigned card and boxes (STATISTIKA_PLAN.md package 0): since, tiles, trophies as badges, Vi protiv njih
+  card: TeamCardFacts;
   // delete_blocked (admins): why Obriši ekipu can't delete the team (it has played, or is in a tournament); null = it can
   viewer: {admin: boolean; delete_blocked?: string | null};
 };

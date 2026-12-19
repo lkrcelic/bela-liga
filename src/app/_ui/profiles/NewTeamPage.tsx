@@ -78,6 +78,7 @@ export function NewTeamPage({leagueId}: {leagueId: number | null}) {
     players: [],
     leagues: [],
     nights: [],
+    card: {since: null, competitions: 0, win_pct: null, trophies: [], leagues: 0, tournaments: 0, partije: 0, won: 0, head_to_head: []},
     viewer: {admin: false},
   };
   return (
