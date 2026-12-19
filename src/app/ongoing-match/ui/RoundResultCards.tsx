@@ -7,6 +7,7 @@ import {Box} from "@mui/material";
 import React from "react";
 
 // "Kraj kola": the round's wins of each team (the winner's card tinted, its number pulsing) and every match's score.
+// A long name grows the card (minHeight, not height), and the grid stretches the other card, so both numbers stay whole and level (#47).
 // Left is green, right red. Shared by the players' Kraj kola and the admin's phone scorepad (admin-mobile 29).
 export default function RoundResultCards({
   names,
@@ -27,7 +28,7 @@ export default function RoundResultCards({
         {([0, 1] as const).map((i) => (
           <Card
             key={i}
-            sx={{position: "relative", overflow: "hidden", height: big ? 260 : 220, borderRadius: "24px", p: "18px", display: "flex", flexDirection: "column", justifyContent: "space-between"}}
+            sx={{position: "relative", overflow: "hidden", minHeight: big ? 260 : 220, borderRadius: "24px", p: "18px", display: "flex", flexDirection: "column", justifyContent: "space-between"}}
           >
             <Box aria-hidden sx={{position: "absolute", inset: 0, background: teamTint[i], opacity: winner === i ? 1 : 0, transition: "opacity 500ms ease"}} />
             <Box component="h2" sx={{position: "relative", m: 0, fontSize: 16, fontWeight: 600, overflowWrap: "anywhere"}}>

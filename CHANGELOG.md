@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 19.12.2026 · Kraj kola s dugim imenom ekipe
+
+On development, not live yet. (fixes #47)
+
+### Igrači i admin
+- Na **Kraju kola** dugo ime ekipe više ne gura broj dobivenih mečeva ispod ruba kartice: kartice narastu koliko treba, obje jednako, pa su oba broja cijela i u istoj visini.
+
 ## 17.12.2026 · Kolo turnira se objavljuje tek na dan turnira
 
 Live since 18.12. (fc945feb). (DECISIONS 175)
