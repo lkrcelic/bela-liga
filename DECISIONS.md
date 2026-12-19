@@ -4389,7 +4389,10 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       Ulijevo at the bottom; Spremi saves both (`PUT /api/blok/games/<id>/dealer`), for both teams' phones. A guest's
       Mi · Vi keeps all of it on the phone and brings it to the account with the rest.
     - Tests: unit blokDealer (the round, the winners' rule, the turned seats, a guest's phone, an old phone copy),
-      blokRequests (the direction and the seat), pageGate (the new pages); db blokDealer (hands' dealers, Tko miješa,
-      Restart, the next partija of Mi · Vi and of a team serija, the CHECKs, a guest's Mi · Vi imported); Playwright
-      blok-mijesa (guest: direction in the settings, the table on the scorepad, a hand, Tko miješa with the slider,
-      the winners' next partija).
+      blokRequests (the direction in the settings and a new team serija, the seat), blokView (Nova serija keeps
+      ulijevo), pageGate (the new pages); db blokDealer (hands' dealers, Tko miješa, Restart, the next partija of
+      Mi · Vi and of a team serija, the CHECKs, a guest's Mi · Vi imported) and blokDealerMigration (the migration's
+      random dealer for open partije only); Playwright blok-mijesa (guest: direction in the settings, the table on the
+      scorepad, a hand, Tko miješa with the slider, the winners' next partija, Nova serija keeps the direction; Ekipe:
+      the direction from Postavke, the other team's phone sees the table turned, its Tko miješa shows on the first
+      phone and the deal goes on from it). The seed has 24 Blok players (was 20) for the Ekipe test's own four.
