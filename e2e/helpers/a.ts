@@ -496,6 +496,7 @@ export const PAGES: Row[] = [
   {route: "/teams/[teamId]/natjecanja", path: (ids) => `/teams/${ids.team.id}/natjecanja`, all: per(h(/^(Moja n|N)atjecanja$/), h((ids) => ids.team.name))},
   {route: "/teams/[teamId]/partije", path: (ids) => `/teams/${ids.team.id}/partije`, all: per(h(/^(Moje p|P)artije$/), h((ids) => ids.team.name))},
   {route: "/teams/[teamId]/bedzevi", path: (ids) => `/teams/${ids.team.id}/bedzevi`, all: h("Bedževi")},
+  {route: "/teams/[teamId]/statistika", path: (ids) => `/teams/${ids.team.id}/statistika`, all: per(h("Statistika"), h((ids) => ids.team.name))},
   {route: "/profile", path: () => "/profile", player: h("player"), organizer: h("organizer"), admin: h("admin")},
   {route: "/raspored", path: () => "/raspored", all: h("Raspored")},
   {route: "/ratings", path: () => "/ratings", all: per(h("Rejting"), h("Rejting igrača"))},

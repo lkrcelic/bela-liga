@@ -323,6 +323,9 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Bedževi: pobjednik turnira ima bedž na kartici, dodir otvara Bedževe s tim turnirom (O92); na računalu kartice | igrač | `profil/c9-ekipa-redizajn.spec.ts` › Bedževi: pobjednik završenog turnira…; `profil/c9-ekipa-redizajn.racunalo.spec.ts` › Bedževi na računalu… |
 | Vi protiv njih na tuđoj ekipi: redak za moju ekipu otvara samo partije protiv nje, Sve partije vraća sve (O68) | igrač | `profil/c9-ekipa-redizajn.spec.ts` › Vi protiv njih: na tuđoj ekipi… |
 | Ekipa na računalu: kartica, pa Igrači, Moja natjecanja i Moje partije jedno do drugog (O91) | igrač | `profil/c9-ekipa-redizajn.racunalo.spec.ts` › Ekipa na računalu: kartica, pa Igrači… |
+| Statistika ekipe (paket 1): boks Statistika, šest sekcija zatvorenih sa sažetkom, Rezultati iz baze, forma otvara stol, Adut s grafom hrabrosti | igrač | `profil/c9-statistika.spec.ts` › Statistika: boks na ekipi otvara šest sekcija… |
+| Statistika ispod 20 partija s igrama: samo Rezultati i koliko još treba, boks kaže "Statistika nakon 20 partija · još N" (O60) | igrač | `profil/c9-statistika.spec.ts` › Statistika ispod 20 partija… |
+| Statistika na računalu: traka ispod kartice otvara stranicu, sve sekcije otvorene (O90) | igrač | `profil/c9-statistika.racunalo.spec.ts` › Statistika na računalu… |
 | Odjava s profila | igrač | `profil/c9-podaci.spec.ts` › Odjava: mobitel je odjavljen, profil traži Prijavu, a… |
 | Admin: Makni sliku igrača | admin | `profil/c9-admin-slika.spec.ts` › Makni sliku: prvo pita, onda slike… |
 | Admin: Zabrani novu sliku | admin, igrač | `profil/c9-admin-slika.spec.ts` › Zabrani novu sliku: slika ostaje, ali igrač ne… |

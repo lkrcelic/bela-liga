@@ -3,11 +3,12 @@
 // natjecanja · Moje partije, Moja natjecanja with its search and Lige / Turniri, Moje partije with the first two tables
 // of a night and "Još N partija" (O71), Bedževi, and Vi protiv njih on another team's page (O68). Reads only.
 import {BYE_TEAM_ID} from "@/app/_lib/bye";
+import type {Db} from "../../helpers/db";
 import {expect, test} from "../../helpers/fixtures";
 
 // the team's partije from the database: its closed tables in leagues and tournaments, without the bye, Preskočen and
 // Nedolazak (O20)
-async function partijeOf(db: Parameters<Parameters<typeof test>[1]>[0]["db"], teamId: number, against?: number) {
+async function partijeOf(db: Db, teamId: number, against?: number) {
   const rounds = await db.round.findMany({
     where: {
       open: false,

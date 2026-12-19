@@ -4529,3 +4529,38 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       (1–4 by the final and the match for 3rd place, the 1/4 finala's losers 5th both) and Završeni turniri saying 5th;
       unit `playable("PLAYOFF")` and db `playoff.test.ts` (the route starts it, still refuses Grupe + playoff) changed
       or added with it.
+
+185. **Statistika ekipe, ukupno (statistics package 1)** (the user, 19.12.: "Da, kreni", after package 0; STATISTIKA_PLAN.md
+    O9–O43, O58, O60, O61, O63, O72–O84, O87, O89, O90; STATISTIKA_PROGRAMIRANJE_PLAN.md §1; canvas Ekipa · redizajn S1,
+    S2, D1, T1).
+    - **What counts** (`service/stats/load.ts`, O20, O61): every finished partija (Match) of a closed, published league or
+      tournament table; not the bye's, not a Nedolazak or Preskočen table; tonight's league night only once every place
+      has played its rounds (`nightsPlayedOut`), a tournament of tonight (or later) only once finished. A partija with no
+      hands counts in Rezultati only. So a night still being played is in Moje partije (package 0) but not yet in
+      Statistika.
+    - **Computed when opened, kept until the counted partije change** (O63): one query for the partije (their ids and
+      scores make the key), the hands only when the key changes; no table, no nightly job. Every team's figures in the
+      same scope are pooled for the averages (O17).
+    - **Figures** (`_lib/stats/teamStats.ts`, pure): Rezultati (partije, P – I and %, points for and against and per
+      partija, gol razlika per partija and in all, the current streak, the longest of each with its month, the last 10
+      partije opening their table); from **20 partije with hands** (O16, O60) Adut (zovete, prođete, srušite; **a kontra
+      štiglja is a fall for the caller although the app saves every štiglja as passed** (252 : 0 for the side that took
+      it, `computeHandTotals`), so a fall is "not passed, or a štiglja the other side took" (`callerFell`), points when calling and not, and the same as game points only: **when the caller falls, the
+      hand's game points go to the other side**, so the caller has 0 and the other side all of them), Graf hrabrosti
+      (every team with 20+), Zvanja (total, per partija, by kind, the other side's), Štiglje (total and per partija,
+      received, kontra), Tempo (from October 2026, a partija ended by the clock left out), Rekordi ekipe (O43, O58; a tie
+      keeps the first). The difference tag (O75) is green only where more is clearly better (srušite, points, zvanja,
+      štiglje).
+    - **Numbers stay whole** ("192445", "+1840"): the canvas drew groups of three, but the app's rule
+      (`wholeNumbers.test.ts`) keeps every number in one piece, so the screen follows the app.
+    - **Screens:** the box **Statistika** first on the team page ("Ukupno, kroz sva natjecanja", or "Statistika nakon 20
+      partija · još N"); on the computer the strip under the card (partije, P – I, gol razlika per partija, the streak,
+      Otvori statistiku). `/teams/[id]/statistika`: on the phone six sections that open and close, closed on entry, under
+      20 partije Rezultati open and the lock card with the bar; on the computer every section open in three columns. One
+      route, `GET /api/teams/[id]/stats` (any signed-in player).
+    - Tests: unit `teamStats.test.ts` (14; the hands are built with `computeHandTotals`, so the kontra štiglja is the one
+      the app saves), db `teamStatsLoad.test.ts` (4: what counts and what doesn't by O20/O61, the cache recomputing after
+      a new or corrected partija, the hands' zvanja, under the threshold), Playwright `profil/c9-statistika.spec.ts` (2:
+      Rezultati and "još N" from the database) and `.racunalo.spec.ts` (1: the strip's partije and P – I from the
+      database), `--repeat-each=5` 15/15; the crawl lists the page. `c9-ekipa-redizajn.spec.ts` (package 0) got the
+      right `Db` type for `tsc -p e2e`.

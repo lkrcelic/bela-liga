@@ -72,4 +72,14 @@ export type TeamCardFacts = {
   partije: number;
   won: number;
   head_to_head: HeadToHead[];
+  // the Statistika row and strip (package 1): partije with hands toward the threshold of 20, and the strip's numbers
+  stats: {
+    bela_partije: number;
+    remaining: number;
+    partije: number;
+    won: number;
+    lost: number;
+    diff_per: number | null;
+    streak: {kind: "win" | "loss"; n: number} | null;
+  };
 };

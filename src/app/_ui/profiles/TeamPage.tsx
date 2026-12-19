@@ -66,6 +66,10 @@ import {BadgesList, CompetitionsList, GamesList, headToHeadRows, TeamBoxes, Team
 import EventNoteOutlinedIcon from "@mui/icons-material/EventNoteOutlined";
 import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
 import StyleOutlinedIcon from "@mui/icons-material/StyleOutlined";
+import BarChartRoundedIcon from "@mui/icons-material/BarChartRounded";
+import useTeamStats from "@/app/_hooks/useTeamStats";
+import {StatsSections} from "./StatsParts";
+import {num, streakLabel} from "@/app/_lib/stats/statsView";
 import {LeaveTeam} from "@/app/_ui/teams/LeaveTeam";
 import {AddError, DeleteTeam, NameButton, NameEditing, RemoveButton, TeamAdmin, TeamNameInput, useNameFocus, useTeamAdmin} from "./TeamAdmin";
 
@@ -219,6 +223,13 @@ function boxRows(team: TeamOverview): BoxRow[] {
   const mine = team.team.mine;
   const id = team.team.id;
   return [
+    {
+      key: "statistika",
+      title: "Statistika",
+      sub: c.stats.remaining > 0 ? `Statistika nakon 20 partija · još ${c.stats.remaining}` : "Ukupno, kroz sva natjecanja",
+      href: teamPath(id, "statistika"),
+      icon: <BarChartRoundedIcon />,
+    },
     {key: "igraci", title: "Igrači", sub: team.players.map((p) => p.name).join(", ") || "Još nema igrača", href: teamPath(id, "igraci"), icon: <GroupsOutlinedIcon />},
     {
       key: "natjecanja",
@@ -235,6 +246,100 @@ function boxRows(team: TeamOverview): BoxRow[] {
       icon: <StyleOutlinedIcon />,
     },
   ];
+}
+
+// Statistika (S1, S2): the team's statistics through every competition
+export function TeamStatsPhone({teamId}: {teamId: number}) {
+  const overview = useTeamOverview(teamId);
+  const team = overview.data;
+  const stats = useTeamStats(teamId);
+  const nav = useNavStack("Statistika", teamPath(teamId));
+  return (
+    <PhoneFrame eyebrow="Statistika" nav={nav} heading>
+      {team ? (
+        <>
+          <PageSub>{`${team.team.name} · ukupno, kroz sva natjecanja`}</PageSub>
+          <StatsSections stats={stats} />
+        </>
+      ) : (
+        <PageStatus kind="team" overview={overview} nav={nav} />
+      )}
+    </PhoneFrame>
+  );
+}
+
+// Statistika on the computer (D1): every section open, in three columns
+export function TeamStatsDesktop({teamId, embedded = false}: {teamId: number; embedded?: boolean}) {
+  const overview = useTeamOverview(teamId);
+  const team = overview.data;
+  const stats = useTeamStats(teamId);
+  const nav = useNavStack("Statistika", teamPath(teamId));
+  const short = useShortWindow();
+  return (
+    <DesktopFrame embedded={embedded} short={short} nav={nav}>
+      {team ? (
+        <Box sx={{flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", gap: "16px", pb: "8px", "& > *": {flex: "none"}}}>
+          <Box sx={{display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: "16px", px: "4px"}}>
+            <Box sx={{display: "flex", flexDirection: "column", gap: "2px"}}>
+              <Box component="span" sx={{fontSize: 12.5, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: color.muted}}>
+                Statistika ekipe
+              </Box>
+              <Box component="h1" sx={{m: 0, fontFamily: font.display, fontSize: 32, fontWeight: 800}}>
+                {team.team.name}
+              </Box>
+            </Box>
+            <Box component="span" sx={{fontSize: 15, color: color.muted}}>
+              Ukupno, kroz sva natjecanja · {count(team.card.stats.partije, NOUN.partija)}
+            </Box>
+          </Box>
+          <StatsSections stats={stats} desktop />
+        </Box>
+      ) : (
+        <PageStatus kind="team" overview={overview} nav={nav} desktop template={TEAM_GRID} />
+      )}
+    </DesktopFrame>
+  );
+}
+
+// The computer's Statistika strip under the card (T1): partije, P – I, gol razlika per partija, the streak, and the way in
+function StatsStrip({team}: {team: TeamOverview}) {
+  const s = team.card.stats;
+  const tiles = [
+    {value: num(s.partije), label: "partije"},
+    {value: `${s.won} – ${s.lost}`, label: "pobjede – porazi"},
+    {value: num(s.diff_per, 0, true), label: "gol razlika po partiji"},
+    {value: s.streak ? String(s.streak.n) : "–", label: s.streak ? (streakLabel(s.streak) ?? "").replace(/^\d+ /, "") : "niz"},
+  ];
+  return (
+    <Card component="section" aria-label="Statistika" sx={{flex: "none", p: "14px 18px", display: "flex", alignItems: "center", gap: "18px"}}>
+      <Box aria-hidden sx={{flex: "none", width: 40, height: 40, borderRadius: "12px", background: color.cream, color: color.navy, display: "flex", alignItems: "center", justifyContent: "center", "& svg": {fontSize: 22}}}>
+        <BarChartRoundedIcon />
+      </Box>
+      <Box sx={{width: 220, flex: "none", display: "flex", flexDirection: "column", gap: "2px"}}>
+        <Box component="h2" sx={{m: 0, fontSize: 17, fontWeight: 700}}>
+          Statistika
+        </Box>
+        <Box component="span" sx={{fontSize: 13, color: color.muted}}>
+          {s.remaining > 0 ? `Statistika nakon 20 partija · još ${s.remaining}` : "Ukupno, kroz sva natjecanja"}
+        </Box>
+      </Box>
+      <Box component="ul" sx={{flex: 1, m: 0, p: 0, listStyle: "none", display: "grid", gridTemplateColumns: "repeat(4, minmax(0,1fr))", gap: "10px"}}>
+        {tiles.map((t) => (
+          <Box key={t.label} component="li" sx={{background: color.paper, borderRadius: "14px", p: "10px 14px", display: "flex", flexDirection: "column", gap: "3px"}}>
+            <Box component="b" sx={{fontFamily: font.display, fontSize: 22, fontWeight: 800, lineHeight: 1, fontVariantNumeric: "tabular-nums"}}>
+              {t.value}
+            </Box>
+            <Box component="span" sx={{fontSize: 12, color: color.muted}}>
+              {t.label}
+            </Box>
+          </Box>
+        ))}
+      </Box>
+      <Box component={TransitionLink} href={teamPath(team.team.id, "statistika")} sx={{...buttonBase, flex: "none", height: 44, px: "18px", borderRadius: "22px", background: color.navy, color: color.white, display: "flex", alignItems: "center", fontSize: 15, fontWeight: 700, textDecoration: "none"}}>
+        Otvori statistiku
+      </Box>
+    </Card>
+  );
 }
 
 // Igrači (E3): the roster with the ratings; a player of the team adds a teammate and can leave; an admin or organizer
@@ -547,6 +652,7 @@ export function TeamPageDesktop({teamId, embedded = false, against = null}: {tea
             nameSlot={admin ? <CardName team={team} rename={admin.rename} short={short} /> : undefined}
             extra={admin && !admin.rename.editing ? <DeleteTeam team={team} /> : undefined}
           />
+          <StatsStrip team={team} />
           <PageColumns template={NEW_TEAM_GRID} stackedTemplate={TEAM_STACKED_GRID}>
             <WholeColumnContext.Provider value>
               <Box sx={columnSx}>

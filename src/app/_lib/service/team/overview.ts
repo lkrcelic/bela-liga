@@ -13,6 +13,8 @@ import {TeamNight, TeamOverview, TeamOverviewPlayer} from "@/app/_interfaces/pro
 import {PLAYER_PHOTO, photoContext, TEAM_PHOTO} from "@/app/_lib/service/players/photos";
 import {teamDeleteBlocker} from "@/app/_lib/service/team/delete";
 import {teamHistory} from "@/app/_lib/service/team/competitions";
+import {teamStatsOf} from "@/app/_lib/service/stats/team";
+import {remaining, type TeamStats} from "@/app/_lib/stats/teamStats";
 import {headToHeadOf, partijeTotals, trophiesOf, winPct} from "@/app/_lib/ui/teamPage";
 import type {TeamCardFacts} from "@/app/_interfaces/teamPage";
 
@@ -57,13 +59,14 @@ export async function getTeamOverview(teamId: number, viewer: Viewer): Promise<T
   const roster = team.teamPlayers.map((tp) => tp.player);
   const leagues = team.leagueTeams.map((lt) => lt.league);
   const admin = isAdminRole(viewer);
-  const [ratings, standings, nights, photos, deleteBlocked, history] = await Promise.all([
+  const [ratings, standings, nights, photos, deleteBlocked, history, stats] = await Promise.all([
     ratingSummaries(roster),
     Promise.all(leagues.map((l) => getLeagueStandings(l.league_id))),
     lastTeamNights(teamId),
     photoContext(viewer),
     admin ? teamDeleteBlocker(teamId) : null,
     teamHistory(teamId, viewer),
+    teamStatsOf(teamId),
   ]);
 
   const players: TeamOverviewPlayer[] = roster
@@ -99,7 +102,7 @@ export async function getTeamOverview(teamId: number, viewer: Viewer): Promise<T
   );
 
   const mine = players.some((p) => p.me);
-  const card = cardFacts(history, teamId, mine ? new Set() : photos.teamIds);
+  const card = cardFacts(history, stats, teamId, mine ? new Set() : photos.teamIds);
   const photo_url = photos.team(team);
   return {
     team: {id: team.team_id, name: team.team_name, mine},
@@ -124,7 +127,7 @@ export async function getTeamOverview(teamId: number, viewer: Viewer): Promise<T
 
 // The card's facts from the team's history: the first table's date, natjecanja · % pobjeda · trofeji, the boxes'
 // sublines, and Vi protiv njih for the viewer's teams (none on the viewer's own team)
-function cardFacts(history: Awaited<ReturnType<typeof teamHistory>>, teamId: number, viewerTeams: ReadonlySet<number>): TeamCardFacts {
+function cardFacts(history: Awaited<ReturnType<typeof teamHistory>>, stats: TeamStats | null, teamId: number, viewerTeams: ReadonlySet<number>): TeamCardFacts {
   const games = history?.games ?? [];
   const competitions = history?.competitions ?? [];
   const totals = partijeTotals(games, teamId);
@@ -146,6 +149,15 @@ function cardFacts(history: Awaited<ReturnType<typeof teamHistory>>, teamId: num
     partije: totals.partije,
     won: totals.won,
     head_to_head: headToHeadOf(games, opponents, teamId),
+    stats: {
+      bela_partije: stats?.bela_partije ?? 0,
+      remaining: stats ? remaining(stats) : 20,
+      partije: stats?.results.partije ?? 0,
+      won: stats?.results.won ?? 0,
+      lost: stats?.results.lost ?? 0,
+      diff_per: stats?.results.diff_per ?? null,
+      streak: stats?.results.streak ?? null,
+    },
   };
 }
 

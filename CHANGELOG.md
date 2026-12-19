@@ -10,6 +10,18 @@ On development, not live yet. (DECISIONS 184).
 - **Playoff se sada može odigrati**: u Kolima Složi ždrijeb izvuče kostur, Novi ždrijeb ga izvuče ponovo, a Objavi kolo pokreće turnir. Svaka iduća runda čeka kao skica dok je ne objaviš (ili ide sama uz Iduća kola Automatski).
 - Playoff s repasažom još nije dostupan.
 
+## 19.12.2026 · Statistika ekipe
+
+On development, not live yet. (DECISIONS 185).
+
+### Igrači
+- Na stranici ekipe prvi je redak **Statistika**: sve što je ekipa odigrala kroz lige i turnire. Šest sekcija se otvara dodirom: **Rezultati** (partije, pobjede – porazi, bodovi, gol razlika, niz i zadnjih 10 partija), **Adut** (koliko zovete, prođete i srušite, bodovi kad zovete i ne zovete, graf hrabrosti), **Zvanja**, **Štiglje**, **Tempo** i **Rekordi ekipe**. Uz svaku brojku je prosjek svih ekipa.
+- Adut, zvanja, štiglje, tempo i rekordi vide se kad ekipa ima **20 partija s upisanim igrama**; do tada piše koliko još treba.
+- Statistika se računa kad završi turnir ili večer lige, pa partije večeri koja još traje ulaze kad večer završi.
+
+### Računalo
+- Ispod kartice ekipe je traka **Statistika** s gumbom Otvori statistiku; na stranici su sve sekcije otvorene u tri stupca.
+
 ## 19.12.2026 · Stranica ekipe, redizajn
 
 On development, not live yet. Prvi korak statistike: stranica ekipe izgleda kao početni ekran završenog natjecanja. (DECISIONS 183).
