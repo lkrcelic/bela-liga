@@ -8,7 +8,7 @@ import type {MyLeague} from "@/app/_interfaces/burza";
 import {standingsTeamHref, toStandingsRows, type StandingsRow} from "@/app/_lib/ui/standings";
 import {toTableRows, type TableRow} from "@/app/_lib/ui/tables";
 import {kolaLabel, mineFirst, openPill, placeKola, placeMark, swipeTo, tableCue} from "@/app/_lib/ui/livePanel";
-import {glavnaLine, homeOpenPill, homePills, koloTitle, repasazLine, REPASAZ_PILL, type StageLineMark} from "@/app/_lib/ui/tournamentStageUi";
+import {glavnaLine, homeOpenPill, homePills, koloTitle, KOSTUR_PILL, repasazLine, REPASAZ_PILL, type StageLineMark} from "@/app/_lib/ui/tournamentStageUi";
 import {TransitionLink} from "@/app/_lib/viewTransitions";
 import {color, font, shadow, tint} from "@/app/_styles/tokens";
 import {Card, EmptyState, ErrorNote, FitText, InitialsAvatar, LoadingRows, PillTabs, tabPanelProps} from "@/app/_ui/sp";
@@ -17,6 +17,7 @@ import ArrowUpwardRoundedIcon from "@mui/icons-material/ArrowUpwardRounded";
 import EmojiEventsRoundedIcon from "@mui/icons-material/EmojiEventsRounded";
 import {PhoneRoundTables, type TableTarget} from "@/app/league/[leagueId]/daily-standings/ui/RoundTables";
 import {KnockoutStandings, knockoutNames} from "@/app/_ui/tournaments/KnockoutStandings";
+import {BracketPreview} from "@/app/_ui/tournaments/BracketPreview";
 import {Box} from "@mui/material";
 import React, {useRef, useState} from "react";
 
@@ -122,7 +123,10 @@ export function TournamentLivePanel({results, openTable}: {results: ReturnType<t
     <Box component="section" aria-label="Turnir" sx={{flex: "none", display: "flex", flexDirection: "column", gap: "12px", mt: "4px"}}>
       <PillTabs<number> items={items} value={tab} onChange={setPicked} label="Poredak i kola" idPrefix="pocetna-turnir" size="small" />
       <Box {...tabPanelProps("pocetna-turnir", tab)} {...swipeProps} sx={{display: "flex", flexDirection: "column", gap: "10px"}}>
-        {!kolo ? (
+        {tab === KOSTUR_PILL && stage?.knockout && r ? (
+          // a Playoff's bracket, whole and small; it opens on its own page to be moved and pinched (PO3, PO5)
+          <BracketPreview stage={stage} kolos={kolos} myTeamId={myTeam} href={`/turniri/${r.id}/poredak?kostur=1`} />
+        ) : !kolo ? (
           standings()
         ) : (
           <>

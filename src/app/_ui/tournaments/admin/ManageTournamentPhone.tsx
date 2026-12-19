@@ -86,6 +86,7 @@ import PublishRoundedIcon from "@mui/icons-material/PublishRounded";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import CasinoRoundedIcon from "@mui/icons-material/CasinoRounded";
 import {KnockoutStandings} from "../KnockoutStandings";
+import {BracketMap} from "../BracketMap";
 import SaveRoundedIcon from "@mui/icons-material/SaveRounded";
 import WarningRoundedIcon from "@mui/icons-material/WarningRounded";
 import {Box} from "@mui/material";
@@ -1059,8 +1060,11 @@ function StandingsTab({t}: {t: AdminTournament}) {
         </Box>
       </Box>
       <Card sx={{p: 0, overflow: "hidden"}}>
-        {knockout ? (
-          // a Playoff: who is still in and where the others went out, the final standings once it is over (PO7)
+        {knockout && t.phase !== "finished" ? (
+          // a Playoff being played: its bracket, moved and pinched (PO3, DECISIONS 182)
+          <BracketMap stage={knockout} kolos={t.results.kolos.filter((k) => k.published)} sx={{height: "62vh", minHeight: 360}} />
+        ) : knockout ? (
+          // a Playoff over: the final standings, shared places (PO7)
           <KnockoutStandings stage={knockout} kolos={t.results.kolos.filter((k) => k.published)} names={new Map(t.entries.map((e) => [e.team_id, e.team_name]))} teamHref={(id) => `/teams/${id}`} />
         ) : rows.length === 0 ? (
           <EmptyState>{staged ? "U Repasažu još nema ekipa." : "Poredak će biti ovdje kad počne prvo kolo."}</EmptyState>

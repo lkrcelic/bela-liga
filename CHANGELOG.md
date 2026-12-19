@@ -2,6 +2,19 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 19.12.2026 · Playoff: nacrtani kostur (paket 4)
+
+On development, not live yet. (DECISIONS 182).
+
+### Igrači
+- Playoff ima pilulu **Kostur**: na Početnoj se vidi cijeli kostur u malom, a **Otvori kostur** ga otvara preko cijelog zaslona.
+- Kostur se **povlači prstom i zumira širenjem prstiju** (ili + i −). Gore desno je cijeli kostur s okvirom na dijelu koji gledaš, a **Moja ekipa** vraća na vaš meč. Kostur se i otvara na vašem meču.
+- Odigrani mečevi imaju rezultat, meč koji se igra je crven, a mečevi koji dolaze su iscrtkani, s ekipom koja je već prošla ili s „Pobjednik stola 2”.
+
+### Admin
+- **Preko cijelog ekrana** (TV) runda playoffa je kostur s tipkama **− i +**: cijeli kostur, runda koja se igra sa susjednima, i samo ta runda u dva stupca (uz svaki meč piše u koji stol iduće runde ide pobjednik). Prikaz prati rundu koja se igra. Vrijedi i za Švicarac + playoff.
+- **Poredak** Playoffa dok traje je kostur (povlačenje i zum), a nakon finala konačni poredak.
+
 ## 19.12.2026 · Playoff: obrazac i ekrani (paket 3)
 
 On development, not live yet. Kola Playoffa još se ne mogu složiti (paket 5), pa se Playoff zasad samo napravi. (DECISIONS 181).

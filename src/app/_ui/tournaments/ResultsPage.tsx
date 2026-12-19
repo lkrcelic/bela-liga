@@ -7,7 +7,7 @@ import useStartGame from "@/app/_hooks/useStartGame";
 import {useTournamentResults} from "@/app/_hooks/useTournaments";
 import {splitPodium, standingsTeamHref, toStandingsRows} from "@/app/_lib/ui/standings";
 import {TableRow, toTableRows} from "@/app/_lib/ui/tables";
-import {glavnaLine, GLAVNA_PILL, homeOpenPill, homePills, koloTitle, repasazLine, REPASAZ_PILL} from "@/app/_lib/ui/tournamentStageUi";
+import {glavnaLine, GLAVNA_PILL, homeOpenPill, homePills, koloTitle, KOSTUR_PILL, repasazLine, REPASAZ_PILL} from "@/app/_lib/ui/tournamentStageUi";
 import {replaceAddress} from "@/app/_lib/viewTransitions";
 import useAuthStore from "@/app/_store/authStore";
 import {color} from "@/app/_styles/tokens";
@@ -18,6 +18,7 @@ import {useSearchParams} from "next/navigation";
 import React, {useState} from "react";
 import PlayerFrame from "./PlayerFrame";
 import {KnockoutStandings, knockoutNames} from "./KnockoutStandings";
+import {BracketMap} from "./BracketMap";
 
 // Poredak i rezultati (Claude Design "Natjecanja" G2, G3, G5; the league's Dnevni poredak pattern): the chips Poredak ·
 // Kolo 1 … (the published Kolos; the one being played with the red dot), the standings with the viewer's team marked
@@ -25,13 +26,14 @@ import {KnockoutStandings, knockoutNames} from "./KnockoutStandings";
 // or for the player's own table still to be played the game. ?kolo= keeps the chip in the address (?repasaz=1 Repasaž).
 // Švicarac + playoff while it is played (FP1, FP2, DECISIONS 170): Glavna and Repasaž with their lines in place of
 // Poredak, opening the one the player's team is in, and the Kolos by their names; once it is over the final standings.
-// Public.
+// A Playoff (PO3, DECISIONS 182): Kostur, the bracket moved and pinched (?kostur=1), and its rounds; once it is over
+// Poredak first. Public.
 export default function ResultsPage({id}: {id: number}) {
   const signedIn = useAuthStore((s) => s.user != null);
   const params = useSearchParams();
   const asked = Number(params.get("kolo"));
   // null: nothing picked, the page opens its default
-  const [tab, setTab] = useState<number | null>(Number.isInteger(asked) && asked > 0 ? asked : params.get("repasaz") ? REPASAZ_PILL : null);
+  const [tab, setTab] = useState<number | null>(Number.isInteger(asked) && asked > 0 ? asked : params.get("repasaz") ? REPASAZ_PILL : params.get("kostur") ? KOSTUR_PILL : null);
   const {results: r, error, notFound, reload, refresh} = useTournamentResults(id);
   const {table: openTable, reload: reloadTable} = useOpenTable("tournament");
   const game = useStartGame({scope: "tournament"});
@@ -43,20 +45,23 @@ export default function ResultsPage({id}: {id: number}) {
 
   const pick = (k: number) => {
     setTab(k);
-    replaceAddress(`/turniri/${id}/poredak${k > 0 ? `?kolo=${k}` : k === REPASAZ_PILL ? "?repasaz=1" : ""}`);
+    replaceAddress(`/turniri/${id}/poredak${k > 0 ? `?kolo=${k}` : k === REPASAZ_PILL ? "?repasaz=1" : k === KOSTUR_PILL ? "?kostur=1" : ""}`);
   };
   const kolos = (r?.kolos ?? []).filter((k) => k.published);
   const finished = r?.phase === "finished";
-  // the stage's standings while it is played; after the end Poredak is the final standings (§11 D)
-  const stage = r?.stage && !finished ? r.stage : null;
+  // the stage's standings while it is played; after the end Poredak is the final standings (§11 D). A Playoff keeps
+  // its pills (Kostur) after the end too
+  const knockout = r?.stage?.knockout ? r.stage : null;
+  const stage = knockout ?? (r?.stage && !finished ? r.stage : null);
   const numbers = kolos.map((k) => k.number);
   const fallback = stage ? homeOpenPill(stage, [], null, r?.my_team_id ?? null) : 0;
-  const valid = (k: number | null): k is number => k === GLAVNA_PILL || (k === REPASAZ_PILL && !!stage?.repechage) || (k != null && numbers.includes(k));
+  const valid = (k: number | null): k is number =>
+    (k === GLAVNA_PILL && (!knockout || !!knockout.final_places)) || (k === REPASAZ_PILL && !!stage?.repechage) || (k === KOSTUR_PILL && !!knockout) || (k != null && numbers.includes(k));
   const shown = valid(tab) ? tab : fallback;
   const tabs = stage
     ? homePills(stage, numbers, r?.live_kolo ?? null)
     : [{key: 0, label: "Poredak"}, ...kolos.map((k) => ({key: k.number, label: k.name ?? `Kolo ${k.number}`, live: k.number === r?.live_kolo}))];
-  const title = shown > 0 ? koloTitle(r?.stage, shown) : shown === REPASAZ_PILL ? "Repasaž" : stage?.repechage ? "Glavna" : "Poredak";
+  const title = shown > 0 ? koloTitle(r?.stage, shown) : shown === REPASAZ_PILL ? "Repasaž" : shown === KOSTUR_PILL ? "Kostur" : stage?.repechage ? "Glavna" : "Poredak";
   const nav = useNavStack(r ? title : null, `/turniri/${id}`);
 
   const highlight = {highlightTeamId: r?.my_team_id ?? null};
@@ -96,7 +101,7 @@ export default function ResultsPage({id}: {id: number}) {
             <Display size={34} sx={{lineHeight: 1}}>
               {title}
             </Display>
-            {shown <= 0 && (
+            {shown <= 0 && shown !== KOSTUR_PILL && (
               <Box component="span" sx={{fontSize: 14, color: color.ink2}}>
                 {r.phase === "upcoming" ? "Turnir još nije počeo" : finished ? "Konačni poredak" : `Nakon ${r.completed_kolos} od ${r.kolo_count} kola`}
               </Box>
@@ -104,7 +109,10 @@ export default function ResultsPage({id}: {id: number}) {
           </Box>
           {tabs.length > 1 && <PillTabs items={tabs} value={shown} onChange={pick} label="Prikaz" idPrefix="turnir" />}
           <Box {...tabPanelProps("turnir", shown)} sx={{flex: 1, minHeight: 0, display: "flex", flexDirection: "column", gap: "12px"}}>
-            {shown <= 0 && r.stage?.knockout ? (
+            {shown === KOSTUR_PILL && knockout ? (
+              // the bracket drawn, moved with a finger and pinched (PO3)
+              <BracketMap stage={knockout} kolos={kolos} myTeamId={myTeam} sx={{flex: 1, minHeight: 360, borderRadius: "22px", boxShadow: "none"}} />
+            ) : shown <= 0 && r.stage?.knockout ? (
               // a Playoff: who is still in and where the others went out, the final standings once it is over (PO7)
               <ScrollCard aria-label="Poredak turnira">
                 <KnockoutStandings stage={r.stage} kolos={kolos} names={knockoutNames(kolos)} myTeamId={myTeam} teamHref={signedIn ? (tid) => `/teams/${tid}` : undefined} />

@@ -14,6 +14,10 @@ import {toTableRows} from "@/app/_lib/ui/tables";
 import {
   cardForfeit,
   forfeitSheet,
+  GLAVNA_PILL,
+  homeOpenPill,
+  homePills,
+  KOSTUR_PILL,
   knockoutDrawText,
   knockoutGroups,
   knockoutNextText,
@@ -349,4 +353,17 @@ test("a playoff table's free pass reads Slobodan prolaz, a Swiss Kolo's bye Slob
   const [pass] = toTableRows([row({slot: 1, name: "1/4 finala", best_of: 1})]);
   assert.deepEqual([pass.teamB, pass.bye, pass.games], ["Slobodan prolaz", true, true]);
   assert.equal(toTableRows([row(null)])[0].teamB, "Slobodna runda");
+});
+
+// DECISIONS 182 (package 4): a Playoff's pills are Kostur and its rounds (PO5); once it is over Poredak comes first
+test("a Playoff's pills: Kostur and the rounds out while it is played, opening the round being played (Kostur before any); Poredak first once it is over", () => {
+  assert.deepEqual(homePills(STAGE, [1], 1), [
+    {key: KOSTUR_PILL, label: "Kostur"},
+    {key: 1, label: "1/4 finala", live: true},
+  ]);
+  assert.equal(homeOpenPill(STAGE, [1], 1, null), 1);
+  assert.equal(homeOpenPill(STAGE, [], null, null), KOSTUR_PILL);
+  const over = {...STAGE, final_places: [1, 6, 5, 2, 3, 4]};
+  assert.deepEqual(homePills(over, [1, 2, 3], null).map((p) => p.label), ["Poredak", "Kostur", "1/4 finala", "1/2 finala", "Finale"]);
+  assert.equal(homeOpenPill(over, [1, 2, 3], null, null), GLAVNA_PILL);
 });

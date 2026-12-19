@@ -198,9 +198,18 @@ export function repechageSummary(stage: Pick<TournamentStage, "repechage" | "swi
 // (Kolo 1 … 1/4 finala, Finale). Keys: 0 Glavna or Poredak, -1 Repasaž, n Kolo n.
 export const GLAVNA_PILL = 0;
 export const REPASAZ_PILL = -1;
+// a Playoff's drawn bracket (PO3, PO5; DECISIONS 182)
+export const KOSTUR_PILL = -2;
 
-export function homePills(stage: Pick<TournamentStage, "repechage" | "kolos">, published: number[], live: number | null): {key: number; label: string; live?: boolean}[] {
-  // a Playoff: Poredak is who is still in and who went out where (knockoutGroups), then its rounds
+export function homePills(stage: Pick<TournamentStage, "repechage" | "kolos"> & Partial<Pick<TournamentStage, "knockout" | "final_places">>, published: number[], live: number | null): {key: number; label: string; live?: boolean}[] {
+  // a Playoff (PO5): Kostur, then its rounds out; once it is over Poredak, the final standings, first
+  if (stage.knockout) {
+    return [
+      ...(stage.final_places ? [{key: GLAVNA_PILL, label: "Poredak"}] : []),
+      {key: KOSTUR_PILL, label: "Kostur"},
+      ...published.map((n) => ({key: n, label: stage.kolos[n - 1]?.name ?? `Kolo ${n}`, live: n === live})),
+    ];
+  }
   return [
     {key: GLAVNA_PILL, label: stage.repechage ? "Glavna" : "Poredak"},
     ...(stage.repechage ? [{key: REPASAZ_PILL, label: "Repasaž"}] : []),
@@ -210,8 +219,11 @@ export function homePills(stage: Pick<TournamentStage, "repechage" | "kolos">, p
 
 // Which pill opens (§11 B2): in the Swiss Kolos the standings the team is in (Repasaž for a team in it or out of
 // Glavna once its Kolo is over, else Glavna); once the playoff is out its round being played, else its latest
-export function homeOpenPill(stage: Pick<TournamentStage, "repechage" | "kolos" | "teams">, published: number[], live: number | null, teamId: number | null): number {
+export function homeOpenPill(stage: Pick<TournamentStage, "repechage" | "kolos" | "teams"> & Partial<Pick<TournamentStage, "knockout" | "final_places">>, published: number[], live: number | null, teamId: number | null): number {
   const last = published[published.length - 1];
+  // a Playoff over opens its final standings; before its first round is out, its bracket
+  if (stage.knockout && stage.final_places) return GLAVNA_PILL;
+  if (stage.knockout && last == null) return KOSTUR_PILL;
   // the playoff's round being played, else its latest (a Playoff's rounds are every Kolo)
   if (last != null && stage.kolos[last - 1]?.playoff) return live != null && published.includes(live) ? live : last;
   const x = teamId == null ? undefined : stage.teams.find((t) => t.team_id === teamId);

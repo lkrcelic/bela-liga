@@ -121,18 +121,21 @@ test("Kola prije ždrijeba: kostur prema ekipama koje su tu i Složi ždrijeb; i
   await healthy(page);
 });
 
-test("Poredak Playoffa: dok traje, ekipe u igri i ispali u 1/4 finala; na kraju poraženi u 1/4 finala dijele 5. mjesto", async ({as, db, world, healthy}) => {
+test("Poredak Playoffa: dok traje, kostur s 1/4 finala uživo i rundama koje dolaze; na kraju poraženi u 1/4 finala dijele 5. mjesto", async ({as, db, world, healthy}) => {
   const page = await as("admin");
-  // being played: the 1/4 finala's table 3 over, so its loser is out; the free passes and table 2's teams are in
+  // being played: the bracket (DECISIONS 182), the 1/4 finala's table 2 live and table 3 over, the 1/2 finala to come
   const live = world.tournaments.knockoutLive.id;
   const quarter = await db.round.findMany({where: {tournamentRounds: {some: {tournament_id: live}}, round_number: 1}, orderBy: {bracket_slot: "asc"}, include: {team1: true, team2: true}});
-  const t3 = quarter.find((r) => r.bracket_slot === 3)!;
-  const loser3 = t3.team1_wins > t3.team2_wins ? t3.team2 : t3.team1;
+  const [t2, t3] = [quarter.find((r) => r.bracket_slot === 2)!, quarter.find((r) => r.bracket_slot === 3)!];
   await page.goto(`/turniri/${live}/upravljanje?view=poredak`);
-  const inPlay = page.getByRole("region", {name: "U igri"});
-  await expect(inPlay.getByRole("listitem")).toHaveCount(5);
-  const out = page.getByRole("region", {name: "Ispali u 1/4 finala"});
-  await expect(out.getByRole("listitem")).toHaveText([new RegExp(`^–\\s*${loser3.team_name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*1/4 finala$`)]);
+  const map = page.getByRole("region", {name: "Kostur"});
+  const quarters = map.getByRole("list", {name: "1/4 finala"});
+  await expect(quarters.getByRole("group", {name: new RegExp(`^1/4 finala · stol 2: ${t2.team1.team_name} 0, ${t2.team2.team_name} 0, uživo$`)})).toBeVisible();
+  await expect(quarters.getByRole("group", {name: new RegExp(`^1/4 finala · stol 3: .*, završeno$`)})).toBeVisible();
+  const winner3 = t3.team1_wins > t3.team2_wins ? t3.team1 : t3.team2;
+  // the 1/2 finala to come: place 2 has table 3's winner through, place 1 waits for table 2's winner
+  await expect(map.getByRole("list", {name: "1/2 finala"}).getByRole("group", {name: new RegExp(`^1/2 finala · stol 2: .*${winner3.team_name}`)})).toBeVisible();
+  await expect(page.getByRole("region", {name: "U igri"})).toHaveCount(0);
   await healthy(page);
 
   // over: 1–4 from the final and the match for 3rd place, the 1/4 finala's two losers 5th both
@@ -147,5 +150,35 @@ test("Poredak Playoffa: dok traje, ekipe u igri i ispali u 1/4 finala; na kraju 
   const fifth = page.getByRole("region", {name: "Poraženi u 1/4 finala"}).getByRole("listitem");
   await expect(fifth).toHaveCount(2);
   for (const i of [0, 1]) await expect(fifth.nth(i)).toHaveAttribute("data-place", "5");
+  await healthy(page);
+});
+
+test("Playoff preko cijelog ekrana: cijeli kostur, pa + i − kroz tri razine; samo aktivna runda u dva stupca s mečem u koji ide pobjednik (PO4–PO4c)", async ({as, world, healthy}) => {
+  const page = await as("admin");
+  const id = world.tournaments.knockoutLive.id;
+  await page.goto(`/turniri/${id}/upravljanje?view=kola&kolo=1`);
+  await page.getByRole("button", {name: "Preko cijelog ekrana"}).click();
+  const screen = page.getByRole("dialog");
+  const tree = screen.getByRole("region", {name: "Playoff"});
+  const zoom = tree.getByRole("group", {name: "Zum kostura"});
+  await expect(zoom).toHaveText("Cijeli kostur");
+  await expect(zoom.getByRole("button", {name: "Manje"})).toBeDisabled();
+  await expect(tree.getByRole("heading", {level: 3})).toHaveText(["1/4 finala", "1/2 finala", "Finale", "Za 3. mjesto"]);
+  // a bracket of 8 has three rounds: the active one with its neighbours is all of it
+  await zoom.getByRole("button", {name: "Više"}).click();
+  await expect(zoom).toHaveText("1/4 finala – Finale");
+  // the 1/4 finala alone, in two columns; beside each match the 1/2 finala's table its winner goes to
+  await zoom.getByRole("button", {name: "Više"}).click();
+  await expect(zoom).toHaveText("1/4 finala");
+  await expect(zoom.getByRole("button", {name: "Više"})).toBeDisabled();
+  await expect(tree.getByRole("list", {name: "1/4 finala"})).toHaveCount(2);
+  await expect(tree.getByRole("list", {name: "1/4 finala"}).first().getByRole("group")).toHaveCount(2);
+  // tables 1 and 2 (the first column) go to the 1/2 finala's table 1, tables 3 and 4 to its table 2
+  const circles = (i: number) => tree.getByRole("list", {name: "1/4 finala"}).nth(i).locator('[aria-label^="pobjednik ide u"]').evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
+  expect(await circles(0)).toEqual(["pobjednik ide u 1/2 finala, stol 1", "pobjednik ide u 1/2 finala, stol 1"]);
+  expect(await circles(1)).toEqual(["pobjednik ide u 1/2 finala, stol 2", "pobjednik ide u 1/2 finala, stol 2"]);
+  await zoom.getByRole("button", {name: "Manje"}).click();
+  await zoom.getByRole("button", {name: "Manje"}).click();
+  await expect(zoom).toContainText("Cijeli kostur");
   await healthy(page);
 });

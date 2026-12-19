@@ -22,6 +22,7 @@ import {FormatPreview} from "../FormatFields";
 import {koloTitle, stageRuleText} from "@/app/_lib/ui/tournamentStageUi";
 import {stageStandings, StagePills, useStagePick} from "./StageParts";
 import {KnockoutStandings} from "../KnockoutStandings";
+import {BracketMap} from "../BracketMap";
 import {Confirm} from "./TournamentsDesktop";
 
 const grid = {flex: 1, minHeight: 0, display: "grid", gridTemplateColumns: "minmax(0,1fr) 380px", [NARROW_DESKTOP]: {gridTemplateColumns: "minmax(0,1fr) 330px"}, gap: "20px"} as const;
@@ -49,7 +50,10 @@ export function StandingsDesktop({t}: {t: AdminTournament}) {
           </Box>
           {staged && <StagePills stage={staged.stage} pick={pick} onPick={setPick} sx={{mx: 0, px: 0, alignSelf: "center"}} />}
         </Box>
-        {knockout ? (
+        {knockout && t.phase !== "finished" ? (
+          // a Playoff being played: its bracket, dragged and zoomed with the wheel (PO3, DECISIONS 182)
+          <BracketMap stage={knockout} kolos={t.results.kolos.filter((k) => k.published)} sx={{flex: 1, minHeight: 0}} />
+        ) : knockout ? (
           <Box sx={{flex: 1, minHeight: 0, overflowY: "auto"}}>
             <KnockoutStandings stage={knockout} kolos={t.results.kolos.filter((k) => k.published)} names={new Map(t.entries.map((e) => [e.team_id, e.team_name]))} teamHref={(id) => `/teams/${id}`} />
           </Box>
@@ -68,7 +72,7 @@ export function StandingsDesktop({t}: {t: AdminTournament}) {
           </Box>
           <Box component="p" sx={{m: 0, fontSize: 15, lineHeight: 1.5}}>
             {knockout
-              ? "Playoff nema poredak po bodovima: dok traje, ovdje su ekipe koje još igraju i runda u kojoj su ostale ispale. Nakon finala ekipe ispale u istoj rundi dijele mjesto, a ekipa koja nije odigrala svoj meč je iza ostalih iz te runde."
+              ? "Playoff nema poredak po bodovima: dok traje, ovdje je kostur (povlačenje mišem, kotačić za zum). Nakon finala ekipe ispale u istoj rundi dijele mjesto, a ekipa koja nije odigrala svoj meč je iza ostalih iz te runde."
               : `Računa se sam nakon svake igre. ${standingsOrderLabel(t.matches_per_round)}${staged && t.playoff_size ? ` ${stageRuleText(staged.stage, t.playoff_size)}` : ""}`}
           </Box>
           <OutlineButton height={50} onClick={() => router.push(`/turniri/${t.id}/poredak`)} sx={{fontSize: 15, borderWidth: "1.5px"}}>

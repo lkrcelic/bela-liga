@@ -7,6 +7,8 @@
 // - the free pass of place 4 leaves from the tournament's page while it waits for the 1/2 finala: asked first (the
 //   other team goes on alone), then out with no Tu smo · Želimo uskočiti, which the server would refuse.
 // - "Playoff završen": Poredak shares 5th between the 1/4 finala's losers (PO7), and Natjecanja · Završeno says 5th.
+// - Kostur (PO3, PO5; DECISIONS 182): Početna's pill shows the whole bracket and opens it; there it is moved, zoomed,
+//   and Moja ekipa brings the team's match back to the middle.
 import {escape, expect, test} from "../../helpers/c3";
 import {phoneOf} from "../../helpers/repasaz";
 import type {Db} from "../../helpers/db";
@@ -28,7 +30,7 @@ test("slobodan prolaz: ekipa čeka 1/2 finala i zna protiv koga igra, pobjednika
   );
   await expect(card).toContainText("Čekate 1/2 finala");
   // the 1/4 finala's tables, a free pass among them as Slobodan prolaz, never Slobodna runda (a Swiss Kolo's)
-  await expect(page.getByRole("tablist", {name: "Poredak i kola"}).getByRole("tab")).toHaveText(["Poredak", /^1\/4 finala/]);
+  await expect(page.getByRole("tablist", {name: "Poredak i kola"}).getByRole("tab")).toHaveText(["Kostur", /^1\/4 finala/]);
   const panel = page.getByRole("tabpanel");
   await expect(panel).toContainText("Slobodan prolaz");
   await expect(panel).not.toContainText("Slobodna runda");
@@ -40,6 +42,82 @@ test("slobodan prolaz: ekipa čeka 1/2 finala i zna protiv koga igra, pobjednika
   await other.goto("/");
   await expect(other.getByRole("region", {name: "Slobodan prolaz"})).toContainText(new RegExp(`stolovi 1/4 finala, protiv ekipe ${escape(winner3.team_name)}\\.`));
   await healthy(other);
+});
+
+test("kostur na mobitelu: Početna ga pokazuje cijelog i otvara; povlači se, zumira, a Moja ekipa vraća na vaš meč (PO3, PO5)", async ({as, db, world, healthy}) => {
+  const id = world.tournaments.knockoutLive.id;
+  const [, t2] = await quarterOf(db, id);
+  const page = await as(await phoneOf(db, t2.team1_id));
+  await page.goto("/");
+  // Početna: the Kostur pill, the whole bracket small; a tap opens it on its own page
+  await page.getByRole("tablist", {name: "Poredak i kola"}).getByRole("tab", {name: "Kostur"}).click();
+  await page.getByRole("link", {name: "Kostur: otvori"}).click();
+  await expect(page).toHaveURL(new RegExp(`/turniri/${id}/poredak\\?kostur=1$`));
+  await expect(page.getByRole("heading", {name: "Kostur", level: 1})).toBeVisible();
+
+  const map = page.getByRole("region", {name: "Kostur"});
+  await expect(map.getByRole("list", {name: "1/4 finala"}).getByRole("group")).toHaveCount(4);
+  await expect(map.getByRole("list", {name: "1/2 finala"}).getByRole("group")).toHaveCount(2);
+  await expect(map.getByRole("list", {name: "Za 3. mjesto"})).toHaveCount(1);
+  // the team's match is marked, and the map opens on it
+  const mine = map.locator('[role="group"][aria-current="true"]');
+  await expect(mine).toHaveAttribute("aria-label", new RegExp(`^1/4 finala · stol ${t2.bracket_slot}: `));
+  const centred = async () => {
+    const [m, b] = [await mine.boundingBox(), await map.boundingBox()];
+    return Math.abs(m!.x + m!.width / 2 - (b!.x + b!.width / 2)) < 24 && Math.abs(m!.y + m!.height / 2 - (b!.y + b!.height / 2)) < 24;
+  };
+  await expect.poll(centred).toBe(true);
+  // the whole bracket: every match inside the map; + zooms in by a step and − back; a drag moves the board by as much
+  // as the finger (up to its edge); Moja ekipa brings the team's match back to the middle
+  const view = map.locator("[data-view]");
+  const now = async () => (await view.getAttribute("data-view"))!.split(",").map(Number);
+  await map.getByRole("button", {name: "Cijeli kostur"}).click();
+  const frame = (await map.boundingBox())!;
+  await expect
+    .poll(async () => {
+      const boxes = await Promise.all((await map.getByRole("group").all()).map((g) => g.boundingBox()));
+      return boxes.every((b) => b && b.x >= frame.x && b.y >= frame.y && b.x + b.width <= frame.x + frame.width && b.y + b.height <= frame.y + frame.height);
+    })
+    .toBe(true);
+  const [, , fit] = await now();
+  expect(fit).toBeLessThan(1);
+  await map.getByRole("button", {name: "Povećaj kostur"}).click();
+  await expect.poll(async () => (await now())[2]).toBeCloseTo(fit * 1.35, 1);
+  await map.getByRole("button", {name: "Smanji kostur"}).click();
+  await expect.poll(async () => (await now())[2]).toBeCloseTo(fit, 1);
+  await map.getByRole("button", {name: "Povećaj kostur"}).click();
+  await expect.poll(async () => (await now())[2]).toBeCloseTo(fit * 1.35, 1);
+  const [x0, y0] = await now();
+  const box = (await map.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  // within the room the board has (it stops when its edge reaches the middle of the map)
+  await page.mouse.move(box.x + box.width / 2 - 100, box.y + box.height / 2 - 50, {steps: 6});
+  await page.mouse.up();
+  const [x1, y1] = await now();
+  expect(Math.abs(x1 - x0 + 100)).toBeLessThanOrEqual(2);
+  expect(Math.abs(y1 - y0 + 50)).toBeLessThanOrEqual(2);
+  expect(await centred()).toBe(false);
+  await map.getByRole("button", {name: "Moja ekipa"}).click();
+  await expect.poll(centred).toBe(true);
+  await healthy(page);
+});
+
+test("organizatorov Poredak na mobitelu: dok Playoff traje kostur, a na kraju konačni poredak s dijeljenim 5. mjestom", async ({as, world, healthy}) => {
+  const page = await as("admin");
+  await page.goto(`/turniri/${world.tournaments.knockoutLive.id}/upravljanje?view=poredak`);
+  const map = page.getByRole("region", {name: "Kostur"});
+  await expect(map.getByRole("list", {name: "1/4 finala"}).getByRole("group")).toHaveCount(4);
+  await expect(map.getByRole("button", {name: "Cijeli kostur"})).toBeVisible();
+  await expect(page.getByRole("region", {name: "U igri"})).toHaveCount(0);
+  await healthy(page);
+  await page.goto(`/turniri/${world.tournaments.knockoutDone.id}/upravljanje?view=poredak`);
+  await expect(page.getByRole("region", {name: "Finale i za 3. mjesto"}).getByRole("listitem")).toHaveCount(4);
+  const fifth = page.getByRole("region", {name: "Poraženi u 1/4 finala"}).getByRole("listitem");
+  await expect(fifth).toHaveCount(2);
+  for (const i of [0, 1]) await expect(fifth.nth(i)).toHaveAttribute("data-place", "5");
+  await expect(page.getByRole("region", {name: "Kostur"})).toHaveCount(0);
+  await healthy(page);
 });
 
 test.describe("Odlazimo za stolom 1/4 finala", () => {

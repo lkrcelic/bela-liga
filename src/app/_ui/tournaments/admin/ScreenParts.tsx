@@ -8,9 +8,14 @@ import useElementHeight from "@/app/_hooks/useElementHeight";
 import type {AdminTournament, KoloView} from "@/app/_interfaces/tournament";
 import type {TableRow} from "@/app/_lib/ui/tables";
 import {count, NOUN} from "@/app/_lib/ui/text";
-import {bracketStateLabel, playoffBracket, SCREEN_TURN_MS, screenPageAt, screenPageRows, screenPages, screenPick, type BracketMatch, type BracketRound, type BracketSide, type ScreenPool} from "@/app/_lib/ui/tournamentScreen";
-import {color, font, tint} from "@/app/_styles/tokens";
-import {Card, EmptyState, InitialsAvatar, LiveDot, StandingsGrid} from "@/app/_ui/sp";
+import {playoffBracket, SCREEN_TURN_MS, screenPageAt, screenPageRows, screenPages, screenPick, type BracketRound, type ScreenPool} from "@/app/_lib/ui/tournamentScreen";
+import {activeRound, fitScale, nextSlot, splitColumns, zoomLabel, zoomRounds, type ZoomLevel} from "@/app/_lib/ui/bracketLayout";
+import useElementSize from "@/app/_hooks/useElementSize";
+import {BracketBoard, boardLayout, MatchCard, RoundHead, TV_LOOK} from "../BracketBoard";
+import {color, font, shadow} from "@/app/_styles/tokens";
+import {Card, EmptyState, IconCircleButton, StandingsGrid} from "@/app/_ui/sp";
+import AddRoundedIcon from "@mui/icons-material/AddRounded";
+import RemoveRoundedIcon from "@mui/icons-material/RemoveRounded";
 import {DesktopTableRow} from "@/app/league/[leagueId]/daily-standings/ui/RoundTables";
 import AutorenewRoundedIcon from "@mui/icons-material/AutorenewRounded";
 import {Box} from "@mui/material";
@@ -162,142 +167,82 @@ export function ScreenStandings({t}: {t: AdminTournament}) {
   );
 }
 
-// ---------- the playoff's tree (FD9) ----------
+// ---------- the playoff's tree (FD9, PO4) ----------
 
-const GAP = 44;
-const SLOT_W = 26;
-
+// The playoff over the whole screen (canvas Format turnira PO4–PO4c, FD9; DECISIONS 182): the bracket drawn, with − and
+// + for three levels: the whole bracket fitted to the screen (the more teams, the smaller the cards), the round being
+// played with one round on each side, and that round alone in two columns, each match with the next round's match its
+// winner goes to. The zoom follows the round being played: when the next one starts, the view moves with it.
 export function PlayoffTree({stage, kolos}: {stage: NonNullable<AdminTournament["results"]["stage"]>; kolos: KoloView[]}) {
   const rounds = playoffBracket(stage, kolos);
+  const [level, setLevel] = useState<ZoomLevel>(0);
+  const [areaRef, area] = useElementSize<HTMLDivElement>();
+  const active = activeRound(rounds);
+  const shown = zoomRounds(rounds.length, active, level);
+  const visible = shown.map((i) => rounds[i]);
+  const layout = boardLayout(visible, TV_LOOK);
+  const k = area ? fitScale(layout, area, 1.6) : 1;
+  const step = (d: number) => setLevel((l) => Math.min(2, Math.max(0, l + d)) as ZoomLevel);
   return (
-    <Box component="section" aria-label="Playoff" sx={{flex: 1, minHeight: 0, display: "flex", flexDirection: "column", gap: "14px", p: "0 24px 24px"}}>
-      <Box sx={{flex: "none", display: "grid", gridTemplateColumns: `repeat(${rounds.length}, minmax(0,1fr))`, columnGap: `${GAP}px`}}>
-        {rounds.map((r) => (
-          <RoundHead key={r.kolo} name={r.name} games={r.games} state={r.state} />
-        ))}
-      </Box>
-      <Box sx={{flex: 1, minHeight: 0, display: "grid", gridTemplateColumns: `repeat(${rounds.length}, minmax(0,1fr))`, columnGap: `${GAP}px`}}>
-        {rounds.map((r, i) => (
-          <RoundColumn key={r.kolo} round={r} first={i === 0} last={i === rounds.length - 1} />
-        ))}
-      </Box>
-    </Box>
-  );
-}
-
-function RoundHead({name, games, state}: {name: string; games: string; state: BracketRound["state"]}) {
-  const chip = state === "live" ? {background: tint.red[10], color: color.red} : state === "played" ? {background: tint.green[13], color: color.green} : {background: color.lineFill, color: color.muted};
-  return (
-    <Box sx={{display: "flex", alignItems: "baseline", gap: "10px", minWidth: 0}}>
-      <Box component="h3" sx={{m: 0, fontFamily: font.display, fontSize: 22, fontWeight: 800, whiteSpace: "nowrap"}}>
-        {name}
-      </Box>
-      <Box component="span" sx={{flex: 1, minWidth: 0, fontSize: 13, color: color.ink2, whiteSpace: "nowrap"}}>
-        {games}
-      </Box>
-      <Box component="span" sx={{flex: "none", alignSelf: "center", display: "flex", alignItems: "center", gap: "5px", height: 24, px: "9px", borderRadius: "8px", fontSize: 12.5, fontWeight: 700, ...chip}}>
-        {state === "live" && <LiveDot size={6} />}
-        {bracketStateLabel[state]}
-      </Box>
-    </Box>
-  );
-}
-
-// A round's matches top to bottom, each in an equal share of the height so a match sits level with the two it comes
-// from; the lines join each pair to the next round's match. The final's round has the match for 3rd place under it.
-function RoundColumn({round, first, last}: {round: BracketRound; first: boolean; last: boolean}) {
-  const pairs: BracketMatch[][] = [];
-  for (let i = 0; i < round.matches.length; i += 2) pairs.push(round.matches.slice(i, i + 2));
-  return (
-    <Box component="ul" aria-label={round.name} sx={{listStyle: "none", m: 0, p: 0, minHeight: 0, display: "flex", flexDirection: "column", position: "relative"}}>
-      {pairs.map((pair, i) => (
-        <Box
-          key={i}
-          component="li"
-          sx={{
-            flex: 1,
-            minHeight: 0,
-            display: "flex",
-            flexDirection: "column",
-            position: "relative",
-            // the pair's bracket to the next round: from the middle of one match to the middle of the other
-            ...(!last &&
-              pair.length === 2 && {
-                "&::after": {content: '""', position: "absolute", right: -GAP / 2, width: GAP / 2, top: "25%", bottom: "25%", border: `1.5px solid ${color.divider}`, borderLeft: 0, borderRadius: "0 6px 6px 0"},
-              }),
-          }}
-        >
-          {pair.map((m) => (
-            <Box key={m.slot} sx={{flex: 1, minHeight: 0, display: "flex", alignItems: "center", position: "relative"}}>
-              <MatchCard match={m} name={round.name} joined={!first} />
-            </Box>
-          ))}
+    <Box component="section" aria-label="Playoff" sx={{flex: 1, minHeight: 0, display: "flex", flexDirection: "column", gap: "12px", p: "0 24px 24px"}}>
+      <Box role="group" aria-label="Zum kostura" sx={{flex: "none", alignSelf: "flex-start", display: "flex", alignItems: "center", gap: "4px", p: "4px", borderRadius: "14px", background: color.white, boxShadow: shadow.card}}>
+        <IconCircleButton label="Manje" size={38} onClick={() => step(-1)} disabled={level === 0} sx={{borderRadius: "10px", boxShadow: "none", background: color.lineFill}}>
+          <RemoveRoundedIcon />
+        </IconCircleButton>
+        <Box component="span" aria-live="polite" sx={{minWidth: 150, px: "10px", textAlign: "center", fontSize: 15, fontWeight: 700}}>
+          {zoomLabel(rounds.map((r) => r.name), shown, level)}
         </Box>
-      ))}
-      {round.third && (
-        <Box component="li" sx={{position: "absolute", left: 0, right: 0, top: "calc(50% + 96px)", display: "flex", flexDirection: "column", gap: "8px"}}>
-          <Box sx={{display: "flex", alignItems: "baseline", gap: "10px"}}>
-            <Box component="h3" sx={{m: 0, fontFamily: font.display, fontSize: 18, fontWeight: 800}}>
-              Za 3. mjesto
-            </Box>
-            <Box component="span" sx={{fontSize: 13, color: color.ink2}}>
-              {round.third_games}
+        <IconCircleButton label="Više" size={38} onClick={() => step(1)} disabled={level === 2} sx={{borderRadius: "10px", boxShadow: "none", background: color.lineFill}}>
+          <AddRoundedIcon />
+        </IconCircleButton>
+      </Box>
+      <Box ref={areaRef} sx={{flex: 1, minHeight: 0, overflow: "hidden", position: "relative"}}>
+        {level === 2 && visible[0] ? (
+          <RoundColumns round={visible[0]} next={rounds[shown[0] + 1] ?? null} />
+        ) : (
+          <Box sx={{width: layout.width * k, height: layout.height * k, mx: "auto"}}>
+            <Box sx={{width: layout.width, height: layout.height, transform: `scale(${k})`, transformOrigin: "0 0"}}>
+              <BracketBoard rounds={visible} look={TV_LOOK} layout={layout} />
             </Box>
           </Box>
-          <MatchCard match={round.third} name="Za 3. mjesto" joined={false} />
-        </Box>
-      )}
-    </Box>
-  );
-}
-
-const sideText = (s: BracketSide) => `${s.name}${s.wins != null ? ` ${s.wins}` : ""}`;
-
-function MatchCard({match, name, joined}: {match: BracketMatch; name: string; joined: boolean}) {
-  const live = match.state === "live";
-  const waiting = match.state === "waiting";
-  const label = `${name} · stol ${match.slot}: ${sideText(match.top)}, ${sideText(match.bottom)}${live ? ", uživo" : match.state === "played" ? ", završeno" : ""}`;
-  return (
-    <Box aria-label={label} role="group" sx={{flex: 1, minWidth: 0, display: "flex", alignItems: "center", position: "relative", ...(joined && {"&::before": {content: '""', position: "absolute", left: -GAP / 2, width: GAP / 2, top: "50%", borderTop: `1.5px solid ${color.divider}`}})}}>
-      <Box sx={{flex: "none", width: SLOT_W, display: "flex", flexDirection: "column", alignItems: "center", gap: "4px", fontSize: 13, fontWeight: 700, color: color.ink2}}>
-        {match.slot}
-        {live && <LiveDot size={6} />}
-      </Box>
-      <Box
-        sx={{
-          flex: 1,
-          minWidth: 0,
-          borderRadius: "14px",
-          overflow: "hidden",
-          background: waiting ? "transparent" : color.white,
-          border: live ? `2px solid ${color.red}` : waiting ? `1.5px dashed ${color.divider}` : "1.5px solid transparent",
-        }}
-      >
-        <SideRow side={match.top} waiting={waiting} />
-        <Box sx={{height: "1px", background: color.divider, mx: "12px"}} />
-        <SideRow side={match.bottom} waiting={waiting} />
+        )}
       </Box>
     </Box>
   );
 }
 
-function SideRow({side, waiting}: {side: BracketSide; waiting: boolean}) {
+// One round alone (PO4c): its matches in two columns, top to bottom as in the bracket, big enough to read from across
+// the room; beside each the number of the next round's match its winner goes to
+function RoundColumns({round, next}: {round: BracketRound; next: BracketRound | null}) {
+  const columns = splitColumns(round.matches.length);
+  const look = {...TV_LOOK, rowH: 44, fontSize: 19};
   return (
-    <Box sx={{height: 36, display: "flex", alignItems: "center", gap: "10px", px: "12px"}}>
-      {side.team_id != null && side.team_id > 0 && <InitialsAvatar name={side.name} size={24} />}
-      <Box component="span" sx={{flex: 1, minWidth: 0, fontSize: 16, fontWeight: side.won ? 800 : 500, color: waiting && !side.known ? color.muted : color.ink, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis"}}>
-        {side.name}
+    <Box sx={{height: "100%", display: "flex", flexDirection: "column", gap: "10px"}}>
+      <Box sx={{flex: "none"}}>
+        <RoundHead round={round} look={look} />
       </Box>
-      {side.points != null && (
-        <Box component="span" sx={{flex: "none", fontSize: 13, fontWeight: 600, color: color.ink2, fontVariantNumeric: "tabular-nums"}}>
-          {side.points}
-        </Box>
-      )}
-      {side.wins != null && (
-        <Box component="span" sx={{flex: "none", minWidth: 16, textAlign: "right", fontFamily: font.display, fontSize: 20, fontWeight: 800, fontVariantNumeric: "tabular-nums"}}>
-          {side.wins}
-        </Box>
-      )}
+      <Box sx={{flex: 1, minHeight: 0, display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: "28px"}}>
+        {columns.map((col, c) => (
+          <Box key={c} component="ul" aria-label={round.name} sx={{listStyle: "none", m: 0, p: 0, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", gap: "10px"}}>
+            {col.map((i) => {
+              const m = round.matches[i];
+              return (
+                <Box key={m.slot} component="li" sx={{flex: "none", display: "flex", alignItems: "center", gap: "12px"}}>
+                  <MatchCard match={m} name={round.name} look={look} />
+                  {next && (
+                    <Box component="span" aria-label={`pobjednik ide u ${next.name}, stol ${nextSlot(m.slot)}`} sx={{flex: "none", width: 44, height: 44, borderRadius: "50%", border: `1.5px solid ${color.divider}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 800, lineHeight: 1, color: color.ink2}}>
+                      {nextSlot(m.slot)}
+                      <Box component="span" sx={{fontSize: 9.5, fontWeight: 700, color: color.muted}}>
+                        {next.pill}
+                      </Box>
+                    </Box>
+                  )}
+                </Box>
+              );
+            })}
+          </Box>
+        ))}
+      </Box>
     </Box>
   );
 }

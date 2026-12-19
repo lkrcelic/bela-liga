@@ -4447,3 +4447,34 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       Playoff) and `tournamentStages.test.ts` (Spremi in the playoff); Playwright `c3-playoff-cisti.racunalo.spec.ts`
       (Novi turnir, Kola before and after the draw, Poredak) and `c3-playoff-cisti.spec.ts` (free pass, Odlazimo as
       Predaja put back by Vrati stol, Odlazimo between the rounds, the final standings), on three seeded Playoffs (`e2e/seed/scenarios/knockout.ts`).
+
+182. **Playoff, package 4: the drawn bracket** (the user, 19.12.: "Paket 4", after package 3; the plan
+    FORMAT_PLAYOFF_PROGRAMIRANJE_PLAN.md §6, canvas Format turnira PO3, PO4–PO4c, PO5). No migration; Složi kolo's route
+    still refuses a Playoff until package 5.
+    - **The layout** is a pure function (`_lib/ui/bracketLayout.ts`): every match level with the two it comes from, the
+      lines across the gaps, the match for 3rd place under the final, for brackets of 4 to 128; the TV's zoom levels
+      and the phone's pan and pinch too. The cards and lines are drawn by one component (`BracketBoard`) for both.
+    - **TV and computer** (Kolo preko cijelog ekrana, a playoff round; both formats, replacing FD9's tree): − and +
+      with three levels: Cijeli kostur fitted to the screen (the more teams, the smaller the cards), the round being
+      played with one round on each side ("1/16 – 1/4 finala"; at an end the first or last three), and that round alone
+      in two columns, each match with the next round's table its winner goes to (a circle "1 · 1/2"). Played rounds
+      show their games, the one being played is red, the ones to come dashed. The zoom follows the round being played.
+    - **The phone** (PO3): Kostur is moved with a finger and pinched (a mouse drags, its wheel zooms), + and − zoom
+      around the middle, fit_screen shows it all, the whole bracket small at the top right with a frame on the part
+      shown, and Moja ekipa brings the team's latest match (marked) to the middle; it opens there, else on the whole
+      bracket. As a map, the board moves until its edge reaches the middle of the screen. Karta's gestures are
+      maplibre's, so this has its own (pointer events).
+    - **Where it is:** a Playoff's pills are Kostur and its rounds out (PO5), and once it is over Poredak (the final
+      standings) first. Početna's Kostur shows the whole bracket small and still (the page scrolls over it) with
+      Otvori kostur, which opens Poredak i rezultati on Kostur (`?kostur=1`), the map to move. The organizer's Poredak
+      while it is played is the map too (phone and computer), the final standings once it is over. Package 3's
+      Poredak while played (U igri / Ispali u …) gave way to it; Prijave's line under a team keeps that wording.
+    - Tests: unit `bracketLayout.test.ts` (8: 8 with the match for 3rd place, 128, 4, the active round, the levels and
+      their labels, two columns, the next round's table, fit, pan, the pinch and the wheel, Moja ekipa, the frame) and
+      the pills in `playoffScreens.test.ts`; Playwright `c3-playoff-cisti.spec.ts` (Početna's Kostur opens the map; it
+      opens on the team's match, fit shows every match, + and − zoom by a step, a drag moves it by as much, Moja ekipa
+      brings the match back; the organizer's Poredak on the phone) and `c3-playoff-cisti.racunalo.spec.ts` (the
+      organizer's Poredak as the bracket; the TV's three levels and the circles per column), on the seeded "Playoff u
+      tijeku" and "Playoff završen". Two assertions of package 3 changed with it: Početna's pills (Kostur, not
+      Poredak) and the organizer's Poredak while played (the bracket, not U igri / Ispali u). The tree's names for a
+      screen reader are kept, so `c3-ekran-playoff.racunalo.spec.ts` passes unchanged.
