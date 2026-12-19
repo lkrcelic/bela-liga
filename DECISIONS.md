@@ -4293,3 +4293,38 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     - Tests: unit zalbeRules (the empty row's line); Playwright navigacija/nav-zajednica (the section with its heading
       and line, the Žalbe / prijedlozi row and then Pitanja for a player, only Pitanja for a guest), zalbe/knjiga-zalbi and
       its računalo spec (the new names, the player's menu has exactly one Žalbe / prijedlozi), page crawl headings.
+
+178. **Playoff, package 1: its logic** (the user, 19.12.: "Da, kreni", to the plan FORMAT_PLAYOFF_PROGRAMIRANJE_PLAN.md
+    with its questions answered the same day in chat; the rules are FORMAT_PLAYOFF_PLAN.md's 32 answers of 17. and
+    18.12.). Pure functions with unit tests (`playoff.test.ts`); nothing reads them yet, so no screen or service
+    changes and the format stays "Uskoro".
+    - **The bracket is every team that comes**, the next power of 2 from 4 (`bracketSize`: 13 → 16, 40 → 64; fewer
+      than 4: "Za playoff trebaju barem 4 ekipe."), with no upper limit, so the rounds are named past 1/16 finala
+      (64 starts with 1/32 finala). Its size isn't set in the form but at the draw (package 2 writes `playoff_size`).
+    - **A Playoff has no Swiss:** its Broj kola is 0, so Kolo 1 is the bracket's first round and every playoff helper
+      of phase 2 (`koloStage`, `koloName`, `koloPill`, `koloCount`, `nextPlayoffTables`) reads it as Švicarac +
+      playoff's playoff. Before the draw it has no Kolos.
+    - **The draw** (`drawBracket`): the teams in a random order are the seeds (no seeds by rating until it is worked
+      out, the user 17.12.), so the free passes go to random teams and sit where the top seeds sit (`bracketOrder`).
+      With no more free passes than a quarter of the bracket (13 teams: 3 of 16) no two meet in the second round;
+      with more (9 teams: 7 of 16) some must. `shuffled` is now the one shuffle, also Kolo 1's of a Švicarac.
+    - **Games by the form's 5 rows** (PO1: Ranije runde, 1/8, 1/4, 1/2 finala, Finale; `PLAYOFF_BEST_OF_ROWS`,
+      defaults 1, 1, 3, 3, 5 and 3 for 3rd place): `bestOfForSize` lays them on the bracket from the final back, and
+      every round before the 1/8 finala takes Ranije runde's.
+    - **Meč za 3. mjesto is optional** (`third_place_best_of` null: none): the last round then has the final only
+      (`nextPlayoffPairs`' `thirdPlace`). Švicarac + playoff always has one, unchanged.
+    - **Final standings with shared places** (`playoffPlaces`, PO7): 1st and 2nd from the final, 3rd and 4th from
+      the match for 3rd place, without it both losers of the 1/2 finala 3rd; then each earlier round's losers share
+      a place (5., 9., 17.). A team that didn't play its table comes after its round's losers who did (5., 5., 5.,
+      8.), and a finalist is 2nd also when it didn't come to the final or left before it (DECISIONS 174's rules,
+      confirmed 19.12.). Švicarac + playoff keeps its order by seed (`finalPlaces`).
+    - **Before the draw** (`bracketPlan`): the bracket, the free passes and each Kolo's tables for a number of teams
+      (13: bracket 16, 1/8 finala 5 tables and 3 free passes …), for the form's Vremenska simulacija and the screens.
+    - **Duration** (`durationEstimate`'s `teams`): a Playoff counts no Swiss whatever Broj kola the form holds, its
+      first round's free passes play no match (6 teams: two 1/4 finala, not four), and the simulation counts 16 teams
+      until it is given a number (the user, 19.12.; a drawn bracket's size is not taken as the number of teams). 13 teams: 8 to 12 games, 10.8 expected, about 6 h 35 min with 35-minute games (the board PO1 sketched
+      6 h 30 min; the rule is Švicarac + playoff's).
+    - **The form's rules** (`playoffFormatErrors`, which `formatErrors` calls once the card is available): the 5
+      rows of odd games 1–9, 3rd place optional, Najveći broj ekipa at least 4; Repasaž refused ("Playoff s
+      repasažom još nije dostupan.") until packages 6–9. Automatska kola as for Švicarac + playoff: not with a
+      repasaž.

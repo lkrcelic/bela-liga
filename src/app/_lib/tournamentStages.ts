@@ -1,7 +1,7 @@
 import {isByeTeam} from "@/app/_lib/bye";
-import {KoloPair, SwissTeam, swissPairs} from "@/app/_lib/matching/tournamentPairing";
+import {KoloPair, shuffled, SwissTeam, swissPairs} from "@/app/_lib/matching/tournamentPairing";
 import {opponentsOf, rankTeams, TableResult, TeamTotals, tournamentTotals} from "@/app/_lib/tournaments";
-import {FormatSettings, playoffRounds, playoffSplit, spreadDrops, THIRD_PLACE} from "@/app/_lib/tournamentFormat";
+import {bestOfForSize, bracketSize, FormatSettings, playoffRounds, playoffSplit, spreadDrops, THIRD_PLACE} from "@/app/_lib/tournamentFormat";
 
 // Švicarac + playoff while it is played (phase 2, DECISIONS 160; the rules in FORMAT_TURNIRA_PLAN.md §4, §5, §9, §10).
 // - The Swiss Kolos are played in two standings, Glavna and Repasaž. Every team starts in Glavna. From the 2nd Kolo the
@@ -15,12 +15,24 @@ import {FormatSettings, playoffRounds, playoffSplit, spreadDrops, THIRD_PLACE} f
 //   TournamentTeam's eliminated_kolo): until then a corrected result changes who drops.
 // - The playoff's rounds are Kolos after the Swiss ones (Kolo rounds + 1 is the first), each table a match won by the
 //   majority of its games. The last round has two tables: the final and the match for 3rd place.
+// - Playoff (DECISIONS 178) is the same playoff without the Swiss: Broj kola is 0, so Kolo 1 is the bracket's first
+//   round. Its bracket is drawn (drawBracket) and its size written when Kolo 1 is made; until then it has no Kolos.
+//   Its games are the form's 5 rows (bestOfForSize), the match for 3rd place is optional (third_place_best_of null),
+//   and its final standings share a place within a round (playoffPlaces), since it has no seeds.
 // Framework free so it can be unit tested; the services and screens read the tournament through it.
 
 export type StageTournament = Pick<FormatSettings, "format" | "playoff_size" | "repechage" | "playoff_best_of" | "third_place_best_of"> & {rounds: number};
 
 const playoffSize = (t: Pick<StageTournament, "format" | "playoff_size">): number | null =>
-  t.format === "SWISS_PLAYOFF" && t.playoff_size != null ? t.playoff_size : null;
+  (t.format === "SWISS_PLAYOFF" || t.format === "PLAYOFF") && t.playoff_size != null ? t.playoff_size : null;
+
+// The games of a match in each round, the first first: Švicarac + playoff stores one per round; a Playoff stores its
+// form's 5 rows, laid out on the bracket drawn
+function roundsBestOf(t: Pick<StageTournament, "format" | "playoff_size" | "playoff_best_of">): number[] {
+  const size = playoffSize(t);
+  if (size == null) return [];
+  return t.format === "PLAYOFF" ? bestOfForSize(t.playoff_best_of, size) : t.playoff_best_of;
+}
 
 // ---------- the Kolos and their names ----------
 
@@ -45,7 +57,7 @@ export function koloStage(t: StageTournament, n: number): KoloStage {
   const round = n - t.rounds - 1;
   const names = size == null ? [] : playoffRounds(size);
   if (round < 0 || round >= names.length) return {kind: "swiss", kolo: n};
-  return {kind: "playoff", kolo: n, round, name: names[round], bestOf: t.playoff_best_of[round] ?? 1, last: round === names.length - 1};
+  return {kind: "playoff", kolo: n, round, name: names[round], bestOf: roundsBestOf(t)[round] ?? 1, last: round === names.length - 1};
 }
 
 // "Kolo 5", "1/4 finala", "Finale"
@@ -65,7 +77,7 @@ export function koloPill(t: StageTournament, n: number): string {
 export function playoffTable(t: StageTournament, n: number, slot: number): {name: string; bestOf: number} | null {
   const s = koloStage(t, n);
   if (s.kind === "swiss") return null;
-  if (s.last && slot === 2) return {name: THIRD_PLACE, bestOf: t.third_place_best_of ?? 1};
+  if (s.last && slot === 2 && t.third_place_best_of != null) return {name: THIRD_PLACE, bestOf: t.third_place_best_of};
   return {name: s.name, bestOf: s.bestOf};
 }
 
@@ -397,9 +409,10 @@ export function firstPlayoffPairs(seeds: number[], size: number): PlayoffPair[] 
 export type PlayoffResult = {slot: number; winner: number | null; loser: number | null};
 
 // The next round from the one played (slots: its number of places): the winners of places 2i−1 and 2i meet in place
-// i. Into the final round (from the semi-finals) the losers come too, in place 2: the match for 3rd place. seed
-// (optional): a team's seed, so the better one is team1.
-export function nextPlayoffPairs(played: PlayoffResult[], slots: number, seed?: Map<number, number>): PlayoffPair[] {
+// i. Into the final round (from the semi-finals) the losers come too, in place 2: the match for 3rd place, unless the
+// tournament plays none (thirdPlace false: a Playoff without Meč za 3. mjesto). seed (optional): a team's seed, so the
+// better one is team1.
+export function nextPlayoffPairs(played: PlayoffResult[], slots: number, seed?: Map<number, number>, thirdPlace = true): PlayoffPair[] {
   const at = (slot: number) => played.find((p) => p.slot === slot) ?? {slot, winner: null, loser: null};
   const ordered = (a: number | null, b: number | null): [number | null, number | null] => {
     if (a == null) return [b, null];
@@ -411,7 +424,7 @@ export function nextPlayoffPairs(played: PlayoffResult[], slots: number, seed?: 
     const [team1, team2] = ordered(at(2 * i - 1).winner, at(2 * i).winner);
     pairs.push({slot: i, team1, team2});
   }
-  if (slots === 2) {
+  if (slots === 2 && thirdPlace) {
     const [team1, team2] = ordered(at(1).loser, at(2).loser);
     pairs.push({slot: 2, team1, team2});
   }
@@ -577,7 +590,7 @@ export function nextPlayoffTables(
     const real = [x.team1, x.team2].filter((id) => !isByeTeam(id));
     return {slot: x.slot, winner: on(winner), loser: winner == null ? null : on(real.find((id) => id !== winner) ?? null)};
   });
-  return playoffTablesOf(t, kolo, nextPlayoffPairs(played, slots, seeds), bye);
+  return playoffTablesOf(t, kolo, nextPlayoffPairs(played, slots, seeds, t.third_place_best_of != null), bye);
 }
 
 // The next Swiss Kolo's tables from Glavna and Repasaž (StageState.next), each in its standings order
@@ -588,4 +601,102 @@ export function nextSwissTables(t: StageTournament & {matches_per_round: number}
   const repasaz = swissTeamsOf(rankStage(next.repasaz, names, swiss), swiss);
   const {pairs, repeats, mixed} = stageKoloPairs(glavna, repasaz);
   return {tables: pairs.map(([a, b]) => ({team1: a, team2: b, slot: null, matches: t.matches_per_round, majority: false})), repeats, mixed};
+}
+
+// ---------- Playoff: the draw, the bracket before it, the final standings ----------
+
+// Kolo 1 of a Playoff: every team that plays drawn into the bracket (the user, 17.12.: no seeds until the rating is
+// worked out). The teams in a random order are the bracket's seeds, so the free passes go to random teams and are
+// spread over the bracket as the top seeds are (bracketOrder): with no more free passes than a quarter of the bracket,
+// two of them never meet in the second round. null below 4 teams. random: a number in [0, 1), Math.random unless a
+// test fixes it.
+export function drawBracket(teamIds: number[], random: () => number = Math.random): {size: number; seeds: number[]} | null {
+  const size = bracketSize(teamIds.length);
+  if (size == null) return null;
+  return {size, seeds: shuffled(teamIds, random)};
+}
+
+// A Playoff's Kolos for a number of teams, before the draw (Vremenska simulacija, Pogledaj kostur, the tournament's
+// page): the bracket, its free passes, and each Kolo's tables, the first round's free passes apart (13 teams: bracket
+// 16, 1/8 finala 5 tables and 3 free passes, 1/4 finala 4 tables …). The last Kolo has the final and the match for
+// 3rd place, if the tournament plays one. null below 4 teams.
+export type PlannedKolo = {kolo: number; name: string; tables: number; byes: number; bestOf: number; thirdPlace: number | null};
+
+export function bracketPlan(
+  t: Pick<StageTournament, "playoff_best_of" | "third_place_best_of">,
+  teams: number
+): {size: number; byes: number; kolos: PlannedKolo[]} | null {
+  const size = bracketSize(teams);
+  if (size == null) return null;
+  const byes = size - teams;
+  const names = playoffRounds(size);
+  const bestOf = bestOfForSize(t.playoff_best_of, size);
+  const kolos = names.map((name, i) => {
+    const last = i === names.length - 1;
+    const places = size / 2 ** (i + 1);
+    return {
+      kolo: i + 1,
+      name,
+      tables: i === 0 ? places - byes : places,
+      byes: i === 0 ? byes : 0,
+      bestOf: bestOf[i] ?? 1,
+      thirdPlace: last ? t.third_place_best_of : null,
+    };
+  });
+  return {size, byes, kolos};
+}
+
+// A Playoff's final standings (PO7; the user, 17.12.: no seeds, so the teams out in the same round share a place):
+// 1st and 2nd from the final, 3rd and 4th from the match for 3rd place, or both losers of the 1/2 finala 3rd without
+// one; then the losers of each round before, the later round first, sharing a place (5., 9., 17. …). A team that
+// didn't play its table (the tables' `absent`) comes after the losers of its round who did (5., 5., 5., 8.), and a
+// finalist is 2nd unless it won the final, also when it didn't come to it (DECISIONS 174, confirmed 19.12.).
+// kolo: the round the group went out in (the last Kolo for the final and the match for 3rd place). null until the
+// final and the match for 3rd place are played.
+export type PlaceGroup = {place: number; teams: number[]; kolo: number};
+
+export function playoffPlaces(t: StageTournament, tables: PlayoffTable[]): PlaceGroup[] | null {
+  const rounds = playoffRoundCount(t);
+  if (rounds === 0) return null;
+  const lastKolo = t.rounds + rounds;
+  const at = (kolo: number, slot: number) => tables.find((x) => x.kolo === kolo && x.slot === slot);
+  const real = (x: PlayoffTable) => [x.team1, x.team2].filter(realTeam);
+  const settled = (x: PlayoffTable | undefined) => x != null && (x.winner != null || real(x).length < 2);
+  const final = at(lastKolo, 1);
+  const third = t.third_place_best_of != null ? at(lastKolo, 2) : undefined;
+  if (!settled(final) || (third && !settled(third))) return null;
+  const winnerOf = (x: PlayoffTable) => x.winner ?? (real(x).length === 1 ? real(x)[0] : null);
+
+  const groups: {teams: number[]; kolo: number}[] = [];
+  const placed = new Set<number>();
+  const push = (teams: number[], kolo: number) => {
+    const fresh = Array.from(new Set(teams)).filter((id) => !placed.has(id));
+    if (fresh.length === 0) return;
+    for (const id of fresh) placed.add(id);
+    groups.push({teams: fresh, kolo});
+  };
+  // the final: its winner, then the other finalist, seated at it or not (out of the tournament before it)
+  const champion = winnerOf(final!);
+  if (champion != null) push([champion], lastKolo);
+  const finalists = tables.filter((x) => x.kolo === lastKolo - 1).map(winnerOf);
+  push([...real(final!), ...finalists.filter((id): id is number => id != null && realTeam(id))], lastKolo);
+  if (third) {
+    const bronze = winnerOf(third);
+    if (bronze != null) push([bronze], lastKolo);
+    push(real(third), lastKolo);
+  }
+  // each round before the last, the later first: the teams of its tables not placed yet, those who played their
+  // table before those who didn't
+  const absent = new Set(tables.flatMap((x) => x.absent ?? []));
+  for (let kolo = lastKolo - 1; kolo > t.rounds; kolo--) {
+    const left = Array.from(new Set(tables.filter((x) => x.kolo === kolo).flatMap(real))).filter((id) => !placed.has(id));
+    push(left.filter((id) => !absent.has(id)), kolo);
+    push(left.filter((id) => absent.has(id)), kolo);
+  }
+  let place = 1;
+  return groups.map((g) => {
+    const out = {place, teams: g.teams, kolo: g.kolo};
+    place += g.teams.length;
+    return out;
+  });
 }

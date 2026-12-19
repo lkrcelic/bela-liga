@@ -5,9 +5,12 @@ import {count, NOUN} from "@/app/_lib/ui/text";
 // - Švicarac + playoff: Kolos of Swiss in the A standings, from which the last teams drop out after every Kolo from the
 //   2nd. The quarter of the playoff that is left in A goes on free; with Repasaž a team that drops out may buy its way
 //   into the B standings (per team, paid to the organizer), which give the other three quarters.
-// - Grupe + playoff and Playoff come later: the form shows them as "Uskoro" and the server refuses them.
-// Phase 1 makes and shows these tournaments; playing one (A and B, the playoff) is phase 2, so until then the server
-// refuses its Kolo 1.
+// - Playoff (FORMAT_PLAYOFF_PROGRAMIRANJE_PLAN.md, DECISIONS 178): only the knock-out. Every team that comes is drawn
+//   into a bracket of the next power of 2 (13 teams: 16, with 3 free passes), so its size isn't set in the form but at
+//   the draw; no Swiss Kolos (Broj kola 0). Its logic is here and in tournamentStages.ts; the form, the services and
+//   the screens come in the next packages, so until then the form shows it as "Uskoro" and the server refuses it.
+// - Grupe + playoff comes later: the form shows it as "Uskoro" and the server refuses it.
+// Phase 1 made and showed these tournaments; playing Švicarac + playoff (A and B, the playoff) is phase 2.
 
 export type TournamentFormat = "SWISS" | "SWISS_PLAYOFF" | "GROUPS_PLAYOFF" | "PLAYOFF";
 
@@ -82,23 +85,58 @@ export function normalizeFormat(s: FormatSettings): FormatSettings {
 }
 
 // The rounds of a playoff, the first first: playoff 16 -> 1/8 finala, 1/4 finala, 1/2 finala, Finale (the user's names
-// for the rounds, 14.12., in the form as on the tournament's tabs)
-const ROUND_NAMES: Record<number, string> = {32: "1/16 finala", 16: "1/8 finala", 8: "1/4 finala", 4: "1/2 finala", 2: "Finale"};
+// for the rounds, 14.12., in the form as on the tournament's tabs). A Playoff's bracket has no upper limit (the user,
+// 17.12.), so 64 starts with 1/32 finala. A size that isn't a power of 2 from 2 up has none.
 export const THIRD_PLACE = "Za 3. mjesto";
 
+const isBracketSize = (size: number) => Number.isInteger(size) && size >= 2 && (size & (size - 1)) === 0;
+
+function roundSizes(size: number): number[] {
+  const sizes: number[] = [];
+  if (!isBracketSize(size)) return sizes;
+  for (let teams = size; teams >= 2; teams /= 2) sizes.push(teams);
+  return sizes;
+}
+
 export function playoffRounds(size: number): string[] {
-  const names: string[] = [];
-  for (let teams = size; teams >= 2 && ROUND_NAMES[teams]; teams /= 2) names.push(ROUND_NAMES[teams]);
-  return names;
+  return roundSizes(size).map((teams) => (teams === 2 ? "Finale" : `1/${teams / 2} finala`));
 }
 
 // The games a playoff match starts with when the admin picks the size: one game until the quarter-final, three in the
 // quarter-final and semi-final, five in the final, three for 3rd place (Novi turnir's design)
 export function playoffDefaults(size: number): Pick<FormatSettings, "playoff_best_of" | "third_place_best_of"> {
   const bestOf = (teams: number) => (teams === 2 ? 5 : teams <= 8 ? 3 : 1);
-  const rounds: number[] = [];
-  for (let teams = size; teams >= 2 && ROUND_NAMES[teams]; teams /= 2) rounds.push(bestOf(teams));
-  return {playoff_best_of: rounds, third_place_best_of: 3};
+  return {playoff_best_of: roundSizes(size).map(bestOf), third_place_best_of: 3};
+}
+
+// ---------- Playoff: the bracket of every team that comes ----------
+
+// A Playoff needs 4 teams (the user, 17.12.): its bracket is the next power of 2 from the teams there are, and the
+// places left empty are free passes in the first round. null below 4.
+export const PLAYOFF_MIN_TEAMS = 4;
+export const PLAYOFF_MIN_TEAMS_ERROR = `Za playoff trebaju barem ${PLAYOFF_MIN_TEAMS} ekipe.`;
+export const PLAYOFF_MAX_TEAMS_ERROR = `Playoff treba barem ${PLAYOFF_MIN_TEAMS} ekipe, pa je Najveći broj ekipa najmanje ${PLAYOFF_MIN_TEAMS}.`;
+export const PLAYOFF_REPECHAGE_SOON = "Playoff s repasažom još nije dostupan.";
+
+export function bracketSize(teams: number): number | null {
+  if (!Number.isInteger(teams) || teams < PLAYOFF_MIN_TEAMS) return null;
+  let size = PLAYOFF_MIN_TEAMS;
+  while (size < teams) size *= 2;
+  return size;
+}
+
+// A Playoff's form sets the games of a match by round without knowing the bracket (PO1): Ranije runde (every round
+// before the 1/8 finala), 1/8, 1/4, 1/2 finala and Finale, so playoff_best_of always holds these 5
+export const PLAYOFF_BEST_OF_ROWS = ["Ranije runde", "1/8 finala", "1/4 finala", "1/2 finala", "Finale"] as const;
+export const playoffFormDefaults = (): Pick<FormatSettings, "playoff_best_of" | "third_place_best_of"> => playoffDefaults(32);
+
+// The form's 5 numbers for a bracket of `size`, the first round first: the last rounds take theirs from the final back,
+// and every earlier round takes Ranije runde's. [1, 1, 3, 3, 5] -> bracket 8: 3, 3, 5; bracket 64: 1, 1, 1, 3, 3, 5
+export function bestOfForSize(games: number[], size: number): number[] {
+  const n = playoffRounds(size).length;
+  if (games.length === 0) return [];
+  if (n <= games.length) return games.slice(games.length - n);
+  return [...Array<number>(n - games.length).fill(games[0]), ...games];
 }
 
 // The games of a playoff of another size, kept from the final back (the final stays the final): playoff 16's 1, 3, 3, 5
@@ -132,7 +170,7 @@ export type FormatErrors = Partial<
 // Glavna. Automatska kola not with a repasaž: the organizer publishes the Kolos, so they have the time to take the
 // repasaž's money first (the user, 14.12.; the playoff of phase 2 runs by itself all the same).
 export const openSignupsAllowed = (s: Pick<FormatSettings, "format">) => s.format === "SWISS";
-export const autoPublishAllowed = (s: Pick<FormatSettings, "format" | "repechage">) => !(s.format === "SWISS_PLAYOFF" && s.repechage);
+export const autoPublishAllowed = (s: Pick<FormatSettings, "format" | "repechage">) => !((s.format === "SWISS_PLAYOFF" || s.format === "PLAYOFF") && s.repechage);
 
 // A form's switches after a change of format or repasaž: the ones the format doesn't allow go off
 export function withFormatRules<T extends {format: TournamentFormat; repechage: boolean; openSignups: boolean; autoPublish: boolean}>(d: T): T {
@@ -153,6 +191,7 @@ export function formatErrors(
   if (openSignups && !openSignupsAllowed(s)) e.open_signups = OPEN_SIGNUPS_SWISS_ONLY;
   if (autoPublish && !autoPublishAllowed(s)) e.auto_publish = AUTO_PUBLISH_REPECHAGE;
   if (s.format === "SWISS") return e;
+  if (s.format === "PLAYOFF") return {...e, ...playoffFormatErrors(s, {maxTeams})};
   const size = s.playoff_size;
   if (size == null || !(PLAYOFF_SIZES as readonly number[]).includes(size)) e.playoff_size = PLAYOFF_SIZE_ERROR;
   else {
@@ -162,6 +201,20 @@ export function formatErrors(
   if (!e.playoff_best_of && !s.playoff_best_of.every(validBestOf)) e.playoff_best_of = BEST_OF_ERROR;
   if (s.third_place_best_of == null || !validBestOf(s.third_place_best_of)) e.third_place_best_of = BEST_OF_ERROR;
   if (rounds < 2) e.rounds = PLAYOFF_ROUNDS_ERROR;
+  if (!Number.isInteger(s.repechage_fee) || s.repechage_fee < 0 || s.repechage_fee > REPECHAGE_FEE_MAX) e.repechage_fee = REPECHAGE_FEE_ERROR;
+  return e;
+}
+
+// What is wrong with a Playoff's settings (PO1): no Broj kola and no Ekipa u playoffu (the bracket comes from the
+// teams at the draw), the games of the 5 rows of PLAYOFF_BEST_OF_ROWS, Meč za 3. mjesto optional (null: not played),
+// room for 4 teams. Its repasaž comes later (packages 6–9 of the plan).
+export function playoffFormatErrors(s: FormatSettings, {maxTeams}: {maxTeams: number | null}): FormatErrors {
+  const e: FormatErrors = {};
+  if (s.playoff_best_of.length !== PLAYOFF_BEST_OF_ROWS.length) e.playoff_best_of = BEST_OF_ROUNDS_ERROR;
+  else if (!s.playoff_best_of.every(validBestOf)) e.playoff_best_of = BEST_OF_ERROR;
+  if (s.third_place_best_of != null && !validBestOf(s.third_place_best_of)) e.third_place_best_of = BEST_OF_ERROR;
+  if (maxTeams != null && maxTeams < PLAYOFF_MIN_TEAMS) e.max_teams = PLAYOFF_MAX_TEAMS_ERROR;
+  if (s.repechage) e.format = PLAYOFF_REPECHAGE_SOON;
   if (!Number.isInteger(s.repechage_fee) || s.repechage_fee < 0 || s.repechage_fee > REPECHAGE_FEE_MAX) e.repechage_fee = REPECHAGE_FEE_ERROR;
   return e;
 }
@@ -248,20 +301,32 @@ function roundGames(bestOfs: number[]): Estimate {
   return {min, avg, max};
 }
 
-export function durationEstimate(t: FormatSettings & {rounds: number; matches_per_round: number; game_minutes: number}): DurationEstimate {
-  const swiss = t.rounds * t.matches_per_round * t.game_minutes;
-  const size = t.format === "SWISS_PLAYOFF" ? t.playoff_size : null;
-  const bestOf = size ? t.playoff_best_of : [];
+// A Playoff's Vremenska simulacija counts this many teams until it has its own number (the user, 19.12.: the sign-ups,
+// 16 while there are none); the number is the form's, never stored
+export const PLAYOFF_SIMULATION_TEAMS = 16;
+
+// teams: a Playoff's teams (the simulation's), whose bracket gives the rounds; the free passes of its first round play
+// no match. A Playoff has no Swiss, whatever Broj kola the form still holds.
+export function durationEstimate(
+  t: FormatSettings & {rounds: number; matches_per_round: number; game_minutes: number; teams?: number | null}
+): DurationEstimate {
+  const knockout = t.format === "PLAYOFF";
+  const swissKolos = knockout ? 0 : t.rounds;
+  const swiss = swissKolos * t.matches_per_round * t.game_minutes;
+  const teams = knockout ? t.teams ?? PLAYOFF_SIMULATION_TEAMS : 0;
+  const size = knockout ? bracketSize(teams) : t.format === "SWISS_PLAYOFF" ? t.playoff_size : null;
+  const bestOf = size == null ? [] : knockout ? bestOfForSize(t.playoff_best_of, size) : t.playoff_best_of;
+  const byes = knockout && size != null ? size - teams : 0;
   const games: Estimate = {min: 0, avg: 0, max: 0};
   bestOf.forEach((n, i) => {
-    const matches = Array<number>(Math.max(1, size! / 2 ** (i + 1))).fill(n);
+    const matches = Array<number>(Math.max(1, size! / 2 ** (i + 1) - (i === 0 ? byes : 0))).fill(n);
     if (i === bestOf.length - 1 && t.third_place_best_of != null) matches.push(t.third_place_best_of);
     const r = roundGames(matches);
     games.min += r.min;
     games.avg += r.avg;
     games.max += r.max;
   });
-  const breaks = Math.max(0, t.rounds + bestOf.length - 1) * BREAK_MINUTES;
+  const breaks = Math.max(0, swissKolos + bestOf.length - 1) * BREAK_MINUTES;
   const minutes = {min: games.min * t.game_minutes, avg: games.avg * t.game_minutes, max: games.max * t.game_minutes};
   return {
     swiss,
