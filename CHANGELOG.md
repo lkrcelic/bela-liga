@@ -2,6 +2,16 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 19.12.2026 · Bela blok: Tko miješa
+
+On development, not live yet. (DECISIONS 180).
+
+### Igrači
+- Na bodovniku Bela bloka je mali **okrugli stol** između bodova i igara: točka pokazuje **tko miješa**, a strelica tko je **sljedeći**. Uz njega su karte u boji ekipe koja miješa.
+- Prvu partiju serije miješa **nasumično** odabrani igrač, a nakon svake igre miješa sljedeći u krugu. Novu partiju počinje igrač **pobjedničke ekipe** koji je sljedeći u krugu.
+- Dodir na stol otvara **Tko miješa?**: odabereš mjesto za stolom, a klizačem pri dnu **Udesno** ili **Ulijevo**. U Ekipama to vide oba mobitela.
+- U postavkama nove serije (Mi · Vi i Ekipe) biraš **Smjer miješanja**: Udesno (Ja → Desni → Partner → Lijevi) ili Ulijevo.
+
 ## 19.12.2026 · Kraj kola s dugim imenom ekipe
 
 On development, not live yet. (fixes #47)

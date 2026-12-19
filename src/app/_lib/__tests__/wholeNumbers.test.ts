@@ -21,6 +21,7 @@ function finished(): BlokGameView {
       kind: "MI_VI",
       target: 1001,
       declarations: true,
+      dealDir: 1,
       publicId: null,
       sides: [side("Mi"), side("Vi")],
       viewerSide: 1,
@@ -35,6 +36,7 @@ function finished(): BlokGameView {
     finishedAt: "2026-12-07T22:59:00Z",
     players: [],
     stats: [{...NO_STATS, zvanja: 1800, zvaoAdut: 1}, NO_STATS],
+    dealer: null,
   };
 }
 

@@ -4368,3 +4368,28 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       the games it lacks. On a Nedolazak or a skipped table nothing changes: they have no games played.
     - Still to come with the form (package 3): saving a Playoff (Broj kola 0, the bracket's size never taken from the
       form) and the admin's Složi Kolo 1 before the draw, which the screens offer from `koloCount`.
+
+180. **Bela blok: Tko miješa (dizajn B)** (the user, 14.–19.12., from the prototype "Bela blok · Tko miješa · dizajn B";
+    answers of 19.12.: the first partija random, then the winners; "sljedeći po redu" goes on round the table;
+    the dealer can be changed by a tap; in Ekipe the seats are Ja · Lijevi · Partner · Desni as in Mi · Vi; the
+    scorepad's table is option 1 · luk).
+    - **Seats and direction** (`_lib/blok/dealer.ts`): seats 0 Ja, 1 Lijevi protivnik, 2 Partner, 3 Desni protivnik,
+      kept as side 1's phone sees the table; a viewer of side 2 sees them turned by one seat, so their own team is Ja and
+      Partner. "Udesno" (the default) deals Ja → Desni → Partner → Lijevi, "ulijevo" the other way.
+    - **Who deals**: a new serija's first partija starts with a random dealer (no picking screen). Each hand keeps who
+      dealt it (`BlokHand.dealer`) and passes the deal to the next in the round (`BlokGame.dealer`). A next partija
+      starts with the first player of the winning side the round comes to after the last hand's dealer. Restart
+      gives the deal back to the first hand's dealer. A partija being played when this came gets a random dealer
+      (the migration); older hands have none.
+    - **Screens**: Smjer miješanja (Udesno · Ulijevo, with the round under it) in Mi · Vi's settings and in Ekipe's
+      Postavke; Nova serija on the win screen keeps it (`smjer=-1`). On the scorepad a small round table between the
+      boards and the hands: a dot on the dealer, an arc to the next one, and the cards in the dealer's team colour
+      beside it. A tap opens Tko miješa? (`/blok/mi-vi/mijesa`, public as Mi · Vi; `/blok/partija/<id>/mijesa`): a
+      round table with the four seats (the cards slide to the one picked), the round under it and a slider Udesno ·
+      Ulijevo at the bottom; Spremi saves both (`PUT /api/blok/games/<id>/dealer`), for both teams' phones. A guest's
+      Mi · Vi keeps all of it on the phone and brings it to the account with the rest.
+    - Tests: unit blokDealer (the round, the winners' rule, the turned seats, a guest's phone, an old phone copy),
+      blokRequests (the direction and the seat), pageGate (the new pages); db blokDealer (hands' dealers, Tko miješa,
+      Restart, the next partija of Mi · Vi and of a team serija, the CHECKs, a guest's Mi · Vi imported); Playwright
+      blok-mijesa (guest: direction in the settings, the table on the scorepad, a hand, Tko miješa with the slider,
+      the winners' next partija).
