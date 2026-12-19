@@ -8,8 +8,8 @@ import {count, NOUN} from "@/app/_lib/ui/text";
 // - Playoff (FORMAT_PLAYOFF_PROGRAMIRANJE_PLAN.md, DECISIONS 178): only the knock-out. Every team that comes is drawn
 //   into a bracket of the next power of 2 (13 teams: 16, with 3 free passes), so its size isn't set in the form but at
 //   the draw; no Swiss Kolos (Broj kola 0). Its logic is here and in tournamentStages.ts, the services in
-//   service/tournament (DECISIONS 179), the form and the screens since package 3 (DECISIONS 181). Its Kolos can't be
-//   made yet (playable, package 5), and Repasaž stays locked until package 9.
+//   service/tournament (DECISIONS 179), the form and the screens since packages 3 and 4 (DECISIONS 181, 182), played
+//   since package 5 (DECISIONS 184). Repasaž stays locked until package 9.
 // - Grupe + playoff comes later: the form shows it as "Uskoro" and the server refuses it.
 // Phase 1 made and showed these tournaments; playing Švicarac + playoff (A and B, the playoff) is phase 2.
 
@@ -76,9 +76,10 @@ export const maxTeamsBelowPlayoffError = (size: number) => `Najveći broj ekipa 
 // the server's answer to Složi Kolo 1 of a format that can't be played yet
 export const notPlayableError = (format: TournamentFormat) => `${formatInfo(format).name} se još ne igra u aplikaciji.`;
 
-// Whether the organizer may start the format's Kolos (Složi Kolo 1's route): Švicarac, and Švicarac + playoff since its
-// screens are done (phase 2, DECISIONS 172). Grupe + playoff and Playoff can't be chosen yet (FORMAT_SOON_ERROR).
-export const playable = (format: TournamentFormat) => format === "SWISS" || format === "SWISS_PLAYOFF";
+// Whether the organizer may start the format's Kolos (Složi Kolo 1's route): Švicarac, Švicarac + playoff since its
+// screens are done (phase 2, DECISIONS 172), and Playoff since package 5 (DECISIONS 184; with a repasaž Složi still
+// refuses it, PLAYOFF_REPECHAGE_SOON, until package 9). Grupe + playoff can't be chosen yet (FORMAT_SOON_ERROR).
+export const playable = (format: TournamentFormat) => format === "SWISS" || format === "SWISS_PLAYOFF" || format === "PLAYOFF";
 
 // What is stored for the settings the form sends: Švicarac keeps none of the playoff's, a tournament without repasaž
 // has no price for it (the form keeps what was typed while the admin switches back and forth). A Playoff's bracket

@@ -4513,3 +4513,19 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       (4) and `.racunalo.spec.ts` (2), `--repeat-each=5` 30/30; six specs changed for the intended move of Igrači to its
       own page (`c9-slika`, `c9-privatnost`, `c9-podaci`, `c9-izadi-iz-ekipe`, `c9-dodaj-tipkovnica`,
       `blok/blok-ekipe`); the page crawl lists the four new pages.
+
+184. **Playoff, package 5: it is played** (the user, 19.12.: "Da, kreni", after package 4; the plan
+    FORMAT_PLAYOFF_PROGRAMIRANJE_PLAN.md §7). No migration (it came with package 2).
+    - **Složi kolo's route starts a Playoff** (`playable` takes it): Kolo 1 is the draw (Složi ždrijeb, Novi ždrijeb,
+      Objavi kolo), the later rounds as packages 2–4 made them. A Playoff with a repasaž is still refused when its Kolo
+      1 is made ("Playoff s repasažom još nije dostupan.", until package 9), and Grupe + playoff by the route.
+    - From here the plain Playoff (packages 1–5) can go to production, on an explicit request and never on a
+      tournament's day; its migration `20261219120000_playoff_format` goes with it.
+    - The tests' tournaments of a bracket (both formats) are removed Kolo by Kolo from the last (`removeTournament`),
+      since a Playoff has no Dodaj kolo.
+    - Tests: Playwright `c3-playoff-do-finala.racunalo.spec.ts`: 6 teams of the test's own from Složi ždrijeb (bracket
+      8, 2 free passes) and Novi ždrijeb (a new draft, every team once) through Objavi kolo for each round, the 1/4
+      finala of 1 game, the 1/2 finala and the final to 2 wins, the match for 3rd place of 1, to the final standings
+      (1–4 by the final and the match for 3rd place, the 1/4 finala's losers 5th both) and Završeni turniri saying 5th;
+      unit `playable("PLAYOFF")` and db `playoff.test.ts` (the route starts it, still refuses Grupe + playoff) changed
+      or added with it.

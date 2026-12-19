@@ -190,11 +190,12 @@ test("once Kolo 1 is out the format, the playoff's size and the repasaž stay; t
   assert.equal(lockedFormatChanged(swissPlayoff(), swissPlayoff({repechage_fee: 15})), true);
 });
 
-test("the organizer starts Švicarac and Švicarac + playoff; the formats not built yet stay closed (DECISIONS 172)", () => {
+test("the organizer starts Švicarac, Švicarac + playoff and Playoff; Grupe + playoff stays closed (DECISIONS 172, 184)", () => {
   assert.equal(playable("SWISS"), true);
   assert.equal(playable("SWISS_PLAYOFF"), true);
   assert.equal(playable("GROUPS_PLAYOFF"), false);
-  assert.equal(playable("PLAYOFF"), false);
+  // Playoff is played since package 5 (DECISIONS 184)
+  assert.equal(playable("PLAYOFF"), true);
   assert.equal(notPlayableError("GROUPS_PLAYOFF"), "Grupe + playoff se još ne igra u aplikaciji.");
 });
 

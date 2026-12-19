@@ -7,7 +7,7 @@
 //   (tomorrow): Kolo 1 drawn, its free passes, Novi ždrijeb, and Objavi kolo waiting for the day.
 // - Poredak: the seeded "Playoff u tijeku" with the teams still in and the ones out of the 1/4 finala, and "Playoff
 //   završen" with the 1/4 finala's losers sharing 5th.
-// Složi ždrijeb itself waits for package 5 (Složi kolo's route refuses a Playoff until then): its draw is the seed's.
+// Složi ždrijeb and Novi ždrijeb pressed, and the tournament played to its end: c3-playoff-do-finala.racunalo.spec.ts.
 import type {Page} from "@playwright/test";
 import {addTeams, day, expect, markArrived, pickTeams, test} from "../../helpers/c3";
 

@@ -2,6 +2,14 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 19.12.2026 · Playoff se igra (paket 5)
+
+On development, not live yet. (DECISIONS 184).
+
+### Admin
+- **Playoff se sada može odigrati**: u Kolima Složi ždrijeb izvuče kostur, Novi ždrijeb ga izvuče ponovo, a Objavi kolo pokreće turnir. Svaka iduća runda čeka kao skica dok je ne objaviš (ili ide sama uz Iduća kola Automatski).
+- Playoff s repasažom još nije dostupan.
+
 ## 19.12.2026 · Stranica ekipe, redizajn
 
 On development, not live yet. Prvi korak statistike: stranica ekipe izgleda kao početni ekran završenog natjecanja. (DECISIONS 183).
@@ -15,6 +23,7 @@ On development, not live yet. Prvi korak statistike: stranica ekipe izgleda kao 
 
 ### Računalo
 - Kartica je preko cijele širine, a ispod su Igrači, Moja natjecanja i Moje partije jedno do drugog. Bedževi su stranica s karticama.
+
 ## 19.12.2026 · Playoff: nacrtani kostur (paket 4)
 
 On development, not live yet. (DECISIONS 182).

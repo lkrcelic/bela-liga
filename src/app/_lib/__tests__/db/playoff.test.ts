@@ -254,12 +254,12 @@ describe("P: 6 teams and one waiting, a match for 3rd place, the organizer publi
     assert.deepEqual(passRows.map((x) => x.team2.team_name), ["Slobodan prolaz", "Slobodan prolaz"]);
   });
 
-  test("Obriši kolo 1 takes the bracket with it; a Playoff gets no Dodaj kolo, and Složi kolo's route still doesn't start one", async () => {
+  test("Obriši kolo 1 takes the bracket with it; a Playoff gets no Dodaj kolo, and Složi kolo's route starts it (DECISIONS 184)", async () => {
     await deleteKolo(c.id, 1);
     assert.equal(await prisma.tournamentRound.count({where: {tournament_id: c.id}}), 0);
     assert.equal(await sizeOf(c), null);
     await assert.rejects(addKolo(c.id, 1), {message: BRACKET_ROUNDS_FIXED});
-    await assert.rejects(refuseUnplayable(c.id), {message: notPlayableError("PLAYOFF")});
+    await refuseUnplayable(c.id);
     await makeKoloDraft(c.id);
     assert.equal(await sizeOf(c), 8);
   });
@@ -528,6 +528,15 @@ describe("R: the form's Playoff (DECISIONS 181)", () => {
       ["DRAFT", 5],
       ["DRAFT", 5],
     ]);
+  });
+
+  // (a Playoff with a repasaž: Složi refuses it in the service, "the database keeps both Playoff formats consistent")
+  test("Složi kolo's route still refuses a format not built yet (Grupe + playoff)", async () => {
+    const groups = await createTournament(request(), organizer);
+    tournaments.push(groups);
+    await prisma.tournament.update({where: {tournament_id: groups}, data: {format: "GROUPS_PLAYOFF"}});
+    await assert.rejects(refuseUnplayable(groups), {message: notPlayableError("GROUPS_PLAYOFF")});
+    await assert.rejects(makeKoloDraft(groups), {message: notPlayableError("GROUPS_PLAYOFF")});
   });
 
   test("Otkaži takes the draw with the draft", async () => {

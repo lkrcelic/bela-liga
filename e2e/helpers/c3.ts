@@ -254,8 +254,9 @@ export async function removeTournament(a: Admin, db: Db, id: number) {
     // a no-show's 1001 : 700 and a bye's 301 : 0 are not play
     where: {round: {tournamentRounds: {some: {tournament_id: id}}, OR: [{attendance: null}, {attendance: "PRESENT"}], team1_id: {not: 0}, team2_id: {not: 0}}},
   });
-  if (played > 0 && t.format === "SWISS_PLAYOFF") {
-    // Švicarac + playoff deletes only its last Kolo (STAGED_DELETE_LAST): from the last made down to Kolo 1
+  if (played > 0 && (t.format === "SWISS_PLAYOFF" || t.format === "PLAYOFF")) {
+    // a bracket's tournament deletes only its last Kolo (STAGED_DELETE_LAST; a Playoff has no Dodaj kolo either): from
+    // the last made down to Kolo 1
     for (let left = 20; left > 0; left--) {
       const last = await db.round.aggregate({where: {tournamentRounds: {some: {tournament_id: id}}}, _max: {round_number: true}});
       const n = last._max.round_number;

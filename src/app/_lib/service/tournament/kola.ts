@@ -191,10 +191,9 @@ export async function makeKoloDraft(tournamentId: number, {redo = false, smoking
     const t = await tx.tournament.findUnique({where: {tournament_id: tournamentId}});
     if (!t) throw new NotFoundError(TOURNAMENT_NOT_FOUND);
     if (t.cancelled_at) throw new InvalidResultError("Turnir je otkazan.");
-    // a format not built yet (Grupe + playoff) is refused rather than played as a plain Swiss. A Playoff is made here
-    // already (DECISIONS 179), while Složi kolo's route still refuses to start one (refuseUnplayable); its repasaž
-    // comes later
-    if (!playable(t.format) && !hasBracket(t)) throw new InvalidResultError(notPlayableError(t.format));
+    // a format not built yet (Grupe + playoff) is refused rather than played as a plain Swiss; a Playoff's repasaž
+    // comes later (packages 6–9)
+    if (!playable(t.format)) throw new InvalidResultError(notPlayableError(t.format));
     if (drawsBracket(t) && t.repechage) throw new InvalidResultError(PLAYOFF_REPECHAGE_SOON);
 
     const rounds = await tournamentRounds(tx, tournamentId);

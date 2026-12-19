@@ -1,8 +1,8 @@
 // Playoff, the format without the Swiss (DECISIONS 178, 179, 181): three tournaments of 6 teams, each a bracket of 8
 // drawn by the app (makeKoloDraft: the free passes go to random teams, but always to the bracket's places 1 and 4,
-// beside the 1/4 finala's tables 2 and 3). Made through the services, since Složi kolo's route still refuses a Playoff
-// until package 5 of FORMAT_PLAYOFF_PROGRAMIRANJE_PLAN.md. Today's teams are few after the other tournaments of
-// today, so only the one being played is today's:
+// beside the 1/4 finala's tables 2 and 3). Made through the services (the route's draw is played in
+// c3-playoff-do-finala.racunalo.spec.ts). Today's teams are few after the other tournaments of today, so only the one
+// being played is today's:
 // - "Playoff u tijeku", today at the live night: the 1/4 finala published, 1 game a match: place 2's table being
 //   played (a game under way), place 3's over, so the free pass of place 1 waits for the winner of table 2 and the one
 //   of place 4 knows its opponent (PO5); the 1/2 finala isn't made yet.
