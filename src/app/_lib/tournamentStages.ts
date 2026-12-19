@@ -700,3 +700,58 @@ export function playoffPlaces(t: StageTournament, tables: PlayoffTable[]): Place
     return out;
   });
 }
+
+// A Playoff's standings at any time (DECISIONS 181): the final standings (playoffPlaces) once the final and the match
+// for 3rd place are played; before, the teams still in it first (place and kolo null), then the teams out of it by
+// the round they went out in, the later first, those who played their table before those who didn't, without a place
+// yet (a round's losers share it, but how many teams rank above them is known only at the end). A team is out of a
+// round when it lost its table there, didn't play it, or left the tournament after winning it (gone: not seated in
+// the next round); a 1/2 finala's loser who plays for 3rd place is still in.
+export type StandingGroup = {place: number | null; teams: number[]; kolo: number | null};
+
+export function playoffStandings(t: StageTournament, tables: (PlayoffTable & {open: boolean})[], gone: ReadonlySet<number>): StandingGroup[] {
+  const final = playoffPlaces(t, tables);
+  if (final) return final;
+  const lastKolo = t.rounds + playoffRoundCount(t);
+  const thirdPlace = t.third_place_best_of != null;
+  const real = (x: PlayoffTable) => [x.team1, x.team2].filter(realTeam);
+  const outIn = new Map<number, number>();
+  const absent = new Set(tables.flatMap((x) => x.absent ?? []));
+  const lastTable = new Map<number, number>();
+  // the last round's decided tables, each its winner first (the final before the match for 3rd place)
+  const lastSides: number[] = [];
+  for (const x of [...tables].sort((a, b) => a.kolo - b.kolo || a.slot - b.slot)) {
+    for (const id of real(x)) lastTable.set(id, x.kolo);
+    if (x.open) continue;
+    const winner = x.winner ?? (real(x).length === 1 ? real(x)[0] : null);
+    if (x.kolo === lastKolo) {
+      // the final's or the match for 3rd place's teams are placed by it, the winner too
+      const sides = winner == null ? real(x) : [winner, ...real(x).filter((id) => id !== winner)];
+      for (const id of sides) {
+        outIn.set(id, x.kolo);
+        lastSides.push(id);
+      }
+      continue;
+    }
+    for (const id of real(x)) {
+      if (id === winner) continue;
+      // the 1/2 finala's loser plays for 3rd place (one that didn't come to it doesn't, DECISIONS 174)
+      if (thirdPlace && x.kolo === lastKolo - 1 && !absent.has(id)) continue;
+      outIn.set(id, x.kolo);
+    }
+  }
+  lastTable.forEach((kolo, id) => {
+    if (gone.has(id) && !outIn.has(id)) outIn.set(id, kolo);
+  });
+  const teams = Array.from(lastTable.keys());
+  const groups: StandingGroup[] = [];
+  const alive = teams.filter((id) => !outIn.has(id));
+  if (alive.length > 0) groups.push({place: null, teams: alive, kolo: null});
+  for (let kolo = lastKolo; kolo > t.rounds; kolo--) {
+    const out = kolo === lastKolo ? lastSides.filter((id) => outIn.get(id) === kolo) : teams.filter((id) => outIn.get(id) === kolo);
+    for (const part of [out.filter((id) => !absent.has(id)), out.filter((id) => absent.has(id))]) {
+      if (part.length > 0) groups.push({place: null, teams: part, kolo});
+    }
+  }
+  return groups;
+}

@@ -27,6 +27,8 @@ export type RankedLine = {
   score?: number | string;
   photo_url?: string | null;
   players?: string[];
+  // a shared place (a Playoff's, 5., 5., 5., DECISIONS 181), else the line's own
+  place?: number | null;
 };
 
 export type Record3 = {wins: number; draws: number; losses: number};
@@ -73,13 +75,13 @@ export function heroOf(lines: RankedLine[], myTeamId: number | null, rating: num
   const at = myTeamId == null ? -1 : ranked.findIndex((l) => n(l.team_id) === myTeamId && played(l));
   if (at >= 0) {
     const l = ranked[at];
-    return {kind: "mine", place: at + 1, of: ranked.length, teamId: myTeamId as number, team: l.team.team_name, photo: l.photo_url ?? null, players: l.players ?? [], record: recordOf(l), diff: n(l.point_difference), rating};
+    return {kind: "mine", place: l.place ?? at + 1, of: ranked.length, teamId: myTeamId as number, team: l.team.team_name, photo: l.photo_url ?? null, players: l.players ?? [], record: recordOf(l), diff: n(l.point_difference), rating};
   }
   const [w, ...rest] = ranked;
   return {
     kind: "winner",
     winner: {teamId: n(w.team_id), team: w.team.team_name, photo: w.photo_url ?? null, players: w.players ?? [], record: recordOf(w), diff: n(w.point_difference), points: n(w.score)},
-    podium: rest.slice(0, 2).map((l, i) => ({place: i + 2, team: l.team.team_name, record: recordOf(l), diff: n(l.point_difference), points: n(l.score)})),
+    podium: rest.slice(0, 2).map((l, i) => ({place: l.place ?? i + 2, team: l.team.team_name, record: recordOf(l), diff: n(l.point_difference), points: n(l.score)})),
     of: ranked.length,
   };
 }

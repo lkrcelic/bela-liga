@@ -33,10 +33,11 @@ test("Novi turnir sa Švicarac + playoff: playoff 8 s repasažom, partije po run
   const signups = page.getByRole("radiogroup", {name: "Prijave"});
   const kola = page.getByRole("radiogroup", {name: "Iduća kola"});
   const preview = page.getByRole("region", {name: "Kako će teći"});
-  // a plain Švicarac: everything allowed, no playoff and no preview; the other two formats come later
+  // a plain Švicarac: everything allowed, no playoff and no preview; Grupe + playoff comes later, Playoff can be picked
+  // since package 3 (DECISIONS 181, c3-playoff-cisti.racunalo.spec.ts)
   await expect(swiss).toBeChecked();
   await expect(formats.getByRole("radio", {name: /^Grupe \+ playoff .* Uskoro$/})).toBeDisabled();
-  await expect(formats.getByRole("radio", {name: /^Playoff .* Uskoro$/})).toBeDisabled();
+  await expect(formats.getByRole("radio", {name: /^Playoff Samo eliminacija/})).toBeEnabled();
   await expect(page.getByRole("radiogroup", {name: "Ekipa u playoffu"})).toHaveCount(0);
   await expect(preview).toHaveCount(0);
   await signups.getByRole("radio", {name: "Cijeli turnir"}).click();

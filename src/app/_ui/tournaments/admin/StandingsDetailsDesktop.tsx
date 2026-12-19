@@ -21,6 +21,7 @@ import {draftOf, draftPayload, TournamentFields, useTournamentForm} from "../Tou
 import {FormatPreview} from "../FormatFields";
 import {koloTitle, stageRuleText} from "@/app/_lib/ui/tournamentStageUi";
 import {stageStandings, StagePills, useStagePick} from "./StageParts";
+import {KnockoutStandings} from "../KnockoutStandings";
 import {Confirm} from "./TournamentsDesktop";
 
 const grid = {flex: 1, minHeight: 0, display: "grid", gridTemplateColumns: "minmax(0,1fr) 380px", [NARROW_DESKTOP]: {gridTemplateColumns: "minmax(0,1fr) 330px"}, gap: "20px"} as const;
@@ -34,6 +35,8 @@ export function StandingsDesktop({t}: {t: AdminTournament}) {
   const staged = stageStandings(t.results, pick);
   const rows = staged?.rows ?? toStandingsRows(t.results.standings);
   const after = t.completed_kolos;
+  // a Playoff: where each team got to, shared places once it is over (PO7, DECISIONS 181)
+  const knockout = t.results.stage?.knockout ? t.results.stage : null;
   return (
     <Box sx={grid}>
       <Card component="section" aria-label="Poredak" sx={{minHeight: 0, display: "flex", flexDirection: "column", overflow: "hidden", borderRadius: "24px"}}>
@@ -46,7 +49,11 @@ export function StandingsDesktop({t}: {t: AdminTournament}) {
           </Box>
           {staged && <StagePills stage={staged.stage} pick={pick} onPick={setPick} sx={{mx: 0, px: 0, alignSelf: "center"}} />}
         </Box>
-        {rows.length === 0 ? (
+        {knockout ? (
+          <Box sx={{flex: 1, minHeight: 0, overflowY: "auto"}}>
+            <KnockoutStandings stage={knockout} kolos={t.results.kolos.filter((k) => k.published)} names={new Map(t.entries.map((e) => [e.team_id, e.team_name]))} teamHref={(id) => `/teams/${id}`} />
+          </Box>
+        ) : rows.length === 0 ? (
           <EmptyState>{staged ? "U Repasažu još nema ekipa." : "Poredak će biti ovdje kad počne prvo kolo."}</EmptyState>
         ) : (
           <Box sx={{flex: 1, minHeight: 0, overflowY: "auto"}}>
@@ -60,8 +67,9 @@ export function StandingsDesktop({t}: {t: AdminTournament}) {
             Kako se računa
           </Box>
           <Box component="p" sx={{m: 0, fontSize: 15, lineHeight: 1.5}}>
-            Računa se sam nakon svake igre. {standingsOrderLabel(t.matches_per_round)}
-            {staged && t.playoff_size ? ` ${stageRuleText(staged.stage, t.playoff_size)}` : ""}
+            {knockout
+              ? "Playoff nema poredak po bodovima: dok traje, ovdje su ekipe koje još igraju i runda u kojoj su ostale ispale. Nakon finala ekipe ispale u istoj rundi dijele mjesto, a ekipa koja nije odigrala svoj meč je iza ostalih iz te runde."
+              : `Računa se sam nakon svake igre. ${standingsOrderLabel(t.matches_per_round)}${staged && t.playoff_size ? ` ${stageRuleText(staged.stage, t.playoff_size)}` : ""}`}
           </Box>
           <OutlineButton height={50} onClick={() => router.push(`/turniri/${t.id}/poredak`)} sx={{fontSize: 15, borderWidth: "1.5px"}}>
             <OpenInNewRoundedIcon sx={{fontSize: 20}} />

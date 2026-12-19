@@ -2,6 +2,24 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 19.12.2026 · Playoff: obrazac i ekrani (paket 3)
+
+On development, not live yet. Kola Playoffa još se ne mogu složiti (paket 5), pa se Playoff zasad samo napravi. (DECISIONS 181).
+
+### Admin
+- U **Novom turniru** format **Playoff** više nije „Uskoro”. Nema Broja kola ni Ekipa u playoffu: u kosturu su sve ekipe koje dođu, najmanje 4. Biraš **Meč za 3. mjesto** (Da/Ne) i partije po rundi (Ranije runde, 1/8, 1/4, 1/2 finala, Finale, Za 3. mjesto). Repasaž za Playoff dolazi kasnije.
+- **Vremenska simulacija** pokazuje kostur, kola, stolove, slobodne prolaze i procjenu trajanja za broj ekipa koji upišeš (kreće od broja prijava). **Pogledaj kostur** otvara kostur za taj broj ekipa prije ždrijeba.
+- U **Kolima** Playoffa prije ždrijeba vidiš kostur prema ekipama koje su tu i gumb **Složi ždrijeb**. Skica Kola 1 kaže što je ždrijeb dao, a uz Objavi kolo je **Novi ždrijeb**. Slobodan prolaz piše **Slobodan prolaz**.
+- **Poredak** Playoffa: dok traje, ekipe koje su još u igri i one koje su ispale po rundi; na kraju konačni poredak u kojem poraženi iz iste runde dijele mjesto. Stol koji je ekipa predala piše **Predaja**.
+
+### Igrači
+- **Slobodan prolaz** ima svoju karticu: s kim igrate iduću rundu (pobjednik susjednog stola) i **Čekate 1/2 finala**.
+- **Odlazimo** u playoffu (i kod Švicarca + playoff) za stolom znači **predaju meča**: potvrda to kaže, protivnik ide dalje, a vaša ekipa vidi **Predali ste meč**. Između rundi Odlazimo znači da protivnik iduću rundu prolazi bez igre. Ekipa koja je otišla iz playoffa više ne vidi gumb Tu smo · Želimo uskočiti, nego „U playoff se više ne ulazi.”
+- Konačni poredak Playoffa: ekipe ispale u istoj rundi **dijele mjesto** (5., 5.), i tako piše i u Natjecanjima.
+
+### Promijenjeno
+- Spremi promjene u Podacima za vrijeme playoffa (Švicarac + playoff) više ne javlja da je objavljeno previše kola.
+
 ## 19.12.2026 · Bela blok: Tko miješa
 
 On development, not live yet. (DECISIONS 180).

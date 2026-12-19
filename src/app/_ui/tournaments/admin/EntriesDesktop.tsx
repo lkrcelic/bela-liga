@@ -352,7 +352,7 @@ function EntryRow({
           {/* Zabrana beside the name, as on every admin list of teams (DECISIONS 145) */}
           {ban && <TeamChipBadge chip={teamTag({ban})!} />}
         </Box>
-        {!removed && <StageLine x={stage} />}
+        {!removed && <StageLine x={stage} stage={t.results.stage} />}
       </Box>
       <Players players={row.kind === "entry" ? row.e.players : row.r.players} dim={removed} />
       <Box component="span" title={prijava.title} sx={{fontSize: 13.5, fontWeight: 700, color: removed ? color.faint : row.waiting ? color.ink2 : color.ink, ...ellipsis}}>

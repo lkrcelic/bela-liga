@@ -3,8 +3,8 @@ import {after, before, describe, test} from "node:test";
 import {prisma} from "@/app/_lib/prisma";
 import {leagueDateString} from "@/app/_lib/dates";
 import {BYE_TEAM_ID, isByeTeam} from "@/app/_lib/bye";
-import {createTournament} from "@/app/_lib/service/tournament/tournaments";
-import {addKolo, afterTableClosed, BRACKET_ROUNDS_FIXED, deleteKolo, makeKoloDraft, publishKolo, StaleDraftError} from "@/app/_lib/service/tournament/kola";
+import {cancelTournament, createTournament, getAdminTournament, getTournamentDetail, getTournamentResults, updateTournament} from "@/app/_lib/service/tournament/tournaments";
+import {addKolo, afterTableClosed, BRACKET_ROUNDS_FIXED, deleteKolo, ensureNextKoloDraft, makeKoloDraft, publishKolo, StaleDraftError} from "@/app/_lib/service/tournament/kola";
 import {adminAddTeam} from "@/app/_lib/service/tournament/entries";
 import {adminSetActive, adminSetArrival, arrivalAction, STAGED_PLAYOFF_STARTED} from "@/app/_lib/service/tournament/day";
 import {answerAttendance, restoreTable, setTableOutcome} from "@/app/_lib/service/tournament/attendance";
@@ -28,7 +28,10 @@ import {TournamentRequest} from "@/app/_interfaces/tournament";
 // - Q: 4 teams, no match for 3rd place, Automatska kola: a Nedolazak at a 1/2 finala, the final going out by itself and
 //   won by the majority of its games, the standings with both semi-finals' losers apart.
 // - S: 5 teams, the start time's switch run with Kolo 1 a draft: a team that comes then still comes in.
-// The database's checks for both Playoff formats close it. Run with `npm run test:db` and DATABASE_URL on a throwaway
+// - R: the form's Playoff (DECISIONS 181): saved without Broj kola and without a bracket size, its draft drawn again when
+//   its games change before the start, saved while it is played, its draw gone with Otkaži.
+// What the screens read (getAdminTournament, getTournamentResults) is checked along the way: the bracket planned
+// before the draw, the free passes, Predaja, the shared places. The database's checks for both Playoff formats close it. Run with `npm run test:db` and DATABASE_URL on a throwaway
 // database with the migrations applied (it adds its own tournaments, teams and players and removes them afterwards).
 // Never point it at production.
 
@@ -95,6 +98,7 @@ async function playoffOf(key: string, n: number, {maxTeams = 16, third = 1 as nu
 }
 
 const viewer = (c: Ctx, teamId: number) => ({id: c.players[c.teams.indexOf(teamId)][0], player_role: "PLAYER"});
+const adminRead = (c: Ctx) => getAdminTournament(c.id, {id: organizer, player_role: "ORGANIZER"});
 const tablesOf = (c: Ctx, kolo: number) =>
   prisma.round.findMany({where: {tournamentRounds: {some: {tournament_id: c.id}}, round_number: kolo}, orderBy: [{bracket_slot: "asc"}, {id: "asc"}]});
 const sizeOf = async (c: Ctx) => (await prisma.tournament.findUniqueOrThrow({where: {tournament_id: c.id}})).playoff_size;
@@ -194,11 +198,23 @@ describe("P: 6 teams and one waiting, a match for 3rd place, the organizer publi
   test("Kolo 1 is the draw: below 4 teams there is none; it writes the bracket's size, and Novi ždrijeb writes it again for the teams there are then", async () => {
     const [, , , d, e, f] = playing();
     for (const x of [d, e, f]) await adminSetActive(c.id, x, false);
+    // the screens before the draw: Složi Kolo 1 says why not, no bracket below 4 teams (DECISIONS 181)
+    const three = await adminRead(c);
+    assert.deepEqual(three.next_kolo, {number: 1, ready: false, reason: PLAYOFF_MIN_TEAMS_ERROR});
+    assert.deepEqual([three.kolo_count, three.results.stage?.knockout], [0, {size: null, teams: 3, drawn: false}]);
     await assert.rejects(makeKoloDraft(c.id), {message: PLAYOFF_MIN_TEAMS_ERROR});
     assert.equal(await sizeOf(c), null);
     assert.equal(await prisma.tournamentRound.count({where: {tournament_id: c.id}}), 0);
 
     await adminSetActive(c.id, d, true);
+    // 4 teams: the bracket of 4 planned, its Kolos the 1/2 finala and the final round, Kolo 1 can be drawn
+    const planned = await adminRead(c);
+    assert.deepEqual(planned.next_kolo, {number: 1, ready: true, reason: null});
+    assert.deepEqual([planned.kolo_count, planned.results.stage?.knockout], [2, {size: 4, teams: 4, drawn: false}]);
+    assert.deepEqual(planned.results.stage?.kolos.map((k) => [k.name, k.tables, k.byes]), [
+      ["1/2 finala", 2, 0],
+      ["Finale", 2, 0],
+    ]);
     assert.deepEqual(await makeKoloDraft(c.id), {number: 1, tables: 2, repeats: []});
     assert.equal(await sizeOf(c), 4);
     // the bracket of 4 starts with the 1/2 finala: 3 games (the form's 4th row), won by the majority
@@ -226,6 +242,16 @@ describe("P: 6 teams and one waiting, a match for 3rd place, the organizer publi
     // Novi ždrijeb draws again: two taps without it keep the draft
     assert.deepEqual(await makeKoloDraft(c.id), {number: 1, tables: 4, repeats: []});
     assert.deepEqual((await tablesOf(c, 1)).map((r) => r.id), eight.map((r) => r.id));
+    // the draft as the screens read it: the bracket drawn, its free passes "Slobodan prolaz", not Slobodna runda
+    const drawn = await adminRead(c);
+    assert.deepEqual(drawn.results.stage?.knockout, {size: 8, teams: 6, drawn: true});
+    assert.deepEqual(drawn.results.stage?.kolos.map((k) => [k.name, k.tables, k.byes]), [
+      ["1/4 finala", 4, 2],
+      ["1/2 finala", 2, 0],
+      ["Finale", 2, 0],
+    ]);
+    const passRows = drawn.results.kolos[0].tables.filter((x) => isByeTeam(x.team2_id));
+    assert.deepEqual(passRows.map((x) => x.team2.team_name), ["Slobodan prolaz", "Slobodan prolaz"]);
   });
 
   test("Obriši kolo 1 takes the bracket with it; a Playoff gets no Dodaj kolo, and Složi kolo's route still doesn't start one", async () => {
@@ -239,7 +265,10 @@ describe("P: 6 teams and one waiting, a match for 3rd place, the organizer publi
   });
 
   test("Kolo 1 published starts it: nobody comes in any more; played, the 1/2 finala waits for Objavi", async () => {
+    // until Kolo 1 is out a team still comes in; then the screens offer nobody Tu smo · Želimo uskočiti
+    assert.equal((await getTournamentDetail(c.id, viewer(c, waiting))).bracket_closed, false);
     await publishKolo(c.id, 1);
+    assert.equal((await getTournamentDetail(c.id, viewer(c, waiting))).bracket_closed, true);
     await assert.rejects(arrivalAction(c.id, viewer(c, waiting), "join"), {message: STAGED_PLAYOFF_STARTED});
     await assert.rejects(adminSetActive(c.id, waiting, true), {message: STAGED_PLAYOFF_STARTED});
     const quarter = await tablesOf(c, 1);
@@ -251,7 +280,12 @@ describe("P: 6 teams and one waiting, a match for 3rd place, the organizer publi
     // the 1/4 finala's four winners, the better seed (drawn earlier) first
     const won = (await tablesOf(c, 1)).map((r) => (r.team2_id === BYE_TEAM_ID ? r.team1_id : winnerOf(r)));
     assert.deepEqual(sorted(semis.flatMap(teamsAt)), sorted(won));
+    // a later round's draft seats the winners, not every team that plays: it isn't stale (the teams' list hasn't
+    // changed), so Objavi isn't held back
+    assert.equal((await adminRead(c)).stale_draft, false);
     await publishKolo(c.id, 2);
+    // a 1/4 finala's loser has no table in the 1/2 finala: it is out, not a team joining from the next Kolo
+    for (const loser of quarterLosers) assert.equal((await getTournamentDetail(c.id, viewer(c, loser))).me?.plays_from, null);
   });
 
   test("a team that won its 1/2 finala goes home while it waits for the final: it doesn't play it, and the waiting team doesn't come in", async () => {
@@ -291,6 +325,15 @@ describe("P: 6 teams and one waiting, a match for 3rd place, the organizer publi
     ]);
     const out = await entry(c, leaver);
     assert.deepEqual([out.excluded_reason, out.excluded_kolo], ["LEFT", 2]);
+    // the organizer's Kola says Predaja, not Dodijeljena pobjeda (it is the leaving team's player's no-show)
+    const read = await adminRead(c);
+    const shown = read.results.kolos[1].tables.find((x) => x.id === s1.id)!;
+    assert.equal(shown.state?.label, "Predaja");
+    // the standings while it is played: the finalists still in, the team that gave its 1/2 finala up out of that round
+    const places = read.results.stage?.places ?? [];
+    assert.deepEqual(places.find((g) => g.team_ids.includes(leaver))?.kolo, 2);
+    assert.equal(places.find((g) => g.team_ids.includes(strong))?.kolo, null);
+    assert.ok(places.every((g) => g.place == null));
     // the round over, the final round's draft: the final is the free pass of the one finalist still here, the match
     // for 3rd place the other semi-final's loser's (the team that gave its match up is out)
     const k3 = await tablesOf(c, 3);
@@ -344,6 +387,17 @@ describe("P: 6 teams and one waiting, a match for 3rd place, the organizer publi
       [4, [leaver]],
       [5, sorted(quarterLosers)],
     ]);
+    // what the players read: the standings share 5th, a quarter-final loser's card says 5th, the winner is the final's
+    const loser = quarterLosers[0];
+    const results = await getTournamentResults(c.id, viewer(c, loser));
+    assert.deepEqual(results.standings.map((r) => r.place), [1, 2, 3, 4, 5, 5]);
+    assert.deepEqual(results.standings.slice(0, 4).map((r) => r.team_id), [s1Winner, s2Winner, s2Loser, leaver]);
+    assert.ok(results.stage?.places?.every((g) => g.place != null));
+    // both 1/4 finala losers are 5th (the second one is 6th by its row)
+    for (const team of quarterLosers) {
+      const card = await getTournamentDetail(c.id, viewer(c, team));
+      assert.deepEqual([card.my_place, card.winner?.team_id], [5, s1Winner]);
+    }
   });
 });
 
@@ -409,6 +463,79 @@ describe("S: the start time's switch has run and Kolo 1 is a draft", () => {
     assert.deepEqual(await makeKoloDraft(c.id, {redo: true}), {number: 1, tables: 4, repeats: []});
     assert.equal(await sizeOf(c), 8);
     assert.ok((await tablesOf(c, 1)).some((r) => teamsAt(r).includes(late)));
+  });
+});
+
+describe("R: the form's Playoff (DECISIONS 181)", () => {
+  let c: Ctx;
+  const form = (over: Partial<TournamentRequest> = {}) =>
+    request({format: "PLAYOFF", rounds: 9, playoff_size: 16, repechage: false, repechage_fee: 0, playoff_best_of: [1, 1, 3, 3, 5], third_place_best_of: 3, max_teams: 16, ...over});
+  let id = 0;
+  const stored = () => prisma.tournament.findUniqueOrThrow({where: {tournament_id: id}});
+
+  test("Novi turnir stores a Playoff without Broj kola and without a bracket size, whatever the form held", async () => {
+    id = await createTournament(form(), organizer);
+    tournaments.push(id);
+    const t = await stored();
+    assert.deepEqual([t.format, t.rounds, t.playoff_size, t.playoff_best_of, t.third_place_best_of], ["PLAYOFF", 0, null, [1, 1, 3, 3, 5], 3]);
+    // the request's own rules: Broj kola 0 only for a Playoff
+    await assert.rejects(createTournament(request({rounds: 0}), organizer), {message: "Turnir ima od 1 do 20 kola."});
+  });
+
+  test("before the start: the same games keep the draw; other games, or another format, draw it again (the draft and the bracket's size go)", async () => {
+    c = {id, teams: [], players: []};
+    for (let i = 0; i < 5; i++) {
+      const team = await prisma.team.create({data: {team_name: `${tag} F${i + 1}`}});
+      allTeams.push(team.team_id);
+      c.teams.push(team.team_id);
+      const two = [await player(`R${i}a`), await player(`R${i}b`)];
+      c.players.push(two);
+      for (const p of two) await prisma.teamPlayer.create({data: {team_id: team.team_id, player_id: p}});
+      await adminAddTeam(id, team.team_id);
+    }
+    await makeKoloDraft(id);
+    assert.equal((await stored()).playoff_size, 8);
+    await updateTournament(id, form({name: `${tag} R novi naziv`}));
+    assert.deepEqual([(await stored()).playoff_size, (await tablesOf(c, 1)).length], [8, 4]);
+    await updateTournament(id, form({third_place_best_of: null}));
+    assert.deepEqual([(await stored()).playoff_size, (await stored()).third_place_best_of, (await tablesOf(c, 1)).length], [null, null, 0]);
+    await makeKoloDraft(id);
+    await updateTournament(id, form({format: "SWISS", playoff_size: null, playoff_best_of: [], third_place_best_of: null, rounds: 5}));
+    assert.deepEqual([(await stored()).format, (await stored()).rounds, (await stored()).playoff_size, (await tablesOf(c, 1)).length], ["SWISS", 5, null, 0]);
+    await updateTournament(id, form());
+    assert.deepEqual([(await stored()).rounds, (await stored()).playoff_size], [0, null]);
+  });
+
+  test("while it is played the form saves: the bracket stays the draw's, the format stays; other games make the waiting round again", async () => {
+    await makeKoloDraft(id);
+    await publishKolo(id, 1);
+    await updateTournament(id, form({name: `${tag} R u tijeku`, playoff_size: 32}));
+    const t = await stored();
+    assert.deepEqual([t.tournament_name, t.rounds, t.playoff_size], [`${tag} R u tijeku`, 0, 8]);
+    assert.equal((await tablesOf(c, 1)).length, 4);
+    // 5 teams in a bracket of 8: one table and 3 free passes; played, the 1/2 finala waits as a draft of 3 games
+    const [real] = (await tablesOf(c, 1)).filter((r) => r.team2_id !== BYE_TEAM_ID);
+    await playTable(c, real.id);
+    assert.deepEqual((await tablesOf(c, 2)).map((r) => [r.status, r.matches_per_round]), [
+      ["DRAFT", 3],
+      ["DRAFT", 3],
+    ]);
+    // the 1/2 finala on 5 games now (Podaci): its draft goes and comes back with them (DECISIONS 168, 181)
+    await updateTournament(id, form({name: `${tag} R u tijeku`, playoff_best_of: [1, 1, 3, 5, 5]}));
+    assert.equal((await tablesOf(c, 2)).length, 0);
+    await ensureNextKoloDraft(id);
+    assert.deepEqual((await tablesOf(c, 2)).map((r) => [r.status, r.matches_per_round]), [
+      ["DRAFT", 5],
+      ["DRAFT", 5],
+    ]);
+  });
+
+  test("Otkaži takes the draw with the draft", async () => {
+    const other = await createTournament(form(), organizer);
+    tournaments.push(other);
+    await prisma.tournament.update({where: {tournament_id: other}, data: {playoff_size: 8}});
+    await cancelTournament(other, organizer);
+    assert.equal((await prisma.tournament.findUniqueOrThrow({where: {tournament_id: other}})).playoff_size, null);
   });
 });
 

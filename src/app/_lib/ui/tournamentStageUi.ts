@@ -1,6 +1,6 @@
 import type {TournamentResults, TournamentStage, TournamentStageKolo, TournamentStageTeam} from "@/app/_interfaces/tournament";
-import type {TournamentFormat} from "@/app/_lib/tournamentFormat";
-import {majority} from "@/app/_lib/tournamentStages";
+import {THIRD_PLACE, type TournamentFormat} from "@/app/_lib/tournamentFormat";
+import {koloStage, majority, type StageTournament} from "@/app/_lib/tournamentStages";
 import {count, NOUN} from "@/app/_lib/ui/text";
 
 // Švicarac + playoff's words on the organizer's and the players' screens (Claude Design "Format turnira" FD1–FD6,
@@ -8,16 +8,18 @@ import {count, NOUN} from "@/app/_lib/ui/text";
 // can be unit tested.
 
 // Kola's line on top (FD1): how the Kolos are made, when teams drop out, when the playoff is made
-export function stageKolaText(stage: Pick<TournamentStage, "repechage" | "swiss_kolos">): string {
+export function stageKolaText(stage: Pick<TournamentStage, "repechage" | "swiss_kolos"> & Partial<Pick<TournamentStage, "knockout">>): string {
+  if (stage.knockout) return KNOCKOUT_KOLA_TEXT;
   const n = stage.swiss_kolos;
   if (!stage.repechage) return `Prvo kolo se slaže nasumično, ostala po poretku. Playoff se slaže kad završi Kolo ${n}, iz vrha poretka.`;
   return `Prvo kolo se slaže nasumično, ostala po poretku Glavne i Repasaža. Nakon svakog kola od 2. ispadaju zadnji iz Glavne. Playoff se slaže kad završi Kolo ${n}.`;
 }
 
 // The side card of a Kolo being played or played (FD3): what comes next. The playoff's rounds after its first come by
-// themselves; the last round has nothing after it.
-export function nextKoloText(stage: TournamentStage | null | undefined, kolo: number, live: boolean): string {
+// themselves; the last round has nothing after it. A Playoff's come by themselves only with Automatska kola (auto)
+export function nextKoloText(stage: TournamentStage | null | undefined, kolo: number, live: boolean, auto = false): string {
   const next = kolo + 1;
+  if (stage && isKnockout(stage)) return knockoutNextText(stage, kolo, live, auto) ?? "";
   const k = stage?.kolos[next - 1];
   if (!stage || !k) return live ? `Kad svi stolovi završe, aplikacija složi skicu Kola ${next} po poretku.` : `Skica Kola ${next} slaže se po poretku.`;
   if (!k.playoff) return live ? `Kad svi stolovi završe, aplikacija složi skicu Kola ${next} po poretku Glavne i Repasaža.` : `Skica Kola ${next} slaže se po poretku Glavne i Repasaža.`;
@@ -69,7 +71,9 @@ export function koloLine(k: TournamentStageKolo, withTables: boolean): string | 
         games === third ? gamesLabel(games) : games > 1 && third > 1 ? `do ${majority(games)} i do ${majority(third)} pobjede` : `${gamesLabel(games)} i ${gamesLabel(third)}`;
       return `Finale i za 3. mjesto · ${both}`;
     }
-    return [withTables && k.tables ? count(k.tables, NOUN.stol) : null, gamesLabel(games)].filter(Boolean).join(" · ");
+    // a round's free passes apart from its tables: "5 stolova · 3 prolaza · 1 partija"
+    const tables = withTables && k.tables ? [count(k.tables - (k.byes ?? 0), NOUN.stol), k.byes ? count(k.byes, NOUN.prolaz) : null] : [];
+    return [...tables, gamesLabel(games)].filter(Boolean).join(" · ");
   }
   const parts: string[] = [];
   if (k.drops != null) parts.push(`${k.dropped ? "ispalo" : "ispada"} ${k.drops}`);
@@ -196,6 +200,7 @@ export const GLAVNA_PILL = 0;
 export const REPASAZ_PILL = -1;
 
 export function homePills(stage: Pick<TournamentStage, "repechage" | "kolos">, published: number[], live: number | null): {key: number; label: string; live?: boolean}[] {
+  // a Playoff: Poredak is who is still in and who went out where (knockoutGroups), then its rounds
   return [
     {key: GLAVNA_PILL, label: stage.repechage ? "Glavna" : "Poredak"},
     ...(stage.repechage ? [{key: REPASAZ_PILL, label: "Repasaž"}] : []),
@@ -207,6 +212,7 @@ export function homePills(stage: Pick<TournamentStage, "repechage" | "kolos">, p
 // Glavna once its Kolo is over, else Glavna); once the playoff is out its round being played, else its latest
 export function homeOpenPill(stage: Pick<TournamentStage, "repechage" | "kolos" | "teams">, published: number[], live: number | null, teamId: number | null): number {
   const last = published[published.length - 1];
+  // the playoff's round being played, else its latest (a Playoff's rounds are every Kolo)
   if (last != null && stage.kolos[last - 1]?.playoff) return live != null && published.includes(live) ? live : last;
   const x = teamId == null ? undefined : stage.teams.find((t) => t.team_id === teamId);
   return stage.repechage && (x?.stage === "repasaz" || (x?.stage === "dropped" && x.final)) ? REPASAZ_PILL : GLAVNA_PILL;
@@ -275,7 +281,7 @@ function lastMatch(stage: Pick<TournamentStage, "kolos">, kolos: PlayoffKolo[], 
     .sort((a, b) => b.kolo - a.kolo)[0];
   if (!mine) return null;
   const [w, l] = mine.t.team1_id === teamId ? [mine.t.team1_wins, mine.t.team2_wins] : [mine.t.team2_wins, mine.t.team1_wins];
-  return {kolo: mine.kolo, name: mine.t.playoff?.name ?? stage.kolos[mine.kolo - 1]?.name ?? "", over: !mine.t.open, won: w > l};
+  return {kolo: mine.kolo, name: mine.t.playoff?.name ?? stage.kolos[mine.kolo - 1]?.name ?? "", over: !mine.t.open, won: w > l, wins: w, losses: l};
 }
 
 // Between the team's tables (Turnir · čekanje stola): what the card says of the Kolo to come. A Swiss Kolo "Kolo 3/4 ·
@@ -306,13 +312,14 @@ export function stagedWaiting(
   teamId: number,
   live: number,
   totals: {wins: number; point_difference: number} | null,
-): {text: string; leave: boolean} {
+): {text: string; leave: boolean; leaveText?: string} {
   const dropped = droppedCard(stage, teamId, totals);
   if (dropped) return {text: `Ispali ste iz Glavne · ${dropped.sub}. Repasaž je ${dropped.fee}. ${dropped.note}`, leave: false};
   if (stagedTeamDone(stage, kolos, teamId)) return {text: `${stagedEndTitle(stage, kolos, teamId)}. Turnir završava kad svi stolovi završe.`, leave: false};
   const played = `Vaš stol ${inKolo(stage.kolos[live - 1]?.name ?? `Kolo ${live}`)} je odigran.`;
   const next = stagedNext(stage, kolos, teamId, live + 1);
-  return {text: next ? `${played} ${next.big}: kreće kad svi stolovi završe.` : played, leave: !stage.playoff_started};
+  // Odlazimo in the playoff too, between its rounds: the other team goes on alone (DECISIONS 179)
+  return {text: next ? `${played} ${next.big}: kreće kad svi stolovi završe.` : played, leave: true, ...(stage.playoff_started && {leaveText: LEAVE_BETWEEN_PLAYOFF.text})};
 }
 
 // The tournament page's Tvoja ekipa between the tables, for any tournament: a plain Švicarac its Kolo played and
@@ -321,10 +328,10 @@ export function stagedWaiting(
 export function waitingWords(
   t: {format: TournamentFormat; live_kolo: number | null; me: {team_id: number} | null},
   results: Pick<TournamentResults, "stage" | "kolos" | "standings" | "my_team_id"> | null | undefined,
-): {text: string; leave: boolean} {
+): {text: string; leave: boolean; leaveText?: string} {
   const kolo = t.live_kolo;
   const quiet = "Sljedeće kolo uskoro: stol će se pojaviti ovdje.";
-  if (t.format !== "SWISS_PLAYOFF") return {text: kolo ? `Vaš stol u Kolu ${kolo} je odigran. Sljedeće kolo kreće kad svi stolovi završe.` : quiet, leave: true};
+  if (t.format !== "SWISS_PLAYOFF" && t.format !== "PLAYOFF") return {text: kolo ? `Vaš stol u Kolu ${kolo} je odigran. Sljedeće kolo kreće kad svi stolovi završe.` : quiet, leave: true};
   const stage = results?.stage;
   if (!stage || !results || !kolo || !t.me) return {text: quiet, leave: false};
   const teamId = results.my_team_id ?? t.me.team_id;
@@ -342,7 +349,10 @@ export function excludedStays(kolo: number | null, swissKolos: number): string |
 
 // Kraj turnira's title for a team of Švicarac + playoff (§11 D): its final place once the final is played, else how far
 // it came: "Ispali u 1/4 finala", the last round's places, "Niste u playoffu"
-export function stagedEndTitle(stage: Pick<TournamentStage, "kolos" | "teams" | "final_places">, kolos: PlayoffKolo[], teamId: number): string {
+export function stagedEndTitle(stage: Pick<TournamentStage, "kolos" | "teams" | "final_places"> & Partial<Pick<TournamentStage, "places">>, kolos: PlayoffKolo[], teamId: number): string {
+  // a Playoff's place is shared within a round (5., 5., 5., 5.)
+  const shared = stage.places?.find((g) => g.place != null && g.team_ids.includes(teamId));
+  if (shared) return `${shared.place}. mjesto`;
   const place = stage.final_places?.indexOf(teamId) ?? -1;
   if (place >= 0) return `${place + 1}. mjesto`;
   const last = lastMatch(stage, kolos, teamId);
@@ -350,4 +360,157 @@ export function stagedEndTitle(stage: Pick<TournamentStage, "kolos" | "teams" | 
   if (last.name === "Finale") return last.won ? "1. mjesto" : "2. mjesto";
   if (last.name === "Za 3. mjesto") return last.won ? "3. mjesto" : "4. mjesto";
   return `Ispali u ${last.name}`;
+}
+
+// ---------- a Playoff (DECISIONS 181; canvas Format turnira PO2, PO5–PO7) ----------
+
+type Knockout = Pick<TournamentStage, "knockout" | "kolos" | "kolo_count" | "places">;
+
+// The stage is a Playoff's (its Kolo 1 is the draw into the bracket)
+export const isKnockout = (stage: Pick<TournamentStage, "knockout"> | null | undefined): boolean => stage?.knockout != null;
+
+// Kola's line on top for a Playoff (PO2)
+export const KNOCKOUT_KOLA_TEXT = "Prvo kolo je ždrijeb u kostur od ekipa koje dođu, najmanje 4; slobodne prolaze daje ždrijeb. Iduće runde slažu se same od pobjednika.";
+
+// "kostur 16, 5 stolova i 3 slobodna prolaza" of the bracket's first round (planned or drawn)
+function bracketWords(stage: Knockout): string | null {
+  const k = stage.kolos[0];
+  if (!stage.knockout?.size || !k) return null;
+  const real = (k.tables ?? 0) - k.byes;
+  return `kostur ${stage.knockout.size}, ${count(real, NOUN.stol)}${k.byes > 0 ? ` i ${count(k.byes, NOUN.slobodanProlaz)}` : ""}`;
+}
+
+// Before the draw (Složi Kolo 1): who it is made from and what it gives, from the teams that play now (before the
+// tournament's day all signed up, DECISIONS 175); null below 4 teams (the server's reason says it)
+export function knockoutPlanText(stage: Knockout, beforeDay: boolean): string | null {
+  const words = bracketWords(stage);
+  if (!words || !stage.knockout) return null;
+  const who = beforeDay ? `${count(stage.knockout.teams, NOUN.ekipa)} ${stage.knockout.teams === 1 ? "je prijavljena" : "je prijavljeno"}` : `${count(stage.knockout.teams, NOUN.ekipa)} ${stage.knockout.teams === 1 ? "je potvrdila" : "je potvrdilo"} dolazak`;
+  return `Kolo 1 je ždrijeb u kostur. ${who}: ${words}. Slobodne prolaze daje ždrijeb, nasumično.`;
+}
+
+// The draft of Kolo 1 (PO2): "13 ekipa je potvrdilo dolazak: kostur 16, 5 stolova i 3 slobodna prolaza iz ždrijeba."
+export function knockoutDrawText(stage: Knockout, beforeDay: boolean): string | null {
+  const words = bracketWords(stage);
+  if (!words || !stage.knockout) return null;
+  const teams = stage.knockout.teams;
+  const who = beforeDay ? `${count(teams, NOUN.ekipa)} ${teams === 1 ? "je prijavljena" : "je prijavljeno"}` : `${count(teams, NOUN.ekipa)} ${teams === 1 ? "je potvrdila" : "je potvrdilo"} dolazak`;
+  return `${who}: ${words} iz ždrijeba. Novi ždrijeb složi parove i slobodne prolaze ponovo, nasumično.`;
+}
+
+// The side card of a playoff round being played: what comes next. With Automatska kola the next round goes out by
+// itself, else it is a draft to publish (DECISIONS 179)
+export function knockoutNextText(stage: Knockout, kolo: number, live: boolean, auto: boolean): string | null {
+  const k = stage.kolos[kolo];
+  if (!k) return null;
+  const what = koloOf(stage as TournamentStage, kolo + 1) === "Finala" ? "finale" + (k.third_best_of != null ? " i meč za 3. mjesto" : "") : k.name;
+  if (!live) return `${k.name} se slaže samo od pobjednika.`;
+  return auto ? `Kad svi mečevi završe, aplikacija sama složi i objavi ${what}.` : `Kad svi mečevi završe, aplikacija složi skicu: ${what}. Pregledaš je i objaviš.`;
+}
+
+// Where a team of a Playoff is: its place once the final is played, else still in it, or the round it went out in
+// (Prijave's line under its name); null before the draw
+export function knockoutTeamLine(stage: Knockout, teamId: number): {text: string; tone: "plain" | "red" | "navy"} | null {
+  const group = stage.places?.find((g) => g.team_ids.includes(teamId));
+  if (!group) return null;
+  if (group.place != null) return {text: `${group.place}. mjesto`, tone: group.place <= 3 ? "navy" : "plain"};
+  if (group.kolo == null) return {text: "U igri", tone: "navy"};
+  const name = stage.kolos[group.kolo - 1]?.name ?? `Kolo ${group.kolo}`;
+  return group.kolo >= stage.kolo_count ? {text: `Odigrali ${name.toLowerCase()}`, tone: "plain"} : {text: `Ispali u ${name}`, tone: "red"};
+}
+
+// A Playoff's standings as Poredak shows them (PO7): its groups under a title, each row with its place (shared within a
+// round once the final is played; none while it is played), the team and its last match ("Finale 3:1", "1/4 finala")
+export type KnockoutRow = {teamId: number; name: string; place: number | null; note: string};
+export type KnockoutGroup = {title: string; rows: KnockoutRow[]};
+
+export function knockoutGroups(stage: Knockout, kolos: PlayoffKolo[], names: ReadonlyMap<number, string>): KnockoutGroup[] {
+  const groups: KnockoutGroup[] = [];
+  const last = stage.kolo_count;
+  const noteOf = (teamId: number) => {
+    const m = lastMatch(stage as TournamentStage, kolos, teamId);
+    if (!m) return "";
+    const score = m.over && m.kolo >= last - 1 ? ` ${m.wins}:${m.losses}` : "";
+    return `${m.name}${score}`;
+  };
+  for (const g of stage.places ?? []) {
+    const title =
+      g.kolo == null
+        ? "U igri"
+        : g.kolo >= last
+          ? stage.kolos[last - 1]?.third_best_of != null
+            ? "Finale i za 3. mjesto"
+            : "Finale"
+          : `${g.place != null ? "Poraženi" : "Ispali"} u ${stage.kolos[g.kolo - 1]?.name ?? `Kolu ${g.kolo}`}`;
+    const rows = g.team_ids.map((id): KnockoutRow => ({teamId: id, name: names.get(id) ?? "", place: g.place, note: noteOf(id)}));
+    const same = groups[groups.length - 1];
+    if (same && same.title === title) same.rows.push(...rows);
+    else groups.push({title, rows});
+  }
+  return groups;
+}
+
+// A free pass in a playoff round (PO5): the round it was in, and whom the team meets next: the winner of the table
+// beside it in the bracket (that table's teams), or that team once it won. null for a table that isn't a free pass.
+type ByeKolo = {
+  number: number;
+  tables: {team1_id: number; team2_id: number; team1_wins: number; team2_wins: number; open: boolean; table_number: number | null; team1: {team_name: string}; team2: {team_name: string}; playoff?: {slot: number} | null}[];
+};
+
+export function playoffByeCard(
+  stage: Pick<TournamentStage, "kolos">,
+  kolos: ByeKolo[],
+  teamId: number,
+  kolo: number,
+  isBye: (id: number) => boolean,
+): {round: string; title: string; line: string; big: string} | null {
+  const k = kolos.find((x) => x.number === kolo);
+  const mine = k?.tables.find((x) => x.team1_id === teamId || x.team2_id === teamId);
+  const slot = mine?.playoff?.slot;
+  if (!k || !mine || slot == null || !(isBye(mine.team1_id) || isBye(mine.team2_id))) return null;
+  const round = stage.kolos[kolo - 1]?.name ?? `Kolo ${kolo}`;
+  const next = stage.kolos[kolo]?.name ?? null;
+  const beside = k.tables.find((x) => x.playoff?.slot === (slot % 2 === 1 ? slot + 1 : slot - 1));
+  let against = "";
+  if (beside) {
+    const won = beside.open ? null : beside.team1_wins > beside.team2_wins ? beside.team1 : beside.team2;
+    if (isBye(beside.team1_id) || isBye(beside.team2_id)) against = `, protiv ekipe ${isBye(beside.team1_id) ? beside.team2.team_name : beside.team1.team_name}`;
+    else if (won) against = `, protiv ekipe ${won.team_name}`;
+    else against = `, protiv pobjednika stola ${beside.table_number ?? "?"} (${beside.team1.team_name} – ${beside.team2.team_name})`;
+  }
+  return {
+    round,
+    title: `Slobodan prolaz u ${round}`,
+    line: next ? `Ždrijeb vam je dao prolaz bez igre. Igrate ${next} kad završe svi stolovi ${round}${against}.` : "Ždrijeb vam je dao prolaz bez igre.",
+    big: next ? `Čekate ${next}` : "Slobodan prolaz",
+  };
+}
+
+// A playoff match in words after "Predajete", "Predali ste": "meč 1/4 finala", "finale", "meč za 3. mjesto"
+export const matchWords = (name: string) => (name === "Finale" ? "finale" : name.startsWith("Za ") ? `meč za ${name.slice(3)}` : `meč ${name}`);
+
+// Odlazimo at a playoff table (PO6, DECISIONS 179): the match is given up. name: the table's ("1/4 finala", "Finale",
+// "Za 3. mjesto"), null when not known; opponent: the other team's name
+export function forfeitSheet(name: string | null, opponent: string, next: string | null): {label: string; title: string; text: string} {
+  const base = {label: "Odlazimo", title: "Odlazite?"};
+  if (name === "Finale") return {...base, text: `Predajete finale ekipi ${opponent}. ${opponent} su pobjednici turnira, a vi ostajete drugi.`};
+  if (name === THIRD_PLACE) return {...base, text: `Predajete meč za 3. mjesto ekipi ${opponent}. ${opponent} su treći, a vi četvrti.`};
+  const meč = name ? `meč ${name}` : "meč";
+  const goes = next ? `${opponent} idu u ${next === "Finale" ? "finale" : next}` : `${opponent} idu dalje`;
+  return {...base, text: `Predajete ${meč} ekipi ${opponent}. ${goes}, a vi završavate turnir${name ? ` iza ostalih poraženih u ${name}` : ""}. Odigrane partije ostaju.`};
+}
+
+// Odlazimo between a playoff's rounds: the team doesn't come to its next match, the other team goes on alone
+export const LEAVE_BETWEEN_PLAYOFF = {label: "Odlazimo", title: "Odlazite?", text: "Ne ulazite u iduću rundu: vaš protivnik u njoj prolazi bez igre. Odigrani mečevi ostaju."};
+
+// Odlazimo at the player's table where only the tournament's card is known (Turniri): a playoff table gives the match up
+// (forfeitSheet; its name unless it may be the final or the match for 3rd place), any other leaves after it. null: not
+// a playoff table
+export function cardForfeit(t: StageTournament, roundNumber: number | null, opponent: string): {label: string; title: string; text: string} | null {
+  if (roundNumber == null) return null;
+  const k = koloStage(t, roundNumber);
+  if (k.kind !== "playoff") return null;
+  const unsure = k.last && t.third_place_best_of != null;
+  const next = koloStage(t, roundNumber + 1);
+  return forfeitSheet(unsure ? null : k.name, opponent, next.kind === "playoff" ? next.name : null);
 }

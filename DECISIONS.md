@@ -4396,3 +4396,54 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       scorepad, a hand, Tko miješa with the slider, the winners' next partija, Nova serija keeps the direction; Ekipe:
       the direction from Postavke, the other team's phone sees the table turned, its Tko miješa shows on the first
       phone and the deal goes on from it). The seed has 24 Blok players (was 20) for the Ekipe test's own four.
+
+181. **Playoff, package 3: the screens** (the user, 19.12.: "Da, kreni", after package 2; the plan
+    FORMAT_PLAYOFF_PROGRAMIRANJE_PLAN.md §5, canvas Format turnira PO1, PO1b, PO2, PO5–PO7). Složi kolo's route still
+    refuses a Playoff until package 5, so the form makes one but nobody can play it yet; the seed draws its brackets
+    through the services.
+    - **Novi turnir and Podaci:** the Playoff card is no longer "Uskoro" (its line "Samo eliminacija. Može s
+      repasažom.", PO1). Without Broj kola, Partija po kolu and Ekipa u playoffu; Repasaž Da/Ne with Da locked until
+      package 9 (picking Playoff turns a repasaž off); Meč za 3. mjesto Da/Ne (Ne stores none, the 1/2 finala's losers
+      share 3rd); the games of Ranije runde, 1/8, 1/4, 1/2 finala, Finale and Za 3. mjesto; the note on the bracket.
+      A Playoff is stored with Broj kola 0 and without a bracket size whatever the form sends (`roundsOf`,
+      `normalizeFormat`); the service keeps the drawn size once the draw is made. Before the start other games or
+      another format drop Kolo 1's draft and the size (the draw is made again); Otkaži drops the size with the draft.
+    - **Vremenska simulacija** (PO1) replaces Trajanje turnira for a Playoff: Broj ekipa from the sign-ups (at least 4,
+      16 without any; the user, 19.12.: never stored), the bracket and its free passes, each Kolo's tables, free passes
+      and games, the estimate, when it ends and that it ends by 08:00 at the latest. **Pogledaj kostur** (PO1b) opens
+      the bracket for that number before the draw, a column per Kolo, the first round's tables numbered and its free
+      passes not, the later ones naming where their teams come from; the number changes there too
+      (`_lib/ui/playoffSimulation.ts`).
+    - **The organizer's Kola** (PO2): before the draw the Kolos are the bracket planned from the teams that play now
+      (before the tournament's day all signed up), Složi ždrijeb, and below 4 teams why not ("Za playoff trebaju
+      barem 4 ekipe."). Kolo 1's draft says what the draw gave ("6 ekipa je potvrdilo dolazak: kostur 8, 2 stola i 2
+      slobodna prolaza iz ždrijeba.") and has Novi ždrijeb and Objavi kolo. A playoff table's free pass reads
+      "Slobodan prolaz", not Slobodna runda, in both formats (the side's name and the table's chip). What comes after a round says whether it goes out by
+      itself (Automatska kola) or waits as a draft.
+    - **Poredak** (PO7) of a Playoff is no standings by points: while it is played the teams still in (U igri), then
+      the teams out by the round they went out in; once the final and the match for 3rd place are played the final
+      standings, the teams out in the same round sharing a place (5., 5.; a team that didn't play its table after the
+      others of its round), each with its last match ("Finale 3:1", "1/4 finala"). The same on the players' Poredak,
+      Početna's Poredak pill and the organizer's phone and computer; Prijave's line under a team says U igri, Ispali u
+      1/4 finala or its place. A shared place is the standings' place everywhere (`TournamentStandingsItem.place`):
+      Natjecanja's "Vaše mjesto", Kraj turnira, Završeno natjecanje. A team that never played isn't in a Playoff's
+      final standings.
+    - **The players:** a free pass (PO5) is its own card: Slobodan prolaz u 1/4 finala, whom the team meets next (the
+      winner of the table beside it while that one plays, then that team) and Čekate 1/2 finala. **Odlazimo** in the
+      playoff, in both formats: at a table it asks first and says it gives the match up (PO6: the final's loser stays
+      2nd, the match for 3rd place gives 4th, an earlier round ends the tournament behind the round's other losers);
+      between the rounds it says the other team goes on alone. A match given up reads **Predaja** on the organizer's
+      Kola (a no-show its own team's player wrote), and the team that left reads Predali ste meč, not "Organizator je
+      označio da je ekipa otišla". A team that left a bracket being played (a started Playoff, Švicarac + playoff's
+      playoff) isn't offered Tu smo · Želimo uskočiti, which the server refuses: "U playoff se više ne ulazi."
+      (`bracket_closed`). The tournament's page before the draw: "Playoff · kostur prema broju ekipa" and the
+      bracket for the teams signed up; after it "Playoff · kostur 8".
+    - **Podaci · Spremi promjene while a playoff is played** (both formats) is no longer refused as "Objavljeno je već
+      6 kola: broj kola ne može biti manji.": the playoff's rounds count with Broj kola (`koloCount`). This was a bug
+      of Švicarac + playoff on production since 18.12.; the db test in `db/tournamentStages.test.ts` is red without
+      the fix.
+    - Tests: unit `playoffScreens.test.ts` (16), `zavrseno.test.ts` (the shared place) and three changed for the intended change (the form's start, Playoff no
+      longer "Uskoro", Odlazimo between playoff rounds); db `playoff.test.ts` (the screens' reads, R: the form's
+      Playoff) and `tournamentStages.test.ts` (Spremi in the playoff); Playwright `c3-playoff-cisti.racunalo.spec.ts`
+      (Novi turnir, Kola before and after the draw, Poredak) and `c3-playoff-cisti.spec.ts` (free pass, Odlazimo as
+      Predaja put back by Vrati stol, Odlazimo between the rounds, the final standings), on three seeded Playoffs (`e2e/seed/scenarios/knockout.ts`).

@@ -388,7 +388,11 @@ describe("A: 12 teams, 4 Kolos, playoff 4 with a repasaž", () => {
     const at = (slot: number) => k5.find((r) => r.bracket_slot === slot)!;
     assert.deepEqual([at(1).team1_id, at(1).team2_id], [first, r3]);
     assert.deepEqual([at(2).team1_id, at(2).team2_id], [r1, r2]);
+    // the Swiss still on: a team that left could come back; once the playoff is out nobody comes in, and the screens
+    // offer no Tu smo · Želimo uskočiti (DECISIONS 181)
+    assert.equal((await getTournamentDetail(c.id, viewer(c, first))).bracket_closed, false);
     await publishKolo(c.id, 5);
+    assert.equal((await getTournamentDetail(c.id, viewer(c, first))).bracket_closed, true);
     for (const x of outAfter4) assert.equal((await entry(c, x)).eliminated_kolo, 4);
     await assert.rejects(setRepechage(c.id, outAfter4[1], true, organizer), /Playoff je počeo/);
   });
@@ -453,6 +457,10 @@ describe("A: 12 teams, 4 Kolos, playoff 4 with a repasaž", () => {
     ]);
     assert.ok(a.results.kolos.find((k) => k.number === 4)!.tables.every((x) => x.playoff == null));
     assert.equal(a.next_kolo, null);
+    // Podaci · Spremi promjene while the playoff is played: its Kolos count with Broj kola, so 6 published is no Kolo
+    // too many (it was refused as "Objavljeno je već 6 kola", DECISIONS 181)
+    await updateTournament(c.id, request());
+    assert.deepEqual((await tablesOf(c, 6)).map((r) => [r.id, r.status]), k6.map((r) => [r.id, r.status]));
   });
 
   test("once the final round is out a semi-final's winner can't change, nor can its match be left without one", async () => {

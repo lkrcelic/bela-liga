@@ -9,6 +9,7 @@ import {useTournaments} from "@/app/_hooks/useTournaments";
 import {TournamentCard} from "@/app/_interfaces/tournament";
 import {leagueDateString} from "@/app/_lib/dates";
 import {liveTournaments, mainTournament as pickMainTournament, turniriTopTournament, upcomingTournaments} from "@/app/_lib/tournaments";
+import {cardForfeit} from "@/app/_lib/ui/tournamentStageUi";
 import {BurzaHomeCard, NextNightPlaceholder} from "@/app/_ui/home/HomeCards";
 import {StartCard} from "@/app/_ui/home/StartCard";
 import {ErrorNote, SectionLabel} from "@/app/_ui/sp";
@@ -71,7 +72,7 @@ export default function TournamentsOverview({withBurza = false}: {withBurza?: bo
           {liveOfTable && <ResultsButton t={liveOfTable} />}
           {liveOfTable?.phase === "active" && liveOfTable.me?.status === "REGISTERED" && (
             <LeaveRow
-              {...LEAVE_AT_TABLE}
+              {...(cardForfeit(liveOfTable, openTable.roundNumber, openTable.opponent) ?? LEAVE_AT_TABLE)}
               onLeave={async () => {
                 await arrivalAPI(liveOfTable.id, "leave");
                 reload();

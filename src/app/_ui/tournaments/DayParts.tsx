@@ -2,7 +2,7 @@
 
 import {MyEntry, MyLastTable, TournamentCard, TournamentDetail} from "@/app/_interfaces/tournament";
 import {organizerExclusion} from "@/app/_lib/ui/tournamentPrijave";
-import {excludedStays, inKolo} from "@/app/_lib/ui/tournamentStageUi";
+import {excludedStays, inKolo, matchWords} from "@/app/_lib/ui/tournamentStageUi";
 import {banDay} from "@/app/_lib/bans";
 import {nightLabel} from "@/app/_lib/nights";
 import useIsDesktop from "@/app/_hooks/useIsDesktop";
@@ -197,6 +197,8 @@ export type ArrivalAction = "confirm" | "cancel" | "join" | "leave";
 
 // Once the last Kolo is made a team that doesn't play has no Kolo left to join
 const LAST_KOLO_TEXT = "Zadnje kolo je već složeno, pa se više ne može uskočiti.";
+// A bracket being played takes nobody in (DECISIONS 179)
+export const BRACKET_CLOSED_TEXT = "U playoff se više ne ulazi.";
 
 // The tournament page's navy card for the team signed up (P2–P9): before the day, the window (Tu smo), confirmed (Ipak
 // otkazujemo), after the start without a confirmation (Želimo uskočiti), joined, waiting, and during the tournament
@@ -230,9 +232,9 @@ export function ArrivalCard({t, busy, error, onAction, myTable}: {t: TournamentD
           ) : (
             <>
               <Box sx={{fontSize: 14.5, lineHeight: 1.45, color: color.cream}}>
-                {t.last_kolo_made ? LAST_KOLO_TEXT : "Ako ste stigli, javite se: ulazite čim se mjesto oslobodi, od sljedećeg kola."}
+                {t.bracket_closed ? BRACKET_CLOSED_TEXT : t.last_kolo_made ? LAST_KOLO_TEXT : "Ako ste stigli, javite se: ulazite čim se mjesto oslobodi, od sljedećeg kola."}
               </Box>
-              {!t.last_kolo_made && button("join", "Tu smo · Želimo uskočiti", <LoginRoundedIcon />)}
+              {!t.last_kolo_made && !t.bracket_closed && button("join", "Tu smo · Želimo uskočiti", <LoginRoundedIcon />)}
             </>
           )}
           {error && <ErrorNote>{error}</ErrorNote>}
@@ -245,10 +247,14 @@ export function ArrivalCard({t, busy, error, onAction, myTable}: {t: TournamentD
           <Eyebrow icon={<PersonOffRoundedIcon aria-hidden />}>{me.arrival ? "Ekipa ne igra" : "Niste potvrdili dolazak"}</Eyebrow>
           <TeamName me={me} />
           <Box sx={{fontSize: 14.5, lineHeight: 1.45, color: color.cream}}>
-            {t.phase === "active" ? "Turnir je počeo bez vas." : "Turnir počinje bez vas."}{" "}
-            {t.last_kolo_made ? LAST_KOLO_TEXT : "Ako ste stigli, uskočite: igrate od sljedećeg kola. Propuštena kola se ne broje."}
+            {t.bracket_closed ? `${me.arrival ? "Otišli ste s turnira." : "Turnir je počeo bez vas."} ${BRACKET_CLOSED_TEXT}` : (
+              <>
+                {t.phase === "active" ? "Turnir je počeo bez vas." : "Turnir počinje bez vas."}{" "}
+                {t.last_kolo_made ? LAST_KOLO_TEXT : "Ako ste stigli, uskočite: igrate od sljedećeg kola. Propuštena kola se ne broje."}
+              </>
+            )}
           </Box>
-          {!t.last_kolo_made && button("join", "Tu smo · Želimo uskočiti", <LoginRoundedIcon />)}
+          {!t.last_kolo_made && !t.bracket_closed && button("join", "Tu smo · Želimo uskočiti", <LoginRoundedIcon />)}
           {error && <ErrorNote>{error}</ErrorNote>}
         </Box>
       );
@@ -409,6 +415,17 @@ function exclusionLines(t: TournamentDetail): {title: string; lines: {icon: Reac
         {icon: <EmojiEventsRoundedIcon />, text: `${last.opponent} su dobili 1001 : 700${last.matches.length > 1 ? " po partiji" : ""}.`},
         {icon: <BlockRoundedIcon />, text: `Ne igrate ostala kola ovog turnira. ${ban ? "Dobili ste i zabranu prijava na turnire na mjesec dana." : "Zabrane prijava nema."}`},
         ...(stays ? [stays] : []),
+      ],
+    };
+  }
+  // a playoff match given up with Odlazimo (PO6, DECISIONS 179): the team left, nobody excluded it
+  if (x.reason === "LEFT" && last && last.forfeit) {
+    return {
+      title: `Predali ste ${matchWords(last.kolo_name)} ekipi ${last.opponent} (Odlazimo).`,
+      lines: [
+        {icon: <EmojiEventsRoundedIcon />, text: `${last.opponent} idu dalje. Odigrane partije ostaju, a partije do pobjede dobili su 1001 : 700.`},
+        {icon: <BlockRoundedIcon />, text: "Ne igrate ostala kola ovog turnira."},
+        {icon: <GppMaybeRoundedIcon />, text: "Ako je greška, organizator može vratiti stol i vašu ekipu."},
       ],
     };
   }

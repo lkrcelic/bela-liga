@@ -96,7 +96,14 @@ export default function PhoneHome() {
           </>
         ) : (
           <>
-            <TournamentBlueCard t={state.live.tournament} today={today} openTable={tournamentTable.table} results={results.results?.id === state.live.tournament.id ? results.results : null} live onChanged={reloadTournaments} />
+            <TournamentBlueCard t={state.live.tournament} today={today} openTable={tournamentTable.table} results={results.results?.id === state.live.tournament.id ? results.results : null}
+              live
+              // Odlazimo changes the tables too (a playoff match given up, DECISIONS 179): the results come in again with the card
+              onChanged={() => {
+                reloadTournaments();
+                results.refresh();
+              }}
+            />
             <TournamentLivePanel results={results} openTable={tournamentTable.table} />
           </>
         )

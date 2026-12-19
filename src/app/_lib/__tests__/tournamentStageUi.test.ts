@@ -44,6 +44,7 @@ const kolo = (over: Partial<TournamentStageKolo>): TournamentStageKolo => ({
   dropped: false,
   keep: null,
   tables: null,
+  byes: 0,
   best_of: null,
   third_best_of: null,
   ...over,
@@ -137,6 +138,8 @@ const STAGE: TournamentStage = {
   ],
   unpaid: [],
   final_places: null,
+  knockout: null,
+  places: null,
 };
 
 test("the Kolos by their names: Kola's titles, the genitive, the computer's pills, the line on top", () => {
@@ -355,7 +358,7 @@ test("between the tables: the next Swiss Kolo with its standings, Playoff uskoro
   assert.equal(stagedNext(null, [], 1, 2), null);
 });
 
-test("the tournament page between the tables (Tvoja ekipa): as Početna's card says it, and Odlazimo only in the Swiss and not out of Glavna (DECISIONS 174)", () => {
+test("the tournament page between the tables (Tvoja ekipa): as Početna's card says it, and Odlazimo not out of Glavna; in the playoff it gives the next round up (DECISIONS 174, 179)", () => {
   // in Glavna after its Kolo 3 table: the next Kolo, Odlazimo
   assert.deepEqual(stagedWaiting(STAGE, [], 1, 3, null), {text: "Vaš stol u Kolu 3 je odigran. Kolo 4 uskoro: kreće kad svi stolovi završe.", leave: true});
   // out of Glavna after Kolo 3, not paid: Ispali iz Glavne with the price, no Odlazimo
@@ -364,10 +367,15 @@ test("the tournament page between the tables (Tvoja ekipa): as Početna's card s
     text: "Ispali ste iz Glavne · 10. mjesto nakon Kola 3 · 2 pobjede, −77. Repasaž je 10 € po ekipi. Platite organizatoru i igrate dalje u Repasažu, s pobjedama i razlikom iz Glavne. Možete i kasnije, prije bilo kojeg kola.",
     leave: false,
   });
-  // the playoff: won its 1/4 finala, waits for the 1/2 finala, no Odlazimo; lost it: done, how far it came
+  // the playoff: won its 1/4 finala, waits for the 1/2 finala; Odlazimo gives that round up, the other team goes on alone
+  // (DECISIONS 179: "u oba formata"); lost it: done, how far it came
   const playoff = {...STAGE, playoff_started: true, teams: [team({team_id: 1, seed: 1}), team({team_id: 2, seed: 8})]};
   const quarter = [{number: 6, published: true, tables: [{team1_id: 1, team2_id: 2, team1_wins: 2, team2_wins: 1, open: false, playoff: {name: "1/4 finala", best_of: 3}}]}];
-  assert.deepEqual(stagedWaiting(playoff, quarter, 1, 6, null), {text: "Vaš stol u 1/4 finala je odigran. 1/2 finala uskoro: kreće kad svi stolovi završe.", leave: false});
+  assert.deepEqual(stagedWaiting(playoff, quarter, 1, 6, null), {
+    text: "Vaš stol u 1/4 finala je odigran. 1/2 finala uskoro: kreće kad svi stolovi završe.",
+    leave: true,
+    leaveText: "Ne ulazite u iduću rundu: vaš protivnik u njoj prolazi bez igre. Odigrani mečevi ostaju.",
+  });
   assert.deepEqual(stagedWaiting(playoff, quarter, 2, 6, null), {text: "Ispali u 1/4 finala. Turnir završava kad svi stolovi završe.", leave: false});
 });
 

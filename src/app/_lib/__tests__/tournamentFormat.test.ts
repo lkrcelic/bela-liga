@@ -19,6 +19,7 @@ import {
   notPlayableError,
   OPEN_SIGNUPS_SWISS_ONLY,
   playable,
+  PLAYOFF_REPECHAGE_SOON,
   PLAYOFF_ROUNDS_ERROR,
   PLAYOFF_SIZE_ERROR,
   playoffDefaults,
@@ -153,9 +154,12 @@ test("a Švicarac + playoff tournament as Novi turnir's design makes it has noth
   assert.deepEqual(formatErrors(SWISS_SETTINGS, {rounds: 1, maxTeams: 2}), {});
 });
 
-test("Grupe + playoff and Playoff are not available yet", () => {
+// Playoff can be chosen since package 3 (DECISIONS 181): its own rules apply (playoffFormatErrors), not "Uskoro"
+test("Grupe + playoff is not available yet; Playoff is, by its own rules", () => {
   assert.deepEqual(formatErrors({...swissPlayoff(), format: "GROUPS_PLAYOFF"}, {rounds: 9, maxTeams: null}), {format: FORMAT_SOON_ERROR});
-  assert.deepEqual(formatErrors({...swissPlayoff(), format: "PLAYOFF"}, {rounds: 9, maxTeams: null}), {format: FORMAT_SOON_ERROR});
+  assert.equal(formatErrors({...swissPlayoff(), format: "PLAYOFF"}, {rounds: 9, maxTeams: null}).format, PLAYOFF_REPECHAGE_SOON);
+  const playoff = {format: "PLAYOFF" as const, playoff_size: null, repechage: false, repechage_fee: 0, playoff_best_of: [1, 1, 3, 3, 5], third_place_best_of: null};
+  assert.deepEqual(formatErrors(playoff, {rounds: 0, maxTeams: null}), {});
 });
 
 test("the playoff has 4, 8, 16 or 32 teams and a number of games for each of its rounds", () => {

@@ -16,6 +16,7 @@ import ArrowDownwardRoundedIcon from "@mui/icons-material/ArrowDownwardRounded";
 import ArrowUpwardRoundedIcon from "@mui/icons-material/ArrowUpwardRounded";
 import EmojiEventsRoundedIcon from "@mui/icons-material/EmojiEventsRounded";
 import {PhoneRoundTables, type TableTarget} from "@/app/league/[leagueId]/daily-standings/ui/RoundTables";
+import {KnockoutStandings, knockoutNames} from "@/app/_ui/tournaments/KnockoutStandings";
 import {Box} from "@mui/material";
 import React, {useRef, useState} from "react";
 
@@ -98,6 +99,14 @@ export function TournamentLivePanel({results, openTable}: {results: ReturnType<t
     return cue ? {cue, onClick: game.start, quiet: true} : {href: `/turniri/${r?.id}/stol/${t.id}`};
   };
   const standings = () => {
+    // a Playoff: who is still in and where the others went out (PO7, DECISIONS 181)
+    if (stage?.knockout && r) {
+      return (
+        <Box component="section" aria-label="Poredak turnira" sx={{borderRadius: "22px", background: color.white, boxShadow: shadow.card, overflow: "hidden"}}>
+          <KnockoutStandings stage={stage} kolos={kolos} names={knockoutNames(kolos)} myTeamId={myTeam} teamHref={(tid) => `/teams/${tid}`} />
+        </Box>
+      );
+    }
     if (stage && tab === REPASAZ_PILL) {
       const line = repasazLine(stage);
       return <Standings label="Repasaž" rows={toStandingsRows(stage.repasaz, {highlightTeamId: myTeam})} error={error} onRetry={reload} lines={line ? [line] : []} empty="U Repasažu još nema ekipa." />;

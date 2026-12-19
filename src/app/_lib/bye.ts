@@ -9,6 +9,9 @@ export function isByeTeam(teamId: number): boolean {
 // the team row in the database keeps its old name "Bye"
 export const BYE_LABEL = "Slobodna runda";
 
+// A playoff table's bye side is a free pass into the next round, not a Swiss Kolo's Slobodna runda (DECISIONS 181)
+export const PLAYOFF_BYE_LABEL = "Slobodan prolaz";
+
 // A team's name as shown at a table: the bye's side reads "Slobodna runda", any other team its own name
 export function teamLabel(teamId: number | null | undefined, name: string): string {
   return teamId != null && isByeTeam(teamId) ? BYE_LABEL : name;

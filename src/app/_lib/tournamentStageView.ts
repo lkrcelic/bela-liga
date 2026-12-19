@@ -12,7 +12,9 @@ import {
   playoffWinnerOf,
   repechageSwitch,
   playoffSeeds,
+  playoffStandings,
   restOrder,
+  StandingGroup,
   seedsOfFirstRound,
   StageEntry,
   StageRow,
@@ -74,8 +76,10 @@ export type StageKoloInfo = {
   // the last Swiss Kolo with a repasaž: how many stay in Glavna ("u Glavnoj ostaju 4")
   keep: number | null;
   // a playoff round: its tables (made: as many as it has, else the bracket's) and the games of its matches; the last
-  // round's match for 3rd place has its own (null: the round has none)
+  // round's match for 3rd place has its own (null: the round has none). byes: the free passes among its tables (a
+  // Playoff's first round before the draw: the bracket's places no team takes)
   tables: number | null;
+  byes: number;
   bestOf: number | null;
   thirdBestOf: number | null;
 };
@@ -120,11 +124,16 @@ export type StageView = {
   // the teams the next Kolo seats when it is a Swiss Kolo or the playoff's first round (its draft must seat just
   // them, or it is stale); null when it can't be made yet or is a later playoff round (its pairs follow the results)
   nextSeats: number[] | null;
+  // a Playoff (DECISIONS 181): its standings (playoffStandings), shared places once the final is played; null for
+  // Švicarac + playoff
+  places: StandingGroup[] | null;
 };
 
 const real = (id: number) => !isByeTeam(id);
 
 export function stageView(t: StageTournament & {matches_per_round: number}, entries: StageEntry[], tables: StageTableRow[], published: number, startTeams: number): StageView {
+  // a Playoff: no Swiss, its bracket drawn at Kolo 1 (its size here the planned one until then), no seeds
+  const knockout = t.format === "PLAYOFF";
   const state: StageState = stageState(t, entries, tables, published);
   const count = koloCount(t);
   const size = t.playoff_size ?? 0;
@@ -156,12 +165,16 @@ export function stageView(t: StageTournament & {matches_per_round: number}, entr
         dropped: k?.done ?? false,
         keep: t.repechage && n === t.rounds ? (state.swissOver ? state.fromGlavna : keep) : null,
         tables: null,
+        byes: 0,
         bestOf: null,
         thirdBestOf: null,
       };
     }
     const made = played(n).length;
-    const third = stage.last && size >= 4;
+    // a Playoff may play no match for 3rd place (third_place_best_of null)
+    const third = stage.last && size >= 4 && (!knockout || t.third_place_best_of != null);
+    // a Playoff's first round before the draw: the places of the bracket planned from the teams that play
+    const byes = made > 0 ? played(n).filter((x) => !real(x.team1Id) || !real(x.team2Id)).length : knockout && stage.round === 0 ? Math.max(0, size - startTeams) : 0;
     return {
       ...base,
       playoff: true,
@@ -169,6 +182,7 @@ export function stageView(t: StageTournament & {matches_per_round: number}, entr
       dropped: false,
       keep: null,
       tables: made > 0 ? made : size / 2 ** (stage.round + 1) + (third ? 1 : 0),
+      byes,
       bestOf: stage.bestOf,
       thirdBestOf: third ? t.third_place_best_of ?? 1 : null,
     };
@@ -186,6 +200,7 @@ export function stageView(t: StageTournament & {matches_per_round: number}, entr
   const koloOver = (k: number) => published > k || !!state.kolos.find((x) => x.kolo === k)?.done;
   const teams: StageTeamInfo[] = entries.map((e) => {
     const s = teamStage(state, e, published);
+    // a Playoff's seed is its place in the draw (no seeds by rating, the user, 17.12.): the screens don't show it
     const info = {teamId: e.teamId, repechage: repechageSwitch(s), seed: seedMap.get(e.teamId) ?? null, final: false};
     if (s == null) return {...info, stage: null, after: null, from: null};
     if (s.kind === "gone") return {...info, stage: "gone", after: e.outAfter, from: null, final: e.outAfter == null || koloOver(e.outAfter)};
@@ -215,9 +230,19 @@ export function stageView(t: StageTournament & {matches_per_round: number}, entr
     .filter((x) => x.slot != null && x.kolo > t.rounds)
     .map((x) => {
       const won = x.open ? null : playoffWinnerOf({slot: x.slot!, team1: x.team1Id, team2: x.team2Id, team1Wins: x.team1Wins, team2Wins: x.team2Wins, matches: x.matches});
-      return {kolo: x.kolo, slot: x.slot!, team1: real(x.team1Id) ? x.team1Id : null, team2: real(x.team2Id) ? x.team2Id : null, winner: won, absent: x.absent};
+      return {kolo: x.kolo, slot: x.slot!, team1: real(x.team1Id) ? x.team1Id : null, team2: real(x.team2Id) ? x.team2Id : null, winner: won, absent: x.absent, open: x.open};
     });
-  const places = size > 0 && seeds.length > 0 ? finalPlaces(t, allPlayoff, seeds, restOrder(state, seeds, entries)) : null;
+  // a Playoff's standings share a place within a round (PO7); Švicarac + playoff's rank by seed
+  const gone = new Set(entries.filter((e) => e.outAfter != null).map((e) => e.teamId));
+  const groups = knockout ? playoffStandings(t, allPlayoff, gone) : null;
+  const settled = groups != null && groups.length > 0 && groups.every((g) => g.place != null);
+  const places = knockout
+    ? settled
+      ? groups.flatMap((g) => g.teams)
+      : null
+    : size > 0 && seeds.length > 0
+      ? finalPlaces(t, allPlayoff, seeds, restOrder(state, seeds, entries))
+      : null;
 
   return {
     koloCount: count,
@@ -235,6 +260,7 @@ export function stageView(t: StageTournament & {matches_per_round: number}, entr
     unpaid,
     finalPlaces: places,
     nextSeats: nextSeatsOf(t, state, published, count),
+    places: groups,
   };
 }
 

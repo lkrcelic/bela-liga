@@ -104,7 +104,10 @@ test("Švicarac + playoff od Kola 1 do finala: ispadanje, repasaž i kasni repas
   const seedPhone = await as(team(seed1).phone!);
   await seedPhone.goto("/");
   await expect(seedPhone.getByRole("button", {name: /^STOL 1\s*1\/2 finala · 1 partija.*Započni igru$/})).toBeVisible();
-  await expect(seedPhone.getByRole("button", {name: /Odlazimo/})).toHaveCount(0);
+  // Odlazimo at a playoff table gives the match up (DECISIONS 179: "u oba formata"); here it is only asked about
+  await seedPhone.getByRole("button", {name: "Odlazimo"}).click();
+  await expect(seedPhone.getByRole("dialog", {name: "Odlazite?"})).toContainText(/^.*Predajete meč 1\/2 finala ekipi .+\. .+ idu u finale, a vi završavate turnir iza ostalih poraženih u 1\/2 finala\./);
+  await seedPhone.getByRole("dialog", {name: "Odlazite?"}).getByRole("button", {name: "Odustani"}).click();
   await healthy(seedPhone);
   // a team out of Glavna after Kolo 3 that didn't pay: its tournament is over
   const out3Phone = await as(team(out3[1]).phone!);
@@ -132,7 +135,10 @@ test("Švicarac + playoff od Kola 1 do finala: ispadanje, repasaž i kasni repas
   const thirdPhone = await as(team(loserOf(at(2))).phone!);
   await thirdPhone.goto("/");
   await expect(thirdPhone.getByRole("button", {name: /^STOL 2\s*Za 3\. mjesto · 1 partija.*Započni igru$/})).toBeVisible();
-  await expect(thirdPhone.getByRole("button", {name: /Odlazimo/})).toHaveCount(0);
+  // Odlazimo at the match for 3rd place gives it up: 4th (DECISIONS 179); only asked about here
+  await thirdPhone.getByRole("button", {name: "Odlazimo"}).click();
+  await expect(thirdPhone.getByRole("dialog", {name: "Odlazite?"})).toContainText(/Predajete meč za 3\. mjesto ekipi .+\. .+ su treći, a vi četvrti\./);
+  await thirdPhone.getByRole("dialog", {name: "Odlazite?"}).getByRole("button", {name: "Odustani"}).click();
   await healthy(thirdPhone);
 
   // the final to 2 wins: 2:0 closes it, and a third game can't be started at it

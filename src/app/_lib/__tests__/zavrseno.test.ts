@@ -56,6 +56,21 @@ test("the navy card: nothing before anything is played, and the bye never counts
   assert.equal(placeIn(withBye, 7), 4);
 });
 
+// a Playoff's final standings share a place within a round (DECISIONS 181): the server's place, not the row's
+test("the navy card of a Playoff: its shared place (5th for both losers of the 1/4 finala), and the podium's own places", () => {
+  const shared = [1, 2, 3, 3, 5, 5].map((place, i) => ({...line(i + 1, `E${i + 1}`, 0, 0, 1, 0), place}));
+  const sixth = heroOf(shared, 6);
+  assert.ok(sixth && sixth.kind === "mine");
+  assert.equal(sixth.place, 5);
+  const winner = heroOf(shared, null);
+  assert.ok(winner && winner.kind === "winner");
+  assert.deepEqual(winner.podium.map((p) => p.place), [2, 3]);
+  // without a third-place match both 1/2 finala losers are 3rd: the 4th row says 3
+  const fourth = heroOf(shared, 4);
+  assert.ok(fourth && fourth.kind === "mine");
+  assert.equal(fourth.place, 3);
+});
+
 test("league points are wins × 2 + draws (the user, 17.12.), P-N-I as 44-2-14", () => {
   assert.equal(leaguePoints({wins: 44, draws: 2, losses: 14}), 90);
   assert.equal(recordLabel({wins: 44, draws: 2, losses: 14}), "44-2-14");

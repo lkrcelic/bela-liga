@@ -86,6 +86,8 @@ export type LoadedTable = {
   attendance_at: Date | null;
   // the result is the admin's (Uredi ishod), not the players' answer or the clock's skip
   attendance_by_admin: boolean;
+  // a playoff match given up with Odlazimo (Predaja): the no-show of the team whose player wrote it (DECISIONS 179)
+  attendance_forfeit: boolean;
 };
 
 export type Snapshot = {
@@ -225,12 +227,15 @@ export async function loadSnapshots(ids: number[], viewer: Viewer | null, db: Db
         (r) => r.tournamentRounds.some((tr) => tr.tournament_id === tournament.tournament_id) && (admin || r.status === "PUBLISHED")
       );
       // a skip is the clock's and a no-show a player's of the answering team; anyone else who closed it is the admin
-      const byAdmin = (r: {attendance: string | null; attendance_by: number | null; attendance_team_id: number | null}) => {
+      const playsFor = (teamId: number | null, playerId: number) => own.find((e) => e.team_id === teamId)?.team.teamPlayers.some((tp) => tp.player.id === playerId) ?? false;
+      // a playoff match given up with Odlazimo: a no-show its own team's player wrote (DECISIONS 179)
+      const forfeit = (r: {attendance: string | null; attendance_by: number | null; attendance_team_id: number | null; team1_id: number; team2_id: number}) =>
+        r.attendance === "NO_SHOW" && r.attendance_by != null && playsFor(r.attendance_team_id === r.team1_id ? r.team2_id : r.team1_id, r.attendance_by);
+      const byAdmin = (r: {attendance: string | null; attendance_by: number | null; attendance_team_id: number | null; team1_id: number; team2_id: number}) => {
         if (r.attendance_by == null) return false;
         if (r.attendance === "SKIPPED") return true;
         if (r.attendance !== "NO_SHOW") return false;
-        const team = own.find((e) => e.team_id === r.attendance_team_id);
-        return !team?.team.teamPlayers.some((tp) => tp.player.id === r.attendance_by);
+        return !playsFor(r.attendance_team_id, r.attendance_by) && !forfeit(r);
       };
       const tables: LoadedTable[] = ownRounds.map((r) => ({
         id: r.id,
@@ -261,6 +266,7 @@ export async function loadSnapshots(ids: number[], viewer: Viewer | null, db: Db
         attendance_team_id: r.attendance_team_id,
         attendance_at: r.attendance_at,
         attendance_by_admin: byAdmin(r),
+        attendance_forfeit: forfeit(r),
       }));
 
       const teams = new Map<number, {name: string; photo_url: string | null}>();

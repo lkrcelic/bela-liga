@@ -4,6 +4,7 @@ import {DEFAULT_MATCH_THRESHOLD} from "@/app/_lib/bela/scoring";
 import {BYE_TEAM_ID, isByeTeam} from "@/app/_lib/bye";
 import {leagueNightString} from "@/app/_lib/dates";
 import {count, NOUN, plural} from "@/app/_lib/ui/text";
+import {bracketSize} from "@/app/_lib/tournamentFormat";
 
 // upcoming: before Kolo 1 is published (sign-ups); active: from then until the last Kolo is played, or until 08:00 the
 // morning after its day (DECISIONS 104); cancelled: Otkaži
@@ -519,8 +520,18 @@ export function formatLabel(rounds: number, matchesPerRound: number): string {
 }
 
 // The format's row on the tournament's page (DECISIONS 159): a Švicarac as before; Švicarac + playoff "9 kola švicarca +
-// playoff 16", and how the Swiss leads to the playoff
-export function formatRow(t: {rounds: number; matches_per_round: number; format: string; playoff_size: number | null; repechage: boolean}): {title: string; sub: string} {
+// playoff 16", and how the Swiss leads to the playoff. A Playoff (DECISIONS 181): its bracket by the teams that come,
+// planned from the sign-ups before the draw (teams: how many signed up, 0 while the count is hidden), then drawn
+export function formatRow(t: {rounds: number; matches_per_round: number; format: string; playoff_size: number | null; repechage: boolean; teams?: number}): {title: string; sub: string} {
+  if (t.format === "PLAYOFF") {
+    if (t.playoff_size) return {title: `Playoff · kostur ${t.playoff_size}`, sub: "Tko izgubi, ispao je"};
+    const size = bracketSize(t.teams ?? 0);
+    const byes = size == null ? 0 : size - (t.teams ?? 0);
+    return {
+      title: "Playoff · kostur prema broju ekipa",
+      sub: size == null ? "U kosturu su sve ekipe koje dođu, najmanje 4" : `Za ${count(t.teams ?? 0, NOUN.ekipa)} kostur ${size}${byes > 0 ? `, ${count(byes, NOUN.slobodanProlaz)}` : ""}`,
+    };
+  }
   if (t.format !== "SWISS_PLAYOFF" || !t.playoff_size) return {title: formatLabel(t.rounds, t.matches_per_round), sub: "Igra se u parovima · jedan poredak"};
   const swiss = `${count(t.rounds, NOUN.kolo)} švicarca + playoff ${t.playoff_size}`;
   return {
@@ -531,7 +542,7 @@ export function formatRow(t: {rounds: number; matches_per_round: number; format:
 
 // The repasaž's row (DECISIONS 159): its price, bought from the organizer on the day; none without a repasaž
 export function repechageRow(t: {format: string; repechage: boolean; repechage_fee: number}): {title: string; sub: string} | null {
-  if (t.format !== "SWISS_PLAYOFF" || !t.repechage) return null;
+  if ((t.format !== "SWISS_PLAYOFF" && t.format !== "PLAYOFF") || !t.repechage) return null;
   return t.repechage_fee > 0
     ? {title: `Repasaž ${t.repechage_fee} € po ekipi`, sub: "Kupuje se na turniru, kod organizatora"}
     : {title: "Repasaž bez plaćanja", sub: "Ekipa koja ispadne nastavlja u Repasažu"};

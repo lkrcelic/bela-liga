@@ -1,5 +1,5 @@
 import {DraftRound} from "@/app/_interfaces/round";
-import {isByeTeam, teamLabel} from "@/app/_lib/bye";
+import {isByeTeam, PLAYOFF_BYE_LABEL, teamLabel} from "@/app/_lib/bye";
 import {formatChange} from "./ratings";
 import {matchesQuery} from "./text";
 
@@ -79,9 +79,11 @@ export function toTableRows(rounds: RoundLike[], myTeamNames: string[] = []): Ta
     .map((r, i) => {
       const live = !!r.active;
       const om = r.ongoingMatches && r.ongoingMatches.length ? r.ongoingMatches[r.ongoingMatches.length - 1] : null;
-      // the bye's side reads "Slobodna runda" (its team row is still called "Bye"), also in the search
-      const teamA = teamLabel(r.team1_id, r.team1?.team_name ?? `Ekipa ${r.team1_id}`);
-      const teamB = teamLabel(r.team2_id, r.team2?.team_name ?? `Ekipa ${r.team2_id}`);
+      // the bye's side reads "Slobodna runda" (its team row is still called "Bye"), also in the search; a playoff
+      // table's "Slobodan prolaz"
+      const label = (id: number | null | undefined, name: string) => (r.playoff != null && id != null && isByeTeam(id) ? PLAYOFF_BYE_LABEL : teamLabel(id, name));
+      const teamA = label(r.team1_id, r.team1?.team_name ?? `Ekipa ${r.team1_id}`);
+      const teamB = label(r.team2_id, r.team2?.team_name ?? `Ekipa ${r.team2_id}`);
       const bye = isByeTeam(r.team1_id ?? -1) || isByeTeam(r.team2_id ?? -1);
       const diff = r.open === false && !bye && r.matches ? r.matches.reduce((d, m) => d + (m.player_pair1_score ?? 0) - (m.player_pair2_score ?? 0), 0) : null;
       return {

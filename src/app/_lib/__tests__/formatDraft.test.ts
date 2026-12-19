@@ -30,7 +30,8 @@ test("a stored format comes back from the form as it was, so Podaci of a started
 
 test("a Švicarac holds the playoff a new one starts with, and a playoff without a repasaž 10 € for when it gets one", () => {
   assert.deepEqual(formatDraftOf(SWISS_SETTINGS), {format: "SWISS", ...PLAYOFF_START});
-  assert.deepEqual(PLAYOFF_START, {playoffSize: 16, repechage: true, repechageFee: "10", playoffBestOf: [1, 3, 3, 5], thirdPlaceBestOf: 3});
+  // a Playoff's 5 rows (PO1) and its match for 3rd place come with it (DECISIONS 181)
+  assert.deepEqual(PLAYOFF_START, {playoffSize: 16, repechage: true, repechageFee: "10", playoffBestOf: [1, 3, 3, 5], thirdPlaceBestOf: 3, bracketBestOf: [1, 1, 3, 3, 5], thirdPlace: true});
   assert.equal(formatDraftOf({...PLAYOFF_8, repechage: false, repechage_fee: 0}).repechageFee, "10");
 });
 

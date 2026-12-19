@@ -17,6 +17,7 @@ import {Box} from "@mui/material";
 import {useSearchParams} from "next/navigation";
 import React, {useState} from "react";
 import PlayerFrame from "./PlayerFrame";
+import {KnockoutStandings, knockoutNames} from "./KnockoutStandings";
 
 // Poredak i rezultati (Claude Design "Natjecanja" G2, G3, G5; the league's Dnevni poredak pattern): the chips Poredak ·
 // Kolo 1 … (the published Kolos; the one being played with the red dot), the standings with the viewer's team marked
@@ -103,7 +104,12 @@ export default function ResultsPage({id}: {id: number}) {
           </Box>
           {tabs.length > 1 && <PillTabs items={tabs} value={shown} onChange={pick} label="Prikaz" idPrefix="turnir" />}
           <Box {...tabPanelProps("turnir", shown)} sx={{flex: 1, minHeight: 0, display: "flex", flexDirection: "column", gap: "12px"}}>
-            {shown <= 0 ? (
+            {shown <= 0 && r.stage?.knockout ? (
+              // a Playoff: who is still in and where the others went out, the final standings once it is over (PO7)
+              <ScrollCard aria-label="Poredak turnira">
+                <KnockoutStandings stage={r.stage} kolos={kolos} names={knockoutNames(kolos)} myTeamId={myTeam} teamHref={signedIn ? (tid) => `/teams/${tid}` : undefined} />
+              </ScrollCard>
+            ) : shown <= 0 ? (
               <ScrollCard aria-label={stage ? title : "Poredak turnira"}>
                 {standings.length === 0 ? (
                   <EmptyState>

@@ -1,7 +1,7 @@
 "use client";
 
 import type {TournamentResults, TournamentStage, TournamentStageTeam} from "@/app/_interfaces/tournament";
-import {glavnaLine, repasazLine, repechageToggle, StageLineMark, StagePick, stagePills, teamStageLine, unpaidTeam} from "@/app/_lib/ui/tournamentStageUi";
+import {glavnaLine, knockoutTeamLine, repasazLine, repechageToggle, StageLineMark, StagePick, stagePills, teamStageLine, unpaidTeam} from "@/app/_lib/ui/tournamentStageUi";
 import {toStandingsRows} from "@/app/_lib/ui/standings";
 import {color, tint} from "@/app/_styles/tokens";
 import {buttonBase, PillTabs, SwitchTrack} from "@/app/_ui/sp";
@@ -44,11 +44,13 @@ export function StagePills({stage, pick, onPick, sx}: {stage: TournamentStage; p
 const TONE = {plain: color.ink2, red: color.red, navy: color.navy} as const;
 
 // The line under a team's name (FD5, FD6): Glavna, ↓ Ispali nakon Kola 4, ↻ Repasaž od Kola 3, ⇥ Otišli nakon Kola 3 ·
-// ispali, Playoff · 3. nositelj
-export function StageLine({x}: {x: TournamentStageTeam | undefined}) {
-  const line = teamStageLine(x);
+// ispali, Playoff · 3. nositelj. A Playoff (stage with knockout): U igri, Ispali u 1/4 finala, 5. mjesto (DECISIONS 181)
+export function StageLine({x, stage}: {x: TournamentStageTeam | undefined; stage?: TournamentStage | null}) {
+  const knockout = stage?.knockout != null;
+  const line = knockout && x ? knockoutTeamLine(stage!, x.team_id) : teamStageLine(x);
   if (!line || !x) return null;
-  const icon = x.seed != null ? null : x.stage === "dropped" ? <ArrowDownwardRoundedIcon /> : x.stage === "repasaz" ? <ReplayRoundedIcon /> : x.stage === "gone" ? <LogoutRoundedIcon /> : null;
+  const out = knockout ? line.tone === "red" : false;
+  const icon = knockout ? (out ? <ArrowDownwardRoundedIcon /> : null) : x.seed != null ? null : x.stage === "dropped" ? <ArrowDownwardRoundedIcon /> : x.stage === "repasaz" ? <ReplayRoundedIcon /> : x.stage === "gone" ? <LogoutRoundedIcon /> : null;
   return (
     <Box component="span" data-stage={x.stage ?? ""} sx={{display: "flex", alignItems: "center", gap: "4px", minWidth: 0, fontSize: 13, fontWeight: 600, color: TONE[line.tone], "& svg": {fontSize: 14, flex: "none"}}}>
       {icon}

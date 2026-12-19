@@ -284,7 +284,7 @@ export function InfoCard({t, hidePlace = false}: {t: TournamentDetail; hidePlace
           }
         />
       )}
-      <InfoRow icon={t.format === "SWISS_PLAYOFF" ? <AccountTreeRoundedIcon /> : <GridViewRoundedIcon />} title={format.title} sub={format.sub} />
+      <InfoRow icon={t.format === "SWISS_PLAYOFF" ? <AccountTreeRoundedIcon /> : t.format === "PLAYOFF" ? <EmojiEventsRoundedIcon /> : <GridViewRoundedIcon />} title={format.title} sub={format.sub} />
       <InfoRow icon={fee.free ? <SentimentSatisfiedRoundedIcon /> : <PaymentsRoundedIcon />} title={fee.title} sub={fee.sub} />
       {repechage && <InfoRow icon={<ReplayRoundedIcon />} title={repechage.title} sub={repechage.sub} />}
       <InfoRow

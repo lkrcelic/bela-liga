@@ -19,6 +19,8 @@ export type StandingsItem = {
   movement?: number | null;
   // the team's photo for the avatar (null or absent: its letter)
   photo_url?: string | null;
+  // a shared place (a Playoff's once it is over: 5., 5., 5.); absent: its row's
+  place?: number | null;
 };
 
 export type StandingsRow = {
@@ -57,7 +59,8 @@ export function toStandingsRows(items: StandingsItem[] | null | undefined, {myTe
     return {
       key: String(s.team_id ?? s.id ?? s.team?.team_name ?? i),
       teamId,
-      rank: i + 1,
+      // a shared place (a Playoff's, DECISIONS 181), else the row's own
+      rank: typeof s.place === "number" ? s.place : i + 1,
       name: s.team?.team_name ?? "—",
       played: Number(s.rounds_played ?? 0),
       wins: Number(s.wins ?? 0),

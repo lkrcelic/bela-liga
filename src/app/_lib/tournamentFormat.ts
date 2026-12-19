@@ -7,8 +7,9 @@ import {count, NOUN} from "@/app/_lib/ui/text";
 //   into the B standings (per team, paid to the organizer), which give the other three quarters.
 // - Playoff (FORMAT_PLAYOFF_PROGRAMIRANJE_PLAN.md, DECISIONS 178): only the knock-out. Every team that comes is drawn
 //   into a bracket of the next power of 2 (13 teams: 16, with 3 free passes), so its size isn't set in the form but at
-//   the draw; no Swiss Kolos (Broj kola 0). Its logic is here and in tournamentStages.ts; the form, the services and
-//   the screens come in the next packages, so until then the form shows it as "Uskoro" and the server refuses it.
+//   the draw; no Swiss Kolos (Broj kola 0). Its logic is here and in tournamentStages.ts, the services in
+//   service/tournament (DECISIONS 179), the form and the screens since package 3 (DECISIONS 181). Its Kolos can't be
+//   made yet (playable, package 5), and Repasaž stays locked until package 9.
 // - Grupe + playoff comes later: the form shows it as "Uskoro" and the server refuses it.
 // Phase 1 made and showed these tournaments; playing Švicarac + playoff (A and B, the playoff) is phase 2.
 
@@ -21,7 +22,7 @@ export const FORMATS: readonly FormatInfo[] = [
   {key: "SWISS", name: "Švicarac", description: "Svi igraju sva kola, jedan poredak. Kao dosad.", available: true},
   {key: "SWISS_PLAYOFF", name: "Švicarac + playoff", description: "Kola švicarca, pa eliminacija. Može s repasažom.", available: true},
   {key: "GROUPS_PLAYOFF", name: "Grupe + playoff", description: "Grupe po rejtingu, pa eliminacija.", available: false},
-  {key: "PLAYOFF", name: "Playoff", description: "Samo eliminacija, nositelji po rejtingu.", available: false},
+  {key: "PLAYOFF", name: "Playoff", description: "Samo eliminacija. Može s repasažom.", available: true},
 ];
 
 export function formatInfo(format: TournamentFormat): FormatInfo {
@@ -61,6 +62,8 @@ export function formatSettingsOf(t: FormatSettings): FormatSettings {
 }
 
 export const FORMAT_SOON_ERROR = "Ovaj format još nije dostupan.";
+// Broj kola: 1 to 20, none for a Playoff (its Kolos are the bracket's rounds)
+export const ROUNDS_ERROR = "Turnir ima od 1 do 20 kola.";
 export const PLAYOFF_SIZE_ERROR = "Playoff ima 4, 8, 16 ili 32 ekipe.";
 export const PLAYOFF_ROUNDS_ERROR = "Švicarac + playoff ima najmanje 2 kola: zadnji ispadaju od 2. kola.";
 export const BEST_OF_ERROR = `Broj partija je neparan, od 1 do ${BEST_OF_MAX}.`;
@@ -78,10 +81,11 @@ export const notPlayableError = (format: TournamentFormat) => `${formatInfo(form
 export const playable = (format: TournamentFormat) => format === "SWISS" || format === "SWISS_PLAYOFF";
 
 // What is stored for the settings the form sends: Švicarac keeps none of the playoff's, a tournament without repasaž
-// has no price for it (the form keeps what was typed while the admin switches back and forth)
+// has no price for it (the form keeps what was typed while the admin switches back and forth). A Playoff's bracket
+// size is never the form's: the draw writes it (the service keeps the tournament's, DECISIONS 181)
 export function normalizeFormat(s: FormatSettings): FormatSettings {
   if (s.format === "SWISS") return SWISS_SETTINGS;
-  return {...s, repechage_fee: s.repechage ? s.repechage_fee : 0};
+  return {...s, playoff_size: s.format === "PLAYOFF" ? null : s.playoff_size, repechage_fee: s.repechage ? s.repechage_fee : 0};
 }
 
 // The rounds of a playoff, the first first: playoff 16 -> 1/8 finala, 1/4 finala, 1/2 finala, Finale (the user's names
@@ -190,6 +194,8 @@ export function formatErrors(
   }
   if (openSignups && !openSignupsAllowed(s)) e.open_signups = OPEN_SIGNUPS_SWISS_ONLY;
   if (autoPublish && !autoPublishAllowed(s)) e.auto_publish = AUTO_PUBLISH_REPECHAGE;
+  // a Playoff stores Broj kola 0 whatever the form held (roundsOf); every other format plays 1 to 20 Kolos
+  if (s.format !== "PLAYOFF" && !(Number.isInteger(rounds) && rounds >= 1 && rounds <= 20)) e.rounds = ROUNDS_ERROR;
   if (s.format === "SWISS") return e;
   if (s.format === "PLAYOFF") return {...e, ...playoffFormatErrors(s, {maxTeams})};
   const size = s.playoff_size;
@@ -200,7 +206,7 @@ export function formatErrors(
   }
   if (!e.playoff_best_of && !s.playoff_best_of.every(validBestOf)) e.playoff_best_of = BEST_OF_ERROR;
   if (s.third_place_best_of == null || !validBestOf(s.third_place_best_of)) e.third_place_best_of = BEST_OF_ERROR;
-  if (rounds < 2) e.rounds = PLAYOFF_ROUNDS_ERROR;
+  if (rounds < 2 && !e.rounds) e.rounds = PLAYOFF_ROUNDS_ERROR;
   if (!Number.isInteger(s.repechage_fee) || s.repechage_fee < 0 || s.repechage_fee > REPECHAGE_FEE_MAX) e.repechage_fee = REPECHAGE_FEE_ERROR;
   return e;
 }
@@ -218,6 +224,9 @@ export function playoffFormatErrors(s: FormatSettings, {maxTeams}: {maxTeams: nu
   if (!Number.isInteger(s.repechage_fee) || s.repechage_fee < 0 || s.repechage_fee > REPECHAGE_FEE_MAX) e.repechage_fee = REPECHAGE_FEE_ERROR;
   return e;
 }
+
+// The Broj kola a tournament stores: a Playoff has none (0), its Kolos are the bracket's rounds (DECISIONS 179)
+export const roundsOf = (format: TournamentFormat, rounds: number) => (format === "PLAYOFF" ? 0 : rounds);
 
 // Whether a change of format would touch what is locked once Kolo 1 is out: the format, the playoff's size and the
 // repasaž with its price (the games of the playoff's matches still change)

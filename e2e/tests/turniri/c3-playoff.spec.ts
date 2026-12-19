@@ -5,7 +5,8 @@
 //   Ispali iz Glavne with the price, no Odlazimo, Repasaž open (B2), and once the organizer takes the money plays Kolo 3
 //   in Repasaž.
 // - "Kup u playoffu" in its 1/2 finala: table 1 being played (a game won, the second under way), table 2 over. The
-//   players of table 1 see the round's name and games and Nastavi igru, no Odlazimo (B1), the round's tables counting
+//   players of table 1 see the round's name and games and Nastavi igru, Odlazimo as giving the match up (DECISIONS 179,
+//   which replaced B1's "no Odlazimo"), the round's tables counting
 //   games; table 2's winner waits for the Finale, its loser for the match for 3rd place, and a team out of the playoff has
 //   Kraj turnira. Poredak i rezultati names the Kolos and draws the playoff's line under the 4th.
 // Expected values come from the tests' own count of the tables (standingsAfter), not from the app's standings.
@@ -149,7 +150,7 @@ test.describe("Kup s repasažem nakon Kola 2", () => {
 });
 
 test.describe("Kup u playoffu, 1/2 finala", () => {
-  test("Igrač za stolom 1: 1/2 finala do 2 pobjede, Nastavi igru, nema Odlazimo; stol broji partije", async ({as, db, world, healthy}) => {
+  test("Igrač za stolom 1: 1/2 finala do 2 pobjede, Nastavi igru, Odlazimo je predaja meča; stol broji partije", async ({as, db, world, healthy}) => {
     const id = world.tournaments.playoff.id;
     const [t1, t2] = await koloTables(db, id, 3);
     expect([t1.open, t2.open]).toEqual([true, false]);
@@ -160,7 +161,15 @@ test.describe("Kup u playoffu, 1/2 finala", () => {
     const page = await as(await phoneOf(db, t1.team1_id));
     await page.goto("/");
     await expect(page.getByRole("button", {name: /^STOL 1\s*1\/2 finala · do 2 pobjede.*Nastavi igru$/})).toBeVisible();
-    await expect(page.getByRole("button", {name: /Odlazimo/})).toHaveCount(0);
+    // Odlazimo in the playoff gives the match up, and asks first saying so (DECISIONS 179: "u oba formata", 181);
+    // Odustani leaves the table as it is
+    await page.getByRole("button", {name: "Odlazimo"}).click();
+    const sheet = page.getByRole("dialog", {name: "Odlazite?"});
+    await expect(sheet).toContainText(
+      `Predajete meč 1/2 finala ekipi ${t1.team2.team_name}. ${t1.team2.team_name} idu u finale, a vi završavate turnir iza ostalih poraženih u 1/2 finala. Odigrane partije ostaju.`
+    );
+    await sheet.getByRole("button", {name: "Odustani"}).click();
+    await expect(sheet).toHaveCount(0);
     // the round being played opens, by its name
     await expect(tabs(page)).toHaveText(["Poredak", "Kolo 1", "Kolo 2", "1/2 finala"]);
     await expect(tabs(page).last()).toHaveAttribute("aria-selected", "true");
@@ -184,7 +193,10 @@ test.describe("Kup u playoffu, 1/2 finala", () => {
     const w = await as(await phoneOf(db, winner));
     await w.goto("/");
     await expect(w.getByRole("link", {name: "Kup u playoffu: Finale uskoro"})).toContainText(/STOL \?\s*Finale/);
-    await expect(w.getByRole("button", {name: /Odlazimo/})).toHaveCount(0);
+    // between the playoff's rounds Odlazimo gives the next one up: the other finalist goes on alone (DECISIONS 179)
+    await w.getByRole("button", {name: "Odlazimo"}).click();
+    await expect(w.getByRole("dialog", {name: "Odlazite?"})).toContainText("Ne ulazite u iduću rundu: vaš protivnik u njoj prolazi bez igre.");
+    await w.getByRole("dialog", {name: "Odlazite?"}).getByRole("button", {name: "Odustani"}).click();
     await healthy(w);
 
     const l = await as(await phoneOf(db, loser));

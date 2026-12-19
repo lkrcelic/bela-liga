@@ -11,7 +11,7 @@ import {GAME_MINUTES_ERROR, GAME_MINUTES_MAX, GAME_MINUTES_MIN} from "@/app/_lib
 import {isValidPhone, PHONE_ERROR} from "@/app/_lib/phone";
 import {TIME_ERROR, tournamentTimesErrors} from "@/app/_lib/tournamentDay";
 import {SmokingTablesValidation} from "@/app/_interfaces/smoking";
-import {formatErrors, normalizeFormat, PLAYOFF_SIZES, type FormatSettings, type TournamentFormat} from "@/app/_lib/tournamentFormat";
+import {formatErrors, normalizeFormat, PLAYOFF_SIZES, ROUNDS_ERROR, type FormatSettings, type TournamentFormat} from "@/app/_lib/tournamentFormat";
 
 // Turniri: what the admin sends to create or change a tournament, what a player sends to sign a team up, and what the
 // tournament API answers with.
@@ -20,7 +20,7 @@ export const TOURNAMENT_NAME_REQUIRED = "Upiši naziv turnira.";
 export const TOURNAMENT_DATE_REQUIRED = "Odaberi datum turnira.";
 export {TIME_ERROR};
 export const MAX_TEAMS_ERROR = "Najmanje dvije ekipe, ili ostavi prazno.";
-export const ROUNDS_ERROR = "Turnir ima od 1 do 20 kola.";
+export {ROUNDS_ERROR};
 export const FEE_ERROR = "Kotizacija je od 0 do 999 €.";
 
 const time = z.string({invalid_type_error: TIME_ERROR}).refine(isStartTime, TIME_ERROR).nullable();
@@ -48,7 +48,9 @@ export const TournamentRequestValidation = z
   start_time: time,
   // where it is played, from Lokacije (null: not set yet)
   location_id: locationIdField.optional().default(null),
-  rounds: z.number().int().min(1, ROUNDS_ERROR).max(20, ROUNDS_ERROR),
+  // Broj kola: 0 only for a Playoff (formatErrors says so for the format sent; without one the service checks it
+  // against the tournament's format)
+  rounds: z.number().int().min(0, ROUNDS_ERROR).max(20, ROUNDS_ERROR),
   matches_per_round: z.union([z.literal(1), z.literal(2)]),
   declarations: z.boolean(),
   max_teams: z.number().int().min(2, MAX_TEAMS_ERROR).max(500, "Najviše 500 ekipa.").nullable(),
@@ -273,6 +275,9 @@ export type TournamentCard = {
   can_manage: boolean;
   // Otkazan: who cancelled it and when (admins only)
   cancelled_info?: {by: string | null; at: string} | null;
+  // nobody comes in any more: a Playoff once Kolo 1 is out, Švicarac + playoff once its playoff is (DECISIONS 179, 181),
+  // so a team that left isn't offered Tu smo · Želimo uskočiti
+  bracket_closed?: boolean;
 };
 
 export type TournamentPrizeView = {place: number; prize: string; description: string};
@@ -340,6 +345,8 @@ export type MyLastTable = {
   // when the answer came (ISO), and the score of each match (the viewer's team first)
   at: string;
   matches: [number, number][];
+  // NO_SHOW: a playoff match the viewer's team gave up with Odlazimo (Predaja, DECISIONS 179)
+  forfeit?: boolean;
 };
 
 // A table of a Kolo, in the shape of the league's rounds so the league's table rows read it (toTableRows)
@@ -364,6 +371,8 @@ export type KoloTable = {
   // a playoff table (Švicarac + playoff, DECISIONS 168): its place in the round, its name ("1/4 finala", "Finale",
   // "Za 3. mjesto") and its games; the wins are its games won. null for a Swiss table.
   playoff?: {slot: number; name: string; best_of: number} | null;
+  // a playoff match one team gave up with Odlazimo (Predaja, DECISIONS 179)
+  forfeit?: boolean;
 };
 
 // started_at: when the Kolo was published; ended_at: when its last table closed (null while one is open), for the
@@ -380,7 +389,8 @@ export type KoloView = {
 
 // A standings row: the league's shape (StandingsRows / StandingsGrid read it) with the team's players; an excluded team
 // stays with its Kolos played (Isključena nakon Kola 3 · nedolazak)
-export type TournamentStandingsItem = StandingsItem & {team_id: number; players: string[]; excluded?: EntryExclusion | null};
+// place: a Playoff's shared place once it is over (5., 5., 5., 5.), else the row's own (DECISIONS 181)
+export type TournamentStandingsItem = StandingsItem & {team_id: number; players: string[]; excluded?: EntryExclusion | null; place?: number | null};
 
 // Poredak i rezultati: the standings and every Kolo (players: the published ones; the admin also the draft)
 export type TournamentResults = {
@@ -417,6 +427,8 @@ export type TournamentStageKolo = {
   dropped: boolean;
   keep: number | null;
   tables: number | null;
+  // the free passes among a playoff round's tables (a Playoff's first round before the draw: the planned ones)
+  byes: number;
   best_of: number | null;
   third_best_of: number | null;
 };
@@ -460,6 +472,12 @@ export type TournamentStage = {
   unpaid: {team_id: number; team_name: string; after: number; wins: number}[];
   // the final standings once the final is played (team ids, 1st first)
   final_places: number[] | null;
+  // a Playoff (DECISIONS 181): its bracket (size null and planned from the teams that play until Kolo 1 is drawn;
+  // teams: the teams it is planned from) and its standings: shared places once the final is played, before it the
+  // teams still in (kolo null) and the teams out by the Kolo they went out in, without a place. null for Švicarac +
+  // playoff
+  knockout: {size: number | null; teams: number; drawn: boolean} | null;
+  places: {place: number | null; team_ids: number[]; kolo: number | null}[] | null;
 };
 
 // ---------- admin ----------

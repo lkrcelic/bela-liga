@@ -15,7 +15,7 @@ import {count, NOUN} from "@/app/_lib/ui/text";
 import {useTransitionRouter} from "@/app/_lib/viewTransitions";
 import {color, font, shadow, tint} from "@/app/_styles/tokens";
 import {ConfirmRemove, EditToggle, NewTableButton, PairDialog, RowActions, useTableEdits} from "@/app/league/[leagueId]/daily-standings/ui/RoundEditing";
-import {koloLine, koloOf, koloPillOf, koloTitle, nextKoloText} from "@/app/_lib/ui/tournamentStageUi";
+import {isKnockout, KNOCKOUT_KOLA_TEXT, knockoutDrawText, knockoutPlanText, koloLine, koloOf, koloPillOf, koloTitle, nextKoloText} from "@/app/_lib/ui/tournamentStageUi";
 import {DesktopTableRow, TABLE_ROW_HEIGHT} from "@/app/league/[leagueId]/daily-standings/ui/RoundTables";
 import {koloColumns} from "@/app/_lib/ui/tournamentScreen";
 import {KoloColumns, PlayoffTree, ScreenStandings} from "./ScreenParts";
@@ -34,6 +34,7 @@ import InfoRoundedIcon from "@mui/icons-material/InfoRounded";
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import RadioButtonCheckedRoundedIcon from "@mui/icons-material/RadioButtonCheckedRounded";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
+import CasinoRoundedIcon from "@mui/icons-material/CasinoRounded";
 import VisibilityRoundedIcon from "@mui/icons-material/VisibilityRounded";
 import WarningRoundedIcon from "@mui/icons-material/WarningRounded";
 import {Box, Dialog} from "@mui/material";
@@ -351,7 +352,9 @@ export default function KolaDesktop({t, kolo, onKolo, full, onFull, onChanged, r
         <Box ref={areaRef} sx={{flex: 1, minHeight: 0, display: "flex", flexDirection: "column"}}>
         {!view ? (
           <EmptyState>
-            {kolo === 1
+            {kolo === 1 && isKnockout(stage)
+              ? "Kolo 1 je ždrijeb u kostur od ekipa koje su potvrdile dolazak."
+              : kolo === 1
               ? "Kolo 1 se slaže nasumično kad zatvoriš prijave."
               : `${name(kolo)} se slaže ${stage?.kolos[kolo - 1]?.playoff ? "" : "po poretku "}kad svi stolovi ${koloOf(stage, kolo - 1)} završe.`}
           </EmptyState>
@@ -429,7 +432,9 @@ export default function KolaDesktop({t, kolo, onKolo, full, onFull, onChanged, r
         {step === "draft" && t.phase !== "finished" && smoking.card(false)}
         {view && view.published && <TableStates t={t} kolo={view} onChanged={onChanged} />}
         <InfoNote icon={<InfoRoundedIcon />}>
-          {kolo === 1 && step !== "played" && step !== "live"
+          {isKnockout(stage)
+            ? `${KNOCKOUT_KOLA_TEXT} Stolovi playoffa su mjesta u kosturu, pa se ne uređuju. Dodir na stol otvara admin scorepad.`
+            : kolo === 1 && step !== "played" && step !== "live"
             ? "Od drugog kola parovi se slažu po poretku (švicarski sustav): ekipe sličnih bodova igraju jedna protiv druge i ne ponavljaju protivnika. Slobodna runda radi isto kao u ligi: kod neparnog broja ekipa jedna ekipa nema protivnika i dobiva pobjedu."
             : "Dodir na stol otvara admin scorepad kao u ligi: Ispravi korak po korak, Ručni unos, Obriši igru."}
         </InfoNote>
@@ -477,6 +482,9 @@ function SideCard({
   const names = new Map(t.entries.map((e) => [e.team_id, e.team_name]));
   const stage = t.results.stage;
   const name = (n: number) => koloTitle(stage, n);
+  // a Playoff: Kolo 1 is the draw (PO2)
+  const knockout = isKnockout(stage);
+  const draw = knockout && kolo === 1 ? knockoutDrawText(stage!, t.before_day) : null;
 
   if (t.phase === "finished") {
     return (
@@ -504,10 +512,15 @@ function SideCard({
     return (
       <Box component="section" sx={{...card, background: color.cream}}>
         {title(`Skica ${koloOf(stage, kolo)}`)}
+        {draw && text(draw)}
         {text(
           t.before_day
             ? koloBeforeDayNote(t.date)
-            : kolo === 1
+            : knockout
+              ? kolo === 1
+                ? "Igrači ne vide stolove dok ne objaviš kolo."
+                : "Parovi su složeni po kosturu: igraju pobjednici susjednih stolova. Provjeri pa objavi."
+              : kolo === 1
               ? "Prvo kolo je složeno nasumično. Igrači ne vide stolove dok ne objaviš kolo."
               : stage?.kolos[kolo - 1]?.playoff
                 ? "Parovi su složeni po kosturu playoffa: najbolji nositelj igra s najslabijim. Provjeri pa objavi."
@@ -531,8 +544,8 @@ function SideCard({
           Objavi kolo
         </PrimaryButton>
         <OutlineButton height={50} onClick={() => onMake(true)} disabled={busy != null} sx={{fontSize: 15, borderWidth: "1.5px", background: color.white}}>
-          <RefreshRoundedIcon sx={{fontSize: 20}} />
-          Složi ponovo
+          {knockout && kolo === 1 ? <CasinoRoundedIcon sx={{fontSize: 20}} /> : <RefreshRoundedIcon sx={{fontSize: 20}} />}
+          {knockout && kolo === 1 ? "Novi ždrijeb" : "Složi ponovo"}
         </OutlineButton>
       </Box>
     );
@@ -555,7 +568,7 @@ function SideCard({
         <Box aria-hidden sx={{height: 6, borderRadius: "3px", background: color.lineFill, overflow: "hidden"}}>
           <Box sx={{height: "100%", width: `${tables ? (done / tables) * 100 : 0}%`, background: color.navy, borderRadius: "3px"}} />
         </Box>
-        {nextNumber <= t.kolo_count && text(nextKoloText(stage, kolo, step === "live"))}
+        {nextNumber <= t.kolo_count && text(nextKoloText(stage, kolo, step === "live", t.auto_publish))}
         {nextNumber <= t.kolo_count && (
           <PrimaryButton icon={<AutoAwesomeRoundedIcon />} loading={busy === "make"} disabled={!canMake || busy != null} onClick={() => onMake(false)}>
             Složi {name(nextNumber)}
@@ -570,10 +583,14 @@ function SideCard({
   return (
     <Card component="section" sx={card}>
       {title(name(kolo))}
-      {text(isNext ? (next!.reason ?? (kolo === 1 ? (t.before_day ? KOLO_1_BEFORE_DAY_TEXT : KOLO_1_TEXT) : "Prethodno kolo je odigrano.")) : `${name(kolo)} dolazi nakon ${koloOf(stage, kolo - 1)}.`)}
+      {text(
+        isNext
+          ? (next!.reason ?? (kolo === 1 ? ((knockout && knockoutPlanText(stage!, t.before_day)) || (t.before_day ? KOLO_1_BEFORE_DAY_TEXT : KOLO_1_TEXT)) : "Prethodno kolo je odigrano."))
+          : `${name(kolo)} dolazi nakon ${koloOf(stage, kolo - 1)}.`
+      )}
       {isNext && (
-        <PrimaryButton icon={<AutoAwesomeRoundedIcon />} loading={busy === "make"} disabled={!next!.ready || busy != null} onClick={() => onMake(false)}>
-          Složi {name(kolo)}
+        <PrimaryButton icon={knockout && kolo === 1 ? <CasinoRoundedIcon /> : <AutoAwesomeRoundedIcon />} loading={busy === "make"} disabled={!next!.ready || busy != null} onClick={() => onMake(false)}>
+          {knockout && kolo === 1 ? "Složi ždrijeb" : `Složi ${name(kolo)}`}
         </PrimaryButton>
       )}
     </Card>

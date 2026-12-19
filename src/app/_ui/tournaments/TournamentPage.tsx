@@ -59,8 +59,9 @@ export default function TournamentPage({id}: {id: number}) {
   // a tournament being played (or on its day, the arrival window) comes in again every 20 s, and the player's table with
   // it on the same tick, so a Kolo published or a table closed meanwhile shows without a reload (#85)
   const live = t?.phase === "active" || (t?.day != null && t.day.phase !== "before" && t.phase === "upcoming");
-  // Švicarac + playoff being played: the stages, for what the team's card says between its tables (DECISIONS 174)
-  const staged = t?.format === "SWISS_PLAYOFF" && t.phase === "active";
+  // Švicarac + playoff or a Playoff being played: the stages, for what the team's card says between its tables
+  // (DECISIONS 174, 181)
+  const staged = (t?.format === "SWISS_PLAYOFF" || t?.format === "PLAYOFF") && t.phase === "active";
   const stages = useTournamentResults(staged ? id : null);
   useEvery(live ? 20_000 : undefined, () => {
     refresh();
@@ -240,7 +241,8 @@ export default function TournamentPage({id}: {id: number}) {
 }
 
 // On the day, between the player's tables: their team, what comes next (waitingWords), and Odlazimo (asked first)
-function WaitingCard({team, text, leave, onLeave, leaving}: {team: string; text: string; leave: boolean; onLeave: () => void; leaving: boolean}) {
+// leaveText: what Odlazimo does there (in the playoff the other team goes on alone, DECISIONS 179)
+function WaitingCard({team, text, leave, leaveText, onLeave, leaving}: {team: string; text: string; leave: boolean; leaveText?: string; onLeave: () => void; leaving: boolean}) {
   const [asking, setAsking] = useState(false);
   return (
     <Box component="section" aria-label="Tvoja ekipa" sx={{flex: "none", borderRadius: "24px", background: color.navy, color: color.white, p: "18px", display: "flex", flexDirection: "column", gap: "8px", boxShadow: shadow.hero}}>
@@ -267,7 +269,7 @@ function WaitingCard({team, text, leave, onLeave, leaving}: {team: string; text:
           setAsking(false);
         }}
         title="Odlazite s turnira?"
-        text="Ekipa postaje Neaktivna i ne igra sljedeća kola. Odigrana kola ostaju u poretku."
+        text={leaveText ?? "Ekipa postaje Neaktivna i ne igra sljedeća kola. Odigrana kola ostaju u poretku."}
         action="Odlazimo"
         icon={<LogoutRoundedIcon />}
         busy={leaving}
