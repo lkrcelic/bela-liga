@@ -185,7 +185,7 @@ model Tournament {
   start_time          String?          @db.VarChar(5)
   // where it is played, from Lokacije
   location_id         Int?
-  // Broj kola (1-20)
+  // Broj kola (1-20; 0 for a Playoff)
   rounds              Int              @default(9)
   // Partija po kolu: the matches a table plays (1 or 2)
   matches_per_round   Int              @default(2)
@@ -201,6 +201,14 @@ model Tournament {
   repechage_fee       Int              @default(0)
   playoff_best_of     Int[]            @default([])
   third_place_best_of Int?
+  // Playoff (DECISIONS 178, 179; FORMAT_PLAYOFF_PROGRAMIRANJE_PLAN.md §2): rounds is 0 (no Swiss), playoff_size is
+  // empty until Kolo 1 is drawn, playoff_best_of holds the form's 5 rows and third_place_best_of empty means no match
+  // for 3rd place. Its repasaž: Repasaž do, the last round of the main bracket whose losers may buy one, counted from
+  // the final (0 Finale, 1 1/2, 2 1/4, 3 1/8; empty without a repasaž); Ekstra život (only with Repasaž do finala); the
+  // games of the Kolos of Repasaž alone, Finale repasaža, Veliko finale and, with Ekstra život, Revanš
+  repechage_until     Int?
+  extra_life          Boolean          @default(false)
+  repechage_best_of   Int[]            @default([])
   // Najveći broj ekipa; null = no limit. Teams over it wait on the waiting list
   max_teams           Int?
   // Kotizacija po ekipi in whole euros; 0 = "Bez stresa, bez obveza". Per player until 14.12.2026, when every amount
@@ -787,6 +795,9 @@ model Round {
   // or neither
   majority          Boolean @default(false)
   bracket_slot      Int?
+  // a table of a Playoff's Repasaž bracket (DECISIONS 179): it plays in the same Kolo as a round of the main bracket,
+  // so this says which bracket its bracket_slot is in. CHECK: only a playoff table
+  repechage         Boolean @default(false)
   // zvanja are entered at the table; false (a tournament "bez zvanja"): only bela (20)
   declarations      Boolean @default(true)
   // Vrijeme partije for this table alone: the minutes an admin chose when they unlocked it (Otključaj partiju,

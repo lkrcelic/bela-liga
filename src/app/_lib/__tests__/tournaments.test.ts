@@ -332,6 +332,10 @@ test("a tournament is upcoming until Kolo 1 is out, active while Kolos are playe
   // the admin lowered Broj kola to the Kolos played: over
   assert.equal(tournamentPhase({...started, rounds: 1}, [one], day), "finished");
   assert.equal(tournamentPhase({...t, cancelledAt: "2026-10-20T09:00:00Z"}, [], day), "cancelled");
+  // a Playoff whose Kolo 1 was deleted after the start has no Kolos to count until it is drawn again: not over
+  // (DECISIONS 179)
+  assert.equal(tournamentPhase({...started, rounds: 0}, [], day), "active");
+  assert.equal(tournamentPhase({...started, rounds: 0}, [{number: 1, published: false, tables: 4, done: 0, live: 0}], day), "active");
 });
 
 test("a started tournament is finished at 08:00 the morning after its day at the latest (DECISIONS #104)", () => {

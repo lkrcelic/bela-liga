@@ -4328,3 +4328,43 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       rows of odd games 1–9, 3rd place optional, Najveći broj ekipa at least 4; Repasaž refused ("Playoff s
       repasažom još nije dostupan.") until packages 6–9. Automatska kola as for Švicarac + playoff: not with a
       repasaž.
+
+179. **Playoff, package 2: the database and the services** (the user, 19.12.: "Da, kreni", after package 1; the plan
+    FORMAT_PLAYOFF_PROGRAMIRANJE_PLAN.md §2 and §4 with its answers of 19.12.). Db tests `db/playoff.test.ts` (10) and
+    the changed one in `db/tournamentStages.test.ts`. Složi kolo's route still refuses to start a Playoff
+    (`refuseUnplayable`) and the form can't make one, so nothing changes for anyone until packages 3 and 5.
+    - **One migration for both Playoff formats** (`20261219120000_playoff_format`), only new columns and checks every
+      row meets (no Playoff exists on production or development, checked 19.12.): Broj kola 0 for a Playoff only;
+      its bracket empty until the draw, then a power of 2 from 4 with no upper limit; its 5 rows of games; no match
+      for 3rd place with a repasaž; Repasaž do (`repechage_until`, 0 Finale … 3 1/8), Ekstra život (`extra_life`,
+      only with Repasaž do finala) and the repasaž's own games (`repechage_best_of`, 3 or 4) exactly with a
+      Playoff's repasaž; `Round.repechage` only on a playoff table. A repasaž is allowed for a Playoff in the
+      database; the service refuses Složi with it ("Playoff s repasažom još nije dostupan.") until packages 6–9.
+    - **Kolo 1 is the draw** (`makeKoloDraft`): every team that plays (at least 4) drawn into the bracket, whose size
+      is written then; Složi ponovo is Novi ždrijeb and writes it again for the teams there are then (6 → 8, 4 → 4).
+      A changed list of teams makes the draft stale at Objavi, as for any Kolo 1. Two taps keep one draft.
+    - **The later Kolos are the bracket's rounds**, made from the round before as Švicarac + playoff's playoff
+      (`hasBracket` in kola.ts; the screens still read only Švicarac + playoff as staged until package 3). Kolo 1 is
+      always a draft and Objavi; a later round goes out by itself after its last table only with Automatska kola,
+      else it waits for Objavi (PO1, unlike Švicarac + playoff, whose playoff always goes out by itself).
+    - **Obriši kolo** only the last one made, as phase 2; Kolo 1 takes the bracket's size with it. No Dodaj kolo ("Playoff
+      ne dobiva nova kola: kola su runde kostura."). A started tournament with no Kolo out is not over
+      (`tournamentPhase`), since a Playoff whose Kolo 1 was deleted has no Kolos to count. It ends with the final and
+      the match for 3rd place, if it has one.
+    - **Nobody comes into a started Playoff** (Tu smo · Želimo uskočiti, Aktivna, Vrati ekipu: "Playoff je počeo: u
+      turnir se više ne ulazi."). Before Kolo 1 is out a team still comes in: a Playoff's Kolo 1 draft is not "the
+      last Kolo made".
+    - **Odlazimo in a playoff gives up the match** (answer 9 of 18.12. and "u oba formata" of 19.12.; it replaces
+      DECISIONS 168's refusal in Švicarac + playoff's playoff): at a playoff table being played, the games played
+      stay, a game under way goes, the other team gets the games it lacks to the majority as 1001:700, and the table
+      closes as a Nedolazak that team reported (not rated; the team that left counts as not having played it, so it
+      is below its round's other losers). The team is out as Otišla, excluded after that Kolo as by the admin's
+      Otišli. A team not at a table being played (it won and waits) is inactive as by any Odlazimo, so the team it
+      would meet goes on alone (DECISIONS 174). In a bracket being played nobody comes in from the waiting list for
+      either. The screens still hide Odlazimo in the playoff until package 3 (its confirmation says it is a
+      forfeit); the table's chip there reads such a Nedolazak by its `attendance_by`, a player of the team that left.
+    - **Vrati stol and Otključaj partiju** on a match given up bring it back with the games played (the written ones
+      without hands go, the score is counted again) and the team that left; Uredi ishod on it gives the winner only
+      the games it lacks. On a Nedolazak or a skipped table nothing changes: they have no games played.
+    - Still to come with the form (package 3): saving a Playoff (Broj kola 0, the bracket's size never taken from the
+      form) and the admin's Složi Kolo 1 before the draw, which the screens offer from `koloCount`.

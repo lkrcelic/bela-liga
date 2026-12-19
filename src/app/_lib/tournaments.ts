@@ -57,7 +57,9 @@ export function lastPublishedAt(kolos: KoloSummary[]): Date | null {
 // Kolo of six counts) and every table closed. At the latest it is finished at 08:00 the morning after its last day
 // (tournamentLastDay: its date, or the night its latest Kolo was published on), with the Kolos played so far; a table
 // still open then stays unplayed. Nothing is stored: until that 08:00 a match reopened makes it active again, and a
-// Kolo published, even later, always does (it moves the last day). date: YYYY-MM-DD.
+// Kolo published, even later, always does (it moves the last day). A started tournament with no Kolo out is not over
+// (a Playoff's Kolo 1 deleted: its Kolos are counted from the bracket, which goes with it; DECISIONS 179). date:
+// YYYY-MM-DD.
 export function tournamentPhase(
   t: {startedAt: Date | string | null; cancelledAt: Date | string | null; rounds: number; date: string},
   kolos: KoloSummary[],
@@ -68,7 +70,7 @@ export function tournamentPhase(
   if (leagueNightString(now) > tournamentLastDay(t.date, lastPublishedAt(kolos))) return "finished";
   const published = kolos.filter((k) => k.published);
   const last = Math.max(0, ...published.map((k) => k.number));
-  return last >= t.rounds && published.every(kolosDone) ? "finished" : "active";
+  return published.length > 0 && last >= t.rounds && published.every(kolosDone) ? "finished" : "active";
 }
 
 const kolosDone = (k: KoloSummary) => k.tables > 0 && k.done === k.tables;

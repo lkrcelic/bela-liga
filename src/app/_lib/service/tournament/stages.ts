@@ -28,11 +28,20 @@ import {TOURNAMENT_NOT_FOUND} from "./tournaments";
 // Švicarac + playoff in the database (phase 2, DECISIONS 168): reads a tournament's Glavna, Repasaž and playoff from
 // its tables and three facts per team (_lib/tournamentStages.ts), makes its next Kolo's tables, stores who dropped out
 // when the next Kolo is published, and switches a team's Repasaž (Prijave). The Kolos themselves (Složi, Objavi,
-// Obriši) are in kola.ts, which calls in here for this format.
+// Obriši) are in kola.ts, which calls in here for this format. A Playoff (DECISIONS 179) is read the same way, with no
+// Swiss Kolos: its rounds after the first come from the round before.
 
 type Tx = Prisma.TransactionClient;
 
 export const isStaged = (t: {format: TournamentFormat | string}) => t.format === "SWISS_PLAYOFF";
+
+// The formats whose Kolos after the first are made from the stages (planStageKolo): Švicarac + playoff, and Playoff,
+// whose Kolo 1 is the bracket drawn (DECISIONS 179). The screens still read only Švicarac + playoff as staged (isStaged)
+// until a Playoff's own are built (package 3 of FORMAT_PLAYOFF_PROGRAMIRANJE_PLAN.md).
+export const hasBracket = (t: {format: TournamentFormat | string}) => t.format === "SWISS_PLAYOFF" || t.format === "PLAYOFF";
+
+// A Playoff: its Kolo 1 is the draw into the bracket, which writes the bracket's size (DECISIONS 179)
+export const drawsBracket = (t: {format: TournamentFormat | string}) => t.format === "PLAYOFF";
 
 // A tournament's table as the stages read it
 export type StageRound = {
@@ -153,7 +162,7 @@ export function playoffSeedMap(t: StageTournament, rounds: StageRound[]): Map<nu
 export type StageKolo = {number: number; tables: PlannedTable[]; repeats: KoloPair[]};
 
 // The tables of the tournament's next Kolo (number: the last published + 1), Kolo 2 on; Kolo 1 is drawn as in any
-// tournament. Throws when it can't be made yet.
+// tournament, a Playoff's into its bracket (kola.ts). Throws when it can't be made yet.
 export function planStageKolo(i: StageInputs, rounds: StageRound[], number: number): StageKolo {
   const {t, state} = i;
   if (number > koloCount(t)) throw new InvalidResultError("Sva kola su već objavljena.");
