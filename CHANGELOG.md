@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 20.12.2026 · Statistika ekipe bez zvanja protivnika
+
+On development, not live yet. (DECISIONS 204).
+
+### Promijenjeno
+- U statistici ekipe, u sekciji **Zvanja**, više nema retka **Zvanja protivnika po partiji**.
+
 ## 20.12.2026 · Kuća slavnih bez Rekorda svih vremena
 
 On development, not live yet. (DECISIONS 203).

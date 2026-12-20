@@ -308,7 +308,6 @@ function ZvanjaBody({s}: {s: TeamStats}) {
           </Box>
         ))}
       </Box>
-      <Item title="Zvanja protivnika po partiji" sub="što protivnici pokažu" value={num(z.protivnika_po_partiji.value)} under={avgLine(z.protivnika_po_partiji)} tag={diffTag(z.protivnika_po_partiji)} />
     </>
   );
 }

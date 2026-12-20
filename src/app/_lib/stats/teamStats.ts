@@ -67,7 +67,6 @@ type Acc = {
   annPoints: number;
   annCount: number;
   byKind: Record<ZvanjeType, number>;
-  oppAnnPoints: number;
   stiglje: number;
   stigljeAgainst: number;
   kontra: number;
@@ -95,7 +94,6 @@ const emptyAcc = (): Acc => ({
   annPoints: 0,
   annCount: 0,
   byKind: {20: 0, 50: 0, 100: 0, 150: 0, 200: 0},
-  oppAnnPoints: 0,
   stiglje: 0,
   stigljeAgainst: 0,
   kontra: 0,
@@ -162,7 +160,6 @@ function addSide(acc: Acc, m: StatMatch, side: Side) {
     acc.annPoints += h.ann[me];
     acc.annCount += h.zvanja[me].length;
     for (const z of h.zvanja[me]) acc.byKind[z]++;
-    acc.oppAnnPoints += h.ann[them];
     // a štiglja is the side that took every trick (it has game points, the other none); a kontra štiglja is one taken
     // when the other side called (O31: for the caller it is a fall)
     if (h.stiglja && h.game[me] > 0) {
@@ -274,7 +271,7 @@ export type TeamStats = {
     po_partiji: Figure;
     broj_po_partiji: number | null;
     po_vrsti: Record<ZvanjeType, number>;
-    protivnika_po_partiji: Figure;
+    // no "Zvanja protivnika po partiji" (the user, 20.12., DECISIONS 204)
   } | null;
   stiglje: {ukupno: number; po_partiji: Figure; primljene: number; primljene_po_partiji: Figure; kontra: number} | null;
   tempo: {minutes: number | null; all: number | null} | null;
@@ -438,7 +435,6 @@ export function teamStats(matches: StatMatch[], teamId: number, scope: StatsScop
           po_partiji: fig(whole(ratio(a.annPoints, a.belaPartije)), whole(ratio(all.annPoints, all.belaPartije))),
           broj_po_partiji: round1(ratio(a.annCount, a.belaPartije)),
           po_vrsti: a.byKind,
-          protivnika_po_partiji: fig(whole(ratio(a.oppAnnPoints, a.belaPartije)), whole(ratio(all.oppAnnPoints, all.belaPartije))),
         }
       : null,
     stiglje: unlocked

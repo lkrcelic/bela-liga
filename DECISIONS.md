@@ -5017,3 +5017,9 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       Playwright `c9-kuca-slavnih.spec.ts` and `.racunalo.spec.ts` (no Rekordi svih vremena), changed for the intended
       change.
 
+204. **Statistika ekipe bez "Zvanja protivnika po partiji"** (the user, 20.12.: "makni zvanja protivnika po partiji";
+    STATISTIKA_PLAN.md O104, changes O82). The Zvanja section is Ukupno zvanja, Zvanja po partiji and Po vrsti; the
+    other side's zvanja are no longer counted (overall and on a league).
+    - Tests: unit `teamStats.test.ts` (Zvanja has no other side's figure), Playwright `c9-statistika.racunalo.spec.ts`
+      (Zvanja po partiji there, Zvanja protivnika po partiji not), changed for the intended change.
+

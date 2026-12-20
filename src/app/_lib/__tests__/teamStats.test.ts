@@ -103,12 +103,12 @@ test("Adut: zovete, prođete (a kontra štiglja, saved as passed, is a fall), sr
   assert.deepEqual([a.bodovi_zovete.value, a.bodovi_igre_zovete.value, a.bodovi_ne_zovete.value, a.bodovi_igre_ne_zovete.value], [60, 50, 166, 116]);
 });
 
-test("Zvanja and štiglje: totals, per partija, by kind, the other side's; a kontra štiglja is counted on its own", () => {
+test("Zvanja and štiglje: totals, per partija, by kind, no other side's zvanja (DECISIONS 204); a kontra štiglja is counted on its own", () => {
   const ms = Array.from({length: 20}, () => match({hands: fourHands()}));
   const s = teamStats(ms, B);
   assert.deepEqual([s.zvanja!.ukupno_bodova, s.zvanja!.broj, s.zvanja!.po_partiji.value, s.zvanja!.broj_po_partiji], [1000, 20, 50, 1]);
   assert.equal(s.zvanja!.po_vrsti[50], 20);
-  assert.equal(s.zvanja!.protivnika_po_partiji.value, 120);
+  assert.equal("protivnika_po_partiji" in s.zvanja!, false);
   assert.deepEqual([s.stiglje!.ukupno, s.stiglje!.po_partiji.value, s.stiglje!.primljene, s.stiglje!.kontra], [20, 1, 0, 20]);
   assert.deepEqual([teamStats(ms, A).stiglje!.primljene, teamStats(ms, A).stiglje!.kontra], [20, 0]);
 });

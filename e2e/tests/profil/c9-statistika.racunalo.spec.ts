@@ -4,7 +4,7 @@
 import {expect, test} from "../../helpers/fixtures";
 import {settledTeam} from "../../helpers/stats";
 
-test("Statistika na računalu: traka ispod kartice s partijama i P – I iz baze otvara stranicu sa svim sekcijama otvorenim", async ({as, db, healthy}) => {
+test("Statistika na računalu: traka ispod kartice s partijama i P – I iz baze otvara stranicu sa svim sekcijama otvorenim, Zvanja bez zvanja protivnika", async ({as, db, healthy}) => {
   const t = await settledTeam(db, 40);
   expect(t, "the generated world has a team with 40+ settled partije").toBeTruthy();
   const page = await as("player");
@@ -20,5 +20,9 @@ test("Statistika na računalu: traka ispod kartice s partijama i P – I iz baze
   await expect(rez.getByRole("group", {name: "Partije", exact: true})).toContainText(String(t!.partije));
   await expect(rez.getByRole("button")).toHaveCount(0);
   await expect(page.getByRole("region", {name: "Adut"}).getByRole("group", {name: "Zovete", exact: true})).toBeVisible();
+  // Zvanja without the other side's zvanja per partija (the user, 20.12., DECISIONS 204)
+  const zvanja = page.getByRole("region", {name: "Zvanja"});
+  await expect(zvanja.getByRole("group", {name: "Zvanja po partiji", exact: true})).toBeVisible();
+  await expect(zvanja.getByRole("group", {name: "Zvanja protivnika po partiji"})).toHaveCount(0);
   await healthy(page);
 });
