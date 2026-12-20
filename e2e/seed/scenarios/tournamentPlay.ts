@@ -301,10 +301,10 @@ export async function seedTodayTournaments(ctx: Ctx, people: People, pool: TeamP
   });
   await makeKoloDraft(live);
   await publishKolo(live, 2);
-  // Kolo 2 went out 12 minutes ago, so its no-show question has been answerable and the skip is due
+  // Kolo 2 went out 16 minutes ago, so its no-show question has been answerable and the skip is due
   await prisma.round.updateMany({
     where: {tournamentRounds: {some: {tournament_id: live}}, round_number: 2},
-    data: {published_at: new Date(ctx.now.getTime() - 12 * 60_000)},
+    data: {published_at: new Date(ctx.now.getTime() - 16 * 60_000)},
   });
   const second = (await kolo(2)).filter((r) => r.team2_id !== BYE_TEAM_ID);
   const [noShow, skipped, finished, ...playingTables] = second;

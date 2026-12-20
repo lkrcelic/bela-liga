@@ -106,7 +106,7 @@ test("a player whose only tournament today is cancelled gets the quiet answer, e
   const theirs = await team("canc B", other.id);
   // a cancelled tournament never started
   const tournamentId = await tournament("cancelled", [mine, theirs], {cancelled_at: now, started_at: null});
-  await table(tournamentId, mine, theirs, minutesAgo(5));
+  await table(tournamentId, mine, theirs, minutesAgo(7));
   assert.deepEqual(await attentionFor(viewer, now), {now: now.toISOString(), prompt: null, notices: [], poll_in: 600});
 });
 
@@ -118,11 +118,11 @@ test("a player whose tournament is tomorrow gets the quiet answer, even with a t
   // the calendar day after today's: between 00:00 and 08:00 the league night's next day is today, a tournament day
   const tomorrow = new Date(leagueDate(now).getTime() + 24 * 60 * 60_000);
   const tournamentId = await tournament("tomorrow", [mine, theirs], {date: tomorrow});
-  await table(tournamentId, mine, theirs, minutesAgo(5), 1, tomorrow);
+  await table(tournamentId, mine, theirs, minutesAgo(7), 1, tomorrow);
   assert.deepEqual(await attentionFor(viewer, now), {now: now.toISOString(), prompt: null, notices: [], poll_in: 600});
 });
 
-test("1 minute after the Kolo: no question yet, and the question 3 minutes away doesn't beat the day's 30 s", async () => {
+test("1 minute after the Kolo: no question yet, and the question 4 minutes away doesn't beat the day's 30 s", async () => {
   const {viewer} = await scenario("one", 1);
   const a = await attentionFor(viewer, now);
   assert.equal(a.prompt, null);
@@ -153,21 +153,21 @@ test("a player at two waiting tables is asked again when the earlier question is
   assert.equal(a.poll_in, 12);
 });
 
-test("5 minutes after the Kolo: the question about the viewer's table, ask again in 5 seconds", async () => {
-  const {viewer, tournamentId, roundId} = await scenario("five", 5);
-  const published = minutesAgo(5);
+test("7 minutes after the Kolo: the question about the viewer's table, ask again in 5 seconds", async () => {
+  const {viewer, tournamentId, roundId} = await scenario("seven", 7);
+  const published = minutesAgo(7);
   const a = await attentionFor(viewer, now);
   assert.deepEqual(a.prompt, {
     round_id: roundId,
     tournament_id: tournamentId,
-    tournament_name: `${tag} five`,
+    tournament_name: `${tag} seven`,
     kolo: 1,
     // a tournament of one Kolo: nothing to wait for after it (DECISIONS 174)
     kolo_name: "Kolo 1",
     next_kolo: null,
     table_number: 3,
-    my_team: `${tag} five A`,
-    opponent: `${tag} five B`,
+    my_team: `${tag} seven A`,
+    opponent: `${tag} seven B`,
     matches_per_round: 2,
     published_at: published.toISOString(),
     ask_at: new Date(published.getTime() + NO_SHOW_ASK_MS).toISOString(),
@@ -187,8 +187,8 @@ test("two tables waiting for an answer: one question at a time, and the other co
   const mine2 = await team("both A2", viewer.id);
   const theirs1 = await team("both X", x.id);
   const theirs2 = await team("both Y", y.id);
-  const r1 = await table(await tournament("both first", [mine1, theirs1]), mine1, theirs1, minutesAgo(5));
-  const r2 = await table(await tournament("both second", [mine2, theirs2]), mine2, theirs2, minutesAgo(5));
+  const r1 = await table(await tournament("both first", [mine1, theirs1]), mine1, theirs1, minutesAgo(7));
+  const r2 = await table(await tournament("both second", [mine2, theirs2]), mine2, theirs2, minutesAgo(7));
   const first = await attentionFor(viewer, now);
   assert.ok(first.prompt && [r1, r2].includes(first.prompt.round_id));
   assert.equal(first.poll_in, 5);
@@ -198,12 +198,12 @@ test("two tables waiting for an answer: one question at a time, and the other co
   assert.equal(second.poll_in, 5);
 });
 
-test("11 minutes after the Kolo: the check skips the table, so no question but the skipped notice, and 30 s on a tournament day", async () => {
-  const {viewer, tournamentId, roundId} = await scenario("eleven", 11);
+test("16 minutes after the Kolo: the check skips the table, so no question but the skipped notice, and 30 s on a tournament day", async () => {
+  const {viewer, tournamentId, roundId} = await scenario("sixteen", 16);
   const a = await attentionFor(viewer, now);
   assert.equal(a.prompt, null);
   assert.deepEqual(a.notices, [
-    {kind: "skipped", round_id: roundId, tournament_id: tournamentId, kolo: 1, kolo_name: "Kolo 1", table_number: 3, teams: [`${tag} eleven A`, `${tag} eleven B`], organizer_phone: "0911234567"},
+    {kind: "skipped", round_id: roundId, tournament_id: tournamentId, kolo: 1, kolo_name: "Kolo 1", table_number: 3, teams: [`${tag} sixteen A`, `${tag} sixteen B`], organizer_phone: "0911234567"},
   ]);
   assert.equal(a.poll_in, 30);
   const round = await prisma.round.findUniqueOrThrow({where: {id: roundId}});
@@ -211,15 +211,15 @@ test("11 minutes after the Kolo: the check skips the table, so no question but t
 });
 
 test("a table answered Da, tu su asks nothing: 30 s on a tournament day", async () => {
-  const {viewer, roundId} = await scenario("play", 5);
+  const {viewer, roundId} = await scenario("play", 7);
   assert.equal(await answerAttendance(roundId, viewer, "PRESENT"), "PRESENT");
   const a = await attentionFor(viewer, now);
   assert.deepEqual([a.prompt, a.notices, a.poll_in], [null, [], 30]);
 });
 
 test("the clock runs once in 4 seconds per tournament, unless forced", async () => {
-  const {tournamentId, roundId} = await scenario("clock", 9);
-  const first = minutesAgo(9);
+  const {tournamentId, roundId} = await scenario("clock", 14);
+  const first = minutesAgo(14);
   await syncTournament(tournamentId, {now});
   assert.equal((await prisma.round.findUniqueOrThrow({where: {id: roundId}})).attendance, null);
 
@@ -234,9 +234,9 @@ test("the clock runs once in 4 seconds per tournament, unless forced", async () 
 });
 
 test("a forced run ignores the 4-second gap", async () => {
-  const {tournamentId, roundId} = await scenario("force", 9);
+  const {tournamentId, roundId} = await scenario("force", 14);
   await syncTournament(tournamentId, {now});
-  await prisma.round.update({where: {id: roundId}, data: {published_at: minutesAgo(11)}});
+  await prisma.round.update({where: {id: roundId}, data: {published_at: minutesAgo(16)}});
   await syncTournament(tournamentId, {now});
   assert.equal((await prisma.round.findUniqueOrThrow({where: {id: roundId}})).attendance, null);
   await syncTournament(tournamentId, {now, force: true});

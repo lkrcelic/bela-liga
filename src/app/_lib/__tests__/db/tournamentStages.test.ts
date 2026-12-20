@@ -660,10 +660,10 @@ describe("D: 8 teams, 2 Kolos, playoff 8 without a repasaž: a team doesn't come
     const seeds = await standingsOf(c, c.teams, 2);
     await publishKolo(c.id, 3);
     const quarter = await tablesOf(c, 3);
-    // seed 1's opponent says Ne, nisu došli at 7 minutes: seed 1 is out, its opponent goes on
+    // seed 1's opponent says Ne, nisu došli at 12 minutes: seed 1 is out, its opponent goes on
     const away = quarter.find((r) => r.team1_id === seeds[0] || r.team2_id === seeds[0])!;
     const here = away.team1_id === seeds[0] ? away.team2_id : away.team1_id;
-    await prisma.round.update({where: {id: away.id}, data: {published_at: new Date(Date.now() - 7 * 60_000)}});
+    await prisma.round.update({where: {id: away.id}, data: {published_at: new Date(Date.now() - 12 * 60_000)}});
     assert.equal(await answerAttendance(away.id, viewer(c, here), "NO_SHOW"), "NO_SHOW");
     for (const r of quarter) if (r.id !== away.id) await playTable(c, r.id);
     // the 1/2 finala, then the final and the match for 3rd place, go out by themselves

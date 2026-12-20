@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 20.12.2026 · Nedolazak za stol: 5, 10 i 15 minuta
+
+On development, not live yet. (DECISIONS 199).
+
+### Promijenjeno
+- Na turniru stol na kojem igra nije počela čeka dulje: pitanje **"Jesu li … za stolom?"** dolazi **5 minuta** nakon objave kola (bilo 4), **Ne, nisu došli** radi od **10.** minute (bilo 6), a meč bez igre i bez odgovora **preskače se u 15.** minuti (bilo 10).
+
 ## 20.12.2026 · Statistika: zvanja u brojaču, trofeji za sve
 
 On development, not live yet. (DECISIONS 197).

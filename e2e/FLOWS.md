@@ -236,10 +236,10 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Konačni poredak Playoffa: poraženi u 1/4 finala dijele 5. mjesto, Natjecanja · Završeno kažu 5. (DECISIONS 181) | igrač | `turniri/c3-playoff-cisti.spec.ts` › konačni poredak Playoffa… |
 | Ispravak igre iz Kola 1 ili 2 prije Kola 3 pomakne crtu: ekipa ispod crte prelazi u Glavnu, a ona koja padne dobiva Ispali iz Glavne sa svojim mjestom (DECISIONS 170, 173) | igrač, admin | `turniri/c3-ispravak-crte.spec.ts` › ispravak prije Kola 3 pomakne crtu… |
 | Složi i objavi Kolo 1 | admin | `turniri/c3-nedolazak.spec.ts` › admin sa Složi Kolo 1 slaže Kolo 1 spremnog turnira, objavljuje ga i svaka ekipa… |
-| Nedolazak za stol 4 / 6 (1001 : 700, zabrana) | igrač | `turniri/c3-nedolazak.spec.ts` › Nedolazak za stol: bez pitanja prije 4 minute, pitanje u… |
-| Nedolazak za stol 10 (preskok) | sustav, igrač | `turniri/c3-nedolazak.spec.ts` › stol bez igre i bez odgovora preskače se u 10. minuti, ne prije: obje ekipe ispadaju… |
+| Nedolazak za stol 5 / 10 (1001 : 700, zabrana) | igrač | `turniri/c3-nedolazak.spec.ts` › Nedolazak za stol: bez pitanja prije 5 minuta, pitanje u… |
+| Nedolazak za stol 15 (preskok) | sustav, igrač | `turniri/c3-nedolazak.spec.ts` › stol bez igre i bez odgovora preskače se u 15. minuti, ne prije: obje ekipe ispadaju… |
 | Stranica turnira nakon Ne, nisu došli (#85) | igrač | `turniri/c3-nedolazak.spec.ts` › nakon Ne, nisu došli na stranici turnira stranica pokazuje Pobjeda… |
-| Javi organizatoru nakon Ne, nisu došli (#60) | igrač | `turniri/c3-nedolazak.spec.ts` › Nedolazak za stol: bez pitanja prije 4 minute, pitanje u… |
+| Javi organizatoru nakon Ne, nisu došli (#60) | igrač | `turniri/c3-nedolazak.spec.ts` › Nedolazak za stol: bez pitanja prije 5 minuta, pitanje u… |
 | Bez Javi organizatoru: turnir bez telefona organizatora (#60) | igrač | `turniri/c3-nedolazak.spec.ts` › turnir bez organizatorova mobitela ne pokazuje Javi organizatoru… |
 | Bez Javi organizatoru: ekipa koju su prvi prijavili da nije došla (#60) | igrač | `turniri/c3-nedolazak.spec.ts` › ekipa koja je prva proglašena odsutnom pa… |
 | Vrati stol | admin | `turniri/c3-popravci.spec.ts` › Vrati stol vraća stol s nedolaskom u igru: 1001 : 700… |
@@ -273,7 +273,7 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Skica kola · Pušački stolovi (prekidač i stolovi kao u ligi): ekipa s najviše pušača za pušačkim stolom, parovi ostaju, oznaka u Skici i Kolu 1 (DECISIONS 127) | organizator | `turniri/c7-dan-turnira.spec.ts` › na Skici kola organizator uključi Pušačke stolove i ostavi samo Stol 2… |
 | Skica kola · Pušački stolovi na računalu: Stol 1 isključen pa odmah Objavi kolo, Kolo 1 se objavi sa Stolom 2 kao pušačkim (DECISIONS 127) | organizator | `turniri/c7-svoj-turnir.racunalo.spec.ts` › na računalu Skica kola ima Pušačke stolove… |
 | Otišli nakon Kola 1 (Otišla, isključena) / Vrati ekipu | organizator | `turniri/c7-dan-turnira.spec.ts` › kad je njegov turnir počeo, organizator s Otišli vadi ekipu iz ostalih kola,… |
-| Uredi ishod preskočenog stola | organizator | `turniri/c7-dan-turnira.spec.ts` › stol preskočen u 10. minuti dobiva organizatorov Uredi ishod: pobjeda jedne ekipe, druga… |
+| Uredi ishod preskočenog stola | organizator | `turniri/c7-dan-turnira.spec.ts` › stol preskočen u 15. minuti dobiva organizatorov Uredi ishod: pobjeda jedne ekipe, druga… |
 | Vrati stol | organizator | `turniri/c7-dan-turnira.spec.ts` › Vrati stol vraća organizatorov preskočeni stol u igru, s obje ekipe unutra… |
 | Kolo preko cijelog ekrana (ekran u klubu, i TV od 960 px) | organizator | `turniri/c7-kolo-ekran.racunalo.spec.ts` › Kolo preko cijelog ekrana ostaje otvoreno i puni zaslon kad se stranica suzi na 960 px televizora, kao preko cijelog zaslona… |
 | Kolo preko cijelog ekrana prati turnir: sljedeće kolo čim je objavljeno | organizator | `turniri/c7-kolo-ekran.racunalo.spec.ts` › Kolo preko cijelog ekrana samo prelazi na Kolo 2 kad je objavljeno, a zatvoreno ostavlja karticu Kola… |

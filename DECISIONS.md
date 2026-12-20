@@ -4962,3 +4962,20 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       (Da enabled); `knockoutCup` (e2e helper) now makes the repasaž through Novi turnir's route instead of the
       database. `fillOrganizerPhone` (e2e helper): the form fills in the admin's phone from the profile when it loads,
       which ran into Playwright's fill ("+385 91 000 0001+385 91 000 00"); the three form specs of c3 use it.
+
+
+199. **Nedolazak za stol sporije: 5 / 10 / 15** (the user, 20.12.: "stavi na 5 10 15", after asking how long a table
+    waits before the match is ended without a game).
+    - **The three steps stay, the times grow**: the question "Jesu li … za stolom?" is up 5 minutes after the Kolo goes
+      out (was 4), Ne, nisu došli works from 10 (was 6), and a table with neither a game nor an answer is skipped at 15
+      (was 10) (`NO_SHOW_ASK_MS`, `NO_SHOW_UNLOCK_MS`, `NO_SHOW_SKIP_MS` in `tournamentDay.ts`). The guard between the
+      question and Ne, nisu došli grows from 2 to 5 minutes. Still one setting for every tournament, not a field of the
+      tournament (as in #89); leagues have no Nedolazak za stol.
+    - The times count from the Kolo's publishing, so a Kolo published before the deploy runs on the new times as well.
+    - The skipped notice on the phone ("Prošlo je N minuta od početka kola…") now reads the constant instead of a
+      written 10, like Početna's Isključeni line already did; c3-nedolazak checks it says 15.
+    - **Tests changed for the intended change**: unit `tournamentDay.test.ts` (steps and the admin's "Upit · 8:52",
+      "U 11:15"), db `attendance`, `tournamentAttention`, `tableOutcome`, `restoreOverflow`, `playoff`,
+      `tournamentStages`, `playoffRepechage` (tables moved to the new minutes), Playwright `c3-nedolazak`,
+      `c3-popravci`, `c3-playoff-nedolazak`, `c7-dan-turnira`, and the seed's live tournament (Kolo 2 out 16 minutes
+      ago, so its skip is still due).

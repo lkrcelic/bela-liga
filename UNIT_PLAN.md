@@ -81,7 +81,7 @@ Ovdje su testovi koji ne trebaju preglednik: čista logika (unit) i servisi koji
 - `tournament/day`: `closeArrival` (tko ostaje neaktivan, tko ulazi s liste čekanja), `arrivalAction` u svakoj
   fazi, `fillPlaces`.
 - `tournament/tournaments`: `applyLimit` pri promjeni limita, `cancelTournament` i `restoreTournament`.
-- `tournament/clock`: `syncTournament` (lijeni prijelazi) na granicama 4, 6 i 10 minuta i u 06:00.
+- `tournament/clock`: `syncTournament` (lijeni prijelazi) na granicama 5, 10 i 15 minuta i u 06:00.
 
 **P3 — ostali tokovi**
 - `bans/bans`, gdje je unit testom pokriven samo dio: `banTeam` daje igračima zabrane "preko ekipe", a

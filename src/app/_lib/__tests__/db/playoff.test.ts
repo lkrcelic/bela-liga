@@ -415,7 +415,7 @@ describe("Q: 4 teams, no match for 3rd place, Automatska kola", () => {
     const [a, b] = await tablesOf(c, 1);
     // at table a the stronger team is here and the other doesn't come
     const here = c.teams.indexOf(a.team1_id) < c.teams.indexOf(a.team2_id) ? a.team1_id : a.team2_id;
-    await prisma.round.update({where: {id: a.id}, data: {published_at: new Date(Date.now() - 7 * 60_000)}});
+    await prisma.round.update({where: {id: a.id}, data: {published_at: new Date(Date.now() - 12 * 60_000)}});
     assert.equal(await answerAttendance(a.id, viewer(c, here), "NO_SHOW"), "NO_SHOW");
     assert.equal((await tablesOf(c, 2)).length, 0);
     await playTable(c, b.id);

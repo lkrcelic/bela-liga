@@ -179,7 +179,7 @@ export async function koloTables(db: Db, tournamentId: number, n: number) {
 }
 
 // Nedolazak za stol: the table's Kolo went out `minutes` ago (only this table's clock moves), then the clock runs as the
-// scheduler runs it (/api/cron/tick): 10 minutes without a game or an answer skips the table
+// scheduler runs it (/api/cron/tick): 15 minutes without a game or an answer skips the table
 export async function tableOutFor(db: Db, request: APIRequestContext, roundId: number, minutes: number) {
   await db.round.update({where: {id: roundId}, data: {published_at: new Date(Date.now() - minutes * 60_000)}});
   const tick = await request.get("/api/cron/tick", {headers: CRON_HEADERS});

@@ -192,7 +192,7 @@ export async function koloTables(db: Db, id: number, kolo: number) {
   });
 }
 
-// The admin's read of the tournament runs its clock at once (the start time's switch, the skip at 10 minutes, the next
+// The admin's read of the tournament runs its clock at once (the start time's switch, the skip at 15 minutes, the next
 // Kolo's draft); the players' pages and /api/cron/tick run it at most every 4 s per tournament
 export async function runClock(a: Admin, id: number) {
   await ok(await a.get(admin(id)), "Upravljanje turnirom");

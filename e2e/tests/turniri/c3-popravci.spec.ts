@@ -2,7 +2,7 @@
 // back into play as if "Da, tu su" had been answered (its 1001 : 700 gone, the team it put out back in, the Kolo-1 ban
 // lifted), and Uredi ishod gives a skipped table to one team (1001 : 700, that team back in and its ban lifted, the other
 // still out and banned). As tournaments.live has them (a no-show and a skipped table in a Kolo being played), on a
-// tournament of the test's own: six teams, Kolo 1 out, one table answered Ne, nisu došli at 6 minutes, one skipped at 10
+// tournament of the test's own: six teams, Kolo 1 out, one table answered Ne, nisu došli at 10 minutes, one skipped at 15
 // and one that said Da, tu su.
 import type {APIRequestContext} from "@playwright/test";
 import {clock, expect, koloOutFor, makeReady, openAndAsk, pickTeams, publishNextKolo, runClock, test, type Admin, type Entry} from "../../helpers/c3";
@@ -20,11 +20,11 @@ async function liveKolo1(make: Parameters<typeof makeReady>[0], admin: Admin, db
     // a no-show also says it was this team's answer (Javi organizatoru on its phone, #60)
     expect(await res.json()).toEqual(a === "NO_SHOW" ? {outcome: a, mine: true} : {outcome: a});
   };
-  await koloOutFor(db, t.id, 1, 4);
+  await koloOutFor(db, t.id, 1, 5);
   await answer(present, "PRESENT");
-  await koloOutFor(db, t.id, 1, 6);
-  await answer(noShow, "NO_SHOW");
   await koloOutFor(db, t.id, 1, 10);
+  await answer(noShow, "NO_SHOW");
+  await koloOutFor(db, t.id, 1, 15);
   await runClock(admin, t.id);
   expect((await db.round.findUniqueOrThrow({where: {id: skipped.id}})).attendance).toBe("SKIPPED");
   return {t, teams, noShow, skipped};
@@ -79,7 +79,7 @@ test("Vrati stol vraća stol s nedolaskom u igru: 1001 : 700 nestaje, ekipa se v
     [absent, here],
   ]) {
     const phone = await as(team.phone!);
-    // the table says Tu su, so the question (which nothing else would stop at 10 minutes) is gone for good
+    // the table says Tu su, so the question (which nothing else would stop at 15 minutes) is gone for good
     expect((await openAndAsk(phone, `/turniri/${t.id}`)).prompt).toBeNull();
     await expect(phone.getByRole("button", {name: `STOL ${noShow.table_number} ${team.name} ${other.name} Započni igru`})).toBeVisible();
     await healthy(phone);

@@ -338,7 +338,7 @@ describe("H: 8 teams, Repasaž do 1/2", () => {
     const [a] = await mainOf(c, 1);
     const here = c.teams.indexOf(a.team1_id) < c.teams.indexOf(a.team2_id) ? a.team1_id : a.team2_id;
     noShow = teamsAt(a).find((x) => x !== here)!;
-    await prisma.round.update({where: {id: a.id}, data: {published_at: new Date(Date.now() - 7 * 60_000)}});
+    await prisma.round.update({where: {id: a.id}, data: {published_at: new Date(Date.now() - 12 * 60_000)}});
     assert.equal(await answerAttendance(a.id, viewer(c, here), "NO_SHOW"), "NO_SHOW");
     await playKolo(c, 1);
     await assert.rejects(on(c, noShow), {message: REPECHAGE_ABSENT});
@@ -475,7 +475,7 @@ describe("L: 8 teams, Repasaž do 1/2, teams that leave", () => {
     const table = (await repasazOf(c, 2)).find((r) => !isPass(r))!;
     const here = c.teams.indexOf(table.team1_id) < c.teams.indexOf(table.team2_id) ? table.team1_id : table.team2_id;
     const away = teamsAt(table).find((x) => x !== here)!;
-    await prisma.round.update({where: {id: table.id}, data: {published_at: new Date(Date.now() - 7 * 60_000)}});
+    await prisma.round.update({where: {id: table.id}, data: {published_at: new Date(Date.now() - 12 * 60_000)}});
     assert.equal(await answerAttendance(table.id, viewer(c, here), "NO_SHOW"), "NO_SHOW");
     await playKolo(c, 2);
     const r2 = await repasazOf(c, 3);
