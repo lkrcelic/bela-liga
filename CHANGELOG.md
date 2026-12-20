@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 20.12.2026 · Upiši igru i tipka Nazad na mobitelu
+
+On development, not live yet. (issue #154).
+
+### Admin
+- Na semaforu stola na mobitelu: ako se u **Upiši igru** vratiš korak unatrag tipkom Nazad mobitela (ili strelicom preglednika), **Spremi** te sad vrati na ploču tog stola s novom igrom, a ne na Dnevni poredak ili dalje.
+
 ## 20.12.2026 · Kuća slavnih
 
 On development, not live yet. (DECISIONS 190).
