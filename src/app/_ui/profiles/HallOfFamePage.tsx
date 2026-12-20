@@ -3,13 +3,13 @@
 // Kuća slavnih (STATISTIKA_PLAN.md package 4, O52–O54, O59, O62, O86; canvas Ekipa · redizajn S7, D4): the counter of
 // every competition, Najviše pobjeda · Najbolji % pobjeda (100+ partija) · Najviše partija · Najviše trofeja (top 10
 // each) and the Top 3 lists of all time (percentages for 100+ partije); no records of all time (DECISIONS 203). On the phone every
-// list is a section that opens and closes with its first place as the summary (O86), the first open; on the computer
+// list is a section that opens and closes with its first place as the summary (O86), all closed on entry (DECISIONS 208); on the computer
 // all open, in columns (O90).
 import useHallOfFame from "@/app/_hooks/useHallOfFame";
 import useIsDesktop from "@/app/_hooks/useIsDesktop";
 import useNavStack from "@/app/_hooks/useNavStack";
 import type {HallLine, HallOfFame, TrophyLine} from "@/app/_lib/stats/competitionStats";
-import {hallCompetitionsLine, hallOfFameTiles, hallSummaries, num} from "@/app/_lib/stats/statsView";
+import {competitionsSentence, hallOfFameTiles, hallSummaries, num} from "@/app/_lib/stats/statsView";
 import {color} from "@/app/_styles/tokens";
 import {Card, DesktopShell, ErrorNote, eyebrowSx, LoadingRows, PlayerPageTop} from "@/app/_ui/sp";
 import PlayerFrame from "@/app/_ui/tournaments/PlayerFrame";
@@ -30,9 +30,9 @@ const label = (text: string) => (
   </Box>
 );
 
-// the counter (canvas K1, option A): the shared blue counter, the competitions as its heading
+// the counter (canvas K1, option B, DECISIONS 208): the shared blue counter, the competitions under its big number
 function Counter({h, desktop}: {h: HallOfFame; desktop: boolean}) {
-  return <BlueCounter label="Brojač zajednice" heading={hallCompetitionsLine(h)} tiles={hallOfFameTiles(h.counter)} desktop={desktop} />;
+  return <BlueCounter label="Brojač zajednice" sentence={competitionsSentence(h)} tiles={hallOfFameTiles(h.counter)} desktop={desktop} />;
 }
 
 const plain = (lines: HallLine[], unit = "") => (i: number) => `${num(lines[i].value)}${unit}`;
@@ -56,13 +56,13 @@ function Medals({t}: {t: TrophyLine}) {
 
 function Sections({h, desktop}: {h: HallOfFame; desktop: boolean}) {
   const sum = hallSummaries(h);
-  const sec = (key: string, icon: React.ReactNode, title: string, summary: string, body: React.ReactNode, startsOpen = false) => (
-    <StatSection key={key} icon={icon} title={title} summary={summary} collapsible={!desktop} startsOpen={startsOpen}>
+  const sec = (key: string, icon: React.ReactNode, title: string, summary: string, body: React.ReactNode) => (
+    <StatSection key={key} icon={icon} title={title} summary={summary} collapsible={!desktop}>
       {body}
     </StatSection>
   );
   const top10 = [
-    sec("wins", <EmojiEventsOutlinedIcon />, "Najviše pobjeda", sum.wins, <RankedLines lines={h.wins} value={plain(h.wins)} />, true),
+    sec("wins", <EmojiEventsOutlinedIcon />, "Najviše pobjeda", sum.wins, <RankedLines lines={h.wins} value={plain(h.wins)} />),
     sec("winPct", <LeaderboardOutlinedIcon />, "Najbolji % pobjeda", sum.winPct, <RankedLines lines={h.winPct} value={plain(h.winPct, " %")} empty="Još nijedna ekipa nema 100 partija." />),
     sec("partije", <StyleOutlinedIcon />, "Najviše partija", sum.partije, <RankedLines lines={h.partije} value={plain(h.partije)} />),
     sec("trophies", <MilitaryTechOutlinedIcon />, "Najviše trofeja", sum.trophies, <RankedLines lines={h.trophies} value={(i) => <Medals t={h.trophies[i]} />} empty="Još nema trofeja." />),

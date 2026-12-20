@@ -6,7 +6,7 @@
 import type {FormRow, StatRecord, TeamStats, TournamentTeamStats} from "@/app/_lib/stats/teamStats";
 import type {TeamStatsResponse} from "@/app/_lib/service/stats/team";
 import {diffTag, remaining, ZVANJA} from "@/app/_lib/stats/teamStats";
-import {avgLine, dateLine, hallOfFameTiles, num, recordRow, sectionSummaries, streakLabel, teamCounterHeading, tournamentSummaries} from "@/app/_lib/stats/statsView";
+import {avgLine, dateLine, hallOfFameTiles, num, recordRow, sectionSummaries, streakLabel, teamCounterSentence, tournamentSummaries} from "@/app/_lib/stats/statsView";
 import {count, NOUN} from "@/app/_lib/ui/text";
 import {TransitionLink} from "@/app/_lib/viewTransitions";
 import {color, font, tint} from "@/app/_styles/tokens";
@@ -45,8 +45,9 @@ export const ICON = {
 // ---------- a section and an item ----------
 
 // oneLine: the summary stays on one line, its font smaller as the screen needs (FitText, SUMMARY_STEPS; Adut's)
-export function StatSection({icon, title, summary, collapsible, startsOpen = false, oneLine = false, children}: {icon: React.ReactNode; title: string; summary: string; collapsible: boolean; startsOpen?: boolean; oneLine?: boolean; children: React.ReactNode}) {
-  const [open, setOpen] = useState(startsOpen || !collapsible);
+// every section is closed when a statistics page opens (the user, 20.12., DECISIONS 208); on the computer all are open
+export function StatSection({icon, title, summary, collapsible, oneLine = false, children}: {icon: React.ReactNode; title: string; summary: string; collapsible: boolean; oneLine?: boolean; children: React.ReactNode}) {
+  const [open, setOpen] = useState(!collapsible);
   const head = (
     <>
       <Box aria-hidden sx={{flex: "none", width: 40, height: 40, borderRadius: "12px", background: color.cream, color: color.navy, display: "flex", alignItems: "center", justifyContent: "center", "& svg": {fontSize: 22}}}>
@@ -408,9 +409,9 @@ export function StatsSections({stats, desktop = false}: {stats: Overview<TeamSta
   const sum = sectionSummaries(s);
   const collapsible = !desktop;
   // the blue counter on top, as Kuća slavnih's for this team (DECISIONS 206)
-  const counter = <BlueCounter label="Brojač ekipe" heading={teamCounterHeading(s)} tiles={hallOfFameTiles(s.counter)} desktop={desktop} />;
+  const counter = <BlueCounter label="Brojač ekipe" sentence={teamCounterSentence(s)} tiles={hallOfFameTiles(s.counter)} desktop={desktop} />;
   const results = (
-    <StatSection icon={ICON.rezultati} title="Rezultati" summary={sum.rezultati} collapsible={collapsible} startsOpen={!s.unlocked}>
+    <StatSection icon={ICON.rezultati} title="Rezultati" summary={sum.rezultati} collapsible={collapsible}>
       <ResultsBody s={s} />
     </StatSection>
   );
@@ -490,7 +491,7 @@ function TournamentSections({s, desktop}: {s: TournamentTeamStats; desktop: bool
   const r = s.results;
   const sum = tournamentSummaries(s);
   const results = (
-    <StatSection icon={ICON.rezultati} title="Rezultati" summary={sum.rezultati} collapsible={collapsible} startsOpen>
+    <StatSection icon={ICON.rezultati} title="Rezultati" summary={sum.rezultati} collapsible={collapsible}>
       <Item title="Partije" sub="odigrano na turniru" value={num(r.partije)} />
       <Item title="Pobjede – porazi" sub={s.place != null ? `${s.place}. mjesto` : undefined} value={`${r.won} – ${r.lost}`} />
       <Item title="Ukupno bodova" sub={`primljeno ${num(r.points_against)}`} value={num(r.points_for)} under={r.points_per == null ? null : `${num(r.points_per)} po partiji`} />

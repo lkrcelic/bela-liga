@@ -2,7 +2,7 @@
 // opens it; every section open, the four top 10 lists side by side, no records of all time (DECISIONS 203). Reads only.
 import {expect, test} from "../../helpers/fixtures";
 
-test("Kuća slavnih na računalu: stavka izbornika ispod Burze igrača, brojač u jednom redu od šest, sve sekcije otvorene, četiri top 10 liste jedna do druge, bez Rekorda svih vremena", async ({as, healthy}) => {
+test("Kuća slavnih na računalu: stavka izbornika ispod Burze igrača, brojač s pet pločica u jednom redu, sve sekcije otvorene, četiri top 10 liste jedna do druge, bez Rekorda svih vremena", async ({as, healthy}) => {
   const page = await as("player");
   await page.goto("/");
   await page.getByRole("button", {name: "Izbornik"}).click();
@@ -11,9 +11,9 @@ test("Kuća slavnih na računalu: stavka izbornika ispod Burze igrača, brojač 
   expect(names.indexOf("Kuća slavnih")).toBe(names.indexOf("Burza igrača") + 1);
   await menu.getByRole("link", {name: "Kuća slavnih"}).click();
   await expect(page).toHaveURL(/\/zajednica\/kuca-slavnih$/);
-  // the counter's six in one row (DECISIONS 202)
+  // the counter: the big number on the left, the five tiles in one row (DECISIONS 208)
   const tiles = page.getByRole("region", {name: "Brojač zajednice"}).getByRole("listitem");
-  await expect(tiles).toHaveCount(6);
+  await expect(tiles).toHaveCount(5);
   const ys = await tiles.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
   expect(new Set(ys).size).toBe(1);
   // nothing to open or close on the computer

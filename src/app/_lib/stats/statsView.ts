@@ -118,29 +118,35 @@ export function shortPoints(n: number): string {
   return `${Number.isInteger(m) ? num(m) : num(m, 1)} mil.`;
 }
 
-// A team's blue counter (DECISIONS 206): its tiles are Kuća slavnih's; its heading the leagues and tournaments it
-// played, overall only (on one league the page says which)
-export function teamCounterHeading(s: Pick<TeamStats, "scope" | "counter">): string | null {
-  return s.scope.kind === "all" ? hallCompetitionsLine(s.counter) : null;
+// "u 1 ligi i 10 turnira", "u 3 lige", "u 5 liga i 1 turniru": the line under the counter's big number (option B);
+// none for no competition
+export function competitionsSentence(c: {leagues: number; tournaments: number}): string | null {
+  const parts = [
+    c.leagues > 0 ? `${c.leagues} ${plural(c.leagues, "ligi", "lige", "liga")}` : null,
+    c.tournaments > 0 ? `${c.tournaments} ${plural(c.tournaments, "turniru", "turnira", "turnira")}` : null,
+  ].filter(Boolean);
+  return parts.length ? `u ${parts.join(" i ")}` : null;
 }
 
-// Kuća slavnih's counter (canvas K1, option A, the user 20.12.): partije · dijeljenja · štiglje, then points (shortened)
-// · zvanja shown · hours of play; no points of zvanja there
-export function hallOfFameTiles(c: {partije: number; dijeljenja: number; stiglje: number; bodovi: number; broj_zvanja: number; sati: number}): {value: string; label: string}[] {
+// A team's blue counter (DECISIONS 206, 208): its tiles are Kuća slavnih's; its line the leagues and tournaments it
+// played, overall only (on one league the page says which)
+export function teamCounterSentence(s: Pick<TeamStats, "scope" | "counter">): string | null {
+  return s.scope.kind === "all" ? competitionsSentence(s.counter) : null;
+}
+
+// The blue counter's figures (canvas K1, option B, DECISIONS 208): partije (the big number), then dijeljenja · štiglje ·
+// points (shortened) · zvanja shown · hours of play in tiles; no points of zvanja there
+export function hallOfFameTiles(c: {partije: number; dijeljenja: number; stiglje: number; bodovi: number; broj_zvanja: number; sati: number}): {key: string; value: string; label: string}[] {
   return [
-    {value: num(c.partije), label: plural(c.partije, "partija", "partije", "partija")},
-    {value: num(c.dijeljenja), label: plural(c.dijeljenja, "dijeljenje", "dijeljenja", "dijeljenja")},
-    {value: num(c.stiglje), label: plural(c.stiglje, "štiglja", "štiglje", "štiglji")},
-    {value: shortPoints(c.bodovi), label: "bodova"},
-    {value: num(c.broj_zvanja), label: plural(c.broj_zvanja, "zvanje", "zvanja", "zvanja")},
-    {value: `${c.sati} h`, label: "kartanja"},
+    {key: "partije", value: num(c.partije), label: plural(c.partije, "partija", "partije", "partija")},
+    {key: "dijeljenja", value: num(c.dijeljenja), label: plural(c.dijeljenja, "dijeljenje", "dijeljenja", "dijeljenja")},
+    {key: "stiglje", value: num(c.stiglje), label: plural(c.stiglje, "štiglja", "štiglje", "štiglji")},
+    {key: "bodovi", value: shortPoints(c.bodovi), label: "bodova"},
+    {key: "zvanja", value: num(c.broj_zvanja), label: plural(c.broj_zvanja, "zvanje", "zvanja", "zvanja")},
+    {key: "kartanja", value: `${c.sati} h`, label: "kartanja"},
   ];
 }
 
-// "3 lige · 8 turnira"
-export function hallCompetitionsLine(h: Pick<HallOfFame, "leagues" | "tournaments">): string {
-  return `${h.leagues} ${plural(h.leagues, "liga", "lige", "liga")} · ${h.tournaments} ${plural(h.tournaments, "turnir", "turnira", "turnira")}`;
-}
 
 // a list's value: "84 %", "214"
 export function hallValue(unit: HallList["unit"], v: number): string {

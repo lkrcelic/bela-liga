@@ -13,14 +13,14 @@ test("Statistika: boks na ekipi otvara plavi brojač ekipe i šest sekcija, zatv
   await expect(page).toHaveURL(new RegExp(`/teams/${t.team}/statistika$`));
   await expect(page.getByRole("heading", {name: "Statistika"})).toBeVisible();
 
-  // the blue counter on top, as Kuća slavnih's for this team (DECISIONS 206): its competitions, then its partije from
-  // the database first of six
+  // the blue counter on top, as Kuća slavnih's for this team (DECISIONS 206, 208): its partije from the database as the
+  // big number, the competitions it played under it, then five tiles
   const counter = page.getByRole("region", {name: "Brojač ekipe"});
-  await expect(counter.getByRole("heading", {name: /^\d+ (liga|lige) · \d+ (turnir|turnira)$/})).toBeVisible();
+  await expect(counter.getByRole("group", {name: new RegExp(`^${t.partije} partij[ae]$`)})).toBeVisible();
+  await expect(counter.getByText(/^u \d+ (ligi|lige|liga|turniru|turnira)/)).toBeVisible();
   const tiles = counter.getByRole("listitem");
-  await expect(tiles).toHaveCount(6);
-  await expect(tiles.nth(0)).toHaveText(new RegExp(`^${t.partije}partij[ae]$`));
-  await expect(tiles.nth(5)).toHaveText(/^\d+ hkartanja$/);
+  await expect(tiles).toHaveCount(5);
+  await expect(tiles.nth(4)).toHaveText(/^\d+ hkartanja$/);
 
   // six sections, every one closed with its summary
   const sections = ["Rezultati", "Adut", "Zvanja", "Štiglje", "Tempo", "Rekordi ekipe"];
@@ -71,9 +71,10 @@ test("Statistika ispod 20 partija s igrama: samo Rezultati i koliko još treba; 
   const box = page.getByRole("navigation", {name: "Ekipa"}).getByRole("link", {name: new RegExp(`^Statistika Statistika nakon 20 partija · još ${left}$`)});
   await expect(box).toBeVisible();
   await box.click();
-  await expect(page.getByRole("region", {name: "Rezultati"}).getByRole("button", {expanded: true})).toBeVisible();
+  // every section closed on entry, Rezultati too (DECISIONS 208)
+  await expect(page.getByRole("region", {name: "Rezultati"}).getByRole("button", {expanded: false})).toBeVisible();
   // the blue counter is there under 20 partije too (DECISIONS 206)
-  await expect(page.getByRole("region", {name: "Brojač ekipe"}).getByRole("listitem")).toHaveCount(6);
+  await expect(page.getByRole("region", {name: "Brojač ekipe"}).getByRole("listitem")).toHaveCount(5);
   const lock = page.getByRole("region", {name: "Statistika nakon 20 partija"});
   await expect(lock.getByRole("progressbar", {name: "Odigrane partije s igrama"})).toHaveAttribute("aria-valuenow", String(20 - left));
   await expect(lock).toContainText(`Još ${left} partij`);

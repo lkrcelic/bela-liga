@@ -18,12 +18,12 @@ test("Statistika na računalu: traka ispod kartice s partijama i P – I iz baze
   // on the computer the sections have no button to open them: their items are there at once
   const rez = page.getByRole("region", {name: "Rezultati"});
   await expect(rez.getByRole("group", {name: "Pobjede – porazi"})).toContainText(`${t!.won} – ${t!.partije - t!.won}`);
-  await expect(page.getByRole("region", {name: "Brojač ekipe"}).getByRole("listitem").first()).toHaveText(new RegExp(`^${t!.partije}partij[ae]$`));
+  await expect(page.getByRole("region", {name: "Brojač ekipe"}).getByRole("group", {name: new RegExp(`^${t!.partije} partij[ae]$`)})).toBeVisible();
   await expect(rez.getByRole("button")).toHaveCount(0);
   await expect(page.getByRole("region", {name: "Adut"}).getByRole("group", {name: "Zovete", exact: true})).toBeVisible();
-  // the blue counter's six in one row above the sections (DECISIONS 206)
+  // the blue counter's five tiles in one row above the sections (DECISIONS 206, 208)
   const counterTiles = page.getByRole("region", {name: "Brojač ekipe"}).getByRole("listitem");
-  await expect(counterTiles).toHaveCount(6);
+  await expect(counterTiles).toHaveCount(5);
   const ys = await counterTiles.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
   expect(new Set(ys).size).toBe(1);
   // Zvanja without the other side's zvanja per partija (the user, 20.12., DECISIONS 204)

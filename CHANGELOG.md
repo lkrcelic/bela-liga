@@ -2,6 +2,14 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 20.12.2026 · Plavi brojač: jedna glavna brojka
+
+On development, not live yet. (DECISIONS 208).
+
+### Promijenjeno
+- Plavi brojač u Kući slavnih i u statistici ekipe sad ima **partije velikim brojem**, ispod koliko liga i turnira, a ostalih pet brojki u pločicama s ikonom.
+- Sve sekcije statistike su **zatvorene** kad se uđe na stranicu.
+
 ## 20.12.2026 · Igrači: gumb Dodaj igrača
 
 On development, not live yet. (DECISIONS 207).

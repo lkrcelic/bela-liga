@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import {computeHandTotals} from "../bela/scoring";
 import {test} from "node:test";
-import {num, recordRow, scopeLine, sectionSummaries, streakLabel, teamCounterHeading, tournamentSummaries} from "../stats/statsView";
+import {num, recordRow, scopeLine, sectionSummaries, streakLabel, teamCounterSentence, tournamentSummaries} from "../stats/statsView";
 import {callerFell, diffTag, inCompetition, monthOf, remaining, StatHand, StatMatch, tournamentStats, ZvanjeType, streaks, teamRecords, teamStats, ordered, minutesOf, STATS_THRESHOLD} from "../stats/teamStats";
 
 const A = 1,
@@ -258,7 +258,7 @@ test("a tournament's summaries: the place in Rezultati, the zvanja counted, the 
   assert.equal(scopeLine(null, {kind: "tournament"}), "na turniru");
 });
 
-test("the team's blue counter (DECISIONS 206): its leagues and tournaments, partije, dijeljenja, its štiglje, points, zvanja shown and hours; the heading only overall", () => {
+test("the team's blue counter (DECISIONS 206): its leagues and tournaments, partije, dijeljenja, its štiglje, points, zvanja shown and hours; the line under the big number only overall", () => {
   const at = (min: number) => ({start: new Date("2026-11-01T20:00:00Z"), end: new Date(new Date("2026-11-01T20:00:00Z").getTime() + min * 60_000)});
   const ms = [
     // a league partija: A's štiglja and a 20 and 50; 30 minutes
@@ -272,6 +272,6 @@ test("the team's blue counter (DECISIONS 206): its leagues and tournaments, part
   ];
   const s = teamStats(ms, A);
   assert.deepEqual(s.counter, {leagues: 1, tournaments: 2, partije: 4, dijeljenja: 2, stiglje: 1, bodovi: 1001 + 600 + 1001 + 1001, broj_zvanja: 2, sati: 2});
-  assert.equal(teamCounterHeading(s), "1 liga · 2 turnira");
-  assert.equal(teamCounterHeading({...s, scope: {kind: "league", id: 1, name: "Jesen"}}), null);
+  assert.equal(teamCounterSentence(s), "u 1 ligi i 2 turnira");
+  assert.equal(teamCounterSentence({...s, scope: {kind: "league", id: 1, name: "Jesen"}}), null);
 });

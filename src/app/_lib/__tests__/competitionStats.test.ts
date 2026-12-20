@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import {test} from "node:test";
 import {computeHandTotals} from "../bela/scoring";
 import {competitionHall, hallOfFame, HALL_TOP} from "../stats/competitionStats";
-import {hallCompetitionsLine, hallCounterTiles, hallOfFameTiles, hallSummaries, hallValue, pctText, shortPoints} from "../stats/statsView";
+import {competitionsSentence, hallCounterTiles, hallOfFameTiles, hallSummaries, hallValue, pctText, shortPoints} from "../stats/statsView";
 import type {StatHand, StatMatch, ZvanjeType} from "../stats/teamStats";
 
 const A = 1,
@@ -154,7 +154,11 @@ test("Kuća slavnih: the percentage Top 3 lists only for teams with 100 partije 
 });
 
 test("Kuća slavnih on the screen: how many leagues and tournaments, a list's value, each section's first place (O86)", () => {
-  assert.deepEqual([hallCompetitionsLine({leagues: 3, tournaments: 8}), hallCompetitionsLine({leagues: 1, tournaments: 1}), hallCompetitionsLine({leagues: 5, tournaments: 2})], ["3 lige · 8 turnira", "1 liga · 1 turnir", "5 liga · 2 turnira"]);
+  // the line under the big number (option B, DECISIONS 208)
+  assert.deepEqual(
+    [competitionsSentence({leagues: 3, tournaments: 8}), competitionsSentence({leagues: 1, tournaments: 1}), competitionsSentence({leagues: 5, tournaments: 2}), competitionsSentence({leagues: 0, tournaments: 21}), competitionsSentence({leagues: 0, tournaments: 0})],
+    ["u 3 lige i 8 turnira", "u 1 ligi i 1 turniru", "u 5 liga i 2 turnira", "u 21 turniru", null]
+  );
   assert.deepEqual([hallValue("%", 84), hallValue("", 214)], ["84 %", "214"]);
   const s = hallSummaries(hallOfFame(hall, podiums));
   assert.equal(s.wins, "1. A · 62 pobjede");
@@ -198,8 +202,9 @@ test("Kuća slavnih: every top 10 list stops at 10", () => {
   assert.deepEqual([h.wins.length, h.winPct.length, h.partije.length, h.trophies.length], [HALL_TOP, HALL_TOP, HALL_TOP, HALL_TOP]);
 });
 
-test("Kuća slavnih's counter (option A, the user 20.12.): points shortened from a million, zvanja shown, hours; no points of zvanja", () => {
+test("the blue counter's figures (option B, DECISIONS 208; keys for the tiles' icons): points shortened from a million, zvanja shown, hours; no points of zvanja", () => {
   assert.deepEqual([shortPoints(845210), shortPoints(999999), shortPoints(1_000_000), shortPoints(2_270_121), shortPoints(2_960_000)], ["845210", "999999", "1 mil.", "2,3 mil.", "3 mil."]);
   const t = hallOfFameTiles({partije: 1271, dijeljenja: 2844, stiglje: 146, bodovi: 2_270_121, broj_zvanja: 2412, sati: 457});
+  assert.deepEqual(t.map((x) => x.key), ["partije", "dijeljenja", "stiglje", "bodovi", "zvanja", "kartanja"]);
   assert.deepEqual(t.map((x) => `${x.value} ${x.label}`), ["1271 partija", "2844 dijeljenja", "146 štiglji", "2,3 mil. bodova", "2412 zvanja", "457 h kartanja"]);
 });

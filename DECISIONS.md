@@ -5089,3 +5089,19 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     - Tests: Playwright `blok/blok-ekipe.spec.ts` (no search until the button; the button opens it focused; Odustani
       closes it; adding a player adds them and closes it), changed for the intended change; --repeat-each=5 5/5.
 
+208. **Plavi brojač po opciji B; sve sekcije zatvorene na ulazu** (the user, 20.12.: "B · Jedna glavna brojka, ipak idemo s
+    ovom opcijom … neka svi boxovi budu unexpanded kada se ulazi u statistike"; canvas K1; STATISTIKA_PLAN.md O106,
+    replaces O102's option A).
+    - The blue counter (Kuća slavnih and a team's Statistika, one component) is option B: the partije as one big number,
+      under it the competitions ("u 1 ligi i 10 turnira", "u 3 lige", "u 21 turniru"; none on one league), then the
+      other five in tiles with an icon, two to a row, the fifth across (dijeljenja, štiglje, bodovi shortened from a
+      million, zvanja, kartanja). On the computer the big number on the left and the five in one row.
+    - Every section of a statistics page is closed on entry: Kuća slavnih's Najviše pobjeda (it was open), a team's
+      Rezultati under 20 partije and a tournament's Rezultati (both were open). On the computer all stay open.
+    - Tests: unit `competitionStats.test.ts` (competitionsSentence, the tiles' keys) and `teamStats.test.ts` (the line
+      overall only), Playwright `c9-kuca-slavnih.spec.ts` (the big number, the line, five tiles, the fifth across,
+      Najviše pobjeda closed until tapped), `.racunalo.spec.ts` (five tiles in one row), `c9-statistika.spec.ts` (the
+      team's partije as the big number, Rezultati closed under 20 partije), `.racunalo.spec.ts` and
+      `c9-statistika-natjecanje.spec.ts` (no line on one league; a tournament's Rezultati opened first), changed for the
+      intended change.
+

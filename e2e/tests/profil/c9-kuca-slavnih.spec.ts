@@ -1,34 +1,38 @@
 // C9 · Kuća slavnih (STATISTIKA_PLAN.md package 4, O52–O54, O59, O62, O86, O88; canvas Ekipa · redizajn S7, S8): a
 // signed-in player opens it from Zajednica; the counter, the top 10 lists as sections that open and close with their
-// first place as the summary (Najviše pobjeda open), trophies in the Olympic order, the Top 3 lists of all time with
+// first place as the summary (every section closed on entry, DECISIONS 208), trophies in the Olympic order, the Top 3 lists of all time with
 // Cijeli poredak, no records of all time (DECISIONS 203). A guest is sent to log in. Reads only.
 import {expect, test} from "../../helpers/fixtures";
 
-test("Kuća slavnih sa Zajednice: brojač, Najviše pobjeda otvorena s 10 ekipa i sažetkom prvog mjesta, ostale sekcije zatvorene pa se otvaraju", async ({as, healthy}) => {
+test("Kuća slavnih sa Zajednice: brojač po opciji B, sve sekcije zatvorene; Najviše pobjeda se otvara s 10 ekipa i sažetkom prvog mjesta", async ({as, healthy}) => {
   const page = await as("player");
   await page.goto("/zajednica");
   await page.getByRole("navigation", {name: "Zajednica"}).getByRole("link", {name: /^Kuća slavnih/}).click();
   await expect(page).toHaveURL(/\/zajednica\/kuca-slavnih$/);
-  // the counter as canvas K1 option A (DECISIONS 202): the competitions on top, no date since; partije, dijeljenja,
-  // štiglje, then points (shortened from a million), zvanja shown and hours of play; no points of zvanja
+  // the counter as canvas K1 option B (DECISIONS 208): the partije as one big number, the competitions in a line under
+  // it ("u 1 ligi i 10 turnira"), no date since; then dijeljenja, štiglje, points (shortened from a million), zvanja shown
+  // and hours of play in tiles, two to a row, the last across; no points of zvanja
   const counter = page.getByRole("region", {name: "Brojač zajednice"});
-  await expect(counter.getByRole("heading", {name: /^\d+ (liga|lige) · \d+ (turnir|turnira)$/})).toBeVisible();
+  await expect(counter.getByRole("group", {name: /^\d+ partij[ae]$/})).toBeVisible();
+  await expect(counter.getByText(/^u \d+ (ligi|lige|liga)( i \d+ (turniru|turnira))?$/)).toBeVisible();
   await expect(page.getByText(/^Sva natjecanja/)).toHaveCount(0);
   const tiles = counter.getByRole("listitem");
-  await expect(tiles).toHaveCount(6);
-  await expect(tiles.nth(0)).toHaveText(/^\d+partij[ae]$/);
-  await expect(tiles.nth(3)).toHaveText(/^(\d+|\d+(,\d)? mil\.)bodova$/);
-  await expect(tiles.nth(4)).toHaveText(/^\d+zvanj[ea]$/);
-  await expect(tiles.nth(5)).toHaveText(/^\d+ hkartanja$/);
+  await expect(tiles).toHaveCount(5);
+  await expect(tiles.nth(0)).toHaveText(/^\d+dijeljenj[ea]$/);
+  await expect(tiles.nth(2)).toHaveText(/^(\d+|\d+(,\d)? mil\.)bodova$/);
+  await expect(tiles.nth(3)).toHaveText(/^\d+zvanj[ea]$/);
+  await expect(tiles.nth(4)).toHaveText(/^\d+ hkartanja$/);
   await expect(counter).not.toContainText("bodova zvanja");
-  // two rows of three: the fourth tile below the first
-  const [tile1, tile4] = [(await tiles.nth(0).boundingBox())!, (await tiles.nth(3).boundingBox())!];
-  expect(tile4.y).toBeGreaterThan(tile1.y);
-  expect(Math.round(tile4.x)).toBe(Math.round(tile1.x));
+  // two to a row, the fifth across: below the first, as wide as two
+  const [tile1, tile5] = [(await tiles.nth(0).boundingBox())!, (await tiles.nth(4).boundingBox())!];
+  expect(tile5.y).toBeGreaterThan(tile1.y);
+  expect(tile5.width).toBeGreaterThan(tile1.width * 1.8);
 
-  // Najviše pobjeda: open, the top 10 in order, the summary is the first place
+  // every section closed on entry (DECISIONS 208); Najviše pobjeda opens with the top 10 in order, the summary is the
+  // first place
   const wins = page.getByRole("region", {name: "Najviše pobjeda"});
-  await expect(wins.getByRole("button", {name: /Najviše pobjeda/})).toHaveAttribute("aria-expanded", "true");
+  await expect(wins.getByRole("button", {name: /Najviše pobjeda/})).toHaveAttribute("aria-expanded", "false");
+  await wins.getByRole("button", {name: /Najviše pobjeda/}).click();
   await expect(wins.getByRole("listitem")).toHaveCount(10);
   const values = (await wins.getByRole("listitem").locator("b").allTextContents()).map(Number);
   expect(values).toEqual([...values].sort((a, b) => b - a));
