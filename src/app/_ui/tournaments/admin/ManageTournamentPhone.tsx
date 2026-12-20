@@ -30,7 +30,7 @@ import {koloRemovalWarns, koloSteps, removesResults, standingsOrderLabel} from "
 import {standingsTeamHref, toStandingsRows} from "@/app/_lib/ui/standings";
 import {koloProgress, TableRow} from "@/app/_lib/ui/tables";
 import {count, NOUN} from "@/app/_lib/ui/text";
-import {isKnockout, knockoutDrawText, knockoutPlanText, koloLine, koloOf, koloTitle, repechageNote, stageKolaText, stageRuleText} from "@/app/_lib/ui/tournamentStageUi";
+import {isKnockout, knockoutDrawText, knockoutPlanText, koloLine, koloOf, koloTitle, repechageBanner, repechageNote, stageKolaText, stageRuleText} from "@/app/_lib/ui/tournamentStageUi";
 import {RepechageSwitch, repechageColumn, StageLine, stageStandings, StagePills, stageTeamsOf, unpaidIdsOf, useStagePick} from "./StageParts";
 import {replaceAddress, useTransitionRouter} from "@/app/_lib/viewTransitions";
 import {color, font, shadow, tint} from "@/app/_styles/tokens";
@@ -79,6 +79,7 @@ import RestoreRoundedIcon from "@mui/icons-material/RestoreRounded";
 import GroupAddRoundedIcon from "@mui/icons-material/GroupAddRounded";
 import HowToRegRoundedIcon from "@mui/icons-material/HowToRegRounded";
 import InfoRoundedIcon from "@mui/icons-material/InfoRounded";
+import PaymentsRoundedIcon from "@mui/icons-material/PaymentsRounded";
 import LockRoundedIcon from "@mui/icons-material/LockRounded";
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import PlayCircleRoundedIcon from "@mui/icons-material/PlayCircleRounded";
@@ -511,7 +512,9 @@ function EntriesTab({t, toWaiting, onChanged}: {t: AdminTournament; toWaiting: b
           <GroupAddRoundedIcon aria-hidden />
           Dodaj ekipu · ime ekipe
         </Box>
-      ) : done ? null : repCol && stage && !stage.playoff_started && published > 0 ? (
+      ) : done ? null : stage && repechageBanner(stage) ? (
+        <InfoNote icon={<PaymentsRoundedIcon />}>{repechageBanner(stage)}</InfoNote>
+      ) : repCol && stage && !stage.playoff_started && published > 0 ? (
         <InfoNote icon={<InfoRoundedIcon />}>{repechageNote(stage, published + 1)}</InfoNote>
       ) : started ? (
         <InfoNote icon={<InfoRoundedIcon />}>Turnir je krenuo: Otišli vadi ekipu iz ostalih kola (odigrana ostaju u poretku), a Vrati ekipu je vraća.</InfoNote>

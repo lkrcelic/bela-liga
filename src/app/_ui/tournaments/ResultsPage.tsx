@@ -7,7 +7,7 @@ import useStartGame from "@/app/_hooks/useStartGame";
 import {useTournamentResults} from "@/app/_hooks/useTournaments";
 import {splitPodium, standingsTeamHref, toStandingsRows} from "@/app/_lib/ui/standings";
 import {TableRow, toTableRows} from "@/app/_lib/ui/tables";
-import {glavnaLine, GLAVNA_PILL, homeOpenPill, homePills, koloTitle, KOSTUR_PILL, repasazLine, REPASAZ_PILL} from "@/app/_lib/ui/tournamentStageUi";
+import {glavnaLine, GLAVNA_PILL, homeOpenPill, homePills, koloSections, koloTitle, KOSTUR_PILL, repasazLine, REPASAZ_PILL} from "@/app/_lib/ui/tournamentStageUi";
 import {replaceAddress} from "@/app/_lib/viewTransitions";
 import useAuthStore from "@/app/_store/authStore";
 import {color} from "@/app/_styles/tokens";
@@ -71,10 +71,13 @@ export default function ResultsPage({id}: {id: number}) {
   const {podium, rest} = splitPodium(standings);
   const kolo = kolos.find((k) => k.number === shown);
   const myTeam = r?.my_team_id ?? null;
-  const rows: TableRow[] = kolo
-    ? toTableRows(kolo.tables)
-        .map((t) => ({...t, mine: myTeam != null && (t.teamAId === myTeam || t.teamBId === myTeam)}))
-        .sort((a, b) => Number(b.mine) - Number(a.mine) || a.table - b.table)
+  const rowsOf = (tables: NonNullable<typeof kolo>["tables"]): TableRow[] =>
+    toTableRows(tables)
+      .map((t) => ({...t, mine: myTeam != null && (t.teamAId === myTeam || t.teamBId === myTeam)}))
+      .sort((a, b) => Number(b.mine) - Number(a.mine) || a.table - b.table);
+  // a Kolo of Playoff s repasažom in sections by bracket (PR4); any other one section
+  const sections = kolo
+    ? koloSections(r?.stage, kolo.number).map((sec) => ({...sec, rows: rowsOf(sec.repechage == null ? kolo.tables : kolo.tables.filter((t) => !!t.playoff?.repechage === sec.repechage))}))
     : [];
   const target = (t: TableRow): TableTarget =>
     openTable?.roundId === t.id && !t.done ? {cue: t.started ? "Nastavi igru" : "Započni igru", onClick: game.start} : {href: `/turniri/${id}/stol/${t.id}`};
@@ -136,7 +139,23 @@ export default function ResultsPage({id}: {id: number}) {
             ) : (
               <ScrollArea bleed sx={{gap: "10px"}}>
                 {game.error && <ErrorNote>{game.error}</ErrorNote>}
-                <PhoneRoundTables title={title} rows={rows} tableTarget={signedIn ? target : undefined} teamHref={signedIn ? (tid) => `/teams/${tid}` : undefined} />
+                {sections.map((sec) => {
+                  const tables = (
+                    <PhoneRoundTables
+                      key={String(sec.repechage)}
+                      title={sec.repechage == null ? title : sec.title}
+                      rows={sec.rows}
+                      tableTarget={signedIn ? target : undefined}
+                      teamHref={signedIn ? (tid) => `/teams/${tid}` : undefined}
+                    />
+                  );
+                  // a bracket's section is a region of its own (PR4)
+                  return sec.repechage == null ? tables : (
+                    <Box key={String(sec.repechage)} component="section" aria-label={sec.title} sx={{display: "flex", flexDirection: "column", gap: "10px"}}>
+                      {tables}
+                    </Box>
+                  );
+                })}
               </ScrollArea>
             )}
           </Box>

@@ -370,7 +370,8 @@ export type KoloTable = {
   state?: TableState;
   // a playoff table (Švicarac + playoff, DECISIONS 168): its place in the round, its name ("1/4 finala", "Finale",
   // "Za 3. mjesto") and its games; the wins are its games won. null for a Swiss table.
-  playoff?: {slot: number; name: string; best_of: number} | null;
+  // repechage: a table of Playoff s repasažom's Repasaž bracket (DECISIONS 192)
+  playoff?: {slot: number; name: string; best_of: number; repechage?: boolean} | null;
   // a playoff match one team gave up with Odlazimo (Predaja, DECISIONS 179)
   forfeit?: boolean;
 };
@@ -431,6 +432,11 @@ export type TournamentStageKolo = {
   byes: number;
   best_of: number | null;
   third_best_of: number | null;
+  // Playoff s repasažom (DECISIONS 192): the Kolo's round of Repasaž (its tables made, else when every loser pays;
+  // byes its free passes), its main round's name, Veliko finale or Revanš; absent for the other formats
+  repasaz?: {name: string; tables: number; byes: number} | null;
+  main_name?: string | null;
+  grand?: "grand" | "rematch" | null;
 };
 
 // What a team is in: Glavna; dropped out after Kolo `after`; Repasaž from Kolo `from`; gone (left or excluded) after
@@ -447,11 +453,17 @@ export type TournamentStageTeam = {
   final: boolean;
   // dropped: its place in Glavna when it dropped (Ispali iz Glavne, FP3); null otherwise
   place?: number | null;
+  // Playoff s repasažom: the round it went out in ("1/2 finala", "Repasaž 2"); a team out of the main bracket with its
+  // switch open has `from` the Kolo until whose publication it may pay
+  round?: string | null;
 };
+
+export type KnockoutRepechage = {fee: number; until: string; extra_life: boolean; on: boolean};
 
 export type TournamentStage = {
   kolo_count: number;
   swiss_kolos: number;
+  // Švicarac + playoff's repasaž (Glavna and Repasaž); false for a Playoff, whose repasaž is knockout.repechage
   repechage: boolean;
   repechage_fee: number;
   kolos: TournamentStageKolo[];
@@ -476,8 +488,11 @@ export type TournamentStage = {
   // teams: the teams it is planned from) and its standings: shared places once the final is played, before it the
   // teams still in (kolo null) and the teams out by the Kolo they went out in, without a place. null for Švicarac +
   // playoff
-  knockout: {size: number | null; teams: number; drawn: boolean} | null;
-  places: {place: number | null; team_ids: number[]; kolo: number | null}[] | null;
+  // repechage (DECISIONS 192): a Playoff s repasažom's price, Repasaž do (the round's name), Ekstra život, and whether
+  // its bracket has that round (on; without it there is no repasaž); null without one
+  knockout: {size: number | null; teams: number; drawn: boolean; repechage?: KnockoutRepechage | null} | null;
+  // with a repasaž, each group's kind (final, main, repasaz, without) and its round's name for the title
+  places: {place: number | null; team_ids: number[]; kolo: number | null; kind?: "final" | "main" | "repasaz" | "without"; name?: string; note?: string}[] | null;
 };
 
 // ---------- admin ----------

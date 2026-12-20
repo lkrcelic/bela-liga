@@ -15,7 +15,7 @@ import {count, NOUN} from "@/app/_lib/ui/text";
 import {useTransitionRouter} from "@/app/_lib/viewTransitions";
 import {color, font, shadow, tint} from "@/app/_styles/tokens";
 import {ConfirmRemove, EditToggle, NewTableButton, PairDialog, RowActions, useTableEdits} from "@/app/league/[leagueId]/daily-standings/ui/RoundEditing";
-import {isKnockout, KNOCKOUT_KOLA_TEXT, knockoutDrawText, knockoutPlanText, koloLine, koloOf, koloPillOf, koloTitle, nextKoloText} from "@/app/_lib/ui/tournamentStageUi";
+import {isKnockout, KNOCKOUT_KOLA_TEXT, KNOCKOUT_REPECHAGE_KOLA_TEXT, knockoutDrawText, knockoutPlanText, koloLine, koloOf, koloPillOf, koloTitle, nextKoloText} from "@/app/_lib/ui/tournamentStageUi";
 import {DesktopTableRow, TABLE_ROW_HEIGHT} from "@/app/league/[leagueId]/daily-standings/ui/RoundTables";
 import {koloColumns} from "@/app/_lib/ui/tournamentScreen";
 import {KoloColumns, PlayoffTree, ScreenStandings} from "./ScreenParts";
@@ -433,7 +433,7 @@ export default function KolaDesktop({t, kolo, onKolo, full, onFull, onChanged, r
         {view && view.published && <TableStates t={t} kolo={view} onChanged={onChanged} />}
         <InfoNote icon={<InfoRoundedIcon />}>
           {isKnockout(stage)
-            ? `${KNOCKOUT_KOLA_TEXT} Stolovi playoffa su mjesta u kosturu, pa se ne uređuju. Dodir na stol otvara admin scorepad.`
+            ? `${stage?.knockout?.repechage?.on ? KNOCKOUT_REPECHAGE_KOLA_TEXT : KNOCKOUT_KOLA_TEXT} Stolovi playoffa su mjesta u kosturu, pa se ne uređuju. Dodir na stol otvara admin scorepad.`
             : kolo === 1 && step !== "played" && step !== "live"
             ? "Od drugog kola parovi se slažu po poretku (švicarski sustav): ekipe sličnih bodova igraju jedna protiv druge i ne ponavljaju protivnika. Slobodna runda radi isto kao u ligi: kod neparnog broja ekipa jedna ekipa nema protivnika i dobiva pobjedu."
             : "Dodir na stol otvara admin scorepad kao u ligi: Ispravi korak po korak, Ručni unos, Obriši igru."}

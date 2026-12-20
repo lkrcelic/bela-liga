@@ -151,15 +151,17 @@ function decided(m: BracketMatch | undefined): {winner: BracketSide; loser: Brac
 // The tree from the stage's playoff rounds and the Kolos published: a round out shows its tables; a round to come its
 // places, each with the team already through ("Slavonci") or where it comes from: "Pobjednik stola 2" when the round
 // before is out, else by its pill, "Pobjednik 1/2 · stol 1"; the match for 3rd place "Poraženi 1/2 · stol 1"
+// A Playoff s repasažom's main bracket only: its Kolos with a main round, their main tables (DECISIONS 192)
 export function playoffBracket(stage: Pick<TournamentStage, "kolos">, kolos: Pick<KoloView, "number" | "published" | "tables">[]): BracketRound[] {
-  const rounds = stage.kolos.filter((k) => k.playoff);
+  const withRepechage = stage.kolos.some((k) => k.repasaz !== undefined);
+  const rounds = stage.kolos.filter((k) => k.playoff && (!withRepechage || k.main_name != null)).map((k) => (withRepechage ? {...k, name: k.main_name!, pill: mainPill(k.main_name!)} : k));
   const out: BracketRound[] = [];
   rounds.forEach((k, r) => {
     const bestOf = k.best_of ?? 1;
     const slots = 2 ** (rounds.length - 1 - r);
     const last = r === rounds.length - 1;
     const view = kolos.find((x) => x.number === k.number && x.published);
-    const tables = view?.tables.filter((t) => t.playoff && t.status === "PUBLISHED") ?? [];
+    const tables = view?.tables.filter((t) => t.playoff && !t.playoff.repechage && t.status === "PUBLISHED") ?? [];
     const prev = out[r - 1];
     const from = (slot: number, kind: "winner" | "loser"): BracketSide => {
       const d = decided(prev?.matches.find((m) => m.slot === slot));
@@ -191,3 +193,6 @@ export function playoffBracket(stage: Pick<TournamentStage, "kolos">, kolos: Pic
   });
   return out;
 }
+
+// A main round's pill: 1/4, 1/2, F (Finale glavnog)
+const mainPill = (name: string) => (name.startsWith("Finale") ? "F" : name.replace(" finala", ""));

@@ -35,6 +35,7 @@ import DeleteRoundedIcon from "@mui/icons-material/DeleteRounded";
 import GroupAddRoundedIcon from "@mui/icons-material/GroupAddRounded";
 import HourglassTopRoundedIcon from "@mui/icons-material/HourglassTopRounded";
 import InfoRoundedIcon from "@mui/icons-material/InfoRounded";
+import PaymentsRoundedIcon from "@mui/icons-material/PaymentsRounded";
 import RadioButtonUncheckedRoundedIcon from "@mui/icons-material/RadioButtonUncheckedRounded";
 import ScheduleRoundedIcon from "@mui/icons-material/ScheduleRounded";
 import UndoRoundedIcon from "@mui/icons-material/UndoRounded";
@@ -44,7 +45,7 @@ import React, {useEffect, useState} from "react";
 import {FillBar} from "../TournamentParts";
 import {AtStartCard, clockOf, dayOn, useMinutesLeft, useTeamDay} from "./DayAdmin";
 import {RepechageSwitch, repechageColumn, StageLine, stageTeamsOf, unpaidIdsOf} from "./StageParts";
-import {repechageNote, repechageSummary} from "@/app/_lib/ui/tournamentStageUi";
+import {repechageBanner, repechageNote, repechageSummary} from "@/app/_lib/ui/tournamentStageUi";
 import type {TournamentStageTeam} from "@/app/_interfaces/tournament";
 
 // Upravljanje turnirom · Prijave on the computer (Claude Design "Ekipe večeri" K3, DECISIONS 148): one table of the
@@ -214,6 +215,7 @@ export default function EntriesDesktop({t, onChanged, initialFilter = "all"}: Pr
           {dayOn(t) && <AtStartCard t={t} />}
           {summary && <RepechageSummaryCard s={summary} />}
           {repCol && stage && !stage.playoff_started && published > 0 && <InfoNote icon={<InfoRoundedIcon />}>{repechageNote(stage, published + 1)}</InfoNote>}
+          {stage && repechageBanner(stage) && <InfoNote icon={<PaymentsRoundedIcon />}>{repechageBanner(stage)}</InfoNote>}
           <InfoNote icon={<InfoRoundedIcon />}>
             {t.phase === "cancelled" ? (
               mayRestore ? (

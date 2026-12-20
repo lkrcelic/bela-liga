@@ -3,7 +3,7 @@ import {after, before, describe, test} from "node:test";
 import {prisma} from "@/app/_lib/prisma";
 import {leagueDateString} from "@/app/_lib/dates";
 import {BYE_TEAM_ID, isByeTeam} from "@/app/_lib/bye";
-import {createTournament} from "@/app/_lib/service/tournament/tournaments";
+import {createTournament, getTournamentResults} from "@/app/_lib/service/tournament/tournaments";
 import {afterTableClosed, makeKoloDraft, publishKolo, setRepechage} from "@/app/_lib/service/tournament/kola";
 import {noTablesError} from "@/app/_lib/service/tournament/stages";
 import {adminAddTeam} from "@/app/_lib/service/tournament/entries";
@@ -217,11 +217,19 @@ describe("E: 8 teams, Repasaž do finala and Ekstra život", () => {
     assert.equal(r1.filter(isPass).length, 1);
     assert.ok(!r1.some((r) => teamsAt(r).includes(unpaid)));
     assert.deepEqual(r1.map((r) => [r.status, r.majority, r.matches_per_round]), [["DRAFT", true, 1], ["DRAFT", true, 1]]);
+    // at the club Repasaž's tables come after the 1/2 finala's two (DECISIONS 192)
+    assert.deepEqual(r1.map((r) => [r.bracket_slot, r.table_number]), [[1, 3], [2, 4]]);
     // switched off and on again before the Kolo is published
     await off(c, firstLosers.find((x) => x !== unpaid)!);
     assert.equal((await repasazOf(c, 2)).filter((r) => !isPass(r)).length, 1);
     await on(c, firstLosers.find((x) => x !== unpaid)!);
     assert.equal((await repasazOf(c, 2)).length, 2);
+  });
+
+  test("the results' stage: a Playoff's repasaž is knockout.repechage, never Švicarac + playoff's Glavna and Repasaž (DECISIONS 192)", async () => {
+    const stage = (await getTournamentResults(c.id, null)).stage!;
+    assert.equal(stage.repechage, false);
+    assert.deepEqual(stage.knockout?.repechage, {fee: 10, until: "Finale", extra_life: true, on: true});
   });
 
   test("publishing the Kolo locks the repasaži in it, the deadline is over for the team that didn't pay, and a repasaž for a round the team didn't lose is taken away", async () => {

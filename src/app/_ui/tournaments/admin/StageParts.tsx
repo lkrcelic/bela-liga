@@ -50,7 +50,7 @@ export function StageLine({x, stage}: {x: TournamentStageTeam | undefined; stage
   const line = knockout && x ? knockoutTeamLine(stage!, x.team_id) : teamStageLine(x);
   if (!line || !x) return null;
   const out = knockout ? line.tone === "red" : false;
-  const icon = knockout ? (out ? <ArrowDownwardRoundedIcon /> : null) : x.seed != null ? null : x.stage === "dropped" ? <ArrowDownwardRoundedIcon /> : x.stage === "repasaz" ? <ReplayRoundedIcon /> : x.stage === "gone" ? <LogoutRoundedIcon /> : null;
+  const icon = knockout ? (out ? <ArrowDownwardRoundedIcon /> : x.stage === "repasaz" ? <ReplayRoundedIcon /> : null) : x.seed != null ? null : x.stage === "dropped" ? <ArrowDownwardRoundedIcon /> : x.stage === "repasaz" ? <ReplayRoundedIcon /> : x.stage === "gone" ? <LogoutRoundedIcon /> : null;
   return (
     <Box component="span" data-stage={x.stage ?? ""} sx={{display: "flex", alignItems: "center", gap: "4px", minWidth: 0, fontSize: 13, fontWeight: 600, color: TONE[line.tone], "& svg": {fontSize: 14, flex: "none"}}}>
       {icon}
@@ -63,8 +63,9 @@ export function StageLine({x, stage}: {x: TournamentStageTeam | undefined; stage
 
 // The Repasaž switch (FD5, FD6): dimmed while it can't be switched on (the team is in Glavna or its Kolo is still
 // played), on and locked with a padlock once the Kolo it plays in Repasaž from is published. The reason is its title.
+// A Playoff s repasažom's team (it has `round`) says until when it may pay (PR5, DECISIONS 192).
 export function RepechageSwitch({x, team, busy, onSet}: {x: TournamentStageTeam | undefined; team: string; busy: boolean; onSet: (on: boolean) => void}) {
-  const s = repechageToggle(x);
+  const s = repechageToggle(x, x?.round !== undefined);
   return (
     <Box
       component="button"
@@ -89,5 +90,7 @@ export const stageTeamsOf = (stage: TournamentStage | null | undefined) => new M
 // The teams whose repasaž can be switched on and isn't (Ispali bez repasaža)
 export const unpaidIdsOf = (stage: TournamentStage | null | undefined) => new Set((stage?.teams ?? []).filter(unpaidTeam).map((x) => x.team_id));
 
-// Prijave shows the Repasaž column once a tournament with a repasaž has started
-export const repechageColumn = (t: {started_at: string | null; results: Pick<TournamentResults, "stage">}) => t.started_at != null && !!t.results.stage?.repechage;
+// Prijave shows the Repasaž column once a tournament with a repasaž has started (a Playoff's whose bracket has the round
+// of Repasaž do, DECISIONS 192)
+export const repechageColumn = (t: {started_at: string | null; results: Pick<TournamentResults, "stage">}) =>
+  t.started_at != null && (!!t.results.stage?.repechage || !!t.results.stage?.knockout?.repechage?.on);

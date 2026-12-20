@@ -9,6 +9,7 @@ import {count, NOUN} from "@/app/_lib/ui/text";
 
 // Kola's line on top (FD1): how the Kolos are made, when teams drop out, when the playoff is made
 export function stageKolaText(stage: Pick<TournamentStage, "repechage" | "swiss_kolos"> & Partial<Pick<TournamentStage, "knockout">>): string {
+  if (stage.knockout?.repechage?.on) return KNOCKOUT_REPECHAGE_KOLA_TEXT;
   if (stage.knockout) return KNOCKOUT_KOLA_TEXT;
   const n = stage.swiss_kolos;
   if (!stage.repechage) return `Prvo kolo se slaže nasumično, ostala po poretku. Playoff se slaže kad završi Kolo ${n}, iz vrha poretka.`;
@@ -48,10 +49,16 @@ export const cardKolo = (stage: Pick<TournamentStage, "kolos" | "swiss_kolos"> |
 };
 
 // A table's Kolo after "u" (Isključeni ste: "… niste došli za Stol 2 u 1/2 finala"): "u Kolu 3", "u 1/2 finala", "u
-// finalu", "u meču za 3. mjesto" (DECISIONS 174)
+// finalu", "u meču za 3. mjesto" (DECISIONS 174); Playoff s repasažom's rounds "u Repasažu 2", "u finalu repasaža",
+// "u finalu glavnog", "u velikom finalu", "u revanšu" (DECISIONS 192)
 export function inKolo(name: string): string {
   if (name.startsWith("Kolo ")) return `u Kolu ${name.slice(5)}`;
   if (name === "Finale") return "u finalu";
+  if (name.startsWith("Repasaž ")) return `u Repasažu ${name.slice(8)}`;
+  if (name === "Finale repasaža") return "u finalu repasaža";
+  if (name === "Finale glavnog") return "u finalu glavnog";
+  if (name === "Veliko finale") return "u velikom finalu";
+  if (name === "Revanš") return "u revanšu";
   if (name.startsWith("Za ")) return `u meču za ${name.slice(3)}`;
   return `u ${name}`;
 }
@@ -63,6 +70,7 @@ export const koloPillOf = (stage: TournamentStage | null | undefined, n: number)
 // Swiss Kolo "u Glavnoj ostaju 4"; a playoff round its tables and games, the last one "Finale i za 3. mjesto · do 3 i
 // do 2 pobjede". withTables: the round's tables are said here (a Kolo still to come shows no tables of its own).
 export function koloLine(k: TournamentStageKolo, withTables: boolean): string | null {
+  if (k.repasaz !== undefined) return repechageKoloLine(k, withTables);
   if (k.playoff) {
     const games = k.best_of ?? 1;
     const third = k.third_best_of;
@@ -156,7 +164,8 @@ export function stageRuleText(stage: Pick<TournamentStage, "repechage" | "swiss_
 // ---------- Prijave (FD5, FD6) ----------
 
 // The Repasaž switch of a team: on (in Repasaž), whether it can be changed now, and why not
-export function repechageToggle(x: TournamentStageTeam | undefined): {on: boolean; enabled: boolean; locked: boolean; title: string} {
+export function repechageToggle(x: TournamentStageTeam | undefined, knockout = false): {on: boolean; enabled: boolean; locked: boolean; title: string} {
+  if (knockout) return knockoutToggle(x);
   if (!x || x.repechage === "off") {
     const title =
       x?.stage === "gone"
@@ -204,10 +213,12 @@ export const KOSTUR_PILL = -2;
 export function homePills(stage: Pick<TournamentStage, "repechage" | "kolos"> & Partial<Pick<TournamentStage, "knockout" | "final_places">>, published: number[], live: number | null): {key: number; label: string; live?: boolean}[] {
   // a Playoff (PO5): Kostur, then its rounds out; once it is over Poredak, the final standings, first
   if (stage.knockout) {
+    // with a repasaž a Kolo holds two rounds, so its pill is its number (the user, 19.12.)
+    const label = (n: number) => (stage.knockout?.repechage?.on ? `Kolo ${n}` : stage.kolos[n - 1]?.name ?? `Kolo ${n}`);
     return [
       ...(stage.final_places ? [{key: GLAVNA_PILL, label: "Poredak"}] : []),
       {key: KOSTUR_PILL, label: "Kostur"},
-      ...published.map((n) => ({key: n, label: stage.kolos[n - 1]?.name ?? `Kolo ${n}`, live: n === live})),
+      ...published.map((n) => ({key: n, label: label(n), live: n === live})),
     ];
   }
   return [
@@ -271,7 +282,8 @@ const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "0");
 
 // The team has nothing left to play (Kraj turnira) once the playoff is out: it isn't in it, lost a match in it (the
 // 1/2 finala's losers still play for 3rd place), or its table of the last round is over
-export function stagedTeamDone(stage: Pick<TournamentStage, "playoff_started" | "kolo_count" | "kolos" | "teams">, kolos: PlayoffKolo[], teamId: number): boolean {
+export function stagedTeamDone(stage: Pick<TournamentStage, "playoff_started" | "kolo_count" | "kolos" | "teams"> & Partial<Pick<TournamentStage, "knockout" | "final_places">>, kolos: PlayoffKolo[], teamId: number): boolean {
+  if (stage.knockout?.repechage?.on) return repechageTeamDone(stage, teamId);
   if (!stage.playoff_started) return false;
   const x = stage.teams.find((t) => t.team_id === teamId);
   if (!x || x.seed == null) return true;
@@ -307,6 +319,12 @@ export function stagedNext(
 ): {kolo: string; big: string; line?: string} | null {
   const k = stage?.kolos[next - 1];
   if (!stage || !k) return null;
+  if (k.repasaz !== undefined) {
+    // Playoff s repasažom: the round the team plays in the Kolo, by its bracket
+    const x = stage.teams.find((t) => t.team_id === teamId);
+    const name = k.grand ? k.name : x?.stage === "repasaz" ? (k.repasaz?.name ?? k.name) : (k.main_name ?? k.name);
+    return {kolo: name, big: `${name} uskoro`};
+  }
   if (!k.playoff) return {kolo: stageTableLabel(stage, next, teamId, null), big: `Kolo ${next} uskoro`};
   if (!stage.playoff_started) return {kolo: k.name, big: "Playoff uskoro", line: "Playoff se slaže iz Glavne i Repasaža. Ako ste u njemu, ovdje vidite svoj stol."};
   const last = lastMatch(stage, kolos, teamId);
@@ -327,8 +345,12 @@ export function stagedWaiting(
 ): {text: string; leave: boolean; leaveText?: string} {
   const dropped = droppedCard(stage, teamId, totals);
   if (dropped) return {text: `Ispali ste iz Glavne · ${dropped.sub}. Repasaž je ${dropped.fee}. ${dropped.note}`, leave: false};
+  const offer = repechageOfferCard(stage, kolos, teamId);
+  if (offer) return {text: `${offer.title}. ${offer.line} ${offer.note}`, leave: false};
   if (stagedTeamDone(stage, kolos, teamId)) return {text: `${stagedEndTitle(stage, kolos, teamId)}. Turnir završava kad svi stolovi završe.`, leave: false};
-  const played = `Vaš stol ${inKolo(stage.kolos[live - 1]?.name ?? `Kolo ${live}`)} je odigran.`;
+  // a Kolo of Playoff s repasažom holds two rounds: its number
+  const liveName = stage.kolos[live - 1]?.repasaz !== undefined ? `Kolo ${live}` : (stage.kolos[live - 1]?.name ?? `Kolo ${live}`);
+  const played = `Vaš stol ${inKolo(liveName)} je odigran.`;
   const next = stagedNext(stage, kolos, teamId, live + 1);
   // Odlazimo in the playoff too, between its rounds: the other team goes on alone (DECISIONS 179)
   return {text: next ? `${played} ${next.big}: kreće kad svi stolovi završe.` : played, leave: true, ...(stage.playoff_started && {leaveText: LEAVE_BETWEEN_PLAYOFF.text})};
@@ -367,6 +389,9 @@ export function stagedEndTitle(stage: Pick<TournamentStage, "kolos" | "teams" | 
   if (shared) return `${shared.place}. mjesto`;
   const place = stage.final_places?.indexOf(teamId) ?? -1;
   if (place >= 0) return `${place + 1}. mjesto`;
+  // Playoff s repasažom: the round it went out in, of either bracket
+  const round = stage.teams?.find((t) => t.team_id === teamId)?.round;
+  if (round) return `Ispali ${inKolo(round)}`;
   const last = lastMatch(stage, kolos, teamId);
   if (!last) return "Niste u playoffu";
   if (last.name === "Finale") return last.won ? "1. mjesto" : "2. mjesto";
@@ -415,6 +440,12 @@ export function knockoutDrawText(stage: Knockout, beforeDay: boolean): string | 
 export function knockoutNextText(stage: Knockout, kolo: number, live: boolean, auto: boolean): string | null {
   const k = stage.kolos[kolo];
   if (!k) return null;
+  if (k.repasaz !== undefined) {
+    if (k.grand === "grand" && !live) return "Veliko finale igraju pobjednik glavnog kostura i pobjednik Repasaža.";
+    if (k.grand === "rematch") return "Revanš se slaže ako pobjednik glavnog kostura izgubi Veliko finale i plati ekstra život: uključiš mu Repasaž u Prijavama.";
+    if (!live) return `Kolo ${kolo + 1} (${k.name}) slaže se od pobjednika i ekipa koje su platile repasaž.`;
+    return `Kad svi mečevi završe, aplikacija složi skicu Kola ${kolo + 1}: ${k.name}. Uključiš repasaže ekipama koje su platile, pregledaš je i objaviš. Kolo samo od slobodnih prolaza objavi se samo.`;
+  }
   const what = koloOf(stage as TournamentStage, kolo + 1) === "Finala" ? "finale" + (k.third_best_of != null ? " i meč za 3. mjesto" : "") : k.name;
   if (!live) return `${k.name} se slaže samo od pobjednika.`;
   return auto ? `Kad svi mečevi završe, aplikacija sama složi i objavi ${what}.` : `Kad svi mečevi završe, aplikacija složi skicu: ${what}. Pregledaš je i objaviš.`;
@@ -422,7 +453,8 @@ export function knockoutNextText(stage: Knockout, kolo: number, live: boolean, a
 
 // Where a team of a Playoff is: its place once the final is played, else still in it, or the round it went out in
 // (Prijave's line under its name); null before the draw
-export function knockoutTeamLine(stage: Knockout, teamId: number): {text: string; tone: "plain" | "red" | "navy"} | null {
+export function knockoutTeamLine(stage: Knockout & Partial<Pick<TournamentStage, "teams">>, teamId: number): {text: string; tone: "plain" | "red" | "navy"} | null {
+  if (stage.knockout?.repechage?.on) return repechageTeamLine(stage, teamId);
   const group = stage.places?.find((g) => g.team_ids.includes(teamId));
   if (!group) return null;
   if (group.place != null) return {text: `${group.place}. mjesto`, tone: group.place <= 3 ? "navy" : "plain"};
@@ -437,6 +469,7 @@ export type KnockoutRow = {teamId: number; name: string; place: number | null; n
 export type KnockoutGroup = {title: string; rows: KnockoutRow[]};
 
 export function knockoutGroups(stage: Knockout, kolos: PlayoffKolo[], names: ReadonlyMap<number, string>): KnockoutGroup[] {
+  if (stage.places?.some((g) => g.kind != null)) return repechageGroups(stage, names);
   const groups: KnockoutGroup[] = [];
   const last = stage.kolo_count;
   const noteOf = (teamId: number) => {
@@ -525,4 +558,165 @@ export function cardForfeit(t: StageTournament, roundNumber: number | null, oppo
   const unsure = k.last && t.third_place_best_of != null;
   const next = koloStage(t, roundNumber + 1);
   return forfeitSheet(unsure ? null : k.name, opponent, next.kind === "playoff" ? next.name : null);
+}
+
+// ---------- Playoff s repasažom (DECISIONS 192; canvas Format turnira PR2–PR8) ----------
+
+// Kola's line on top with a repasaž (PR2)
+export const KNOCKOUT_REPECHAGE_KOLA_TEXT =
+  "Prvo kolo je ždrijeb u kostur od ekipa koje dođu, najmanje 4. Jedno kolo je runda glavnog kostura i runda Repasaža zajedno, s jednim brojem partija: obriši ili objavi kolo i diraš obje. Svako kolo je skica pa Objavi, da stigneš naplatiti repasaž; kolo samo od slobodnih prolaza objavi se samo.";
+
+// "Repasaža 3", "Finala repasaža": a round of Repasaž after "pobjednika"
+const genitive = (name: string) => name.replace(/^Repasaž /, "Repasaža ").replace(/^Finale repasaža$/, "Finala repasaža");
+
+const tablesWords = (tables: number, byes: number) => [count(tables - byes, NOUN.stol), byes > 0 ? count(byes, NOUN.prolaz) : null].filter(Boolean).join(" · ");
+
+// A Kolo of Playoff s repasažom under its name in Kola (PR2; the name says both rounds): the main round's tables, then
+// Repasaž's, "glavni kostur čeka" or "Repasaža još nema" for the one it doesn't have, then the games: "4 stola · 3
+// stola u Repasažu · do 2 pobjede"; without tables only the games
+function repechageKoloLine(k: TournamentStageKolo, withTables: boolean): string {
+  const games = gamesLabel(k.best_of ?? 1);
+  if (!withTables) return games;
+  if (k.grand) return `${count(1, NOUN.stol)} · ${games}`;
+  const main = k.main_name ? tablesWords(k.tables ?? 0, k.byes) : "glavni kostur čeka";
+  const repasaz = k.repasaz ? `${tablesWords(k.repasaz.tables, k.repasaz.byes)}${k.main_name ? " u Repasažu" : ""}` : "Repasaža još nema";
+  return `${main} · ${repasaz} · ${games}`;
+}
+
+// Prijave's line under a team's name (PR5): its place once the final standings are settled, else "Glavni kostur",
+// "Ispali u 1/2 finala · plaća do objave Kola 5", "Ispali u 1/8 finala · bez repasaža", "Repasaž od Kola 3",
+// "Ispali u Repasažu 2", "Otišli"
+function repechageTeamLine(stage: Pick<TournamentStage, "places"> & Partial<Pick<TournamentStage, "teams">>, teamId: number): {text: string; tone: "plain" | "red" | "navy"} | null {
+  const group = stage.places?.find((g) => g.team_ids.includes(teamId));
+  if (group?.place != null) return {text: `${group.place}. mjesto`, tone: group.place <= 3 ? "navy" : "plain"};
+  const x = stage.teams?.find((t) => t.team_id === teamId);
+  if (!x || x.stage == null) return null;
+  if (x.stage === "glavna") return {text: "Glavni kostur", tone: "plain"};
+  if (x.stage === "repasaz") return {text: `Repasaž od Kola ${x.from}`, tone: "navy"};
+  if (x.stage === "gone") return {text: x.round ? `Otišli · ispali ${inKolo(x.round)}` : "Otišli", tone: "plain"};
+  const inRepasaz = /epasaž/.test(x.round ?? "");
+  const where = inKolo(x.round ?? "");
+  if (x.repechage === "open" && x.from != null) return {text: `Ispali ${where} · plaća do objave Kola ${x.from}`, tone: "red"};
+  return {text: inRepasaz ? `Ispali ${where}` : `Ispali ${where} · bez repasaža`, tone: "red"};
+}
+
+// The Repasaž switch of a Playoff s repasažom (PR5): its title says until when it can be switched on
+function knockoutToggle(x: TournamentStageTeam | undefined): {on: boolean; enabled: boolean; locked: boolean; title: string} {
+  if (x?.repechage === "locked") return {on: true, enabled: false, locked: true, title: `Repasaž je zaključan: ekipa igra u Repasažu od Kola ${x.from}.`};
+  if (x?.repechage === "open") {
+    const on = x.stage === "repasaz";
+    return on
+      ? {on, enabled: true, locked: false, title: `Ekipa igra u Repasažu od Kola ${x.from}. Isključi dok to kolo nije objavljeno.`}
+      : {on, enabled: true, locked: false, title: `Uključi kad ekipa plati repasaž, do objave Kola ${x.from}.`};
+  }
+  const title =
+    x?.stage === "gone"
+      ? "Ekipa je otišla s turnira."
+      : x?.stage === "dropped"
+        ? "Ova ekipa više ne može kupiti repasaž."
+        : "Repasaž se uključuje kad ekipa izgubi u glavnom kosturu.";
+  return {on: false, enabled: false, locked: false, title};
+}
+
+// Prijave's note while teams may pay (PR5): "Kolo 5 (Repasaž 4) čeka objavu: uključi Repasaž ekipama koje su
+// platile, 10 € po ekipi. Tko nije platio do objave, ispao je." for the soonest deadline; null when nobody can pay
+export function repechageBanner(stage: Pick<TournamentStage, "kolos" | "teams"> & Partial<Pick<TournamentStage, "knockout">>): string | null {
+  const r = stage.knockout?.repechage;
+  if (!r?.on) return null;
+  const deadlines = stage.teams.filter((x) => x.stage === "dropped" && x.repechage === "open" && x.from != null).map((x) => x.from!);
+  if (deadlines.length === 0) return null;
+  const kolo = Math.min(...deadlines);
+  const k = stage.kolos[kolo - 1];
+  const what = k?.grand === "rematch" ? k.name : k?.repasaz?.name ?? k?.name;
+  const fee = r.fee > 0 ? `, ${r.fee} € po ekipi` : "";
+  return `Kolo ${kolo}${what ? ` (${what})` : ""} čeka objavu: uključi Repasaž ekipama koje su platile${fee}. Tko nije platio do objave, ispao je.`;
+}
+
+// The team has nothing left to play: out without a repasaž (or the deadline gone), out of Repasaž, gone, or the final
+// standings settled; a team out of the main bracket whose switch is still open hasn't (it may pay)
+function repechageTeamDone(stage: Pick<TournamentStage, "teams"> & Partial<Pick<TournamentStage, "final_places">>, teamId: number): boolean {
+  if (stage.final_places) return true;
+  const x = stage.teams.find((t) => t.team_id === teamId);
+  if (!x || x.stage == null) return false;
+  if (x.stage === "glavna" || x.stage === "repasaz") return false;
+  return !(x.stage === "dropped" && x.repechage === "open");
+}
+
+type OfferKolo = {number: number; tables: {team1_id: number; team2_id: number; team1_wins: number; team2_wins: number; open: boolean; team1?: {team_name: string}; team2?: {team_name: string}; playoff?: {name: string; best_of: number} | null}[]};
+
+// The card of a team that may buy a repasaž (PR6) or Ekstra život (PR7), from its round in Repasaž and the price; null
+// for any other team. kolos: the Kolos with their tables (Veliko finale's score and the opponent's name).
+export function repechageOfferCard(
+  stage: Pick<TournamentStage, "kolos" | "teams"> & Partial<Pick<TournamentStage, "knockout">>,
+  kolos: OfferKolo[],
+  teamId: number,
+): {label: string; chip: string; title: string; line: string; note: string; big: string} | null {
+  const r = stage.knockout?.repechage;
+  const x = stage.teams.find((t) => t.team_id === teamId);
+  if (!r?.on || x?.stage !== "dropped" || x.repechage !== "open" || x.from == null || !x.round) return null;
+  const fee = r.fee > 0 ? `${r.fee} €` : "besplatan";
+  const k = stage.kolos[x.from - 1];
+  if (k?.grand === "rematch") {
+    const grand = kolos.find((g) => g.number === x.from! - 1)?.tables.find((t) => t.team1_id === teamId || t.team2_id === teamId);
+    const mine = grand && (grand.team1_id === teamId ? [grand.team1_wins, grand.team2_wins] : [grand.team2_wins, grand.team1_wins]);
+    const other = grand && (grand.team1_id === teamId ? grand.team2?.team_name : grand.team1?.team_name);
+    return {
+      label: "Ekstra život",
+      chip: "VELIKO FINALE",
+      title: `Izgubili ste veliko finale${mine ? ` ${mine[0]}:${mine[1]}` : ""}`,
+      line: `Kao pobjednik glavnog kostura imate ekstra život: repasaž ${fee}.`,
+      note: `Platite organizatoru i igrate revanš${other ? ` protiv ekipe ${other}` : ""}, ${gamesLabel(k.best_of ?? 1)}. Pobjednik revanša je prvi. Bez revanša ste drugi.`,
+      big: "Kupite revanš?",
+    };
+  }
+  const round = k?.repasaz?.name ?? "Repasaž";
+  const before = stage.kolos[x.from - 2]?.repasaz?.name;
+  const against = before ? ` protiv pobjednika ${genitive(before)}` : "";
+  return {
+    label: "Repasaž",
+    chip: `REPASAŽ ${x.round.toUpperCase()}`,
+    title: `Ispali ste ${inKolo(x.round)}`,
+    line: `Repasaž ${r.fee > 0 ? `${r.fee} € po ekipi` : "je besplatan"}, do objave Kola ${x.from}.`,
+    note: `Platite organizatoru i igrate ${round}${against}. Pobjednik Repasaža igra veliko finale. Bez repasaža turnir za vas završava.`,
+    big: "Kupite repasaž?",
+  };
+}
+
+// Playoff s repasažom's final standings (PR8, PR8b): a title per group (Veliko finale, Revanš, Finale glavnog, a round
+// of Repasaž, Bez repasaža, the last one over all its groups), each row with its place and the round
+function repechageGroups(stage: Pick<TournamentStage, "places">, names: ReadonlyMap<number, string>): KnockoutGroup[] {
+  const groups: KnockoutGroup[] = [];
+  for (const g of stage.places ?? []) {
+    const title = g.name ?? "";
+    const rows = g.team_ids.map((id): KnockoutRow => ({teamId: id, name: names.get(id) ?? "", place: g.place, note: g.note ?? g.name ?? ""}));
+    const same = groups[groups.length - 1];
+    if (same && same.title === title) same.rows.push(...rows);
+    else groups.push({title, rows});
+  }
+  return groups;
+}
+
+// A Kolo's tables for the players in sections by bracket (PR4): the main round, then the round of Repasaž, each with
+// its games ("1/2 finala · do 2 pobjede", "Repasaž 2 · do 2 pobjede"); one section for any other Kolo (title its
+// name). repechage: the section's tables are Repasaž's (null: all of them).
+export function koloSections(stage: Pick<TournamentStage, "kolos"> | null | undefined, kolo: number): {title: string; repechage: boolean | null}[] {
+  const k = stage?.kolos[kolo - 1];
+  if (!k || k.repasaz === undefined || k.grand || !k.repasaz || !k.main_name) return [{title: k?.name ?? `Kolo ${kolo}`, repechage: null}];
+  const games = gamesLabel(k.best_of ?? 1);
+  return [
+    {title: `${k.main_name} · ${games}`, repechage: false},
+    {title: `${k.repasaz.name} · ${games}`, repechage: true},
+  ];
+}
+
+type FinishedTournament = {format: TournamentFormat; phase: string; me: {team_id: number; status: string} | null};
+
+// A finished Playoff the viewer's team played: its page reads the results, for Revanš's card (finishedOfferCard)
+export const mayOfferAfterEnd = (t: FinishedTournament) => t.format === "PLAYOFF" && t.phase === "finished" && t.me?.status === "REGISTERED";
+
+// The finished tournament's page (Tvoja ekipa above its start screen): a Playoff s repasažom is over after Veliko
+// finale, so the main winner who lost it and may still buy Revanš (PR7) sees its card there; null for anyone else
+export function finishedOfferCard(t: FinishedTournament, results: Pick<TournamentResults, "stage" | "kolos" | "my_team_id"> | null | undefined): ReturnType<typeof repechageOfferCard> {
+  if (!mayOfferAfterEnd(t) || !t.me || !results?.stage) return null;
+  return repechageOfferCard(results.stage, results.kolos, results.my_team_id ?? t.me.team_id);
 }

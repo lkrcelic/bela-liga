@@ -172,8 +172,11 @@ async function createStageTables(tx: Tx, t: KoloTournament & {date: Date; declar
   const teams = seatedTeams(planned);
   const {smokers, setup} = await smokingOf(tx, t, rounds, teams, playoff ? [] : smokingTables);
   const [seated] = seatRounds([planned.map((x) => ({teamOne: {id: x.team1}, teamTwo: {id: x.team2}, planned: x}))], setup);
+  // Repasaž's tables sit after the main round's: table 5 for its place 1 when the main round has 4 (PR3)
+  const mainTables = planned.filter((x) => !("repechage" in x && x.repechage)).length;
   for (const s of seated) {
     const x = s.planned;
+    const inRepasaz = "repechage" in x && x.repechage;
     const bye = isByeTeam(x.team1) || isByeTeam(x.team2);
     const wins = tableWinGames(x);
     const round = await tx.round.create({
@@ -182,7 +185,7 @@ async function createStageTables(tx: Tx, t: KoloTournament & {date: Date; declar
         round_date: t.date,
         team1_id: x.team1,
         team2_id: x.team2,
-        table_number: x.slot ?? s.table,
+        table_number: x.slot != null && inRepasaz ? mainTables + x.slot : (x.slot ?? s.table),
         smoking_table: x.majority ? false : s.smoking,
         team1_smokers: smokers.get(x.team1) ?? 0,
         team2_smokers: smokers.get(x.team2) ?? 0,
@@ -190,7 +193,7 @@ async function createStageTables(tx: Tx, t: KoloTournament & {date: Date; declar
         matches_per_round: x.matches,
         majority: x.majority,
         bracket_slot: x.slot,
-        repechage: "repechage" in x ? x.repechage : false,
+        repechage: inRepasaz,
         declarations: t.declarations,
         ...(bye && {team1_wins: isByeTeam(x.team1) ? 0 : wins, team2_wins: isByeTeam(x.team1) ? wins : 0, open: false}),
         tournamentRounds: {create: {tournament_id: tournamentId}},

@@ -4752,3 +4752,44 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       `competitionStats.test.ts` (no Najbrži list, no fastest record), Playwright `c9-kuca-slavnih.spec.ts` (no
       Najbrža partija among the records, no Najbrži list).
 
+192. **Playoff, package 8 (part 1): the repasaž on the screens while it is played** (the user, 20.12.: "Da", after
+    package 7; the plan FORMAT_PLAYOFF_PROGRAMIRANJE_PLAN.md §10; canvas Format turnira PR2, PR4–PR8). The form still
+    refuses a Playoff with a repasaž (package 9), so nobody meets these screens yet. Package 8 comes in three commits:
+    this one (playing it), the drawn bracket with Repasaž (TV, Kostur), and the form.
+    - **The stage** (`stageView` → `repechageView`): every Kolo with its main round and its round of Repasaž (their
+      tables made, else as when every loser pays), Veliko finale and Revanš; each team where it is (Glavni kostur, out
+      with its switch open until the Kolo it would play in, in Repasaž from a Kolo, out of Repasaž, gone, `round` the
+      round it went out in); the final standings' groups with a title and a note once settled, none while it is
+      played. For the API a Playoff's `stage.repechage` stays false, so Švicarac + playoff's Glavna and Repasaž screens
+      never take it; its repasaž is `knockout.repechage` (price, Repasaž do, Ekstra život, whether the bracket has the
+      round; left out for a plain Playoff, whose `knockout` stays as it was). A table's name is its bracket's ("Repasaž
+      2", "Veliko finale").
+    - **Kola** (PR2): the note on top says a Kolo is both rounds with one number of games, every Kolo a draft; a Kolo's
+      line "2 stola · 1 stol · 1 prolaz u Repasažu · do 2 pobjede", "glavni kostur čeka", "Repasaža još nema"; the side
+      card says what makes the next Kolo (Veliko finale: the two winners; Revanš: the extra life paid).
+    - **Prijave** (PR5): each team's line ("Ispali u 1/2 finala · plaća do objave Kola 5", "Repasaž od Kola 3", "Ispali
+      u Repasažu 2", "Glavni kostur") and the Repasaž switch with its deadline in its title; the note "Kolo 5 (Repasaž 4)
+      čeka objavu: uključi Repasaž ekipama koje su platile, 10 € po ekipi. Tko nije platio do objave, ispao je." for
+      the soonest deadline. The filter Ispali bez repasaža works as for Švicarac + playoff.
+    - **At the club Repasaž's tables come after the main round's** (table 5 for its place 1 when the main round has
+      4, PR3): `bracket_slot` stays the place in Repasaž, `table_number` goes on from the main round. Found on the
+      screenshots: two tables "Stol 1" in one Kolo.
+    - **The players:** pills Kostur, Kolo 1, Kolo 2 … (the user, 19.12.); a Kolo of both rounds in two sections, each
+      a region with its games ("1/2 finala · do 2 pobjede", "Repasaž 2 · do 2 pobjede", PR4); the next round by the
+      team's bracket; the card of a team that may buy a repasaž (PR6: "Ispali ste u 1/2 finala", the price and until
+      when, whom it meets, "Kupite repasaž?") and of the main winner who lost Veliko finale with Ekstra život (PR7: the
+      score, the opponent, Revanš's games, "Kupite revanš?"). **Different from the board:** the tournament is over
+      after Veliko finale (the user, 19.12.), so Početna no longer shows it and PR7's card is on the tournament's page
+      (Tvoja ekipa above the finished tournament's start screen, `finishedOfferCard`), while Revanš can still be bought.
+    - **The final standings** (PR8, PR8b): a title per group (Veliko finale or Revanš, Finale glavnog, Finale
+      repasaža, Repasaž 3 …, one Bez repasaža over its groups), each row's note its round. The board's combined titles
+      ("Finale glavnog i Repasaža") are left out: one title a group.
+    - Kostur keeps to the main bracket (its Kolos with a main round, their main tables) until the next commit draws
+      Repasaž.
+    - Words after "u": "u Repasažu 2", "u finalu repasaža", "u finalu glavnog", "u velikom finalu", "u revanšu".
+    - Tests: unit `repechageScreens.test.ts` (10: the view's Kolos, teams and standings from a tournament played
+      through the logic; Kola's lines and side card, Prijave's lines, switch and note, pills, sections, the next
+      round, done, the cards PR6 and PR7, the standings' titles, Kostur's main bracket, the words after "u"), the run
+      of package 6's test moved to `helpers/repechageRun.ts`; db `playoffRepechage.test.ts` asserts Repasaž's table
+      numbers (red before the fix) and the results' stage (`repechage` false, `knockout.repechage`); Playwright `c3-playoff-repasaz.spec.ts` (phone: the card with price and deadline, Prijave's line, note
+      and switch, the draft remade, Kolo 2 in two sections).

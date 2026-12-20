@@ -29,6 +29,8 @@ import {bracketSize, formatSettingsOf, PLAYOFF_MIN_TEAMS, PLAYOFF_MIN_TEAMS_ERRO
 import {koloCount, koloName, koloStage, StageRow} from "@/app/_lib/tournamentStages";
 import {absentOf, droppedPlace, hiddenFromPlayers, stageEntriesOf, stageForPlayers, StageView, stageView} from "@/app/_lib/tournamentStageView";
 import {drawsBracket, hasBracket, stageTournamentOf} from "./stages";
+import {repechageCut, repechageOn, repechageTableName} from "@/app/_lib/tournamentRepechage";
+import {KnockoutRepechage} from "@/app/_interfaces/tournament";
 import {TournamentStage, TournamentStandingsItem as StandingsRow} from "@/app/_interfaces/tournament";
 
 // The tournament API's answers, built from a snapshot (load.ts) for the viewer: the username of every player (it is
@@ -312,10 +314,13 @@ function koloTable(s: Snapshot, t: LoadedTable, now: Date): KoloTable {
   };
 }
 
-// A playoff table's place, name and games (null for a Swiss table)
+// A playoff table's place, name and games (null for a Swiss table); a Playoff s repasažom's by its bracket (DECISIONS
+// 190): "1/2 finala", "Repasaž 2", "Veliko finale"
 function playoffOf(s: Snapshot, t: LoadedTable): KoloTable["playoff"] {
   if (!t.majority || t.bracket_slot == null) return null;
-  const stage = koloStage(stageTournamentOf(s.tournament), t.kolo);
+  const rt = stageTournamentOf(s.tournament);
+  if (repechageOn(rt)) return {slot: t.bracket_slot, name: repechageTableName(rt, t.kolo, t.repechage) ?? `Kolo ${t.kolo}`, best_of: t.matches_per_round, repechage: t.repechage};
+  const stage = koloStage(rt, t.kolo);
   const third = stage.kind === "playoff" && stage.last && t.bracket_slot === 2;
   return {slot: t.bracket_slot, name: third ? THIRD_PLACE : stage.kind === "playoff" ? stage.name : `Kolo ${t.kolo}`, best_of: t.matches_per_round};
 }
@@ -371,11 +376,15 @@ function stageApi(s: Snapshot, v: StageView, own: number | null): TournamentStag
   const row = (r: StageRow) => standingsItem(s, {team_id: r.id, name: r.name, totals: r.totals});
   const seen = s.admin ? v : stageForPlayers(v, own);
   const t = s.tournament;
-  const knockout = drawsBracket(t) ? {size: t.playoff_size ?? (v.koloCount > 0 ? bracketSize(koloTeamsOf(s).length) : null), teams: koloTeamsOf(s).length, drawn: t.playoff_size != null} : null;
+  const size = t.playoff_size ?? (v.koloCount > 0 ? bracketSize(koloTeamsOf(s).length) : null);
+  // a Playoff's repasaž only when it has one (a plain Playoff's knockout stays as it was)
+  const repechage = knockoutRepechage(t, size);
+  const knockout = drawsBracket(t) ? {size, teams: koloTeamsOf(s).length, drawn: t.playoff_size != null, ...(repechage && {repechage})} : null;
   return {
     kolo_count: v.koloCount,
     swiss_kolos: v.swissKolos,
-    repechage: s.tournament.repechage,
+    // Švicarac + playoff's repasaž (Glavna and Repasaž); a Playoff's is knockout.repechage (DECISIONS 192)
+    repechage: s.tournament.repechage && !drawsBracket(t),
     repechage_fee: s.tournament.repechage_fee,
     kolos: v.kolos.map((k) => ({
       number: k.number,
@@ -389,6 +398,7 @@ function stageApi(s: Snapshot, v: StageView, own: number | null): TournamentStag
       byes: k.byes,
       best_of: k.bestOf,
       third_best_of: k.thirdBestOf,
+      ...(k.repasaz !== undefined && {repasaz: k.repasaz, main_name: k.mainName ?? null, grand: k.grand ?? null}),
     })),
     glavna: seen.glavna.map(row),
     drop_line: seen.dropLine,
@@ -398,11 +408,11 @@ function stageApi(s: Snapshot, v: StageView, own: number | null): TournamentStag
     from_glavna: v.fromGlavna,
     swiss_over: v.swissOver,
     playoff_started: v.published > v.swissKolos,
-    teams: seen.teams.map((x) => ({team_id: x.teamId, stage: x.stage, after: x.after, from: x.from, repechage: x.repechage, seed: x.seed, final: x.final, place: droppedPlace(v, x.teamId)})),
+    teams: seen.teams.map((x) => ({team_id: x.teamId, stage: x.stage, after: x.after, from: x.from, repechage: x.repechage, seed: x.seed, final: x.final, place: droppedPlace(v, x.teamId), ...(x.round !== undefined && {round: x.round})})),
     unpaid: s.admin ? v.unpaid.map((u) => ({team_id: u.teamId, team_name: s.teams.get(u.teamId)?.name ?? "", after: u.after, wins: u.row?.totals.wins ?? 0})) : [],
     final_places: v.finalPlaces,
     knockout,
-    places: v.places?.map((g) => ({place: g.place, team_ids: g.teams, kolo: g.kolo})) ?? null,
+    places: v.places?.map((g) => ({place: g.place, team_ids: g.teams, kolo: g.kolo, ...(g.kind && {kind: g.kind, name: g.name, note: g.note})})) ?? null,
   };
 }
 
@@ -431,7 +441,7 @@ export function resultsView(s: Snapshot, viewer: Viewer | null): TournamentResul
       tables: tables.map((x) => koloTable(s, x, now)),
       started_at: times.started_at?.toISOString() ?? null,
       ended_at: times.ended_at?.toISOString() ?? null,
-      name: koloName(stageTournamentOf(t), k.number),
+      name: stage?.kolos[k.number - 1]?.name ?? koloName(stageTournamentOf(t), k.number),
     };
   });
   return {
@@ -537,4 +547,12 @@ function arrivalSummary(s: Snapshot): ArrivalSummary | null {
     active: inTeams.filter((e) => e.active && !e.excluded_at).length,
     excluded: inTeams.filter((e) => e.excluded_at).length,
   };
+}
+
+// A Playoff s repasažom's repasaž for the screens (DECISIONS 192): its price, Repasaž do as the round's name ("1/2
+// finala", "Finale"), Ekstra život, and whether the bracket (drawn, else planned) has that round; null without one
+function knockoutRepechage(t: Snapshot["tournament"], size: number | null): KnockoutRepechage | null {
+  if (!drawsBracket(t) || !t.repechage || t.repechage_until == null) return null;
+  const until = ["Finale", "1/2 finala", "1/4 finala", "1/8 finala"][t.repechage_until] ?? "Finale";
+  return {fee: t.repechage_fee, until, extra_life: t.extra_life, on: size != null && repechageCut(size, t.repechage_until) >= 0};
 }

@@ -14,7 +14,7 @@ import {nightLabel, nightTimeLabel} from "@/app/_lib/nights";
 import {ONE_LINE_STEPS, TWO_LINE_STEPS} from "@/app/_lib/ui/fitText";
 import {blueTitle, endCard, isTableShape, lastTournamentTable, leagueCanLeave, leagueCardState, leagueLeaveSheet, leaguePlaceRow, leaveUnder, nextKoloOf, tournamentCanLeave, tournamentCardState, tournamentPlaceRow, type BlueKind, type BlueState, type EndRecord, type PlaceRow} from "@/app/_lib/ui/blueCard";
 import {tableKolo} from "@/app/_lib/ui/livePanel";
-import {cardKolo, droppedCard, forfeitSheet, LEAVE_BETWEEN_PLAYOFF, playoffByeCard, stagedEndTitle, stagedNext, stagedTeamDone, stageTableLabel} from "@/app/_lib/ui/tournamentStageUi";
+import {cardKolo, droppedCard, forfeitSheet, LEAVE_BETWEEN_PLAYOFF, playoffByeCard, repechageOfferCard, stagedEndTitle, stagedNext, stagedTeamDone, stageTableLabel} from "@/app/_lib/ui/tournamentStageUi";
 import {TransitionLink, useTransitionRouter} from "@/app/_lib/viewTransitions";
 import {color, font, shadow, tint} from "@/app/_styles/tokens";
 import {mapLinkProps} from "@/app/_ui/gathering/Gathering";
@@ -704,6 +704,8 @@ function TournamentTeamCard({
   const stage = results?.stage ?? null;
   const glavnaRow = stage?.glavna.find((r) => r.team_id === teamId) ?? results?.standings.find((r) => r.team_id === teamId) ?? null;
   const dropped = stage ? droppedCard(stage, teamId, glavnaRow && {wins: glavnaRow.wins, point_difference: glavnaRow.point_difference}) : null;
+  // Playoff s repasažom: out of the main bracket with a repasaž to buy (PR6), or Ekstra život after Veliko finale (PR7)
+  const offer = stage && results ? repechageOfferCard(stage, results.kolos, teamId) : null;
   const beforeDay = t.date > today;
   const closed = t.phase === "active" || t.day?.phase === "closed";
   const mine = {waiting: me.status === "WAITING", arrival: me.arrival != null, active: me.active, excluded: me.excluded != null, playsFrom: me.plays_from};
@@ -720,7 +722,7 @@ function TournamentTeamCard({
   const {pressed, error, fade, act} = useCardAction(state, onChanged);
   // no Odlazimo out of Glavna (paying is the way back in); in the playoff it gives the match up at a table and the next
   // round between them (DECISIONS 179)
-  const leaveKind = dropped && state !== "table" ? null : leaveUnder(state, tournamentCanLeave(mine, closed));
+  const leaveKind = (dropped || offer) && state !== "table" ? null : leaveUnder(state, tournamentCanLeave(mine, closed));
   const openRow = openTable && results ? results.kolos.flatMap((k) => k.tables).find((x) => x.id === openTable.roundId) : null;
   const playoffNow = !!stage?.playoff_started;
   const leaveWords =
@@ -803,6 +805,17 @@ function TournamentTeamCard({
               </>
             }
             big="Ispali iz Glavne"
+            fade={fade}
+          />
+        ) : offer ? (
+          // Playoff s repasažom (PR6, PR7): the price, until when, and what paying gives
+          <TableShape
+            label={offer.label}
+            chip={offer.chip}
+            title={offer.title}
+            line={offer.line}
+            note={offer.note}
+            big={offer.big}
             fade={fade}
           />
         ) : state === "next" ? (

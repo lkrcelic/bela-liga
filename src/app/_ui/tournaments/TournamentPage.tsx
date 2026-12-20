@@ -7,7 +7,7 @@ import useOpenTable from "@/app/_hooks/useOpenTable";
 import useStartGame from "@/app/_hooks/useStartGame";
 import {useTournament, useTournamentResults, useTournaments} from "@/app/_hooks/useTournaments";
 import {nextKoloName} from "@/app/_lib/tournamentStages";
-import {waitingWords} from "@/app/_lib/ui/tournamentStageUi";
+import {finishedOfferCard, mayOfferAfterEnd, waitingWords} from "@/app/_lib/ui/tournamentStageUi";
 import {leagueDateString} from "@/app/_lib/dates";
 import {isComingUp} from "@/app/_lib/tournaments";
 import {tableToPlay} from "@/app/_lib/ui/openTable";
@@ -62,7 +62,10 @@ export default function TournamentPage({id}: {id: number}) {
   // Švicarac + playoff or a Playoff being played: the stages, for what the team's card says between its tables
   // (DECISIONS 174, 181)
   const staged = (t?.format === "SWISS_PLAYOFF" || t?.format === "PLAYOFF") && t.phase === "active";
-  const stages = useTournamentResults(staged ? id : null);
+  // Playoff s repasažom over after Veliko finale: its main winner who lost it may still buy Revanš (PR7, DECISIONS 192)
+  const afterGrand = t != null && mayOfferAfterEnd(t);
+  const stages = useTournamentResults(staged || afterGrand ? id : null);
+  const extraLife = t ? finishedOfferCard(t, stages.results) : null;
   useEvery(live ? 20_000 : undefined, () => {
     refresh();
     reloadTable();
@@ -176,6 +179,9 @@ export default function TournamentPage({id}: {id: number}) {
             </>
           )}
           {/* over: the start screen of a finished competition (canvas NZ T1, T2; DECISIONS 176) */}
+          {t.phase === "finished" && extraLife && t.me && (
+            <WaitingCard team={t.me.team_name} text={`${extraLife.title}. ${extraLife.line} ${extraLife.note} ${extraLife.big}`} leave={false} onLeave={() => undefined} leaving={false} />
+          )}
           {t.phase === "finished" && <TournamentOverview t={t} />}
           {t.phase === "cancelled" && (
             <>
