@@ -128,11 +128,12 @@ test("the averages are every team's pooled figures in the scope", () => {
   assert.deepEqual(a.prodjete, {value: 100, avg: 50});
 });
 
-test("Tempo: minutes from October 2026, a partija ended by the clock says nothing", () => {
+test("Tempo: minutes from October 2026, a partija ended by the clock or under 5 minutes (written in afterwards) says nothing", () => {
   const at = (min: number) => ({start: new Date("2026-11-01T20:00:00Z"), end: new Date(new Date("2026-11-01T20:00:00Z").getTime() + min * 60_000)});
   assert.equal(minutesOf({...at(22), timeExpired: false, date: "2026-11-01"}), 22);
   assert.equal(minutesOf({...at(35), timeExpired: true, date: "2026-11-01"}), null);
   assert.equal(minutesOf({...at(22), timeExpired: false, date: "2026-09-30"}), null);
+  assert.deepEqual([minutesOf({...at(4.9), timeExpired: false, date: "2026-11-01"}), minutesOf({...at(5), timeExpired: false, date: "2026-11-01"})], [null, 5]);
   const ms = Array.from({length: 20}, (_, i) => match({hands: [hand()], ...at(i % 2 ? 20 : 24)}));
   assert.deepEqual(teamStats(ms, A).tempo, {minutes: 22, all: 22});
 });

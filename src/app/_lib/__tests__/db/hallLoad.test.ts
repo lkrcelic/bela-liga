@@ -1,0 +1,114 @@
+import assert from "node:assert/strict";
+import {after, before, test} from "node:test";
+import {prisma} from "@/app/_lib/prisma";
+import {leagueNightString} from "@/app/_lib/dates";
+import {countedMatches, forgetStatsCache} from "@/app/_lib/service/stats/load";
+import {podiumsOf} from "@/app/_lib/service/stats/hall";
+import {hallOfFame} from "@/app/_lib/stats/competitionStats";
+
+// Kuća slavnih's trophies (STATISTIKA_PLAN.md package 4, O55, O62): the top three of a league that is over (among the
+// teams that played: D, in the league with no table, ranks above B but gets nothing) and of a finished tournament; a
+// league still on and a tournament still on give none. The hall counts the partije of both.
+// Run with `npm run test:db` on a throwaway database. Never point it at production.
+
+const tag = `hl${Date.now()}`;
+const teams: number[] = [];
+const leagues: number[] = [];
+const tournaments: number[] = [];
+const tonight = leagueNightString(new Date());
+const day = (iso: string) => new Date(`${iso}T00:00:00Z`);
+const daysAgo = (n: number) => new Date(day(tonight).getTime() - n * 86_400_000);
+
+// a closed table the first team won
+async function table(winner: number, loser: number, date: Date, comp: {league?: number; tournament?: number}) {
+  await prisma.round.create({
+    data: {
+      team1_id: winner,
+      team2_id: loser,
+      team1_wins: 1,
+      team2_wins: 0,
+      open: false,
+      status: "PUBLISHED",
+      published_at: date,
+      round_date: date,
+      round_number: 1,
+      matches: {create: {player_pair1_score: 1001, player_pair2_score: 700}},
+      ...(comp.league ? {leagueRounds: {create: {league_id: comp.league}}} : {}),
+      ...(comp.tournament ? {tournamentRounds: {create: {tournament_id: comp.tournament}}} : {}),
+    },
+  });
+}
+
+before(async () => {
+  for (const n of ["A", "B", "C", "D"]) teams.push((await prisma.team.create({data: {team_name: `${tag} ${n}`}})).team_id);
+  const [A, B, C, D] = teams;
+  // a league over two weeks ago: A two wins, C one, B none
+  const over = (await prisma.league.create({data: {league_name: `${tag} gotova`, end_date: daysAgo(10)}})).league_id;
+  await prisma.leagueNight.create({data: {league_id: over, night: daysAgo(14)}});
+  // a league still on (its last night next week): its table counts in the hall but gives no trophy
+  const on = (await prisma.league.create({data: {league_name: `${tag} traje`}})).league_id;
+  await prisma.leagueNight.createMany({data: [{league_id: on, night: daysAgo(7)}, {league_id: on, night: daysAgo(-7)}]});
+  leagues.push(over, on);
+  await prisma.leagueTeam.createMany({data: [A, B, C].flatMap((team_id) => [{league_id: over, team_id}, {league_id: on, team_id}])});
+  // D is in the league that is over but never played there: level on nothing, it would rank above B (diff 0 > -602)
+  await prisma.leagueTeam.create({data: {league_id: over, team_id: D}});
+  await table(A, B, daysAgo(14), {league: over});
+  await table(C, B, daysAgo(14), {league: over});
+  await table(A, C, daysAgo(14), {league: over});
+  // the standings the league keeps as its tables close (TeamScore): A 2 wins, C 1, B none
+  await prisma.teamScore.createMany({
+    data: [
+      {team_id: A, league_id: over, rounds_played: 2, wins: 2, losses: 0, point_difference: 602, score: 6},
+      {team_id: C, league_id: over, rounds_played: 2, wins: 1, losses: 1, point_difference: 0, score: 3},
+      {team_id: B, league_id: over, rounds_played: 2, wins: 0, losses: 2, point_difference: -602, score: 0},
+    ],
+  });
+  await table(C, A, daysAgo(7), {league: on});
+  await prisma.teamScore.createMany({
+    data: [
+      {team_id: C, league_id: on, rounds_played: 1, wins: 1, point_difference: 301, score: 3},
+      {team_id: A, league_id: on, rounds_played: 1, losses: 1, point_difference: -301, score: 0},
+    ],
+  });
+  // a tournament of today with its one Kolo played (finished): B first, A second; one with a Kolo still to come
+  const done = (await prisma.tournament.create({data: {tournament_name: `${tag} gotov`, date: day(tonight), rounds: 1, registrations_open: false, started_at: new Date()}})).tournament_id;
+  const going = (await prisma.tournament.create({data: {tournament_name: `${tag} traje`, date: day(tonight), rounds: 2, registrations_open: false, started_at: new Date()}})).tournament_id;
+  tournaments.push(done, going);
+  await table(B, A, day(tonight), {tournament: done});
+  await table(C, B, day(tonight), {tournament: going});
+});
+
+after(async () => {
+  await prisma.round.deleteMany({where: {OR: [{team1_id: {in: teams}}, {team2_id: {in: teams}}]}});
+  await prisma.tournament.deleteMany({where: {tournament_id: {in: tournaments}}});
+  await prisma.league.deleteMany({where: {league_id: {in: leagues}}});
+  await prisma.team.deleteMany({where: {team_id: {in: teams}}});
+  forgetStatsCache();
+  await prisma.$disconnect();
+});
+
+test("trophies: the top three of a league that is over and of a finished tournament; none from a league or tournament still on", async () => {
+  const [A, B, C, D] = teams;
+  const ours = (await podiumsOf()).filter((p) => teams.includes(p.team_id));
+  const sorted = ours.map((p) => [p.team_name, p.place]).sort((x, y) => String(x[0]).localeCompare(String(y[0])) || Number(x[1]) - Number(y[1]));
+  // the league: A 1st, C 2nd, B 3rd; the tournament: B 1st, A 2nd
+  assert.deepEqual(sorted, [
+    [`${tag} A`, 1],
+    [`${tag} A`, 2],
+    [`${tag} B`, 1],
+    [`${tag} B`, 3],
+    [`${tag} C`, 2],
+  ]);
+  assert.ok(ours.every((p) => [A, B, C].includes(p.team_id)) && !ours.some((p) => p.team_id === D));
+});
+
+test("the partije of every competition count, a league still on with its nights that are over, not a tournament still on (O61)", async () => {
+  forgetStatsCache();
+  // only our tables, so nothing another file left in the database pushes ours out of the top 10
+  const ours = (await countedMatches()).filter((m) => teams.includes(m.team1) || teams.includes(m.team2));
+  // five counted tables: three of the league that is over, last week's of the league still on, the finished
+  // tournament's; not the tournament still on
+  const h = hallOfFame(ours, []);
+  const byName = Object.fromEntries(h.partije.map((l) => [l.team_name, l.value]));
+  assert.deepEqual(byName, {[`${tag} A`]: 4, [`${tag} B`]: 3, [`${tag} C`]: 3});
+});

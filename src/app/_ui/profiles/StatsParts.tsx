@@ -31,7 +31,7 @@ const svg = (d: string) => (
     <path d={d} />
   </Box>
 );
-const ICON = {
+export const ICON = {
   rezultati: svg("M3 12.5l3 3 5-6M14 9l6 6M20 9l-6 6"),
   adut: <StarOutlineRoundedIcon />,
   zvanja: svg("M4 8h7v12H4zM8.5 8V5.5h7v12H11M13 5.5V3h7v12h-4.5"),
@@ -42,7 +42,7 @@ const ICON = {
 
 // ---------- a section and an item ----------
 
-function StatSection({icon, title, summary, collapsible, startsOpen = false, children}: {icon: React.ReactNode; title: string; summary: string; collapsible: boolean; startsOpen?: boolean; children: React.ReactNode}) {
+export function StatSection({icon, title, summary, collapsible, startsOpen = false, children}: {icon: React.ReactNode; title: string; summary: string; collapsible: boolean; startsOpen?: boolean; children: React.ReactNode}) {
   const [open, setOpen] = useState(startsOpen || !collapsible);
   const head = (
     <>
@@ -326,7 +326,7 @@ function StigljeBody({s}: {s: TeamStats}) {
   );
 }
 
-function RecordsBody({records}: {records: StatRecord[]}) {
+export function RecordsBody({records}: {records: StatRecord[]}) {
   if (records.length === 0) return <Item title="Još nema rekorda" value="" />;
   return (
     <>

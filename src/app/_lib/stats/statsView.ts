@@ -1,6 +1,8 @@
 // What the Statistika screen writes (canvas Ekipa · redizajn S1, S2, D1): the closed sections' summaries, the streak,
 // the records' lines, numbers in Croatian. Pure; StatsParts.tsx draws them.
 import {plural} from "@/app/_lib/ui/text";
+import type {HallList, HallOfFame} from "./competitionStats";
+import {sinceLabel} from "@/app/_lib/ui/teamPage";
 import {ZVANJA, type Figure, type StatRecord, type StatsScope, type StreakFact, type TeamStats, type TournamentTeamStats} from "./teamStats";
 
 // "1012", "0,30", "+1840": whole numbers as one word, as everywhere in the app (no groups of three)
@@ -103,4 +105,39 @@ export function hallCounterTiles(c: {partije: number; dijeljenja: number; stiglj
     {value: num(c.zvanja), label: "bodova zvanja"},
     {value: `${c.sati} h`, label: "kartanja"},
   ];
+}
+
+// ---------- Kuća slavnih (package 4) ----------
+
+// "Sva natjecanja od listopada 2025."
+export function hallSinceLine(since: string | null): string {
+  const from = sinceLabel(since);
+  return from ? `Sva natjecanja ${from.charAt(0).toLowerCase()}${from.slice(1)}` : "Sva natjecanja";
+}
+
+// "3 lige · 8 turnira"
+export function hallCompetitionsLine(h: Pick<HallOfFame, "leagues" | "tournaments">): string {
+  return `${h.leagues} ${plural(h.leagues, "liga", "lige", "liga")} · ${h.tournaments} ${plural(h.tournaments, "turnir", "turnira", "turnira")}`;
+}
+
+// a list's value: "84 %", "12 min", "214"
+export function hallValue(unit: HallList["unit"], v: number): string {
+  return unit === "%" ? pctText(v) : unit === "min" ? `${v} min` : num(v);
+}
+
+// a section's summary is its first place (O86): "1. Žabe · 214 pobjeda", "1. Kumovi · 66 % · 100+ partija", ...
+export function hallSummaries(h: HallOfFame): {wins: string; winPct: string; partije: string; trophies: string; records: string; lists: Record<string, string>} {
+  const none = "Još nema podataka";
+  const first = <T extends {team_name: string}>(l: T[], text: (x: T) => string) => (l[0] ? `1. ${l[0].team_name} · ${text(l[0])}` : none);
+  const medal = (t: HallOfFame["trophies"][number]) =>
+    t.gold > 0 ? `${t.gold} ${plural(t.gold, "zlato", "zlata", "zlata")}` : t.silver > 0 ? `${t.silver} ${plural(t.silver, "srebro", "srebra", "srebara")}` : `${t.bronze} ${plural(t.bronze, "bronca", "bronce", "bronci")}`;
+  const biggest = h.records.find((r) => r.kind === "biggest");
+  return {
+    wins: first(h.wins, (x) => `${x.value} ${plural(x.value, "pobjeda", "pobjede", "pobjeda")}`),
+    winPct: h.winPct[0] ? first(h.winPct, (x) => `${x.value} % · 100+ partija`) : "Za ekipe sa 100+ partija",
+    partije: first(h.partije, (x) => `${x.value} ${plural(x.value, "partija", "partije", "partija")}`),
+    trophies: first(h.trophies, medal),
+    records: h.records.length === 0 ? "Još nema rekorda" : `${biggest ? `Najveća pobjeda +${biggest.value} · ` : ""}${h.records.length} ${plural(h.records.length, "rekord", "rekorda", "rekorda")}`,
+    lists: Object.fromEntries(h.lists.map((l) => [l.key, first(l.lines, (x) => hallValue(l.unit, x.value))])),
+  };
 }

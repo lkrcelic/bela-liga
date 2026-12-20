@@ -1,11 +1,13 @@
-// Guards "Svi" on a competition (STATISTIKA_PLAN.md package 3): the counter (O46), Postoci with a kontra štiglja as a fall
-// (O51, O31), the Top 3 lists with every team in order and no threshold (O47, O50), the longest streak only in a league
-// (O45), and the competition's records with whose they were (O48).
+// Guards "Svi" on a competition (STATISTIKA_PLAN.md package 3): the counter (O46), Postoci with a kontra štiglja as a
+// fall (O51, O31), the Top 3 lists with every team in order and no threshold (O47, O50), the longest streak only in a
+// league (O45), and the competition's records with whose they were (O48). And Kuća slavnih (package 4): the counter over
+// every competition, wins, % pobjeda from 100 partije, partije, trophies as at the Olympics, the percentage lists from
+// 100 partije with hands (O52–O54, O62).
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import {computeHandTotals} from "../bela/scoring";
-import {competitionHall} from "../stats/competitionStats";
-import {hallCounterTiles, pctText} from "../stats/statsView";
+import {competitionHall, hallOfFame, HALL_TOP} from "../stats/competitionStats";
+import {hallCompetitionsLine, hallCounterTiles, hallSinceLine, hallSummaries, hallValue, pctText} from "../stats/statsView";
 import type {StatHand, StatMatch, ZvanjeType} from "../stats/teamStats";
 
 const A = 1,
@@ -92,4 +94,106 @@ test("what the screen shows: a percentage with a decimal comma only when needed,
   assert.deepEqual(tiles({partije: 1, dijeljenja: 1, stiglje: 1, bodovi: 1001, zvanja: 20, sati: 1}), ["1 partija", "1 dijeljenje", "1 štiglja", "1001 bodova", "20 bodova zvanja", "1 h kartanja"]);
   assert.deepEqual(tiles({partije: 3, dijeljenja: 4, stiglje: 2}).slice(0, 3), ["3 partije", "4 dijeljenja", "2 štiglje"]);
   assert.deepEqual(tiles({partije: 30, dijeljenja: 284, stiglje: 16}).slice(0, 3), ["30 partija", "284 dijeljenja", "16 štiglji"]);
+});
+
+// ---------- Kuća slavnih (package 4, O52–O54, O59, O62) ----------
+
+// 100 partije between A and B with a hand each (A wins 60, every one A's call, passed), plus C's three partije above:
+// C is in every list without a threshold and in none with one
+const hall = (() => {
+  const many: StatMatch[] = [];
+  for (let i = 0; i < 100; i++) {
+    const aWins = i < 60;
+    many.push(match({date: `2026-10-${String((i % 28) + 1).padStart(2, "0")}`, competition: {kind: i < 50 ? "league" : "tournament", id: i < 50 ? 1 : 2, name: "x"}, score: aWins ? [1001, 500] : [500, 1001], hands: [real({caller: 1, game: [100, 62]})]}));
+  }
+  return [...many, ...ms];
+})();
+const podiums = [
+  {team_id: A, team_name: "A", place: 2 as const},
+  {team_id: A, team_name: "A", place: 2 as const},
+  {team_id: B, team_name: "B", place: 1 as const},
+  {team_id: C, team_name: "C", place: 2 as const},
+  {team_id: C, team_name: "C", place: 3 as const},
+  {team_id: C, team_name: "C", place: 3 as const},
+];
+
+test("Kuća slavnih: since the first partija, how many leagues and tournaments, the counter over every competition", () => {
+  const h = hallOfFame(hall, podiums);
+  assert.deepEqual([h.since, h.leagues, h.tournaments, h.counter.partije], ["2026-10-01", 1, 1, 103]);
+});
+
+test("Kuća slavnih: wins with no threshold, % pobjeda only from 100 partije, partije; top 10 each", () => {
+  const h = hallOfFame(hall, podiums);
+  const pairs = (l: {team_name: string; value: number}[]) => l.map((x) => [x.team_name, x.value]);
+  // A: 60 + 2, B: 40, C: 1
+  assert.deepEqual(pairs(h.wins), [["A", 62], ["B", 40], ["C", 1]]);
+  // A 62 of 102, B 40 of 103; C's 1 of 1 is under 100 partije
+  assert.deepEqual(pairs(h.winPct), [["A", 61], ["B", 39]]);
+  assert.deepEqual(pairs(h.partije), [["B", 103], ["A", 102], ["C", 1]]);
+  const twelve = Array.from({length: 12}, (_, i) => match({team1: 100 + i, team2: 200 + i, names: [`T${String(i).padStart(2, "0")}`, `U${i}`]}));
+  assert.equal(hallOfFame(twelve, []).wins.length, HALL_TOP);
+});
+
+test("Kuća slavnih: trophies ranked as at the Olympics, gold before any number of silvers, silver before bronze", () => {
+  const t = hallOfFame(hall, podiums).trophies.map((x) => [x.team_name, x.gold, x.silver, x.bronze]);
+  assert.deepEqual(t, [["B", 1, 0, 0], ["A", 0, 2, 0], ["C", 0, 1, 2]]);
+});
+
+test("Kuća slavnih: the percentage Top 3 lists only for teams with 100 partije with hands; the others and the records over all", () => {
+  const h = hallOfFame(hall, podiums);
+  const names = (k: string) => h.lists.find((l) => l.key === k)!.lines.map((x) => x.team_name);
+  // C called (and fell) once but has one partija with hands; B never passed: 0 of 2
+  assert.deepEqual(names("prolaz"), ["A", "B"]);
+  assert.deepEqual(names("hrabri"), ["A", "B"]);
+  // no threshold on counts, the fastest and the streak: C is there
+  assert.ok(names("zvanja").includes("B") && names("brzi").includes("C") && names("niz").includes("C"));
+  assert.deepEqual([h.records.find((r) => r.kind === "biggest")!.value, h.records.find((r) => r.kind === "biggest")!.team], [601, "A"]);
+});
+
+test("Kuća slavnih on the screen: since when, how many leagues and tournaments, a list's value, each section's first place (O86)", () => {
+  assert.equal(hallSinceLine("2025-10-14"), "Sva natjecanja od listopada 2025.");
+  assert.equal(hallSinceLine(null), "Sva natjecanja");
+  assert.deepEqual([hallCompetitionsLine({leagues: 3, tournaments: 8}), hallCompetitionsLine({leagues: 1, tournaments: 1}), hallCompetitionsLine({leagues: 5, tournaments: 2})], ["3 lige · 8 turnira", "1 liga · 1 turnir", "5 liga · 2 turnira"]);
+  assert.deepEqual([hallValue("%", 84), hallValue("min", 12), hallValue("", 214)], ["84 %", "12 min", "214"]);
+  const s = hallSummaries(hallOfFame(hall, podiums));
+  assert.equal(s.wins, "1. A · 62 pobjede");
+  assert.equal(s.winPct, "1. A · 61 % · 100+ partija");
+  assert.equal(s.partije, "1. B · 103 partije");
+  assert.equal(s.trophies, "1. B · 1 zlato");
+  assert.equal(s.lists.prolaz, "1. A · 100 %");
+  assert.match(s.records, /^Najveća pobjeda \+601 · \d rekord/);
+  // nothing yet: every section says so; a team with silvers only says its silvers
+  const empty = hallSummaries(hallOfFame([], []));
+  assert.deepEqual([empty.wins, empty.winPct, empty.trophies, empty.records], ["Još nema podataka", "Za ekipe sa 100+ partija", "Još nema podataka", "Još nema rekorda"]);
+  assert.equal(hallSummaries(hallOfFame([], [{team_id: A, team_name: "A", place: 2}, {team_id: A, team_name: "A", place: 2}])).trophies, "1. A · 2 srebra");
+});
+
+// n partije between two teams: the first wins `wins` of them; `hands` of them have a hand (the first team calls)
+let nextTeam = 1000;
+function series(names: [string, string], n: number, wins: number, hands: number): StatMatch[] {
+  const [t1, t2] = [nextTeam++, nextTeam++];
+  return Array.from({length: n}, (_, i) =>
+    match({team1: t1, team2: t2, names, score: i < wins ? [1001, 500] : [500, 1001], hands: i < hands ? [real({caller: 1, game: [100, 62]})] : []})
+  );
+}
+
+test("Kuća slavnih at the threshold: 99 partije are left out, 100 are in; % pobjeda counts every partija, the percentage Top 3 lists only the ones with hands", () => {
+  const h = hallOfFame([...series(["P", "F1"], 99, 99, 99), ...series(["Q", "F2"], 100, 100, 100), ...series(["R", "F3"], 100, 60, 50)], []);
+  // R won 60 of its 100 partije (not of the 50 with hands); P and F1 have 99
+  assert.deepEqual(h.winPct.map((x) => [x.team_name, x.value]), [["Q", 100], ["R", 60], ["F3", 40], ["F2", 0]]);
+  // only Q and F2 have 100 partije with hands; R and F3 have 50
+  assert.deepEqual(h.lists.find((l) => l.key === "hrabri")!.lines.map((x) => [x.team_name, x.value]), [["Q", 100], ["F2", 0]]);
+});
+
+test("Kuća slavnih: the trophies' order is gold, then silver, then bronze, against the alphabet", () => {
+  const p = (team_name: string, places: (1 | 2 | 3)[]) => places.map((place) => ({team_id: team_name.charCodeAt(0), team_name, place}));
+  const t = hallOfFame([], [...p("Charlie", [2, 3]), ...p("Xray", [2, 3, 3]), ...p("Bravo", [2, 3, 3, 3, 3, 3]), ...p("Yankee", [2, 2]), ...p("Zeta", [1])]).trophies;
+  assert.deepEqual(t.map((x) => [x.team_name, x.gold, x.silver, x.bronze]), [["Zeta", 1, 0, 0], ["Yankee", 0, 2, 0], ["Bravo", 0, 1, 5], ["Xray", 0, 1, 2], ["Charlie", 0, 1, 1]]);
+});
+
+test("Kuća slavnih: every top 10 list stops at 10", () => {
+  const twelvePairs = Array.from({length: 6}, (_, i) => series([`A${String(i).padStart(2, "0")}`, `B${String(i).padStart(2, "0")}`], 100, 50 + i, 0)).flat();
+  const podiums = Array.from({length: 12}, (_, i) => ({team_id: i + 1, team_name: `T${String(i).padStart(2, "0")}`, place: 1 as const}));
+  const h = hallOfFame(twelvePairs, podiums);
+  assert.deepEqual([h.wins.length, h.winPct.length, h.partije.length, h.trophies.length], [HALL_TOP, HALL_TOP, HALL_TOP, HALL_TOP]);
 });

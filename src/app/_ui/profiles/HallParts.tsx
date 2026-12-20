@@ -8,7 +8,7 @@ import useIsDesktop from "@/app/_hooks/useIsDesktop";
 import useNavStack from "@/app/_hooks/useNavStack";
 import useTeamStats from "@/app/_hooks/useTeamStats";
 import type {CompetitionHall, HallList, HallRecord} from "@/app/_lib/stats/competitionStats";
-import {hallCounterTiles, pctText} from "@/app/_lib/stats/statsView";
+import {hallCounterTiles, hallValue, pctText} from "@/app/_lib/stats/statsView";
 import {recordRow} from "@/app/_lib/stats/statsView";
 import {TransitionLink} from "@/app/_lib/viewTransitions";
 import {color, font, tint} from "@/app/_styles/tokens";
@@ -62,42 +62,58 @@ function Percents({hall}: {hall: CompetitionHall}) {
   );
 }
 
-// a Top 3 list: the first three with their medals, "Cijeli poredak" opens every team (no threshold, O50)
-function TopList({list}: {list: HallList}) {
+// ranked teams: the place (the first three in their medal colours), the team (opens its page) and the figure
+export function RankedLines({lines, value, empty = "Još nema podataka."}: {lines: {team_id: number; team_name: string}[]; value: (i: number) => React.ReactNode; empty?: string}) {
+  if (lines.length === 0) {
+    return (
+      <Box component="p" sx={{m: 0, p: "10px 16px 14px", fontSize: 13.5, color: color.muted}}>
+        {empty}
+      </Box>
+    );
+  }
+  return (
+    <Box component="ol" sx={{m: 0, p: "0 16px 4px", listStyle: "none"}}>
+      {lines.map((l, i) => (
+        <Box key={l.team_id} component="li" sx={{display: "flex", alignItems: "center", gap: "10px", height: 42, borderTop: i ? `1px solid ${tint.navy[8]}` : "none"}}>
+          <Box component="span" aria-label={`${i + 1}.`} sx={{width: 24, height: 24, borderRadius: "12px", flex: "none", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 800, background: i < 3 ? MEDAL_BG[i] : color.paper, color: i < 3 ? MEDAL_FG[i] : color.muted}}>
+            {i + 1}
+          </Box>
+          <Box component={TransitionLink} href={`/teams/${l.team_id}`} sx={{flex: 1, minWidth: 0, fontSize: 15, fontWeight: 600, color: color.ink, textDecoration: "none", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>
+            {l.team_name}
+          </Box>
+          <Box component="b" sx={{display: "flex", gap: "7px", flex: "none", alignItems: "center", fontFamily: font.display, fontSize: 17, fontWeight: 800, fontVariantNumeric: "tabular-nums"}}>
+            {value(i)}
+          </Box>
+        </Box>
+      ))}
+    </Box>
+  );
+}
+
+// the first three of a list, "Cijeli poredak" opens every team
+export function TopLines({list}: {list: HallList}) {
   const [all, setAll] = useState(false);
   const lines = all ? list.lines : list.lines.slice(0, 3);
-  const value = (v: number) => (list.unit === "%" ? pctText(v) : list.unit === "min" ? `${v} min` : String(v));
   return (
-    <Card component="section" aria-label={list.title} sx={{p: 0, overflow: "hidden"}}>
-      <Box component="h3" sx={{m: 0, p: "14px 16px 4px", fontSize: 12.5, fontWeight: 800, letterSpacing: ".06em", textTransform: "uppercase"}}>
-        {list.title}
-      </Box>
-      {list.lines.length === 0 ? (
-        <Box component="p" sx={{m: 0, p: "8px 16px 14px", fontSize: 13.5, color: color.muted}}>
-          Još nema podataka.
-        </Box>
-      ) : (
-        <Box component="ol" sx={{m: 0, p: "0 16px 4px", listStyle: "none"}}>
-          {lines.map((l, i) => (
-            <Box key={l.team_id} component="li" sx={{display: "flex", alignItems: "center", gap: "10px", height: 42, borderTop: i ? `1px solid ${tint.navy[8]}` : "none"}}>
-              <Box component="span" aria-label={`${i + 1}.`} sx={{width: 24, height: 24, borderRadius: "12px", flex: "none", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 800, background: i < 3 ? MEDAL_BG[i] : color.paper, color: i < 3 ? MEDAL_FG[i] : color.muted}}>
-                {i + 1}
-              </Box>
-              <Box component={TransitionLink} href={`/teams/${l.team_id}`} sx={{flex: 1, minWidth: 0, fontSize: 15, fontWeight: 600, color: color.ink, textDecoration: "none", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>
-                {l.team_name}
-              </Box>
-              <Box component="b" sx={{fontFamily: font.display, fontSize: 17, fontWeight: 800, fontVariantNumeric: "tabular-nums"}}>
-                {value(l.value)}
-              </Box>
-            </Box>
-          ))}
-        </Box>
-      )}
+    <>
+      <RankedLines lines={lines} value={(i) => hallValue(list.unit, lines[i].value)} />
       {list.lines.length > 3 && (
         <Box component="button" type="button" aria-expanded={all} onClick={() => setAll((x) => !x)} sx={{...buttonBase, width: "100%", height: 42, borderTop: `1px solid ${tint.navy[8]}`, fontSize: 13.5, fontWeight: 700, color: color.navy}}>
           {all ? "Samo prva tri" : `Cijeli poredak (${list.lines.length})`}
         </Box>
       )}
+    </>
+  );
+}
+
+// a Top 3 list of a competition (no threshold, O50)
+function TopList({list}: {list: HallList}) {
+  return (
+    <Card component="section" aria-label={list.title} sx={{p: 0, overflow: "hidden"}}>
+      <Box component="h3" sx={{m: 0, p: "14px 16px 4px", fontSize: 12.5, fontWeight: 800, letterSpacing: ".06em", textTransform: "uppercase"}}>
+        {list.title}
+      </Box>
+      <TopLines list={list} />
     </Card>
   );
 }
@@ -105,6 +121,15 @@ function TopList({list}: {list: HallList}) {
 function Records({records}: {records: HallRecord[]}) {
   return (
     <Card component="section" aria-label="Rekordi natjecanja" sx={{p: 0, overflow: "hidden"}}>
+      <RecordRows records={records} />
+    </Card>
+  );
+}
+
+// the records with whose they were, each opening its table
+export function RecordRows({records}: {records: HallRecord[]}) {
+  return (
+    <>
       {records.length === 0 ? (
         <Box component="p" sx={{m: 0, p: "14px 16px", fontSize: 13.5, color: color.muted}}>
           Još nema rekorda.
@@ -130,7 +155,7 @@ function Records({records}: {records: HallRecord[]}) {
           );
         })
       )}
-    </Card>
+    </>
   );
 }
 

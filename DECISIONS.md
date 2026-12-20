@@ -4706,3 +4706,36 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       main final ends it); bracket 16 with one payer and the 1/2 finala's losers gone home (Repasaž 4 and Finale
       repasaža out by themselves). Each service rule checked red by breaking it. db `playoff.test.ts`
       changed for the intended change: Složi of a Playoff with a repasaž is made, not refused.
+
+190. **Kuća slavnih (statistics package 4)** (the user, 20.12.: "Kreni"; STATISTIKA_PLAN.md O1, O2, O52–O55, O59, O62,
+    O86, O88, O90; canvas Ekipa · redizajn S7, S8, D4, D5).
+    - **The page** `/zajednica/kuca-slavnih` (and `GET /api/stats/hall`), only for a signed-in player (O2; a guest is
+      sent to log in). The way in: the row **Kuća slavnih** on Zajednica under Ekipe (O88, signed-in only) and on the
+      computer the menu item under Burza igrača (O90).
+    - **What it shows**, over every counted partija (O61, the same as the team statistics): "Sva natjecanja od <month>",
+      the counter (N lige · M turnira, then the six tiles of O46, no title, O86); **Najviše pobjeda** (top 10, no
+      threshold), **Najbolji % pobjeda** (top 10, 100+ partije, O53, O54), **Najviše partija** (top 10, O52, O59),
+      **Najviše trofeja** (top 10, gold then silver then bronze as at the Olympics, O62; a trophy is a top three place
+      of a league that is over, among the teams that played, or of a finished tournament, O55, the same rule as a
+      team's badges); **Top 3 svih vremena**, the seven lists of package 3 with Cijeli poredak, the three percentage
+      lists only for teams with **100 partije with hands** (O53; the hands, like the team statistics' threshold of 20
+      partije with hands, O60, since a percentage of calls needs hands); **Rekordi svih vremena** with whose they were.
+    - **Phone**: every list a section that opens and closes with its first place as the summary (O86), Najviše pobjeda
+      open on entry. **Computer**: all open, the four top 10 lists side by side, the Top 3 lists in a grid that wraps
+      on a narrower window, the records beside them.
+    - **Tempo from 5 minutes**: a partija shorter than 5 minutes was written in afterwards, not played (no partija to
+      1001 is that quick), so it counts for no tempo, no Najbrži and no fastest record (it showed "0 min" on the test
+      data). Applies to the team statistics too (package 1).
+    - Trophies are worked out when the page is opened (every league that is over and every finished tournament); the
+      partije come from the same kept list as the other statistics (O63).
+    - Tests: unit `competitionStats.test.ts` (+8: since, leagues and tournaments, the counter over all, wins without a
+      threshold, % pobjeda from 100 partije counting every partija (99 out, 100 in), the percentage lists from 100
+      partije with hands, every top 10 list stopping at 10, trophies gold then silver then bronze against the alphabet,
+      the summaries and labels; each rule checked red by breaking it), `teamStats.test.ts` (tempo under 5 minutes), db `hallLoad.test.ts`
+      (2: trophies of a league that is over among the teams that played and of a finished tournament, none from a
+      league or tournament still on, the partije counted; red without the check that a league is over and without
+      "among the teams that played"), Playwright `profil/c9-kuca-slavnih(.racunalo).spec.ts`
+      (from Zajednica, the counter, Najviše pobjeda open with 10 in order and its summary, a section that opens and
+      closes, trophies in the Olympic order, a Top 3 list with Cijeli poredak, records open tables, a guest to log in;
+      on the computer the menu item under Burza igrača, nothing to open, four lists side by side), `nav-zajednica.spec.ts`
+      changed for the intended change (the new row for a player, none for a guest); crawl row; permission row.

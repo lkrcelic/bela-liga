@@ -421,6 +421,7 @@ export const PAGES: Row[] = [
   {route: "/zajednica", path: () => "/zajednica", public: true, all: per(h("Zajednica"), at("Burza igrača", () => /^\/burza$/, h("Burza igrača")))},
   // Karta (package 4): public, a map with the places; its title is for screen readers only (the canvas draws none)
   {route: "/zajednica/karta", path: () => "/zajednica/karta", public: true, all: per(shows({role: "heading", name: "Karta", hidden: true}), at("Burza igrača", () => /^\/burza$/, h("Burza igrača")))},
+  {route: "/zajednica/kuca-slavnih", path: () => "/zajednica/kuca-slavnih", all: per(h("Kuća slavnih"), shows({role: "region", name: "Brojač zajednice"}))},
 
   // Burza igrača: the list and an ad are public, Moji oglasi and the forms need a login
   {route: "/burza", path: () => "/burza", public: true, all: per(h("Burza"), h("Burza igrača"))},

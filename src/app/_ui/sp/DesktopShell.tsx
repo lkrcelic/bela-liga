@@ -68,6 +68,7 @@ export type NavKey =
   | "locations"
   | "sayings"
   | "complaints"
+  | "hall"
   | "complaintsAdmin"
   | "profile";
 
@@ -204,6 +205,8 @@ const NAV: NavItem[] = [
   {key: "raspored", label: "Raspored", icon: <EventRoundedIcon />, href: "/raspored"},
   {key: "tournaments", label: "Turniri", icon: <MilitaryTechRoundedIcon />, href: "/turniri"},
   {key: "burza", label: "Burza igrača", icon: <PersonSearchRoundedIcon />, href: "/burza"},
+  // Kuća slavnih: the best teams and records of all time, for a signed-in player (STATISTIKA_PLAN.md O90)
+  {key: "hall", label: "Kuća slavnih", icon: <EmojiEventsRoundedIcon />, href: "/zajednica/kuca-slavnih"},
   // Knjiga žalbi: a signed-in player's own complaints, with the count of the admin's new answers (DECISIONS 167)
   {key: "complaints", label: "Žalbe / prijedlozi", icon: <MenuBookRoundedIcon />, href: "/zalbe", notCap: "complaint.manage"},
   {key: "manageTournaments", label: "Turniri", icon: <MilitaryTechRoundedIcon />, href: "/turniri/upravljanje", head: "Admin", cap: "tournament.manage.own"},

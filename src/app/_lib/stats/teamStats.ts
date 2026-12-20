@@ -107,10 +107,12 @@ const sideIndex = (s: Side) => s - 1;
 export const winnerOf = (m: Pick<StatMatch, "score">): Side | null => (m.score[0] > m.score[1] ? 1 : m.score[1] > m.score[0] ? 2 : null);
 
 // a partija's minutes on the clock (null: no clock, or it ran out of time, which says nothing of the pace)
+export const TEMPO_MIN = 5;
 export function minutesOf(m: Pick<StatMatch, "start" | "end" | "timeExpired" | "date">): number | null {
   if (m.timeExpired || !m.start || !m.end || m.date < TEMPO_FROM) return null;
   const min = (m.end.getTime() - m.start.getTime()) / 60_000;
-  return min > 0 && min < 240 ? min : null;
+  // under 5 minutes the partija was written in afterwards, not played (no partija to 1001 is that quick)
+  return min >= TEMPO_MIN && min < 240 ? min : null;
 }
 
 // The caller fell: it didn't pass, or the other side took every trick (a kontra štiglja is saved as passed, 252 : 0 for

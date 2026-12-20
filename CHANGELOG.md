@@ -2,6 +2,17 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 20.12.2026 · Kuća slavnih
+
+On development, not live yet. (DECISIONS 190).
+
+### Igrači
+- Na **Zajednici** je novi redak **Kuća slavnih** (na računalu stavka u izborniku ispod Burze igrača), samo za prijavljene: najbolje ekipe i rekordi svih natjecanja.
+- Gore je brojač (partije, dijeljenja, štiglje, bodovi, zvanja, sati kartanja), pa liste **Najviše pobjeda**, **Najbolji % pobjeda** (ekipe sa 100+ partija), **Najviše partija** i **Najviše trofeja** (zlato, pa srebro, pa bronca), **Top 3 svih vremena** s gumbom **Cijeli poredak** i **Rekordi svih vremena**. Na mobitelu se svaka lista otvara dodirom, a u sažetku piše tko je prvi.
+
+### Promijenjeno
+- Partija kraća od 5 minuta (upisana naknadno) više ne ulazi u tempo ni u najbržu partiju.
+
 ## 20.12.2026 · Statistika lige i turnira za sve
 
 On development, not live yet. (DECISIONS 188).
