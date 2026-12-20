@@ -572,8 +572,7 @@ test("the database keeps both Playoff formats consistent", async () => {
   await assert.rejects(set({repechage_until: 0, extra_life: true}), refused);
   await set({repechage_until: 0, extra_life: true, repechage_best_of: [1, 3, 5, 5]});
   await assert.rejects(set({repechage_best_of: [1, 3, 5, 4]}), refused);
-  // Složi kolo 1 of a Playoff with a repasaž is made as any Playoff's (DECISIONS 189; only the form still refuses to
-  // make one, until package 9): this one has no teams
+  // Složi kolo 1 of a Playoff with a repasaž is made as any Playoff's (DECISIONS 189, 198): this one has no teams
   await assert.rejects(makeKoloDraft(c.id), {message: PLAYOFF_MIN_TEAMS_ERROR});
   // Švicarac + playoff has no Repasaž do
   await assert.rejects(

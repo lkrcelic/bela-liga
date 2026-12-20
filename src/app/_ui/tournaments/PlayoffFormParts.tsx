@@ -1,6 +1,6 @@
 "use client";
 
-import {BEST_OF_MAX, bestOfLabel, PLAYOFF_MIN_TEAMS, PLAYOFF_REPECHAGE_OPEN, REPECHAGE_UNTIL_ROUNDS} from "@/app/_lib/tournamentFormat";
+import {BEST_OF_MAX, bestOfLabel, PLAYOFF_MIN_TEAMS, REPECHAGE_UNTIL_ROUNDS} from "@/app/_lib/tournamentFormat";
 import {formGameRows} from "@/app/_lib/ui/formatDraft";
 import {bracketPreview, formPreviewKolos, formSimulation, type FormPlayoff, PreviewColumn, SIMULATION_TEAMS_MAX, simulationTeams} from "@/app/_lib/ui/playoffSimulation";
 import {BracketBoard, boardOf, PHONE_LOOK} from "./BracketBoard";
@@ -21,8 +21,8 @@ import React, {useId, useState} from "react";
 import {Choice, Hint, SubTitle} from "./FormatFields";
 import type {FormErrors, TournamentDraft} from "./TournamentForm";
 
-// A Playoff in Novi turnir and Podaci (canvas Format turnira PO1, PO1b; DECISIONS 181): Repasaž (Da locked until
-// package 9 of FORMAT_PLAYOFF_PROGRAMIRANJE_PLAN.md), Meč za 3. mjesto, the games of each round, the bracket's note,
+// A Playoff in Novi turnir and Podaci (canvas Format turnira PO1, PO1b; DECISIONS 181): Repasaž (Ne by default, Da
+// since DECISIONS 198), Meč za 3. mjesto, the games of each round, the bracket's note,
 // and the Vremenska simulacija with Pogledaj kostur. No Broj kola and no Ekipa u playoffu: the bracket is every team
 // that comes, drawn on the day. With a repasaž (PR1, PR1b; DECISIONS 196) also its price, Repasaž do and Ekstra život,
 // the games by Kolo (the main round and Repasaž's together, then Repasaž's own Kolos), and a simulation in which every
@@ -51,18 +51,14 @@ export function KnockoutFields({d, set, errors, locked, compact}: {d: Tournament
             label="Repasaž"
             value={d.repechage ? "da" : "ne"}
             items={[
-              {key: "da", label: "Da", disabled: !PLAYOFF_REPECHAGE_OPEN},
+              {key: "da", label: "Da"},
               {key: "ne", label: "Ne"},
             ]}
             onChange={(v) => set("repechage", v === "da")}
             disabled={locked}
           />
           <Hint>
-            {repasaz
-              ? "Tko izgubi u glavnom kosturu, može kupiti povratak u kostur Repasaža."
-              : PLAYOFF_REPECHAGE_OPEN
-                ? "Bez repasaža: tko izgubi, ispao je."
-                : "Bez repasaža: tko izgubi, ispao je. Playoff s repasažom stiže uskoro."}
+            {repasaz ? "Tko izgubi u glavnom kosturu, može kupiti povratak u kostur Repasaža." : "Bez repasaža: tko izgubi, ispao je."}
           </Hint>
         </Box>
         {repasaz && (

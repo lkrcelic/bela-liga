@@ -54,7 +54,7 @@ test("the form holds a Playoff's 5 rows and Meč za 3. mjesto, sends no match fo
   // (with a Playoff s repasažom's own settings empty, DECISIONS 196)
   assert.deepEqual(formatOfDraft(d), {...stored, playoff_size: null, repechage_until: null, extra_life: false, repechage_best_of: []});
   assert.equal(formatOfDraft({...d, thirdPlace: true}).third_place_best_of, PLAYOFF_START.thirdPlaceBestOf);
-  // from Švicarac + playoff with its repasaž on: Repasaž Da is locked for a Playoff (package 9)
+  // from Švicarac + playoff with its repasaž on: a Playoff starts without one (the organizer picks Da, DECISIONS 198)
   const swissPlayoff = {format: "SWISS_PLAYOFF" as TournamentFormat, ...PLAYOFF_START, openSignups: false, autoPublish: false};
   const picked = changeFormatDraft(swissPlayoff, "format", "PLAYOFF");
   assert.equal(picked.repechage, false);

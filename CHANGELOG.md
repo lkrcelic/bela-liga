@@ -11,6 +11,21 @@ On development, not live yet. (DECISIONS 197).
 - Kartica **Trofeji kroz ekipe** je na stranici svakog igrača, i kad su sve nule.
 - Igraču se trofej ekipe računa tek od kad je u ekipi: novi igrač ne dobiva trofeje osvojene prije njegova ulaska.
 
+## 20.12.2026 · Playoff s repasažom
+
+On development, not live yet. (DECISIONS 186, 189, 192, 194, 196, 198).
+
+### Admin
+- U **Novi turnir** i **Podaci** Playoff sada može imati **repasaž**: Repasaž Da, cijena, **Repasaž do** (1/8, 1/4, 1/2 ili finale), **Ekstra život** (samo uz Repasaž do finala) i broj partija za svako kolo, s Revanšom. Vremenska simulacija i Pogledaj kostur pokazuju i Repasaž.
+- U **Prijavama** je stupac **Repasaž**: ekipi koja ispadne u glavnom kosturu uključiš repasaž kad plati, do objave kola u kojem bi igrala. Crta pokazuje rok, a obavijest javlja da kolo čeka objavu.
+- Svako kolo je runda glavnog kostura i runda Repasaža zajedno. Kolo samo od slobodnih prolaza objavi se samo. Kad pobjednik Repasaža dobije **Veliko finale**, turnir je gotov; ako pobjednik glavnog kostura plati ekstra život, turnir se otvara i igra se **Revanš**.
+- Ako Revanš isključiš prije objave, turnir je opet gotov i Revanša nema.
+
+### Igrači
+- Ekipa koja ispadne vidi koliko repasaž košta i do kada ga može kupiti; na kartici kola piše igra li u glavnom kosturu ili u Repasažu.
+- **Kostur** ima Repasaž ispod glavnog kostura, Veliko finale i Revanš; na TV-u je cijeli kostur preko cijelog ekrana.
+- Na stranici turnira piše **Playoff s repasažom** i do koje runde se repasaž kupuje. **Konačni poredak**: Veliko finale (ili Revanš), pa po rundi u kojoj je ekipa ispala iz Repasaža, a ekipe bez repasaža na kraju.
+
 ## 20.12.2026 · Postignuća ekipe
 
 On development, not live yet. (DECISIONS 195).

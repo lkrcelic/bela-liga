@@ -15,6 +15,18 @@ const PREFIX = "C3 · ";
 
 const zagrebDay = new Intl.DateTimeFormat("en-CA", {timeZone: "Europe/Zagreb", year: "numeric", month: "2-digit", day: "2-digit"});
 
+// Novi turnir's Telefon organizatora. The form fills in the admin's own phone from their profile once it loads, if the
+// field is still empty; arriving while Playwright's fill is under way it ran into the value typed ("+385 91 000
+// 0001+385 91 000 00"), so the fill is repeated until the field holds the phone. Once it does, the profile's phone
+// no longer changes it.
+export async function fillOrganizerPhone(page: Page, phone: string) {
+  const field = page.getByRole("textbox", {name: "Telefon organizatora *"});
+  await expect(async () => {
+    await field.fill(phone);
+    await expect(field).toHaveValue(phone, {timeout: 1_000});
+  }).toPass();
+}
+
 // The calendar day in Zagreb (YYYY-MM-DD), the day a tournament is played on; plus days after it
 export function day(plus = 0, from = new Date()): string {
   const today = zagrebDay.format(from);

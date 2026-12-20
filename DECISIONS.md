@@ -4926,3 +4926,39 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       (seven tiles in a row) and `c9-trofeji-igraca.spec.ts` (a player in no team has the card with zeros) changed for
       the intended change.
 
+
+198. **Playoff, package 9: Playoff s repasažom is open** (the user, 20.12.: "odradi sve pakete za playoff repasaž";
+    FORMAT_PLAYOFF_PROGRAMIRANJE_PLAN.md §11).
+    - **Repasaž Da can be picked** for a Playoff in Novi turnir and Podaci: `PLAYOFF_REPECHAGE_OPEN` and the server's
+      refusal "Playoff s repasažom još nije dostupan." (`PLAYOFF_REPECHAGE_SOON`) are gone; the checks of its own
+      settings (DECISIONS 196) stay. Picking Playoff still starts it without a repasaž (Ne), Da is the organizer's.
+    - **The tournament's page names it**: "Playoff s repasažom · kostur …" and, below, up to which round it is bought
+      ("repasaž do 1/2 finala", "repasaž do finala · ekstra život u velikom finalu"); the price row as for Švicarac +
+      playoff (`formatRow`).
+    - **A paid Revanš reopens the tournament at once** (my call, told to the user): Veliko finale won from Repasaž ends
+      it, and switching the main winner's repasaž on makes Revanš's draft and the tournament goes on, as with a team
+      paid into Repasaž (`repechagePlaces` is null while a paid Revanš isn't out). Until now it stayed over until
+      Revanš was published (DECISIONS 189), but Kola and the phone show a finished tournament's card instead of Objavi
+      kolo, so Revanš could not be published from any screen. Switching it off again ends the tournament and its draft
+      goes (`remakeStaleStagedDraft` drops a draft nobody plays in), so a Revanš nobody paid for can't be published.
+    - **Bug: Revanš could not be switched on**: the team's route refused every change to a finished tournament
+      ("Turnir je završen: prijave i lista čekanja se više ne mijenjaju."), Revanš's switch too, though the main
+      winner's page offers it (PR7). A Playoff's Repasaž switch alone now goes to the service, which takes only a
+      repasaž still offered and not locked (after Veliko finale only Revanš's); Švicarac + playoff and every other
+      change stay refused. Whose the tournament is and whether it is finished are still checked before the body.
+    - Kola's card of a finished tournament counts the Kolos played ("Odigrano je svih 6 kola"), not the 7 a Playoff s
+      repasažom may have with Revanš.
+    - **Tests**: Playwright `c3-playoff-repasaz-turnir.racunalo.spec.ts` (new: 8 teams from the form with Repasaž do
+      finala and Ekstra život, the draw and every Kolo published in Kola or through the route, three of four 1/4
+      finala losers pay, one switched on in Prijave, Veliko finale won from Repasaž ends it with the main winner 2nd
+      and its page offering Revanš, Kola's card "svih 6 kola", Revanš switched on in Prijave and published in Kola, the
+      final standings by group; red before both fixes: the switch stayed off, then Kola had no Objavi kolo),
+      `c3-playoff-repasaz.spec.ts` (new, on the phone: the main winner who lost Veliko finale sees Revanš offered on its
+      page, switched on through the route after the end, the draft is made and the offer is gone), unit
+      `tournamentRepechage.test.ts` (a paid Revanš not out keeps the standings open; off or gone, Veliko finale
+      stands), `repechageForm.test.ts` (the page's rows), db `playoffRepechage.test.ts` E (paying reopens, off ends it
+      again and drops the draft; changed for the intended change). Changed for the unlock: `playoff.test.ts`,
+      `tournamentFormat.test.ts`, `repechageForm.test.ts` (no PLAYOFF_REPECHAGE_SOON), `c3-playoff-cisti.racunalo`
+      (Da enabled); `knockoutCup` (e2e helper) now makes the repasaž through Novi turnir's route instead of the
+      database. `fillOrganizerPhone` (e2e helper): the form fills in the admin's phone from the profile when it loads,
+      which ran into Playwright's fill ("+385 91 000 0001+385 91 000 00"); the three form specs of c3 use it.

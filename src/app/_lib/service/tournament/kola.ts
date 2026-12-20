@@ -23,6 +23,7 @@ import {
   drawsBracket,
   hasBracket,
   isStaged,
+  noTablesError,
   passOnlyClosed,
   planStageKolo,
   seatedTeams,
@@ -214,8 +215,8 @@ export async function makeKoloDraft(tournamentId: number, {redo = false, smoking
     const t = await tx.tournament.findUnique({where: {tournament_id: tournamentId}});
     if (!t) throw new NotFoundError(TOURNAMENT_NOT_FOUND);
     if (t.cancelled_at) throw new InvalidResultError("Turnir je otkazan.");
-    // a format not built yet (Grupe + playoff) is refused rather than played as a plain Swiss. A Playoff with a
-    // repasaž is played here (DECISIONS 189); the form still refuses to make one until package 9.
+    // a format not built yet (Grupe + playoff) is refused rather than played as a plain Swiss; a Playoff with a repasaž
+    // is played here (DECISIONS 189, 198)
     if (!playable(t.format)) throw new InvalidResultError(notPlayableError(t.format));
 
     const rounds = await tournamentRounds(tx, tournamentId);
@@ -523,7 +524,8 @@ export async function afterTableClosed(roundId: number | null): Promise<void> {
 
 // Švicarac + playoff (DECISIONS 168): a waiting draft that seats other teams than its plan seats now (a repasaž was
 // switched, a corrected result moved the drop line) is made again; one that seats the same teams stays as it is (the
-// admin may have paired it by hand). Never fails the request that changed it.
+// admin may have paired it by hand). Never fails the request that changed it. A Playoff s repasažom's draft nobody plays
+// in any more (Revanš switched off again, DECISIONS 198) goes, so it can't be published.
 export async function remakeStaleStagedDraft(tournamentId: number): Promise<void> {
   try {
     const stale = await prisma.$transaction(async (tx) => {
@@ -538,6 +540,10 @@ export async function remakeStaleStagedDraft(tournamentId: number): Promise<void
         const expected = seatedTeams(planStageKolo(stage, rounds.filter((r) => r.status === "PUBLISHED"), number).tables);
         return draftIsStale(draft.map((r) => ({team1Id: r.team1_id, team2Id: r.team2_id})), expected);
       } catch (error) {
+        if (error instanceof InvalidResultError && error.message === noTablesError(number)) {
+          await dropTables(tx, draft.map((r) => r.id));
+          return false;
+        }
         if (error instanceof InvalidResultError) return false;
         throw error;
       }
@@ -552,7 +558,7 @@ export async function remakeStaleStagedDraft(tournamentId: number): Promise<void
 // Kolo it plays Repasaž from is published; the waiting draft is made again with it in or out. A Playoff s repasažom's
 // (DECISIONS 189): on for a loser of the main bracket up to Repasaž do, or the main winner who lost Veliko finale with
 // Ekstra život (Revanš), until that Kolo is published; a Kolo it makes possible is made (Revanš after the tournament
-// ended, which publishing it reopens).
+// ended, which reopens it, DECISIONS 198), one nobody plays in any more goes (remakeStaleStagedDraft).
 export async function setRepechage(tournamentId: number, teamId: number, on: boolean, adminId: number): Promise<void> {
   const changed = await prisma.$transaction(async (tx) => {
     await lockTournament(tx, tournamentId);

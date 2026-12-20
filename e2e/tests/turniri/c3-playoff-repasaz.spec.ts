@@ -1,12 +1,11 @@
 // C3 · Playoff s repasažom on the phones (DECISIONS 192; canvas Format turnira PR4–PR6): 8 teams of the test's own,
-// Repasaž do 1/2 of 10 €, every game 1. The form can't make one yet (package 9), so the Playoff is made by the form and
-// given its repasaž in the database. Kolo 1 (the 1/4 finala) is played through the routes, the stronger team (earlier in
+// Repasaž do 1/2 of 10 €, every game 1, made through Novi turnir's route (knockoutCup). Kolo 1 (the 1/4 finala) is played through the routes, the stronger team (earlier in
 // the test's order) winning; one of its losers has paid. A loser who hasn't sees the card with the price and the
 // deadline; the organizer switches its repasaž on in Prijave (its line says until when, the note says the Kolo waits),
 // so the waiting draft of Kolo 2 seats it in Repasaž 1 against the team that paid; once Kolo 2 is out, its Kolo shows
 // the 1/2 finala and Repasaž 1 apart, with the team's table under Repasaž 1.
 import type {Page} from "@playwright/test";
-import {expect, koloTables, pickTeams, publishNextKolo, test} from "../../helpers/c3";
+import {expect, koloTables, pickTeams, playTable, publishNextKolo, test} from "../../helpers/c3";
 import {phoneOf, publishKolo, setRepechage} from "../../helpers/repasaz";
 import {knockoutCup, playByStrength} from "../../helpers/turnir";
 
@@ -101,4 +100,46 @@ test("Playoff s repasažom: ispali u 1/4 finala vidi cijenu i rok, organizator m
       return Math.round(Math.abs(b.x + b.width / 2 - (area.x + area.width / 2)) + Math.abs(b.y + b.height / 2 - (area.y + area.height / 2)));
     })
     .toBeLessThan(8);
+});
+
+// Ekstra život on the phone (PR7, DECISIONS 198): 8 teams, Repasaž do finala with Ekstra život, every loser pays, the
+// stronger team wins every table but Veliko finale, which the Repasaž's winner takes. The main winner's player sees
+// the tournament over and the offer of Revanš on its page; once the organizer switches it on, the tournament goes on
+// and the offer is gone.
+test("Playoff s repasažom: pobjednik glavnog kostura izgubi veliko finale i na mobitelu vidi ponudu Revanša, a kad ga organizator uključi, turnir se nastavlja", async ({as, admin: a, db, tournaments, healthy}) => {
+  test.setTimeout(180_000);
+  const teams = await pickTeams(db, 8, {phones: 8});
+  const strength = teams.map((x) => x.id);
+  const play = playByStrength(a, strength);
+  const t = await knockoutCup(tournaments.make, a, db, teams, "C3 · Playoff s ekstra životom", {until: 0, extraLife: true});
+  const real = (r: {team1_id: number; team2_id: number}) => r.team1_id !== BYE && r.team2_id !== BYE;
+  const loserOf = (r: {team1_id: number; team2_id: number}) => (strength.indexOf(r.team1_id) < strength.indexOf(r.team2_id) ? r.team2_id : r.team1_id);
+
+  // Kolos 1–5: every loser of the main bracket pays as soon as it is out
+  await publishNextKolo(a, db, t.id);
+  for (let kolo = 1; kolo <= 5; kolo++) {
+    if (kolo > 1) await publishKolo(a, t.id, kolo);
+    const tables = await koloTables(db, t.id, kolo);
+    for (const r of tables) if (real(r) && r.open) await play(r);
+    for (const r of tables.filter((x) => !x.repechage && real(x))) await setRepechage(a, t.id, loserOf(r), true);
+  }
+  // Veliko finale: the Repasaž's winner takes its one game
+  await publishKolo(a, t.id, 6);
+  const [grand] = await koloTables(db, t.id, 6);
+  expect(grand.team1_id).toBe(strength[0]);
+  await playTable(a, grand.id, [20, 20, 20, 20, 20, 20, 20, 20]);
+
+  const winner = await as(await phoneOf(db, strength[0]));
+  await winner.goto(`/turniri/${t.id}`);
+  await expect(winner.getByText("Izgubili ste veliko finale 0:1", {exact: false})).toBeVisible();
+  await expect(winner.getByText("Kao pobjednik glavnog kostura imate ekstra život: repasaž 10 €.", {exact: false})).toBeVisible();
+  await expect(winner.getByText("Kupite revanš?", {exact: false})).toBeVisible();
+  await healthy(winner);
+
+  // switched on through Prijave's route, after the end: Revanš's draft, the tournament goes on, the offer is gone
+  await setRepechage(a, t.id, strength[0], true);
+  await expect.poll(async () => (await koloTables(db, t.id, 7)).map((r) => [r.team1_id, r.team2_id, r.status])).toEqual([[strength[0], grand.team2_id, "DRAFT"]]);
+  await winner.reload();
+  await expect(winner.getByText("Kupite revanš?", {exact: false})).toHaveCount(0);
+  await healthy(winner);
 });

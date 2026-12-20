@@ -8,7 +8,6 @@ import {
   playoffDefaults,
   playoffFormDefaults,
   PLAYOFF_BEST_OF_ROWS,
-  PLAYOFF_REPECHAGE_OPEN,
   REPECHAGE_BEST_OF_ROWS,
   REPECHAGE_FEE_ERROR,
   REPECHAGE_START,
@@ -126,11 +125,11 @@ export function formatOfDraft(d: Omit<FormatDraft, "openSignups" | "autoPublish"
 
 // One field changed: another playoff size keeps the games from the final back, and a format or a repasaž switches
 // off what it doesn't allow. Switching formats keeps the playoff's fields as they were, but a Playoff starts without a
-// repasaž (its Da is locked until package 9 of FORMAT_PLAYOFF_PROGRAMIRANJE_PLAN.md)
+// repasaž (a plain Playoff by default; Repasaž Da is the organizer's pick, DECISIONS 198)
 export function changeFormatDraft<T extends FormatDraft, K extends keyof T>(d: T, k: K, v: T[K]): T {
   const next = {...d, [k]: v};
   if (k === "playoffSize") next.playoffBestOf = resizeBestOf(d.playoffBestOf, v as number);
-  if (k === "format" && v === "PLAYOFF" && !PLAYOFF_REPECHAGE_OPEN) next.repechage = false;
+  if (k === "format" && v === "PLAYOFF") next.repechage = false;
   // Ekstra život only with Repasaž do finala (PR1)
   if (k === "repechageUntil" && v !== 0) next.extraLife = false;
   return withFormatRules(next);

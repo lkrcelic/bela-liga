@@ -497,7 +497,8 @@ function SideCard({
         {t.winner && text(t.winner.players.join(" · "))}
         {text(
           stage
-            ? `Odigrano je svih ${t.kolo_count} kola, s finalom.`
+            ? // the Kolos played: a Playoff s repasažom ended by Veliko finale has one more it may have had, Revanš
+              `Odigrano je svih ${t.completed_kolos} kola, s finalom.`
             : `Nema otvorenih kola · ${t.completed_kolos} od ${t.rounds} odigrano. Turnir se sam završava kad nema otvorenih kola; nastavlja se samo ako dodaš novo kolo (+ pokraj kola).`
         )}
         <OutlineButton height={50} onClick={onPlayers} sx={{fontSize: 15, borderWidth: "1.5px"}}>

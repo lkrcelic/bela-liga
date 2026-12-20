@@ -66,8 +66,7 @@ export async function correctHand(a: Admin, resultId: number, points1: number, p
 // ---------- a Playoff s repasažom of the test's own (DECISIONS 192, 194) ----------
 
 // Today, the teams signed up and here, sign-ups closed, every game 1, a repasaž of 10 €: until is Repasaž do counted
-// from the final (0 Finale, 1 1/2). The form can't make one yet (package 9 of FORMAT_PLAYOFF_PROGRAMIRANJE_PLAN.md), so
-// it is made as a Playoff and given its repasaž in the database.
+// from the final (0 Finale, 1 1/2), made through Novi turnir's route with its repasaž (DECISIONS 198).
 export async function knockoutCup(
   make: (spec: Spec) => Promise<{id: number; name: string}>,
   a: Admin,
@@ -83,15 +82,16 @@ export async function knockoutCup(
     max_teams: Math.max(8, teams.length),
     format: "PLAYOFF",
     playoff_size: null,
-    repechage: false,
-    repechage_fee: 0,
     playoff_best_of: [1, 1, 1, 1, 1],
-    third_place_best_of: 1,
+    third_place_best_of: null,
+    repechage: true,
+    repechage_fee: 10,
+    repechage_until: until,
+    extra_life: extraLife,
+    repechage_best_of: extraLife ? [1, 1, 1, 1] : [1, 1, 1],
   });
-  await db.tournament.update({
-    where: {tournament_id: t.id},
-    data: {repechage: true, repechage_fee: 10, repechage_until: until, extra_life: extraLife, repechage_best_of: extraLife ? [1, 1, 1, 1] : [1, 1, 1], third_place_best_of: null},
-  });
+  const stored = await db.tournament.findUniqueOrThrow({where: {tournament_id: t.id}});
+  expect([stored.repechage, stored.repechage_until, stored.extra_life], "Novi turnir stores the repasaž").toEqual([true, until, extraLife]);
   await addTeams(a, t.id, teams);
   await markArrived(a, t.id, teams);
   await setSignUps(a, t.id, false);

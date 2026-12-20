@@ -1,7 +1,7 @@
 // Playoff s repasažom in the tournament form (DECISIONS 196, package 8 of FORMAT_PLAYOFF_PROGRAMIRANJE_PLAN.md; canvas
 // Format turnira PR1, PR1b): what is stored of Repasaž do, Ekstra život and Repasaž's own games, the rules on them, what
 // stays locked once it started, the form's draft of them, and the Vremenska simulacija in which every loser buys a
-// repasaž (or the note that the bracket has no round of Repasaž do).
+// repasaž (or the note that the bracket has no round of Repasaž do). Accepted since package 9 (DECISIONS 198).
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import {formatOfRequest} from "@/app/_interfaces/tournament";
@@ -11,12 +11,12 @@ import {
   FormatSettings,
   lockedFormatChanged,
   normalizeFormat,
-  PLAYOFF_REPECHAGE_SOON,
   playoffFormatErrors,
   REPECHAGE_UNTIL_ERROR,
 } from "@/app/_lib/tournamentFormat";
 import {changeFormatDraft, FormatDraft, formatDraftErrors, formatDraftOf, formatOfDraft, formGameRows} from "@/app/_lib/ui/formatDraft";
 import {formPreviewKolos, formSimulation, repechageMissing, repechagePreviewKolos, repechageSimulation} from "@/app/_lib/ui/playoffSimulation";
+import {formatRow, repechageRow} from "@/app/_lib/tournaments";
 
 const playoff = (over: Partial<FormatSettings> = {}): FormatSettings => ({
   format: "PLAYOFF",
@@ -53,13 +53,13 @@ test("what is stored: Repasaž do (1/2 when not given), Ekstra život only with 
   );
 });
 
-test("the rules: Repasaž do one of its 4 rounds, Ekstra život only with Repasaž do finala, its own games odd 1–9, 3 or 4 with Revanš; the form still refuses it until package 9", () => {
-  assert.deepEqual(playoffFormatErrors(playoff(), {maxTeams: null}), {format: PLAYOFF_REPECHAGE_SOON});
-  assert.deepEqual(playoffFormatErrors(playoff({repechage_until: null}), {maxTeams: null}), {format: PLAYOFF_REPECHAGE_SOON, repechage_until: REPECHAGE_UNTIL_ERROR});
-  assert.deepEqual(playoffFormatErrors(playoff({repechage_until: 4}), {maxTeams: null}), {format: PLAYOFF_REPECHAGE_SOON, repechage_until: REPECHAGE_UNTIL_ERROR});
-  assert.deepEqual(playoffFormatErrors(playoff({extra_life: true, repechage_best_of: [3, 3, 5, 5]}), {maxTeams: null}), {format: PLAYOFF_REPECHAGE_SOON, extra_life: EXTRA_LIFE_ERROR});
-  assert.deepEqual(playoffFormatErrors(playoff({repechage_best_of: [3, 4, 5]}), {maxTeams: null}), {format: PLAYOFF_REPECHAGE_SOON, repechage_best_of: BEST_OF_ERROR});
-  assert.deepEqual(playoffFormatErrors(playoff({repechage_until: 0, extra_life: true}), {maxTeams: null}), {format: PLAYOFF_REPECHAGE_SOON, repechage_best_of: BEST_OF_ERROR});
+test("the rules: Repasaž do one of its 4 rounds, Ekstra život only with Repasaž do finala, its own games odd 1–9, 3 or 4 with Revanš; with them it is accepted (DECISIONS 198)", () => {
+  assert.deepEqual(playoffFormatErrors(playoff(), {maxTeams: null}), {});
+  assert.deepEqual(playoffFormatErrors(playoff({repechage_until: null}), {maxTeams: null}), {repechage_until: REPECHAGE_UNTIL_ERROR});
+  assert.deepEqual(playoffFormatErrors(playoff({repechage_until: 4}), {maxTeams: null}), {repechage_until: REPECHAGE_UNTIL_ERROR});
+  assert.deepEqual(playoffFormatErrors(playoff({extra_life: true, repechage_best_of: [3, 3, 5, 5]}), {maxTeams: null}), {extra_life: EXTRA_LIFE_ERROR});
+  assert.deepEqual(playoffFormatErrors(playoff({repechage_best_of: [3, 4, 5]}), {maxTeams: null}), {repechage_best_of: BEST_OF_ERROR});
+  assert.deepEqual(playoffFormatErrors(playoff({repechage_until: 0, extra_life: true}), {maxTeams: null}), {repechage_best_of: BEST_OF_ERROR});
   // without a repasaž none of it is looked at
   assert.deepEqual(playoffFormatErrors(playoff({repechage: false, repechage_until: 9, repechage_best_of: [2]}), {maxTeams: null}), {});
 });
@@ -87,7 +87,7 @@ test("the form's draft: a stored Playoff s repasažom comes back as it was, Repa
   assert.deepEqual(formatOfDraft(draft(plain)).repechage_best_of, [3, 3, 5]);
   const half = changeFormatDraft(draft(stored), "repechageUntil", 1);
   assert.equal(half.extraLife, false);
-  assert.deepEqual(formatDraftErrors({...draft(plain), repechageBestOf: [3, 2, 5, 5]}, {rounds: "0", maxTeams: ""}), {format: PLAYOFF_REPECHAGE_SOON, repechageBestOf: BEST_OF_ERROR});
+  assert.deepEqual(formatDraftErrors({...draft(plain), repechageBestOf: [3, 2, 5, 5]}, {rounds: "0", maxTeams: ""}), {repechageBestOf: BEST_OF_ERROR});
 });
 
 test("Vremenska simulacija of a Playoff s repasažom: every loser buys one, each Kolo with both rounds' tables (PR1)", () => {
@@ -183,4 +183,18 @@ test("the form's rows of games: a Playoff's 5 rows (and Meč za 3. mjesto); with
     ["Ranije runde", "1/8 finala", "1/4 finala", "1/2 finala", "Finale", "Za 3. mjesto"]
   );
   assert.equal(formGameRows({...d, repechage: false, thirdPlace: false}).length, 5);
+});
+
+test("the tournament's page says it is a Playoff s repasažom, up to which round the repasaž is bought, Ekstra život, and the price (DECISIONS 198)", () => {
+  const t = {rounds: 0, matches_per_round: 1, format: "PLAYOFF", playoff_size: null, repechage: true, repechage_fee: 10, repechage_until: 1, extra_life: false};
+  assert.deepEqual(formatRow({...t, teams: 13}), {title: "Playoff s repasažom · kostur prema broju ekipa", sub: "Za 13 ekipa kostur 16, 3 slobodna prolaza · repasaž do 1/2 finala"});
+  assert.deepEqual(formatRow({...t, teams: 0, repechage_until: 0, extra_life: true}), {
+    title: "Playoff s repasažom · kostur prema broju ekipa",
+    sub: "U kosturu su sve ekipe koje dođu, najmanje 4 · repasaž do finala · ekstra život u velikom finalu",
+  });
+  // drawn
+  assert.deepEqual(formatRow({...t, playoff_size: 8}), {title: "Playoff s repasažom · kostur 8", sub: "Repasaž do 1/2 finala"});
+  assert.deepEqual(repechageRow(t), {title: "Repasaž 10 € po ekipi", sub: "Kupuje se na turniru, kod organizatora"});
+  // a plain Playoff as before
+  assert.deepEqual(formatRow({...t, repechage: false, playoff_size: 8}), {title: "Playoff · kostur 8", sub: "Tko izgubi, ispao je"});
 });

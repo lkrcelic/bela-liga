@@ -336,6 +336,14 @@ test("Revanš is the same two teams with its own games, the standings wait for i
   const rematch = paid.tables.filter((x) => x.kolo === 7);
   assert.deepEqual(rematch.map((x) => [x.team1, x.team2, x.matches]), [[1, lb, 9]]);
   assert.equal(repechagePlaces(t, paid.tables.filter((x) => x.kolo < 7).concat([{...rematch[0], team1Wins: 0, team2Wins: 0, decided: false}]), paid.paid), null);
+  // paid for and not out yet (its Kolo a draft): still not over (DECISIONS 198); its repasaž switched off again, or
+  // the main winner gone, and Veliko finale stands
+  const beforeRematch = paid.tables.filter((x) => x.kolo < 7);
+  assert.ok(paid.paid.has(1));
+  assert.equal(repechagePlaces(t, beforeRematch, paid.paid), null);
+  const off = new Set(Array.from(paid.paid).filter((id) => id !== 1));
+  assert.deepEqual(repechagePlaces(t, beforeRematch, off)!.slice(0, 2).map((g) => g.teams), [[lb], [1]]);
+  assert.deepEqual(repechagePlaces(t, beforeRematch, paid.paid, new Set([1]))!.slice(0, 2).map((g) => g.teams), [[lb], [1]]);
   const after = repechagePlaces(t, paid.tables, paid.paid)!;
   assert.deepEqual(after.slice(0, 2).map((g) => g.teams), [[1], [lb]]);
 });

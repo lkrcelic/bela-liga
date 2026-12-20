@@ -9,7 +9,7 @@
 //   završen" with the 1/4 finala's losers sharing 5th.
 // Složi ždrijeb and Novi ždrijeb pressed, and the tournament played to its end: c3-playoff-do-finala.racunalo.spec.ts.
 import type {Page} from "@playwright/test";
-import {addTeams, day, expect, markArrived, pickTeams, test} from "../../helpers/c3";
+import {addTeams, day, expect, fillOrganizerPhone, markArrived, pickTeams, test} from "../../helpers/c3";
 
 const games = (page: Page, round: string) => page.getByRole("group", {name: round}).locator("output");
 
@@ -21,7 +21,7 @@ test("Novi turnir s Playoffom: bez Broja kola, meč za 3. mjesto po izboru, Vrem
   await page.goto("/turniri/novi");
   await page.getByRole("textbox", {name: "Naziv turnira"}).fill(name);
   await page.getByRole("textbox", {name: "Datum"}).fill(day(20));
-  await page.getByRole("textbox", {name: "Telefon organizatora *"}).fill("+385 91 000 0001");
+  await fillOrganizerPhone(page, "+385 91 000 0001");
 
   const formats = page.getByRole("radiogroup", {name: "Format turnira"});
   await formats.getByRole("radio", {name: /^Playoff Samo eliminacija/}).click();
@@ -31,10 +31,10 @@ test("Novi turnir s Playoffom: bez Broja kola, meč za 3. mjesto po izboru, Vrem
   await expect(page.getByRole("radiogroup", {name: "Partija po kolu"})).toHaveCount(0);
   await expect(page.getByRole("radiogroup", {name: "Ekipa u playoffu"})).toHaveCount(0);
   await expect(page.getByText(/^U kosturu su sve ekipe koje dođu, najmanje 4\./)).toBeVisible();
-  // Repasaž stays Ne until Playoff s repasažom (package 9)
+  // a Playoff starts without a repasaž; Da can be picked since package 9 (DECISIONS 198)
   const repasaz = page.getByRole("radiogroup", {name: "Repasaž"});
   await expect(repasaz.getByRole("radio", {name: "Ne"})).toBeChecked();
-  await expect(repasaz.getByRole("radio", {name: "Da"})).toBeDisabled();
+  await expect(repasaz.getByRole("radio", {name: "Da"})).toBeEnabled();
   // the games: 5 rows and the match for 3rd place, played by default
   for (const [round, n] of [["Ranije runde", "1"], ["1/8 finala", "1"], ["1/4 finala", "3"], ["1/2 finala", "3"], ["Finale", "5"], ["Za 3. mjesto", "3"]]) await expect(games(page, round)).toHaveText(n);
   const third = page.getByRole("radiogroup", {name: "Meč za 3. mjesto"});

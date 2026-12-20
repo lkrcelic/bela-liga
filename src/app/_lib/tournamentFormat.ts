@@ -9,8 +9,9 @@ import {count, NOUN} from "@/app/_lib/ui/text";
 //   into a bracket of the next power of 2 (13 teams: 16, with 3 free passes), so its size isn't set in the form but at
 //   the draw; no Swiss Kolos (Broj kola 0). Its logic is here and in tournamentStages.ts, the services in
 //   service/tournament (DECISIONS 179), the form and the screens since packages 3 and 4 (DECISIONS 181, 182), played
-//   since package 5 (DECISIONS 184). With a repasaž its logic is tournamentRepechage.ts (DECISIONS 186) and the
-//   services play it (DECISIONS 189), but the form refuses to make one until package 9.
+//   since package 5 (DECISIONS 184). With a repasaž (Playoff s repasažom): its logic is tournamentRepechage.ts
+//   (DECISIONS 186), the services (DECISIONS 189), the screens and the form (DECISIONS 192, 194, 196), open since
+//   package 9 (DECISIONS 198).
 // - Grupe + playoff comes later: the form shows it as "Uskoro" and the server refuses it.
 // Phase 1 made and showed these tournaments; playing Švicarac + playoff (A and B, the playoff) is phase 2.
 
@@ -115,9 +116,8 @@ export const maxTeamsBelowPlayoffError = (size: number) => `Najveći broj ekipa 
 export const notPlayableError = (format: TournamentFormat) => `${formatInfo(format).name} se još ne igra u aplikaciji.`;
 
 // Whether the organizer may start the format's Kolos (Složi Kolo 1's route): Švicarac, Švicarac + playoff since its
-// screens are done (phase 2, DECISIONS 172), and Playoff since package 5 (DECISIONS 184; with a repasaž since
-// DECISIONS 189, though the form refuses to make one, PLAYOFF_REPECHAGE_SOON, until package 9). Grupe + playoff can't
-// be chosen yet (FORMAT_SOON_ERROR).
+// screens are done (phase 2, DECISIONS 172), and Playoff since package 5 (DECISIONS 184; with a repasaž since package 9,
+// DECISIONS 198). Grupe + playoff can't be chosen yet (FORMAT_SOON_ERROR).
 export const playable = (format: TournamentFormat) => format === "SWISS" || format === "SWISS_PLAYOFF" || format === "PLAYOFF";
 
 // What is stored for the settings the form sends: Švicarac keeps none of the playoff's, a tournament without repasaž
@@ -169,9 +169,6 @@ export function playoffDefaults(size: number): Pick<FormatSettings, "playoff_bes
 export const PLAYOFF_MIN_TEAMS = 4;
 export const PLAYOFF_MIN_TEAMS_ERROR = `Za playoff trebaju barem ${PLAYOFF_MIN_TEAMS} ekipe.`;
 export const PLAYOFF_MAX_TEAMS_ERROR = `Playoff treba barem ${PLAYOFF_MIN_TEAMS} ekipe, pa je Najveći broj ekipa najmanje ${PLAYOFF_MIN_TEAMS}.`;
-export const PLAYOFF_REPECHAGE_SOON = "Playoff s repasažom još nije dostupan.";
-// Repasaž Da of a Playoff in the form: package 9 opens it (with the server's PLAYOFF_REPECHAGE_SOON gone)
-export const PLAYOFF_REPECHAGE_OPEN = false;
 
 export function bracketSize(teams: number): number | null {
   if (!Number.isInteger(teams) || teams < PLAYOFF_MIN_TEAMS) return null;
@@ -267,16 +264,15 @@ export function formatErrors(
 
 // What is wrong with a Playoff's settings (PO1): no Broj kola and no Ekipa u playoffu (the bracket comes from the
 // teams at the draw), the games of the 5 rows of PLAYOFF_BEST_OF_ROWS, Meč za 3. mjesto optional (null: not played),
-// room for 4 teams. Its repasaž comes later (packages 6–9 of the plan).
+// room for 4 teams; with a repasaž its price, Repasaž do, Ekstra život and its own games.
 export function playoffFormatErrors(s: FormatSettings, {maxTeams}: {maxTeams: number | null}): FormatErrors {
   const e: FormatErrors = {};
   if (s.playoff_best_of.length !== PLAYOFF_BEST_OF_ROWS.length) e.playoff_best_of = BEST_OF_ROUNDS_ERROR;
   else if (!s.playoff_best_of.every(validBestOf)) e.playoff_best_of = BEST_OF_ERROR;
   if (s.third_place_best_of != null && !validBestOf(s.third_place_best_of)) e.third_place_best_of = BEST_OF_ERROR;
   if (maxTeams != null && maxTeams < PLAYOFF_MIN_TEAMS) e.max_teams = PLAYOFF_MAX_TEAMS_ERROR;
+  // a Playoff s repasažom's own settings (DECISIONS 196, open since DECISIONS 198)
   if (s.repechage) {
-    e.format = PLAYOFF_REPECHAGE_SOON;
-    // its own settings (DECISIONS 196), checked already for when package 9 unlocks it
     const until = s.repechage_until;
     if (until == null || !Number.isInteger(until) || until < 0 || until >= REPECHAGE_UNTIL_ROUNDS.length) e.repechage_until = REPECHAGE_UNTIL_ERROR;
     if (s.extra_life && until !== 0) e.extra_life = EXTRA_LIFE_ERROR;

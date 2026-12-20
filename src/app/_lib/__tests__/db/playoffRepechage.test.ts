@@ -29,7 +29,8 @@ import {TournamentRequest} from "@/app/_interfaces/tournament";
 // list) wins unless a test says otherwise.
 // - E: 8 teams, Repasaž do finala and Ekstra život: the switch in Prijave and its deadline, publishing locks it, a team
 //   that doesn't pay leaves a free pass, Finale repasaža with the main final's loser, Veliko finale won from Repasaž;
-//   without paying for Revanš the tournament is over, paying for it makes Revanš, and publishing it reopens it.
+//   without paying for Revanš the tournament is over; paying for it makes Revanš and reopens it (DECISIONS 198), switching
+//   it off again ends it.
 // - H: 8 teams, Repasaž do 1/2: a Nedolazak in the main bracket is out without a repasaž, the main final's loser has
 //   none and is 3rd.
 // - O: 8 teams, Repasaž do 1/2, one team pays: a Kolo that is only its free pass goes out by itself.
@@ -41,8 +42,8 @@ import {TournamentRequest} from "@/app/_interfaces/tournament";
 // - F: Podaci switches a Playoff s repasažom to Švicarac, or its repasaž off: its own settings are cleared.
 // - S: 16 teams, Repasaž do 1/2, one team pays and the 1/2 finala's losers go home: Repasaž 4 and Finale repasaža, its
 //   free passes, go out by themselves.
-// The form can't make a Playoff s repasažom yet (package 9), so the tournament is made as a Švicarac and turned into
-// one. Run with `npm run test:db` and DATABASE_URL on a throwaway database with the migrations applied (it adds its own
+// Each tournament is made as a Švicarac and turned into a Playoff s repasažom in the database (the route's own save is
+// Playwright's: c3-playoff-repasaz-turnir.racunalo.spec.ts). Run with `npm run test:db` and DATABASE_URL on a throwaway database with the migrations applied (it adds its own
 // tournaments, teams and players and removes them afterwards). Never point it at production.
 
 const tag = `pr${Date.now()}`;
@@ -285,7 +286,7 @@ describe("E: 8 teams, Repasaž do finala and Ekstra život", () => {
     repasazWinner = winnerOf((await repasazOf(c, 5))[0]);
   });
 
-  test("Veliko finale won from Repasaž ends the tournament unless the main winner pays for Revanš; paying makes it, publishing it reopens the tournament", async () => {
+  test("Veliko finale won from Repasaž ends the tournament unless the main winner pays for Revanš; paying makes it and reopens the tournament, switching it off ends it again", async () => {
     const grand = await tablesOf(c, 6);
     assert.deepEqual(grand.map((r) => [r.team1_id, r.team2_id, r.repechage, r.status]), [[mainWinner, repasazWinner, false, "DRAFT"]]);
     await publishKolo(c.id, 6);
@@ -296,12 +297,21 @@ describe("E: 8 teams, Repasaž do finala and Ekstra život", () => {
     const s = (await loadSnapshot(c.id, null))!;
     assert.equal(finalPlace(s, repasazWinner), 1);
     assert.equal(finalPlace(s, mainWinner), 2);
-    // the main winner pays: Revanš's draft, the players don't see it, the tournament stays over until it is published
+    // the main winner pays: Revanš's draft, and the tournament goes on so the organizer publishes it as any Kolo
+    // (DECISIONS 198; until package 9 it stayed over until Revanš was published, and Kola had no Objavi kolo for it)
     await on(c, mainWinner);
     assert.equal((await entry(c, mainWinner)).repechage_from, 7);
     const rematch = await tablesOf(c, 7);
     assert.deepEqual(rematch.map((r) => [r.team1_id, r.team2_id, r.status]), [[mainWinner, repasazWinner, "DRAFT"]]);
+    assert.equal(await phaseOf(c), "active");
+    assert.equal(await placesOf(c), null);
+    // switched off: over again, the main winner 2nd; on again for Revanš
+    await setRepechage(c.id, mainWinner, false, organizer);
     assert.equal(await phaseOf(c), "finished");
+    assert.deepEqual(await tablesOf(c, 7), []);
+    assert.equal(finalPlace((await loadSnapshot(c.id, null))!, mainWinner), 2);
+    await on(c, mainWinner);
+    assert.equal(await phaseOf(c), "active");
     await publishKolo(c.id, 7);
     assert.equal(await phaseOf(c), "active");
     assert.equal(await placesOf(c), null);

@@ -15,7 +15,6 @@ import {
   FormatSettings,
   PLAYOFF_BEST_OF_ROWS,
   PLAYOFF_MAX_TEAMS_ERROR,
-  PLAYOFF_REPECHAGE_SOON,
   REPECHAGE_FEE_ERROR,
   playoffFormatErrors,
   playoffFormDefaults,
@@ -270,7 +269,7 @@ test("a Playoff as Novi turnir's design makes it has nothing wrong: no Broj kola
   assert.deepEqual(playoffFormatErrors(settings({third_place_best_of: null}), {maxTeams: 16}), {});
 });
 
-test("a Playoff has the games of its 5 rows, odd from 1 to 9, and room for 4 teams; its repasaž comes later", () => {
+test("a Playoff has the games of its 5 rows, odd from 1 to 9, and room for 4 teams; with a repasaž and its settings it is accepted (DECISIONS 198)", () => {
   assert.equal(playoffFormatErrors(settings({playoff_best_of: [1, 3, 3, 5]}), {maxTeams: null}).playoff_best_of, BEST_OF_ROUNDS_ERROR);
   assert.equal(playoffFormatErrors(settings({playoff_best_of: [1, 1, 2, 3, 5]}), {maxTeams: null}).playoff_best_of, BEST_OF_ERROR);
   assert.equal(playoffFormatErrors(settings({third_place_best_of: 4}), {maxTeams: null}).third_place_best_of, BEST_OF_ERROR);
@@ -278,7 +277,8 @@ test("a Playoff has the games of its 5 rows, odd from 1 to 9, and room for 4 tea
   assert.equal(playoffFormatErrors(settings(), {maxTeams: 4}).max_teams, undefined);
   assert.equal(playoffFormatErrors(settings({repechage_fee: 1000}), {maxTeams: null}).repechage_fee, REPECHAGE_FEE_ERROR);
   assert.equal(playoffFormatErrors(settings({repechage_fee: 999}), {maxTeams: null}).repechage_fee, undefined);
-  assert.equal(playoffFormatErrors(settings({repechage: true, repechage_fee: 10}), {maxTeams: null}).format, PLAYOFF_REPECHAGE_SOON);
+  // (until package 9 a repasaž was refused here with "Playoff s repasažom još nije dostupan.")
+  assert.deepEqual(playoffFormatErrors(settings({repechage: true, repechage_fee: 10, third_place_best_of: null, repechage_until: 1, extra_life: false, repechage_best_of: [3, 3, 5]}), {maxTeams: null}), {});
 });
 
 test("Automatska kola for a Playoff without a repasaž, not with one", () => {

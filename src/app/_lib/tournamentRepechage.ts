@@ -352,9 +352,10 @@ export type RepechagePlaceGroup = PlaceGroup & {kind: "final" | "main" | "repasa
 // the main final's loser is 3rd also when it could buy one and didn't (Repasaž do finala; the user, 20.12.: "Pa on je
 // treći a ne iza svih"). Then by the round of Repasaž a team went out in, the later first; last the teams out of the
 // main bracket without a repasaž, the later round first. Within a group the place is shared, and a team that didn't play its table comes after
-// those who did (DECISIONS 174). null until the tournament is over: Veliko finale (and Revanš, if made) played, or
-// the main final played and nobody left in Repasaž or still to come into it (paid). gone: teams out of the
-// tournament (they no longer count as still in Repasaž). A tournament without a repasaž: playoffPlaces.
+// those who did (DECISIONS 174). null until the tournament is over: Veliko finale (and Revanš, if made or paid for:
+// DECISIONS 198) played, or the main final played and nobody left in Repasaž or still to come into it (paid). gone:
+// teams out of the tournament (they no longer count as still in Repasaž). A tournament without a repasaž:
+// playoffPlaces.
 export function repechagePlaces(
   t: RepechageTournament,
   tables: BracketTable[],
@@ -375,6 +376,10 @@ export function repechagePlaces(
   const grand = tables.find((x) => x.kolo === grandKolo && !x.repechage);
   const rematch = tables.find((x) => x.kolo === grandKolo + 1 && !x.repechage);
   if (!final?.decided || (grand && !grand.decided) || (rematch && !rematch.decided)) return null;
+  // Revanš paid for and not out yet (its Kolo a draft): the tournament goes on, as with a team paid into Repasaž; the
+  // main winner never lost before Veliko finale, so its repasaž is Revanš's (DECISIONS 198)
+  const mainWinner = playoffWinnerOf(final);
+  if (grand && !rematch && t.extra_life && mainWinner != null && playoffWinnerOf(grand) !== mainWinner && paid.has(mainWinner) && !gone.has(mainWinner)) return null;
 
   const absent = new Set(tables.flatMap((x) => x.absent ?? []));
   const lostIn = new Map<number, number>();
@@ -408,7 +413,6 @@ export function repechagePlaces(
       groups.push({...g, teams: part});
     }
   };
-  const mainWinner = playoffWinnerOf(final);
   const contenders = (x: BracketTable, others: (number | null)[]) => {
     const winner = playoffWinnerOf(x);
     return {winner, rest: [...realOf(x), ...others].filter((id): id is number => id != null && id !== winner)};

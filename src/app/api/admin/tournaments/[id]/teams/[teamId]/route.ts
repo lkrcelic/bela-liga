@@ -16,7 +16,8 @@ const TeamDayValidation = z.object({
   active: z.boolean().optional(),
   // Isključi ekipu / Vrati ekipu
   excluded: z.boolean().optional(),
-  // Repasaž (Platili repasaž) of Švicarac + playoff, DECISIONS 168
+  // Repasaž (Platili repasaž) of Švicarac + playoff, DECISIONS 168, and of a Playoff (DECISIONS 189; its Revanš after
+  // the end, DECISIONS 198)
   repechage: z.boolean().optional(),
 });
 
@@ -27,8 +28,11 @@ export async function PATCH(request: NextRequest, {params}: {params: {id: string
   const id = tournamentIdOf(params.id);
   if (id == null) return tournamentNotFound();
   try {
-    await refuseIfFinished(id, auth.user);
-    const body = TeamDayValidation.parse(await request.json());
+    // the tournament's checks (whose it is, finished) come before the body's; a body of only {repechage} is the switch
+    const raw: unknown = await request.json();
+    const keys = raw != null && typeof raw === "object" && !Array.isArray(raw) ? Object.keys(raw) : [];
+    await refuseIfFinished(id, auth.user, {repechageSwitch: keys.length > 0 && keys.every((k) => k === "repechage")});
+    const body = TeamDayValidation.parse(raw);
     const teamId = Number(params.teamId);
     if (body.arrived !== undefined) await adminSetArrival(id, teamId, body.arrived);
     if (body.active !== undefined) await adminSetActive(id, teamId, body.active);
