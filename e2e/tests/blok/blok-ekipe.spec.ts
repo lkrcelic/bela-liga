@@ -93,7 +93,7 @@ test("ekipe iz aplikacije: Tko igra, igre s oba mobitela, pitanje za igru s drug
   }
 });
 
-test("igrač ekipe dodaje suigrača s računom na stranici ekipe", async ({as, db, world}) => {
+test("igrač ekipe dodaje suigrača s računom na stranici ekipe: plavi gumb Dodaj igrača otvara pretragu, Odustani i dodani igrač je zatvaraju", async ({as, db, world}) => {
   await dropTeams(db, `${PREFIX}Dodaj`);
   const [p1, p2, p3] = blokPlayers(world, 8, 3);
   const team = await blokTeam(db, `${PREFIX}Dodaj`, [p1.id, p2.id]);
@@ -101,10 +101,22 @@ test("igrač ekipe dodaje suigrača s računom na stranici ekipe", async ({as, d
     const page = await as(p1.username);
     // Dodaj suigrača is on the team's Igrači (since the redesign, STATISTIKA_PLAN.md package 0)
     await page.goto(`/teams/${team.id}/igraci`);
-    await page.getByRole("searchbox", {name: "Dodaj igrača u ekipu"}).fill(p3.username);
+    // a blue "Dodaj igrača" button first; it opens the search, focused (DECISIONS 207)
+    const search = page.getByRole("searchbox", {name: "Dodaj igrača u ekipu"});
+    await expect(search).toHaveCount(0);
+    await page.getByRole("button", {name: "Dodaj igrača", exact: true}).click();
+    await expect(search).toBeFocused();
+    // Odustani closes it again
+    await page.getByRole("button", {name: "Odustani"}).click();
+    await expect(search).toHaveCount(0);
+    await page.getByRole("button", {name: "Dodaj igrača", exact: true}).click();
+    await search.fill(p3.username);
     await page.getByRole("button", {name: `Dodaj ${p3.name} u ekipu`}).click();
     await expect(page.getByRole("link", {name: new RegExp(p3.name)})).toBeVisible();
     expect(await db.teamPlayer.count({where: {team_id: team.id}})).toBe(3);
+    // the player added, the search closes and the button is back
+    await expect(search).toHaveCount(0);
+    await expect(page.getByRole("button", {name: "Dodaj igrača", exact: true})).toBeVisible();
   } finally {
     await dropTeams(db, `${PREFIX}Dodaj`);
   }

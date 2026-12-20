@@ -97,7 +97,7 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Podijeli rezultat: bez boja i bez Spremi sliku; Pošalji daje dijeljenju mobitela samo sliku, preglednik bez dijeljenja datoteka je preuzme; Poveznica | igrač | `blok/blok-rezultat.spec.ts` › Podijeli rezultat nema boja ni Spremi sliku … |
 | Ekran pobjede s dugim imenom ekipe: ime koje ne stane uz veliki broj ide manjim slovima (13 px uz 524), ne u dva retka od 18 px; uz manji broj (Ukupno) opet 18 px; kratko ime 18 px | igrač | `blok/blok-rezultat.spec.ts` › ekran pobjede: dugo ime ekipe ide manjim slovima … |
 | Kreiraj ekipu u Bloku: suigrač s računom, zauzeto ime se odbija, pa protivnik | igrač | `blok/blok-ekipe.spec.ts` › igrač bez ekipe kreira ekipu u Bloku … |
-| Igrač ekipe dodaje suigrača na Igračima svoje ekipe | igrač | `blok/blok-ekipe.spec.ts` › igrač ekipe dodaje suigrača s računom na stranici ekipe |
+| Igrač ekipe dodaje suigrača na Igračima svoje ekipe: plavi gumb Dodaj igrača otvara pretragu, Odustani je zatvara (DECISIONS 207) | igrač | `blok/blok-ekipe.spec.ts` › igrač ekipe dodaje suigrača s računom na stranici ekipe… |
 | Izreka: igrač šalje, admin jednu odobrava, a drugu odbija na računalu, Blok pokazuje odobrenu kao izreku dana | igrač, admin, gost | `blok/blok-izreka.spec.ts` › igrač šalje izreke, admin jednu odobrava, a drugu odbija … |
 | Izreka dana: jednako visoka kartica za kratku i punu izreku (80 znakova), slova po broju znakova, @anonimni igrač na Bloku i u pregledu Nove izreke | gost, igrač | `blok/blok-izreka.spec.ts` › Izreka dana je jednako visoka za kratku i punu izreku … |
 

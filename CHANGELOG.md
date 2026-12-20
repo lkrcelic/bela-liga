@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 20.12.2026 · Igrači: gumb Dodaj igrača
+
+On development, not live yet. (DECISIONS 207).
+
+### Igrači
+- Na **Igračima** svoje ekipe umjesto polja za pretragu je plavi gumb **Dodaj igrača**. Dodir otvara pretragu, a **Odustani** je zatvara.
+
 ## 20.12.2026 · Statistika ekipe: plavi brojač
 
 On development, not live yet. (DECISIONS 206).

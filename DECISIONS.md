@@ -5082,3 +5082,10 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       table's line without the number of partije), changed for the
       intended change.
 
+207. **Igrači: plavi gumb "Dodaj igrača" otvara pretragu** (the user, 20.12.: "mora biti plavi gumb dodaj igrača i kada
+    se klikne plavi gumb onda se otvara search izbornik"). On a team's Igrači, a player of the team sees a blue
+    "Dodaj igrača" button instead of the search field; a tap opens the search, focused, with Odustani next to it, which
+    closes it; a player added closes it too. The admin's and organizer's own field (TeamAdmin) is unchanged.
+    - Tests: Playwright `blok/blok-ekipe.spec.ts` (no search until the button; the button opens it focused; Odustani
+      closes it; adding a player adds them and closes it), changed for the intended change; --repeat-each=5 5/5.
+
