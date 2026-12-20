@@ -4739,3 +4739,16 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       closes, trophies in the Olympic order, a Top 3 list with Cijeli poredak, records open tables, a guest to log in;
       on the computer the menu item under Burza igrača, nothing to open, four lists side by side), `nav-zajednica.spec.ts`
       changed for the intended change (the new row for a player, none for a guest); crawl row; permission row.
+
+191. **Bez najbrže partije** (the user, 20.12.: "maknuti najbržu partiju skroz jer je glupa metrika", a partija can be
+    played and written in afterwards in a few minutes, so its time isn't real; changes O43 and O47).
+    - Gone everywhere: the team record "Najbrža partija" (and so from a competition's records and Rekordi svih
+      vremena, which are built from the teams'), the Top 3 list "Najbrži" (on a competition and in Kuća slavnih), and
+      "najbrža N min" in Rekordi's summary, which now reads "Najveća pobjeda +N · M rekorda" (on the team page, a
+      competition and Kuća slavnih alike; a team with no record reads "Još nema rekorda", where it showed nothing).
+    - Tempo (minutes per partija against everyone's) stays, still without partije under 5 minutes (DECISIONS 190).
+    - Tests: unit `teamStats.test.ts` (the records are biggest, thinnest, zvanja, štiglje, hand; the summaries on the
+      team page, with none, and on a tournament) and
+      `competitionStats.test.ts` (no Najbrži list, no fastest record), Playwright `c9-kuca-slavnih.spec.ts` (no
+      Najbrža partija among the records, no Najbrži list).
+

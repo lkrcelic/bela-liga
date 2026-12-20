@@ -57,7 +57,7 @@ test("Postoci over every dijeljenje: a zvanje, a 50, a 150 or 200, the caller's 
   assert.deepEqual(p, {zvanje: 60, z50: 40, z100: 0, z150: 20, pad: 60, stiglja: 40});
 });
 
-test("the lists: every team in order without a threshold, the fastest first, the longest streak only in a league", () => {
+test("the lists: every team in order without a threshold, no Najbrži list (the user, 20.12.), the longest streak only in a league", () => {
   const h = competitionHall(ms, {kind: "league", id: 1, name: "Jesen"});
   const list = (k: string) => h.lists.find((l) => l.key === k)!.lines.map((x) => [x.team_name, x.value]);
   // passing: A 2 of 2, C 0 of 1, B 0 of 2
@@ -68,8 +68,7 @@ test("the lists: every team in order without a threshold, the fastest first, the
   assert.deepEqual(list("rusi"), [["A", 100], ["B", 33.3]]);
   assert.deepEqual(list("zvanja"), [["B", 200], ["A", 100]]);
   assert.deepEqual(list("stiglje"), [["A", 2]]);
-  // B: 30, 30 and 20 minutes → 27
-  assert.deepEqual(list("brzi"), [["C", 20], ["B", 27], ["A", 30]]);
+  assert.deepEqual(h.lists.map((l) => l.key), ["prolaz", "hrabri", "rusi", "zvanja", "stiglje", "niz"]);
   assert.deepEqual(list("niz"), [["A", 2], ["C", 1]]);
   assert.equal(competitionHall(ms, {kind: "tournament", id: 1, name: "Kup"}).lists.some((l) => l.key === "niz"), false);
 });
@@ -83,7 +82,7 @@ test("the competition's records: the best of every team's, with whose it was", (
   // the most zvanja in a partija: B's 200; the most štiglje: A's one in a partija (the tie keeps the first)
   assert.deepEqual([by("zvanja").value, by("zvanja").team], [200, "B"]);
   assert.deepEqual([by("stiglje").value, by("stiglje").team, by("stiglje").match.date], [1, "A", "2026-11-01"]);
-  assert.deepEqual([by("fastest").value, by("fastest").team], [20, "C"]);
+  assert.deepEqual(r.map((x) => x.kind), ["biggest", "thinnest", "zvanja", "stiglje", "hand"]);
   // C fell with B's 200 on the table: B took 162 and every zvanje, the best hand
   assert.deepEqual([by("hand").value, by("hand").team], [362, "B"]);
 });
@@ -145,8 +144,8 @@ test("Kuća slavnih: the percentage Top 3 lists only for teams with 100 partije 
   // C called (and fell) once but has one partija with hands; B never passed: 0 of 2
   assert.deepEqual(names("prolaz"), ["A", "B"]);
   assert.deepEqual(names("hrabri"), ["A", "B"]);
-  // no threshold on counts, the fastest and the streak: C is there
-  assert.ok(names("zvanja").includes("B") && names("brzi").includes("C") && names("niz").includes("C"));
+  // no threshold on counts and the streak: C is there
+  assert.ok(names("zvanja").includes("B") && names("niz").includes("C"));
   assert.deepEqual([h.records.find((r) => r.kind === "biggest")!.value, h.records.find((r) => r.kind === "biggest")!.team], [601, "A"]);
 });
 
@@ -154,7 +153,7 @@ test("Kuća slavnih on the screen: since when, how many leagues and tournaments,
   assert.equal(hallSinceLine("2025-10-14"), "Sva natjecanja od listopada 2025.");
   assert.equal(hallSinceLine(null), "Sva natjecanja");
   assert.deepEqual([hallCompetitionsLine({leagues: 3, tournaments: 8}), hallCompetitionsLine({leagues: 1, tournaments: 1}), hallCompetitionsLine({leagues: 5, tournaments: 2})], ["3 lige · 8 turnira", "1 liga · 1 turnir", "5 liga · 2 turnira"]);
-  assert.deepEqual([hallValue("%", 84), hallValue("min", 12), hallValue("", 214)], ["84 %", "12 min", "214"]);
+  assert.deepEqual([hallValue("%", 84), hallValue("", 214)], ["84 %", "214"]);
   const s = hallSummaries(hallOfFame(hall, podiums));
   assert.equal(s.wins, "1. A · 62 pobjede");
   assert.equal(s.winPct, "1. A · 61 % · 100+ partija");

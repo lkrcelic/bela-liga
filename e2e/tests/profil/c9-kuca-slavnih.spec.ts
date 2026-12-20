@@ -35,7 +35,7 @@ test("Kuća slavnih sa Zajednice: brojač, Najviše pobjeda otvorena s 10 ekipa 
   await healthy(page);
 });
 
-test("Najviše trofeja po olimpijskom poretku, Top 3 svih vremena s Cijelim poretkom, rekordi otvaraju stol", async ({as, healthy}) => {
+test("Najviše trofeja po olimpijskom poretku, Top 3 svih vremena s Cijelim poretkom, rekordi otvaraju stol, nigdje najbrže partije", async ({as, healthy}) => {
   const page = await as("player");
   await page.goto("/zajednica/kuca-slavnih");
 
@@ -66,6 +66,9 @@ test("Najviše trofeja po olimpijskom poretku, Top 3 svih vremena s Cijelim pore
   const records = page.getByRole("region", {name: "Rekordi svih vremena"});
   await records.getByRole("button", {name: /Rekordi svih vremena/}).click();
   await expect(records.getByRole("link").first()).toHaveAttribute("href", /\/(league\/\d+\/daily-standings\/table|turniri\/\d+\/stol)\/\d+$/);
+  // no fastest partija anywhere: a partija can be written in afterwards in a few minutes (the user, 20.12., DECISIONS 191)
+  await expect(records.getByRole("link", {name: /^Najbrža partija/})).toHaveCount(0);
+  await expect(page.getByRole("region", {name: "Najbrži"})).toHaveCount(0);
   await healthy(page);
 });
 

@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 20.12.2026 · Bez najbrže partije
+
+On development, not live yet. (DECISIONS 191).
+
+### Promijenjeno
+- Iz statistike je maknuta **najbrža partija**: nema je u rekordima ekipe, natjecanja ni svih vremena, a nema ni liste **Najbrži**. Partija se može odigrati pa naknadno upisati za par minuta, pa njeno vrijeme ništa ne govori. Tempo (minute po partiji) ostaje.
+
 ## 20.12.2026 · Upiši igru i tipka Nazad na mobitelu
 
 On development, not live yet. (issue #154).

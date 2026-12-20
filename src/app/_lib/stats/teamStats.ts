@@ -224,7 +224,7 @@ export type FormRow = {
 export type StreakFact = {kind: "win" | "loss"; n: number};
 export type LongestStreak = {n: number; month: string} | null;
 
-export type RecordKind = "biggest" | "thinnest" | "zvanja" | "stiglje" | "fastest" | "hand";
+export type RecordKind = "biggest" | "thinnest" | "zvanja" | "stiglje" | "hand";
 export type StatRecord = {
   kind: RecordKind;
   value: number;
@@ -328,7 +328,8 @@ const matchRef = (m: StatMatch, teamId: number) => {
 };
 
 // Rekordi ekipe (O43, O58): the biggest and the thinnest win (not one ended by the clock), the most zvanja points and
-// štiglje in one partija, the fastest partija and the most points in one dijeljenje. A tie keeps the first time.
+// štiglje in one partija and the most points in one dijeljenje. A tie keeps the first time. No fastest partija: a
+// partija can be played and written in afterwards in a few minutes, so its time says nothing (the user, 20.12.).
 export function teamRecords(own: StatMatch[], teamId: number): StatRecord[] {
   const out: StatRecord[] = [];
   const keep = (kind: RecordKind, value: number, m: StatMatch, better: (a: number, b: number) => boolean, extra?: string) => {
@@ -355,10 +356,8 @@ export function teamRecords(own: StatMatch[], teamId: number): StatRecord[] {
         keep("hand", h.total[me], m, more, parts.join(" + ") || undefined);
       }
     }
-    const minutes = minutesOf(m);
-    if (minutes != null && won) keep("fastest", Math.round(minutes), m, less);
   }
-  const ORDER: RecordKind[] = ["biggest", "thinnest", "zvanja", "stiglje", "fastest", "hand"];
+  const ORDER: RecordKind[] = ["biggest", "thinnest", "zvanja", "stiglje", "hand"];
   return ORDER.map((k) => out.find((r) => r.kind === k)).filter((r): r is StatRecord => r != null);
 }
 

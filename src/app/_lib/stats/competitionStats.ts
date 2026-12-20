@@ -13,8 +13,8 @@ export type HallPercent = {key: "zvanje" | "z50" | "z100" | "z150" | "pad" | "st
 
 // one line of a list: the team and its figure (what it is: the list's unit)
 export type HallLine = {team_id: number; team_name: string; value: number};
-export type HallListKey = "prolaz" | "hrabri" | "rusi" | "zvanja" | "stiglje" | "brzi" | "niz";
-export type HallList = {key: HallListKey; title: string; unit: "%" | "" | "min"; lines: HallLine[]};
+export type HallListKey = "prolaz" | "hrabri" | "rusi" | "zvanja" | "stiglje" | "niz";
+export type HallList = {key: HallListKey; title: string; unit: "%" | ""; lines: HallLine[]};
 
 // a record of the competition: whose it was, against whom
 export type HallRecord = StatRecord & {team: string};
@@ -101,7 +101,6 @@ function listsOf(matches: StatMatch[], opts: {streak: boolean; minBela: number})
     {key: "rusi", title: "Najviše ruše", unit: "%", lines: rank(pctTeams.filter(([, a]) => a.oppCalled > 0).map(([id, a]) => line(id, pct1(a.oppFell, a.oppCalled)!)))},
     {key: "zvanja", title: "Najviše zvanja", unit: "", lines: rank(entries.filter(([, a]) => a.annPoints > 0).map(([id, a]) => line(id, a.annPoints)))},
     {key: "stiglje", title: "Najviše štiglji", unit: "", lines: rank(entries.filter(([, a]) => a.stiglje > 0).map(([id, a]) => line(id, a.stiglje)))},
-    {key: "brzi", title: "Najbrži", unit: "min", lines: rank(entries.filter(([, a]) => a.tempoPartije > 0).map(([id, a]) => line(id, Math.round(a.tempoMinutes / a.tempoPartije))), true)},
   ];
   // the longest run of wins: a league's (a tournament has no streak, O45)
   if (opts.streak) {
@@ -126,7 +125,6 @@ function recordsOf(matches: StatMatch[]): HallRecord[] {
     thinnest: (a, b) => a < b,
     zvanja: (a, b) => a > b,
     stiglje: (a, b) => a > b,
-    fastest: (a, b) => a < b,
     hand: (a, b) => a > b,
   };
   for (const id of teamIds) {
@@ -136,7 +134,7 @@ function recordsOf(matches: StatMatch[]): HallRecord[] {
       if (!cur || better[r.kind](r.value, cur.value) || (r.value === cur.value && earlier)) best.set(r.kind, {...r, team: names.get(id) ?? ""});
     }
   }
-  const ORDER: StatRecord["kind"][] = ["biggest", "thinnest", "zvanja", "stiglje", "fastest", "hand"];
+  const ORDER: StatRecord["kind"][] = ["biggest", "thinnest", "zvanja", "stiglje", "hand"];
   return ORDER.map((k) => best.get(k)).filter((r): r is HallRecord => r != null);
 }
 
