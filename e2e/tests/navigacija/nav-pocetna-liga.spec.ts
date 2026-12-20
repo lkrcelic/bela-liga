@@ -239,8 +239,8 @@ test("liga na Početnoj nakon zadnjeg kola: Kraj večeri s brojkama ekipe, promj
 });
 
 // Before the day the league's card is Sljedeća večer, the only league card with a date (canvas Plave kartice, DECISIONS
-// 136), and the date opens that league's Raspored (answer 29). C1's league has only tonight's night, so the test moves
-// it to next week (its teams move with it) and back.
+// 136), and the date opens that league's Raspored (answer 29), which has no league tabs (asked 20.12.). C1's league
+// has only tonight's night, so the test moves it to next week (its teams move with it) and back.
 test("liga na Početnoj prije svoje večeri: kartica Sljedeća večer s datumom koji otvara Raspored lige", async ({as, db, night, healthy}) => {
   const {home, phone} = await pickTeams(db, night.league.id);
   const tonight = new Date(`${night.night}T00:00:00.000Z`);
@@ -258,6 +258,10 @@ test("liga na Početnoj prije svoje večeri: kartica Sljedeća večer s datumom 
 
     await date.click();
     await expect(page).toHaveURL(new RegExp(`/raspored\\?league=${night.league.id}$`));
+    // Raspored shows that league and the team's nights there, with no league tabs to switch (asked 20.12.)
+    await expect(page.getByRole("region", {name: "Sljedeća večer"})).toContainText(nightLabel(nextWeek.toISOString().slice(0, 10)));
+    await expect(page.getByText(`${night.league.name} · ${home.name}`, {exact: true})).toBeVisible();
+    await expect(page.getByRole("tablist")).toHaveCount(0);
   } finally {
     await db.leagueNight.update({where: key(nextWeek), data: {night: tonight}});
   }

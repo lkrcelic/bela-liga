@@ -2,6 +2,14 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 20.12.2026 · Raspored bez odabira lige
+
+On development, not live yet.
+
+### Igrači
+- **Raspored** više nema pilove za odabir lige gore. Pokazuje ligu na kojoj jesi: onu s čije si kartice ili stranice došao, inače ligu odabranu u izborniku lige, inače svoju (onu sa sljedećom večeri). Iznad naslova piše ime lige i ekipe.
+- **Raspored** na pregledu završene večeri lige otvara raspored baš te lige.
+
 ## 20.12.2026 · Bedževi: mreža postignuća
 
 On development, not live yet. (DECISIONS 210).

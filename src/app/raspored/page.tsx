@@ -3,10 +3,11 @@
 import {Slot} from "@/app/_lib/locations";
 import useIsDesktop from "@/app/_hooks/useIsDesktop";
 import useLeagueNights from "@/app/_hooks/useLeagueNights";
-import useLeagues, {useSelectedLeagueId} from "@/app/_hooks/useLeagues";
+import useLeagues, {useLeagueFor} from "@/app/_hooks/useLeagues";
 import useMySchedule from "@/app/_hooks/useMySchedule";
 import useNavStack from "@/app/_hooks/useNavStack";
 import {leagueNightString} from "@/app/_lib/dates";
+import {rasporedLeague, rasporedOwnLeagueId} from "@/app/_lib/league";
 import {askableNights} from "@/app/_lib/burzaStatus";
 import {
   gatheringLabel,
@@ -21,19 +22,21 @@ import {
   rasporedPill,
   RasporedPill,
 } from "@/app/_lib/nights";
-import {TransitionLink, useTransitionRouter} from "@/app/_lib/viewTransitions";
+import {TransitionLink} from "@/app/_lib/viewTransitions";
 import {color, font, shadow, tint} from "@/app/_styles/tokens";
 import {GatheringLine, mapLinkProps, MapButton} from "@/app/_ui/gathering/Gathering";
-import {buttonBase, Card, CenteredSpinner, DesktopShell, ellipsis, EmptyState, ErrorNote, InitialsAvatar, PillTabs, Screen, Segmented, tabPanelProps, tabular, ActionBar, PageBar} from "@/app/_ui/sp";
+import {buttonBase, Card, CenteredSpinner, DesktopShell, ellipsis, EmptyState, ErrorNote, InitialsAvatar, Screen, tabular, ActionBar, PageBar} from "@/app/_ui/sp";
 import EventRoundedIcon from "@mui/icons-material/EventRounded";
 import PersonSearchRoundedIcon from "@mui/icons-material/PersonSearchRounded";
 import PlaceRoundedIcon from "@mui/icons-material/PlaceRounded";
 import {Box} from "@mui/material";
 import {useSearchParams} from "next/navigation";
-import React, {useMemo} from "react";
+import React from "react";
 
-// Raspored (Claude Design "Raspored lige"): the nights of the leagues the player plays in, the next one highlighted.
-// A player without a team sees the league picked in the league menus. ?league= opens a league's tab.
+// Raspored (Claude Design "Raspored lige"): the nights of one league, the next one highlighted. The league is the one
+// the player is on: ?league= (a league's blue card or its Završeno page links with it), else the league picked in the
+// league menus, else the player's own league, else the one being played now. No league tabs (asked 20.12.): with a
+// team in that league the player sees their team's nights, without one the league's.
 
 type Shown = {
   leagueId: number;
@@ -58,17 +61,6 @@ type Shown = {
   askNight: string | null;
 };
 
-// A league tab's name: up to two lines, centred, then "…" (the whole name is its title)
-const TAB_LABEL_SX = {
-  display: "-webkit-box",
-  WebkitBoxOrient: "vertical",
-  WebkitLineClamp: 2,
-  overflow: "hidden",
-  overflowWrap: "break-word",
-  textAlign: "center",
-  lineHeight: 1.2,
-} as const;
-
 // The pill colours: the next night navy, the season's last one cream, past nights plain
 const PILL: Record<RasporedPill, {bg: string; ink: string}> = {
   played: {bg: "transparent", ink: color.muted},
@@ -79,7 +71,6 @@ const PILL: Record<RasporedPill, {bg: string; ink: string}> = {
 };
 
 export default function RasporedPage() {
-  const router = useTransitionRouter();
   const nav = useNavStack("Raspored", "/");
   const isDesktop = useIsDesktop();
   const params = useSearchParams();
@@ -87,18 +78,11 @@ export default function RasporedPage() {
   const today = leagueNightString();
   const {schedule, error, reload} = useMySchedule();
   const leagues = useLeagues();
-  const selected = useSelectedLeagueId();
-
-  // one tab per league of the player's teams
-  const mine = useMemo(
-    () =>
-      (schedule?.leagues ?? []).filter((l, i, all) => all.findIndex((o) => o.league_id === l.league_id) === i),
-    [schedule]
-  );
   const wanted = Number(params.get("league")) || null;
-  const current = mine.find((l) => l.league_id === wanted) ?? mine[0] ?? null;
-  // without a team: the picked league (or the one asked for)
-  const otherId = schedule && !current ? wanted ?? selected ?? null : null;
+  const picked = useLeagueFor(rasporedOwnLeagueId(schedule, error));
+  const {leagueId, mine: current} = rasporedLeague(schedule, wanted, picked);
+  // without a team there: the league's own nights
+  const otherId = schedule && !current ? leagueId : null;
   const other = useLeagueNights(otherId);
 
   let shown: Shown | null = null;
@@ -137,47 +121,8 @@ export default function RasporedPage() {
     };
   }
 
-  const pick = (id: number) => router.router.replace(`/raspored?league=${id}`, {scroll: false});
-  // League names often differ only at their end ("… Proljeće 25/26", "… Jesen 25/26"), so they are never cut short.
-  // On the phone the leagues are pills in one row that scrolls sideways, like the rounds on Dnevni poredak; on the
-  // desktop the strip is as wide as its names (wrapping onto a second line) and gives way to the title.
-  const tabs =
-    mine.length > 1 && !isDesktop ? (
-      <PillTabs<number>
-        items={mine.map((l) => ({key: l.league_id, label: l.league_name}))}
-        value={current!.league_id}
-        onChange={pick}
-        label="Liga"
-        idPrefix="raspored"
-      />
-    ) : mine.length > 1 ? (
-      <Segmented<number>
-        items={mine.map((l) => ({
-          key: l.league_id,
-          label: (
-            <Box component="span" title={l.league_name} sx={TAB_LABEL_SX}>
-              {l.league_name}
-            </Box>
-          ),
-        }))}
-        value={current!.league_id}
-        onChange={pick}
-        label="Liga"
-        variant="track"
-        size={44}
-        idPrefix="raspored"
-        sx={{
-          "& [role=tab]": {fontSize: 15, height: "auto", minHeight: 44, whiteSpace: "normal", py: "5px", px: "16px"},
-          width: "auto",
-          maxWidth: "60vw",
-          flex: "0 1 auto",
-          minWidth: 0,
-        }}
-      />
-    ) : null;
-
   const loadError = error ?? other.error;
-  const loading = !schedule || (otherId != null && !other.nights);
+  const loading = !schedule || (wanted == null && picked === undefined) || (otherId != null && !other.nights);
   let body: React.ReactNode;
   if (loadError && !shown) body = <ErrorNote onRetry={error ? reload : other.reload}>{loadError}</ErrorNote>;
   else if (loading && !shown) body = <CenteredSpinner />;
@@ -189,13 +134,12 @@ export default function RasporedPage() {
     );
   else body = <Schedule shown={shown} today={today} desktop={isDesktop} />;
 
-  // with the league in the tabs, the eyebrow names only the team, so a long league name can't push it out
-  const eyebrow = !shown ? "Liga" : tabs && shown.team ? shown.team : [shown.leagueName, shown.team].filter(Boolean).join(" · ");
+  const eyebrow = !shown ? "Liga" : [shown.leagueName, shown.team].filter(Boolean).join(" · ");
 
   if (isDesktop) {
     return (
-      <DesktopShell active="raspored" eyebrow={eyebrow} title="Raspored" right={tabs}>
-        <Box {...(tabs ? tabPanelProps("raspored", current!.league_id) : {})} sx={{flex: 1, minHeight: 0, display: "flex", flexDirection: "column"}}>
+      <DesktopShell active="raspored" eyebrow={eyebrow} title="Raspored">
+        <Box sx={{flex: 1, minHeight: 0, display: "flex", flexDirection: "column"}}>
           {body}
         </Box>
       </DesktopShell>
@@ -208,8 +152,7 @@ export default function RasporedPage() {
       <Box sx={{flex: "none", px: "4px", mt: "-4px", fontSize: 12.5, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: color.navy, ...ellipsis}}>
         {eyebrow}
       </Box>
-      {tabs}
-      <Box {...(tabs ? tabPanelProps("raspored", current!.league_id) : {})} sx={{flex: 1, minHeight: 0, display: "flex", flexDirection: "column", gap: "14px"}}>
+      <Box sx={{flex: 1, minHeight: 0, display: "flex", flexDirection: "column", gap: "14px"}}>
         {body}
       </Box>
     </Screen>

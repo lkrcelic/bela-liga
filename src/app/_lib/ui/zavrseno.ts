@@ -193,7 +193,7 @@ export function leagueRows(input: {
     icon: "calendar",
     title: "Raspored",
     sub: ended || !nextNight ? [allNights(nightsTotal), lastNight ? `zadnja ${shortDate(lastNight)}` : null].filter(Boolean).join(" · ") : `Sljedeća večer ${shortDate(nextNight)}`,
-    href: "/raspored",
+    href: `/raspored?league=${leagueId}`,
   });
   return rows;
 }
