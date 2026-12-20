@@ -2,13 +2,14 @@
 
 // Statistika of a league or tournament (STATISTIKA_PLAN.md package 3, canvas Ekipa · redizajn S5, S6, D3): pills Moja
 // ekipa · Svi (Moja ekipa only for the viewer's team that played there, O77); Svi is the competition's small hall of
-// fame: the counter, Postoci on top (O85), the Top 3 lists with "Cijeli poredak", and the competition's records.
+// fame: the counter, the Top 3 lists with "Cijeli poredak", and the competition's records. No Postoci: they are on
+// Zajednica, over every competition (DECISIONS 211).
 import useCompetitionHall from "@/app/_hooks/useCompetitionHall";
 import useIsDesktop from "@/app/_hooks/useIsDesktop";
 import useNavStack from "@/app/_hooks/useNavStack";
 import useTeamStats from "@/app/_hooks/useTeamStats";
 import type {CompetitionHall, HallList, HallRecord} from "@/app/_lib/stats/competitionStats";
-import {hallOfFameTiles, hallValue, pctText} from "@/app/_lib/stats/statsView";
+import {hallOfFameTiles, hallValue} from "@/app/_lib/stats/statsView";
 import {BlueCounter} from "./BlueCounter";
 import {recordRow} from "@/app/_lib/stats/statsView";
 import {TransitionLink} from "@/app/_lib/viewTransitions";
@@ -35,21 +36,6 @@ const label = (text: string) => (
 // already names the competition, so no line under the big number
 function Counter({hall, desktop}: {hall: CompetitionHall; desktop: boolean}) {
   return <BlueCounter label="Brojač natjecanja" sentence={null} tiles={hallOfFameTiles(hall.counter)} desktop={desktop} />;
-}
-
-function Percents({hall}: {hall: CompetitionHall}) {
-  return (
-    <Card component="section" aria-label="Postoci" sx={{p: 0, overflow: "hidden"}}>
-      {hall.percents.map((p, i) => (
-        <Box key={p.key} sx={{display: "flex", justifyContent: "space-between", alignItems: "center", p: "10px 16px", borderTop: i ? `1px solid ${tint.navy[8]}` : "none", fontSize: 14.5}}>
-          <span>{p.label}</span>
-          <Box component="b" sx={{fontFamily: font.display, fontSize: 18, fontWeight: 800, fontVariantNumeric: "tabular-nums"}}>
-            {pctText(p.value)}
-          </Box>
-        </Box>
-      ))}
-    </Card>
-  );
 }
 
 // ranked teams: the place (the first three in their medal colours), the team (opens its page) and the figure
@@ -156,8 +142,6 @@ export function HallView({hall, desktop}: {hall: CompetitionHall; desktop: boole
     return (
       <>
         <Counter hall={hall} desktop={false} />
-        {label("Postoci")}
-        <Percents hall={hall} />
         {label("Top 3")}
         {lists}
         {label(hall.scope.kind === "league" ? "Rekordi lige" : "Rekordi turnira")}
@@ -170,8 +154,6 @@ export function HallView({hall, desktop}: {hall: CompetitionHall; desktop: boole
       <Counter hall={hall} desktop />
       <Box sx={{display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,3fr)", gap: "20px", alignItems: "start"}}>
         <Box sx={{display: "flex", flexDirection: "column", gap: "14px", minWidth: 0}}>
-          {label("Postoci")}
-          <Percents hall={hall} />
           {label(hall.scope.kind === "league" ? "Rekordi lige" : "Rekordi turnira")}
           <Records records={hall.records} />
         </Box>

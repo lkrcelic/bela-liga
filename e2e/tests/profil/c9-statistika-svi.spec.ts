@@ -1,10 +1,10 @@
 // C9 · "Svi" on a competition (STATISTIKA_PLAN.md package 3, O21, O46–O51, O77, O85; canvas S5, S6): anyone signed in
-// sees a tournament's counter, Postoci on top, the Top 3 lists with "Cijeli poredak" and the records; a player whose team
+// sees a tournament's counter (no Postoci: on Zajednica, DECISIONS 211), the Top 3 lists with "Cijeli poredak" and the records; a player whose team
 // played gets the pills Moja ekipa · Svi, anyone else Svi alone. Reads only.
 import {BYE_TEAM_ID} from "@/app/_lib/bye";
 import {expect, test} from "../../helpers/fixtures";
 
-test("Svi na turniru: brojač partija iz baze, Postoci prije Top 3, Cijeli poredak otvara sve ekipe koje su zvale, bez niza, rekordi otvaraju stol; bez pilula za igrača koji nije igrao", async ({as, world, db, healthy}) => {
+test("Svi na turniru: brojač partija iz baze, bez Postotaka, Cijeli poredak otvara sve ekipe koje su zvale, bez niza, rekordi otvaraju stol; bez pilula za igrača koji nije igrao", async ({as, world, db, healthy}) => {
   const t = world.tournaments.finished;
   // the tournament's counted partije, and the teams that called the trump at least once there (Najbolji prolaz aduta)
   const [{partije, callers}] = await db.$queryRaw<{partije: number; callers: number}[]>`
@@ -26,11 +26,7 @@ test("Svi na turniru: brojač partija iz baze, Postoci prije Top 3, Cijeli pored
   await expect(counter.getByRole("listitem")).toHaveCount(5);
   await expect(counter).not.toContainText("bodova zvanja");
   await expect(counter.getByText(/^u \d+/)).toHaveCount(0);
-  // Postoci come before the Top 3 lists (O85), with a percentage on every row
-  const postoci = page.getByRole("region", {name: "Postoci"});
-  await expect(postoci).toContainText(/Dijeljenja s barem jednim zvanjem\d+(,\d)? %/);
-  const [pBox, lBox] = [await postoci.boundingBox(), await page.getByRole("region", {name: "Najbolji prolaz aduta"}).boundingBox()];
-  expect(pBox!.y).toBeLessThan(lBox!.y);
+  // no Postoci: they moved to Zajednica, over every competition (DECISIONS 211)
   const prolaz = page.getByRole("region", {name: "Najbolji prolaz aduta"});
   // the finished tournament has more than three teams that called: the list shows three until Cijeli poredak
   expect(callers).toBeGreaterThan(3);
@@ -39,6 +35,8 @@ test("Svi na turniru: brojač partija iz baze, Postoci prije Top 3, Cijeli pored
   await expect(prolaz.getByRole("listitem")).toHaveCount(callers);
   // a tournament has no streak list (O45)
   await expect(page.getByRole("region", {name: "Najdulji niz pobjeda"})).toHaveCount(0);
+  await expect(page.getByRole("region", {name: "Postoci"})).toHaveCount(0);
+  await expect(page.getByText("Dijeljenja s barem jednim zvanjem")).toHaveCount(0);
   await expect(page.getByRole("region", {name: "Rekordi natjecanja"}).getByRole("link").first()).toHaveAttribute("href", new RegExp(`/turniri/${t.id}/stol/\\d+$`));
   await healthy(page);
 });

@@ -2,6 +2,16 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 20.12.2026 · Postoci na Zajednici
+
+On development, not live yet. (DECISIONS 211).
+
+### Igrači
+- Na **Zajednici** je novi redak **Postoci** (ispod Kuće slavnih): koliko se često dogodi prolaz i pad aduta, svako zvanje (barem jedno, 20, 50, 100, 150, 200), štiglja i kontra štiglja, preko svih liga i turnira. Uz svaki postotak piše i „svako N. dijeljenje”.
+
+### Promijenjeno
+- Sa statistike lige i turnira maknuta je sekcija Postoci; sad su na Zajednici, za sva natjecanja zajedno.
+
 ## 20.12.2026 · Plava kartica ekipe kao na canvasu
 
 On development, not live yet.

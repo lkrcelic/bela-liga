@@ -96,6 +96,20 @@ export function pctText(v: number | null): string {
   return `${Number.isInteger(v) ? v : num(v, 1)} %`;
 }
 
+// ---------- Postoci on Zajednica (DECISIONS 211) ----------
+
+// "svako 7. dijeljenje": how often it comes, 100 / the percentage rounded; nothing when it never happened
+export function everyNth(v: number | null): string | null {
+  if (v == null || v <= 0) return null;
+  const n = Math.round(100 / v);
+  return n <= 1 ? "svako dijeljenje" : `svako ${n}. dijeljenje`;
+}
+
+// a zvanje's row: "Barem jedno zvanje", else the zvanje itself
+export function zvanjeTitle(key: "sva" | number): string {
+  return key === "sva" ? "Barem jedno zvanje" : `Zvanje ${key}`;
+}
+
 // ---------- Kuća slavnih (package 4) ----------
 
 // points shortened from a million on: "2,3 mil.", "2 mil."; under it the whole number (no grouping, the app's rule)

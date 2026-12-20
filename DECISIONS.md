@@ -5131,3 +5131,27 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       once the grid makes the page longer than the screen — the cards are flex: none now), changed for the intended
       change.
 
+
+211. **Postoci na Zajednici** (the user, 20.12.: "to mora biti poseban box kao Kuća slavnih, rejting i ostali i onda
+    poseban ekran… daj postotke za svako zvanje, postotak za pad, postotak za prolaz, postotak za kontraštiglju"; "Može,
+    kreni"; canvas Ekipa · redizajn Z1–Z3; STATISTIKA_PLAN.md O109). Zajednica gets a row **Postoci** right under Kuća
+    slavnih (signed-in players, like the rows around it; on the computer a menu item under Kuća slavnih) that opens
+    `/zajednica/postoci`, over every counted partija of every league and tournament (the same as Kuća slavnih, O61; not
+    Bela blok):
+    - **Prolaz aduta**: prolaz and pad of the dijeljenja in which the trump was called, together 100 (prolaz is worked
+      out from the rounded pad so the two never make 100,1); a kontra štiglja is the caller's fall (O31).
+    - **Zvanja**: of every dijeljenje, one with at least one zvanje, then one with a 20, 50, 100, 150, 200 shown by
+      either side; each with a bar and "svako N. dijeljenje" (100 / the percentage, rounded).
+    - **Štiglje**: štiglja and kontra štiglja (taken by the side that didn't call), of every dijeljenje.
+    The section Postoci leaves the statistics of a league and a tournament (Svi), and the competition's API no longer
+    sends `percents`. Kuća slavnih's row says "Najbolje ekipe svih vremena" (it has no records since DECISIONS 203).
+    New: `stats/percents.ts` (globalPercents), GET `/api/stats/postoci` (any signed-in player), `PercentsPage`.
+    Tests: `competitionStats.test.ts` (Postoci on seven dijeljenja: every zvanje, prolaz and pad of the called ones only,
+    a kontra štiglja apart from a plain one, the rounded pair making 100 where rounding each would give 100,1 (1 fall
+    in 16), nothing played; the words; no `percents` on a
+    competition, changed for the intended change), db `hallLoad.test.ts` (hands added to the file's finished tournament
+    count, the running one's don't; a kontra štiglja and a 50 read back from the database), Playwright `c9-postoci.spec.ts` (from the row; the dijeljenja as Kuća slavnih's counter; prolaz + pad 100;
+    six zvanja rows in order with "svako N."; kontra štiglja above 0 and below štiglja; a guest to login) and `c9-postoci.racunalo.spec.ts`
+    (menu item under Kuća slavnih, Zvanja left, Prolaz and Štiglje right), `nav-zajednica.spec.ts` (the row under Kuća
+    slavnih, none for a guest), `c9-statistika-svi.spec.ts` (no Postoci, changed for the intended change), the crawl
+    and the permissions table.

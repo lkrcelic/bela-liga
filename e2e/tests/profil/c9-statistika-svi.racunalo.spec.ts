@@ -1,5 +1,5 @@
-// C9 · "Svi" on a competition on the computer (STATISTIKA_PLAN.md package 3, canvas D3): the counter in one row, Postoci
-// and the records on the left, the Top 3 lists three to a row. Reads only.
+// C9 · "Svi" on a competition on the computer (STATISTIKA_PLAN.md package 3, canvas D3): the counter in one row, the
+// records on the left (no Postoci: on Zajednica, DECISIONS 211), the Top 3 lists three to a row. Reads only.
 import {expect, test} from "../../helpers/fixtures";
 
 test("Svi na računalu: plavi brojač s pet pločica u jednom redu, prve tri Top 3 liste jedna do druge, rekordi", async ({as, world, healthy}) => {

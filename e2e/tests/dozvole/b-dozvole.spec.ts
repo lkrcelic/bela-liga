@@ -347,6 +347,7 @@ const ROWS: Row[] = [
   {method: "GET", route: "/api/teams/[id]/stats", params: (i) => ({id: i.playerTeam.id}), guard: "user", allowed: status(200)},
   {method: "GET", route: "/api/teams/[id]/achievements", params: (i) => ({id: i.playerTeam.id}), guard: "user", allowed: status(200)},
   {method: "GET", route: "/api/stats/hall", guard: "user", allowed: status(200)},
+  {method: "GET", route: "/api/stats/postoci", guard: "user", allowed: status(200)},
   // a player adds a teammate to their own team (REDESIGN_PLAN.md answer 16), not to another team
   {method: "POST", route: "/api/teams/[id]/players", params: (i) => ({id: i.playerTeam.id}), body: INVALID, guard: "user", allowed: status(400)},
   {method: "POST", route: "/api/teams/[id]/players", note: "tuđa ekipa", params: (i) => ({id: i.bannedTeam}), body: INVALID, guard: "user", allowed: status(400), as: {player: refused(403, "Igrače u ekipu dodaju njezini igrači.")}},

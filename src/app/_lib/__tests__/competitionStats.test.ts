@@ -1,5 +1,5 @@
-// Guards "Svi" on a competition (STATISTIKA_PLAN.md package 3): the counter (O46), Postoci with a kontra štiglja as a
-// fall (O51, O31), the Top 3 lists with every team in order and no threshold (O47, O50), the longest streak only in a
+// Guards "Svi" on a competition (STATISTIKA_PLAN.md package 3): the counter (O46), no Postoci (moved to Zajednica,
+// DECISIONS 211, where a kontra štiglja is a fall, O31), the Top 3 lists with every team in order and no threshold (O47, O50), the longest streak only in a
 // league (O45), and the competition's records with whose they were (O48). And Kuća slavnih (package 4): the counter over
 // every competition, wins, % pobjeda from 100 partije, partije, trophies as at the Olympics, the percentage lists from
 // 100 partije with hands (O52–O54, O62).
@@ -7,7 +7,8 @@ import assert from "node:assert/strict";
 import {test} from "node:test";
 import {computeHandTotals} from "../bela/scoring";
 import {competitionHall, hallOfFame, HALL_TOP} from "../stats/competitionStats";
-import {competitionsSentence, hallOfFameTiles, hallSummaries, hallValue, pctText, shortPoints} from "../stats/statsView";
+import {competitionsSentence, everyNth, hallOfFameTiles, hallSummaries, hallValue, pctText, shortPoints, zvanjeTitle} from "../stats/statsView";
+import {globalPercents} from "../stats/percents";
 import type {StatHand, StatMatch, ZvanjeType} from "../stats/teamStats";
 
 const A = 1,
@@ -52,10 +53,49 @@ test("the counter: partije, dijeljenja, štiglje, every point scored, how many z
   assert.deepEqual(h.counter, {partije: 3, dijeljenja: 5, stiglje: 2, bodovi: 1001 + 700 + 1001 + 400 + 1001 + 700, broj_zvanja: 3, zvanja: 50 + 50 + 200, sati: 1});
 });
 
-test("Postoci over every dijeljenje: a zvanje, a 50, a 150 or 200, the caller's fall (a kontra štiglja is one), a štiglja", () => {
-  const p = Object.fromEntries(competitionHall(ms, {kind: "league", id: 1, name: "Jesen"}).percents.map((x) => [x.key, x.value]));
-  // 5 hands: zvanja in 3 (two 50s, one 200); 5 calls, falls: the two kontra štiglje and C's → 3
-  assert.deepEqual(p, {zvanje: 60, z50: 40, z100: 0, z150: 20, pad: 60, stiglja: 40});
+test("a competition's hall has no Postoci: they moved to Zajednica (DECISIONS 211)", () => {
+  assert.equal("percents" in competitionHall(ms, {kind: "league", id: 1, name: "Jesen"}), false);
+});
+
+test("Postoci on Zajednica (DECISIONS 211): every zvanje, prolaz and pad of the called dijeljenja, štiglja and kontra štiglja of all", () => {
+  // the three partije above, plus one where A calls and takes every trick (a štiglja, not a kontra one) and an old
+  // dijeljenje without a caller in which A shows a 20
+  const old: StatHand = {caller: null, pass: true, stiglja: false, game: [100, 62], ann: [20, 0], total: [120, 62], zvanja: [[20], []]};
+  const all = [...ms, match({date: "2026-11-20", hands: [real({caller: 1, game: [252, 0], stiglja: true}), old]})];
+  const p = globalPercents(all);
+  // 7 dijeljenja, 6 called; falls: C's and the two kontra štiglje → 3 of 6
+  assert.equal(p.dijeljenja, 7);
+  assert.equal(p.zvani, 6);
+  assert.equal(p.pad, 50);
+  assert.equal(p.prolaz, 50);
+  // a zvanje in 4 of 7 (two 50s, a 200, the 20); none of 100 or 150
+  assert.deepEqual(p.zvanja, [
+    {key: "sva", value: 57.1},
+    {key: 20, value: 14.3},
+    {key: 50, value: 28.6},
+    {key: 100, value: 0},
+    {key: 150, value: 0},
+    {key: 200, value: 14.3},
+  ]);
+  // three štiglje, two of them taken by the side that didn't call
+  assert.equal(p.stiglja, 42.9);
+  assert.equal(p.kontra, 28.6);
+  // prolaz and pad always make 100: 1 fall in 16 calls is 6,25 % → 6,3, and prolaz 93,7 (rounded on its own it would
+  // be 93,8, and the two 100,1)
+  const sixteen = globalPercents([match({hands: [real({caller: 1, game: [60, 102]}), ...Array.from({length: 15}, () => real({caller: 1, game: [100, 62]}))]})]);
+  assert.deepEqual([sixteen.pad, sixteen.prolaz], [6.3, 93.7]);
+  // nothing played: no percentages
+  assert.deepEqual(globalPercents([]), {dijeljenja: 0, zvani: 0, prolaz: null, pad: null, zvanja: [{key: "sva", value: null}, ...[20, 50, 100, 150, 200].map((key) => ({key, value: null}))], stiglja: null, kontra: null});
+});
+
+test("Postoci's words: how often (svako N. dijeljenje) and the zvanje's title", () => {
+  assert.equal(everyNth(5.3), "svako 19. dijeljenje");
+  assert.equal(everyNth(52.6), "svako 2. dijeljenje");
+  assert.equal(everyNth(100), "svako dijeljenje");
+  assert.equal(everyNth(0), null);
+  assert.equal(everyNth(null), null);
+  assert.equal(zvanjeTitle("sva"), "Barem jedno zvanje");
+  assert.equal(zvanjeTitle(150), "Zvanje 150");
 });
 
 test("the lists: every team in order without a threshold, no Najbrži list (the user, 20.12.), the longest streak only in a league", () => {

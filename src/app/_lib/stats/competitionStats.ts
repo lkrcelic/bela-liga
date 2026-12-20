@@ -2,15 +2,12 @@
 // · redizajn S5, S6, D3), and Kuća slavnih over every competition (package 4, O52–O54, O59, O62, O86; S7, D4). Pure;
 // the loader hands it the counted partije (and for Kuća slavnih the top three places of finished competitions).
 import type {CompetitionKind} from "@/app/_interfaces/teamPage";
-import {accumulate, callerFell, minutesOf, ordered, streaks, teamRecords, type StatMatch, type StatRecord} from "./teamStats";
+import {accumulate, minutesOf, ordered, streaks, teamRecords, type StatMatch, type StatRecord} from "./teamStats";
 
 // the counter on top (O46): partije · dijeljenja · štiglje · points scored · how many zvanja were shown (bela, terca,
 // četiri, pedeset…) · the points they brought (the user, 20.12.) · hours of play (from
 // October 2026)
 export type HallCounter = {partije: number; dijeljenja: number; stiglje: number; bodovi: number; broj_zvanja: number; zvanja: number; sati: number};
-
-// Postoci (O51): how often a dijeljenje has a zvanje, a 50, a 100, a 150 or 200, a fall of the caller, a štiglja
-export type HallPercent = {key: "zvanje" | "z50" | "z100" | "z150" | "pad" | "stiglja"; label: string; value: number | null};
 
 // one line of a list: the team and its figure (what it is: the list's unit)
 export type HallLine = {team_id: number; team_name: string; value: number};
@@ -23,7 +20,7 @@ export type HallRecord = StatRecord & {team: string};
 export type CompetitionHall = {
   scope: {kind: CompetitionKind; id: number; name: string};
   counter: HallCounter;
-  percents: HallPercent[];
+  // no Postoci: they moved to Zajednica, over every competition (the user, 20.12., DECISIONS 211)
   // every team in order; the screen shows the first three and "Cijeli poredak" (no threshold, O50)
   lists: HallList[];
   records: HallRecord[];
@@ -33,15 +30,9 @@ export type CompetitionHall = {
 
 const pct1 = (a: number, b: number): number | null => (b > 0 ? Math.round((a / b) * 1000) / 10 : null);
 
-// the counter and Postoci, over every dijeljenje
-function countsOf(matches: StatMatch[]): {counter: HallCounter; percents: HallPercent[]} {
+// the counter, over every dijeljenje
+function countsOf(matches: StatMatch[]): {counter: HallCounter} {
   let hands = 0,
-    withZvanje = 0,
-    z50 = 0,
-    z100 = 0,
-    z150 = 0,
-    called = 0,
-    fell = 0,
     stiglje = 0,
     zvanja = 0,
     brojZvanja = 0,
@@ -55,28 +46,12 @@ function countsOf(matches: StatMatch[]): {counter: HallCounter; percents: HallPe
       const all = [...h.zvanja[0], ...h.zvanja[1]];
       zvanja += all.reduce((x, y) => x + y, 0);
       brojZvanja += all.length;
-      if (all.length > 0) withZvanje++;
-      if (all.includes(50)) z50++;
-      if (all.includes(100)) z100++;
-      if (all.includes(150) || all.includes(200)) z150++;
-      if (h.caller != null) {
-        called++;
-        if (callerFell(h)) fell++;
-      }
       if (h.stiglja) stiglje++;
     }
   }
 
   return {
     counter: {partije: matches.length, dijeljenja: hands, stiglje, bodovi, broj_zvanja: brojZvanja, zvanja, sati: Math.round(minutes / 60)},
-    percents: [
-      {key: "zvanje", label: "Dijeljenja s barem jednim zvanjem", value: pct1(withZvanje, hands)},
-      {key: "z50", label: "Zvanje 50", value: pct1(z50, hands)},
-      {key: "z100", label: "Zvanje 100", value: pct1(z100, hands)},
-      {key: "z150", label: "Zvanje 150 ili 200", value: pct1(z150, hands)},
-      {key: "pad", label: "Pad", value: pct1(fell, called)},
-      {key: "stiglja", label: "Štiglja", value: pct1(stiglje, hands)},
-    ],
   };
 }
 

@@ -7,6 +7,8 @@ import {countedMatches, forgetStatsCache} from "@/app/_lib/service/stats/load";
 import {forgetPodiums, podiumsOf} from "@/app/_lib/service/stats/hall";
 import {playerTrophiesOf} from "@/app/_lib/service/stats/player";
 import {hallOfFame} from "@/app/_lib/stats/competitionStats";
+import {percentsOf} from "@/app/_lib/service/stats/percents";
+import {globalPercents} from "@/app/_lib/stats/percents";
 
 // Kuća slavnih's trophies (STATISTIKA_PLAN.md package 4, O55, O62): the top three of a league that is over (among the
 // teams that played: D, in the league with no table, ranks above B but gets nothing) and of a finished tournament; a
@@ -103,6 +105,8 @@ before(async () => {
 });
 
 after(async () => {
+  // the partije first (a round's delete leaves them with no round), and their hands and zvanja with them
+  await prisma.match.deleteMany({where: {round: {OR: [{team1_id: {in: teams}}, {team2_id: {in: teams}}]}}});
   await prisma.round.deleteMany({where: {OR: [{team1_id: {in: teams}}, {team2_id: {in: teams}}]}});
   await prisma.tournament.deleteMany({where: {tournament_id: {in: tournaments}}});
   await prisma.league.deleteMany({where: {league_id: {in: leagues}}});
@@ -162,4 +166,33 @@ test("the kept places are read again when a league comes to its end", async () =
     [C, 1],
     [A, 2],
   ]);
+});
+
+test("Postoci on Zajednica (DECISIONS 211): the hands of a finished tournament count, a tournament still on's don't; a kontra štiglja, a 50", async () => {
+  const [A, B, C] = teams;
+  const [done, going] = tournaments;
+  const matchOf = async (team1: number, team2: number, tournament: number) =>
+    (await prisma.round.findFirstOrThrow({where: {team1_id: team1, team2_id: team2, tournamentRounds: {some: {tournament_id: tournament}}}, include: {matches: true}})).matches[0].id;
+  forgetStatsCache();
+  const before = await percentsOf();
+  // the finished tournament's table (B is side 1, A side 2): A calls and B takes every trick (a kontra štiglja, saved
+  // as passed), then B calls and passes with a 50; the running tournament's table: C calls and takes every trick
+  const finished = await matchOf(B, A, done);
+  await prisma.belaResult.create({data: {match_id: finished, trump_caller_team: 2, pass: true, complete_victory: true, player_pair1_game_points: 252, player_pair2_game_points: 0, player_pair1_total_points: 252}});
+  await prisma.belaResult.create({
+    data: {match_id: finished, trump_caller_team: 1, pass: true, player_pair1_game_points: 100, player_pair2_game_points: 62, player_pair1_announcement_points: 50, player_pair1_total_points: 150, player_pair2_total_points: 62, belaPlayerAnnouncements: {create: {team: 1, announcement_type: "FIFTY"}}},
+  });
+  await prisma.belaResult.create({data: {match_id: await matchOf(C, B, going), trump_caller_team: 1, pass: true, complete_victory: true, player_pair1_game_points: 252, player_pair2_game_points: 0, player_pair1_total_points: 252}});
+  forgetStatsCache();
+  const after = await percentsOf();
+  // two more dijeljenja, both called: the finished tournament's, not the one still on
+  assert.equal(after.dijeljenja - before.dijeljenja, 2);
+  assert.equal(after.zvani - before.zvani, 2);
+  // on our own counted rows alone (the running tournament's would make three): one of the two a fall (the kontra
+  // štiglja), the 50 in one, one štiglja and it a kontra one
+  const ours = globalPercents((await countedMatches()).filter((m) => teams.includes(m.team1) || teams.includes(m.team2)));
+  assert.equal(ours.dijeljenja, 2);
+  assert.deepEqual([ours.prolaz, ours.pad, ours.stiglja, ours.kontra], [50, 50, 50, 50]);
+  assert.equal(ours.zvanja.find((z) => z.key === 50)!.value, 50);
+  assert.equal(ours.zvanja.find((z) => z.key === "sva")!.value, 50);
 });
