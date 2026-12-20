@@ -5010,3 +5010,10 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       `c9-kuca-slavnih.spec.ts` (the heading, six tiles with partije, bodova, zvanja and kartanja in their places, two rows, no points of zvanja, no date line) and
       `c9-kuca-slavnih.racunalo.spec.ts` (six in one row), changed for the intended change.
 
+203. **Kuća slavnih bez Rekorda svih vremena** (the user, 20.12.: "makni sekciju rekordi svih vremena iz kuće slavnih,
+    drugdje pusti"; STATISTIKA_PLAN.md O103). Kuća slavnih ends with the Top 3 lists of all time (on the computer they
+    take the whole width); the records stay where they were: a team's Rekordi ekipe and a competition's records on Svi.
+    - Tests: unit `competitionStats.test.ts` (Kuća slavnih has no records; a competition's records unchanged),
+      Playwright `c9-kuca-slavnih.spec.ts` and `.racunalo.spec.ts` (no Rekordi svih vremena), changed for the intended
+      change.
+

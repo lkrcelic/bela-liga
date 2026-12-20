@@ -142,7 +142,7 @@ export function hallValue(unit: HallList["unit"], v: number): string {
 }
 
 // a section's summary is its first place (O86): "1. Žabe · 214 pobjeda", "1. Kumovi · 66 % · 100+ partija", ...
-export function hallSummaries(h: HallOfFame): {wins: string; winPct: string; partije: string; trophies: string; records: string; lists: Record<string, string>} {
+export function hallSummaries(h: HallOfFame): {wins: string; winPct: string; partije: string; trophies: string; lists: Record<string, string>} {
   const none = "Još nema podataka";
   const first = <T extends {team_name: string}>(l: T[], text: (x: T) => string) => (l[0] ? `1. ${l[0].team_name} · ${text(l[0])}` : none);
   const medal = (t: HallOfFame["trophies"][number]) =>
@@ -152,7 +152,6 @@ export function hallSummaries(h: HallOfFame): {wins: string; winPct: string; par
     winPct: h.winPct[0] ? first(h.winPct, (x) => `${x.value} % · 100+ partija`) : "Za ekipe sa 100+ partija",
     partije: first(h.partije, (x) => `${x.value} ${plural(x.value, "partija", "partije", "partija")}`),
     trophies: first(h.trophies, medal),
-    records: recordsSummary(h.records),
     lists: Object.fromEntries(h.lists.map((l) => [l.key, first(l.lines, (x) => hallValue(l.unit, x.value))])),
   };
 }

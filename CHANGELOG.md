@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 20.12.2026 · Kuća slavnih bez Rekorda svih vremena
+
+On development, not live yet. (DECISIONS 203).
+
+### Promijenjeno
+- Iz **Kuće slavnih** je maknuta sekcija **Rekordi svih vremena**. Rekordi ekipe i rekordi lige i turnira ostaju.
+
 ## 20.12.2026 · Kuća slavnih: novi brojač
 
 On development, not live yet. (DECISIONS 202).

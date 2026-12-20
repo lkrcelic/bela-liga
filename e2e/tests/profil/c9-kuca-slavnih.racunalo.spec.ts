@@ -1,8 +1,8 @@
 // C9 · Kuća slavnih on the computer (STATISTIKA_PLAN.md package 4, O90; canvas D4, D5): the menu item under Burza igrača
-// opens it; every section open, the four top 10 lists side by side, the records beside the Top 3 lists. Reads only.
+// opens it; every section open, the four top 10 lists side by side, no records of all time (DECISIONS 203). Reads only.
 import {expect, test} from "../../helpers/fixtures";
 
-test("Kuća slavnih na računalu: stavka izbornika ispod Burze igrača, brojač u jednom redu od šest, sve sekcije otvorene, četiri top 10 liste jedna do druge", async ({as, healthy}) => {
+test("Kuća slavnih na računalu: stavka izbornika ispod Burze igrača, brojač u jednom redu od šest, sve sekcije otvorene, četiri top 10 liste jedna do druge, bez Rekorda svih vremena", async ({as, healthy}) => {
   const page = await as("player");
   await page.goto("/");
   await page.getByRole("button", {name: "Izbornik"}).click();
@@ -23,6 +23,6 @@ test("Kuća slavnih na računalu: stavka izbornika ispod Burze igrača, brojač 
   expect(new Set(tops.map((b) => Math.round(b.y))).size).toBe(1);
   for (let i = 1; i < 4; i++) expect(tops[i - 1].x).toBeLessThan(tops[i].x);
   await expect(page.getByRole("region", {name: "Najviše pobjeda"}).getByRole("listitem")).toHaveCount(10);
-  await expect(page.getByRole("region", {name: "Rekordi svih vremena"}).getByRole("link").first()).toBeVisible();
+  await expect(page.getByRole("region", {name: "Rekordi svih vremena"})).toHaveCount(0);
   await healthy(page);
 });

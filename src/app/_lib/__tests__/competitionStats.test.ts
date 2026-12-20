@@ -140,7 +140,7 @@ test("Kuća slavnih: trophies ranked as at the Olympics, gold before any number 
   assert.deepEqual(t, [["B", 1, 0, 0], ["A", 0, 2, 0], ["C", 0, 1, 2]]);
 });
 
-test("Kuća slavnih: the percentage Top 3 lists only for teams with 100 partije with hands, no Najviše zvanja over all time (DECISIONS 201); the others and the records over all", () => {
+test("Kuća slavnih: the percentage Top 3 lists only for teams with 100 partije with hands, no Najviše zvanja (DECISIONS 201) and no records of all time (DECISIONS 203)", () => {
   const h = hallOfFame(hall, podiums);
   const names = (k: string) => h.lists.find((l) => l.key === k)!.lines.map((x) => x.team_name);
   // C called (and fell) once but has one partija with hands; B never passed: 0 of 2
@@ -150,7 +150,7 @@ test("Kuća slavnih: the percentage Top 3 lists only for teams with 100 partije 
   assert.ok(names("stiglje").includes("A") && names("niz").includes("C"));
   // no Najviše zvanja over all time: it only follows the partije played (the user, 20.12.); a competition keeps it
   assert.deepEqual(h.lists.map((l) => l.key), ["prolaz", "hrabri", "rusi", "stiglje", "niz"]);
-  assert.deepEqual([h.records.find((r) => r.kind === "biggest")!.value, h.records.find((r) => r.kind === "biggest")!.team], [601, "A"]);
+  assert.equal("records" in h, false);
 });
 
 test("Kuća slavnih on the screen: how many leagues and tournaments, a list's value, each section's first place (O86)", () => {
@@ -162,10 +162,9 @@ test("Kuća slavnih on the screen: how many leagues and tournaments, a list's va
   assert.equal(s.partije, "1. B · 103 partije");
   assert.equal(s.trophies, "1. B · 1 zlato");
   assert.equal(s.lists.prolaz, "1. A · 100 %");
-  assert.match(s.records, /^Najveća pobjeda \+601 · \d rekord/);
   // nothing yet: every section says so; a team with silvers only says its silvers
   const empty = hallSummaries(hallOfFame([], []));
-  assert.deepEqual([empty.wins, empty.winPct, empty.trophies, empty.records], ["Još nema podataka", "Za ekipe sa 100+ partija", "Još nema podataka", "Još nema rekorda"]);
+  assert.deepEqual([empty.wins, empty.winPct, empty.trophies], ["Još nema podataka", "Za ekipe sa 100+ partija", "Još nema podataka"]);
   assert.equal(hallSummaries(hallOfFame([], [{team_id: A, team_name: "A", place: 2}, {team_id: A, team_name: "A", place: 2}])).trophies, "1. A · 2 srebra");
 });
 

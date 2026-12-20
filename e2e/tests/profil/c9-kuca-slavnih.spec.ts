@@ -1,7 +1,7 @@
 // C9 · Kuća slavnih (STATISTIKA_PLAN.md package 4, O52–O54, O59, O62, O86, O88; canvas Ekipa · redizajn S7, S8): a
 // signed-in player opens it from Zajednica; the counter, the top 10 lists as sections that open and close with their
 // first place as the summary (Najviše pobjeda open), trophies in the Olympic order, the Top 3 lists of all time with
-// Cijeli poredak and the records opening their tables. A guest is sent to log in. Reads only.
+// Cijeli poredak, no records of all time (DECISIONS 203). A guest is sent to log in. Reads only.
 import {expect, test} from "../../helpers/fixtures";
 
 test("Kuća slavnih sa Zajednice: brojač, Najviše pobjeda otvorena s 10 ekipa i sažetkom prvog mjesta, ostale sekcije zatvorene pa se otvaraju", async ({as, healthy}) => {
@@ -47,7 +47,7 @@ test("Kuća slavnih sa Zajednice: brojač, Najviše pobjeda otvorena s 10 ekipa 
   await healthy(page);
 });
 
-test("Najviše trofeja po olimpijskom poretku, Top 3 svih vremena s Cijelim poretkom, rekordi otvaraju stol, nigdje najbrže partije, bez Najviše zvanja", async ({as, healthy}) => {
+test("Najviše trofeja po olimpijskom poretku, Top 3 svih vremena s Cijelim poretkom, bez Najbržih, Najviše zvanja i Rekorda svih vremena", async ({as, healthy}) => {
   const page = await as("player");
   await page.goto("/zajednica/kuca-slavnih");
 
@@ -76,13 +76,10 @@ test("Najviše trofeja po olimpijskom poretku, Top 3 svih vremena s Cijelim pore
   await expect(page.getByRole("region", {name: "Najviše zvanja"})).toHaveCount(0);
   await expect(page.getByText("Postotne liste samo za ekipe sa 100+ partija.")).toBeVisible();
 
-  // the records of all time open their tables
-  const records = page.getByRole("region", {name: "Rekordi svih vremena"});
-  await records.getByRole("button", {name: /Rekordi svih vremena/}).click();
-  await expect(records.getByRole("link").first()).toHaveAttribute("href", /\/(league\/\d+\/daily-standings\/table|turniri\/\d+\/stol)\/\d+$/);
-  // no fastest partija anywhere: a partija can be written in afterwards in a few minutes (the user, 20.12., DECISIONS 191)
-  await expect(records.getByRole("link", {name: /^Najbrža partija/})).toHaveCount(0);
+  // no Najbrži (DECISIONS 191) and no records of all time (DECISIONS 203): the Top 3 lists are the last section
   await expect(page.getByRole("region", {name: "Najbrži"})).toHaveCount(0);
+  await expect(page.getByRole("region", {name: "Rekordi svih vremena"})).toHaveCount(0);
+  await expect(page.getByRole("heading", {name: "Rekordi", exact: true})).toHaveCount(0);
   await healthy(page);
 });
 

@@ -170,7 +170,7 @@ export type HallOfFame = {
   trophies: TrophyLine[];
   // the Top 3 lists of all time, every team in order (the screen shows three and "Cijeli poredak")
   lists: HallList[];
-  records: HallRecord[];
+  // no records of all time: Kuća slavnih leaves them to the teams and competitions (the user, 20.12., DECISIONS 203)
 };
 
 export function hallOfFame(matches: StatMatch[], podiums: Podium[]): HallOfFame {
@@ -199,6 +199,5 @@ export function hallOfFame(matches: StatMatch[], podiums: Podium[]): HallOfFame 
       .slice(0, HALL_TOP),
     // without Najviše zvanja: over all time it is only the team with the most partije (the user, 20.12.)
     lists: listsOf(matches, {streak: true, minBela: HALL_THRESHOLD}).filter((l) => l.key !== "zvanja"),
-    records: recordsOf(matches),
   };
 }

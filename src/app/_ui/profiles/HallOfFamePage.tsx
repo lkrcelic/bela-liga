@@ -2,7 +2,7 @@
 
 // Kuća slavnih (STATISTIKA_PLAN.md package 4, O52–O54, O59, O62, O86; canvas Ekipa · redizajn S7, D4): the counter of
 // every competition, Najviše pobjeda · Najbolji % pobjeda (100+ partija) · Najviše partija · Najviše trofeja (top 10
-// each), the Top 3 lists of all time (percentages for 100+ partije) and the records of all time. On the phone every
+// each) and the Top 3 lists of all time (percentages for 100+ partije); no records of all time (DECISIONS 203). On the phone every
 // list is a section that opens and closes with its first place as the summary (O86), the first open; on the computer
 // all open, in columns (O90).
 import useHallOfFame from "@/app/_hooks/useHallOfFame";
@@ -20,7 +20,7 @@ import StarOutlineRoundedIcon from "@mui/icons-material/StarOutlineRounded";
 import StyleOutlinedIcon from "@mui/icons-material/StyleOutlined";
 import {Box} from "@mui/material";
 import React from "react";
-import {RankedLines, RecordRows, TopLines} from "./HallParts";
+import {RankedLines, TopLines} from "./HallParts";
 import {StatSection} from "./StatsParts";
 
 const label = (text: string) => (
@@ -107,7 +107,6 @@ function Sections({h, desktop}: {h: HallOfFame; desktop: boolean}) {
     sec("trophies", <MilitaryTechOutlinedIcon />, "Najviše trofeja", sum.trophies, <RankedLines lines={h.trophies} value={(i) => <Medals t={h.trophies[i]} />} empty="Još nema trofeja." />),
   ];
   const lists = h.lists.map((l) => sec(l.key, <StarOutlineRoundedIcon />, l.title, sum.lists[l.key], <TopLines list={l} />));
-  const records = sec("records", <MilitaryTechOutlinedIcon />, "Rekordi svih vremena", sum.records, <RecordRows records={h.records} />);
   const note = (
     <Box component="p" sx={{m: "-2px 4px 0", fontSize: 13, color: color.muted}}>
       Postotne liste samo za ekipe sa 100+ partija.
@@ -120,24 +119,16 @@ function Sections({h, desktop}: {h: HallOfFame; desktop: boolean}) {
         {label("Top 3 svih vremena")}
         {note}
         {lists}
-        {label("Rekordi")}
-        {records}
       </>
     );
   }
   return (
     <>
       <Box sx={{display: "grid", gridTemplateColumns: "repeat(4, minmax(0,1fr))", gap: "20px", alignItems: "start"}}>{top10}</Box>
-      <Box sx={{display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(320px,0.42fr)", gap: "20px", alignItems: "start"}}>
-        <Box sx={{display: "flex", flexDirection: "column", gap: "14px", minWidth: 0}}>
-          {label("Top 3 svih vremena")}
-          {note}
-          <Box sx={{display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "20px", alignItems: "start"}}>{lists}</Box>
-        </Box>
-        <Box sx={{display: "flex", flexDirection: "column", gap: "14px", minWidth: 0}}>
-          {label("Rekordi")}
-          {records}
-        </Box>
+      <Box sx={{display: "flex", flexDirection: "column", gap: "14px", minWidth: 0}}>
+        {label("Top 3 svih vremena")}
+        {note}
+        <Box sx={{display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "20px", alignItems: "start"}}>{lists}</Box>
       </Box>
     </>
   );
