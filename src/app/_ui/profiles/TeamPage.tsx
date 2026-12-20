@@ -68,8 +68,9 @@ import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
 import StyleOutlinedIcon from "@mui/icons-material/StyleOutlined";
 import BarChartRoundedIcon from "@mui/icons-material/BarChartRounded";
 import useTeamStats from "@/app/_hooks/useTeamStats";
+import type {StatsCompetition} from "@/app/_fetchers/team/stats";
 import {StatsSections} from "./StatsParts";
-import {num, streakLabel} from "@/app/_lib/stats/statsView";
+import {num, scopeLine, streakLabel} from "@/app/_lib/stats/statsView";
 import {LeaveTeam} from "@/app/_ui/teams/LeaveTeam";
 import {AddError, DeleteTeam, NameButton, NameEditing, RemoveButton, TeamAdmin, TeamNameInput, useNameFocus, useTeamAdmin} from "./TeamAdmin";
 
@@ -249,16 +250,16 @@ function boxRows(team: TeamOverview): BoxRow[] {
 }
 
 // Statistika (S1, S2): the team's statistics through every competition
-export function TeamStatsPhone({teamId}: {teamId: number}) {
+export function TeamStatsPhone({teamId, competition = null}: {teamId: number; competition?: StatsCompetition}) {
   const overview = useTeamOverview(teamId);
   const team = overview.data;
-  const stats = useTeamStats(teamId);
+  const stats = useTeamStats(teamId, competition);
   const nav = useNavStack("Statistika", teamPath(teamId));
   return (
     <PhoneFrame eyebrow="Statistika" nav={nav} heading>
       {team ? (
         <>
-          <PageSub>{`${team.team.name} · ukupno, kroz sva natjecanja`}</PageSub>
+          <PageSub>{`${team.team.name} · ${scopeLine(stats.data?.scope ?? null, competition)}`}</PageSub>
           <StatsSections stats={stats} />
         </>
       ) : (
@@ -269,10 +270,10 @@ export function TeamStatsPhone({teamId}: {teamId: number}) {
 }
 
 // Statistika on the computer (D1): every section open, in three columns
-export function TeamStatsDesktop({teamId, embedded = false}: {teamId: number; embedded?: boolean}) {
+export function TeamStatsDesktop({teamId, embedded = false, competition = null}: {teamId: number; embedded?: boolean; competition?: StatsCompetition}) {
   const overview = useTeamOverview(teamId);
   const team = overview.data;
-  const stats = useTeamStats(teamId);
+  const stats = useTeamStats(teamId, competition);
   const nav = useNavStack("Statistika", teamPath(teamId));
   const short = useShortWindow();
   return (
@@ -289,7 +290,7 @@ export function TeamStatsDesktop({teamId, embedded = false}: {teamId: number; em
               </Box>
             </Box>
             <Box component="span" sx={{fontSize: 15, color: color.muted}}>
-              Ukupno, kroz sva natjecanja · {count(team.card.stats.partije, NOUN.partija)}
+              {competition ? scopeLine(stats.data?.scope ?? null, competition) : `Ukupno, kroz sva natjecanja · ${count(team.card.stats.partije, NOUN.partija)}`}
             </Box>
           </Box>
           <StatsSections stats={stats} desktop />

@@ -112,7 +112,10 @@ export type OverviewRow = {
   soon?: boolean;
 };
 
+// Statistika: the player's team on this competition once it played there (STATISTIKA_PLAN.md package 2, O77); anyone
+// else still waits for "Svi" (package 3)
 const STATISTIKA: OverviewRow = {key: "statistika", icon: "stats", title: "Statistika", sub: "Uskoro dolazi", href: null, soon: true};
+const teamStatsRow = (teamId: number, q: string, sub: string): OverviewRow => ({key: "statistika", icon: "stats", title: "Statistika", sub, href: `/teams/${teamId}/statistika?${q}`});
 
 // "5 kola · 4 pobjede, 1 poraz" (Moje partije of a tournament)
 function gamesSub(kolos: number, r: Record3): string {
@@ -125,6 +128,8 @@ function gamesSub(kolos: number, r: Record3): string {
 // T1 / T2. mine: the player's team played it (its place and record); myGames: its tables played
 export function tournamentRows(input: {
   id: number;
+  // the player's team (null: the player didn't play it)
+  myTeamId?: number | null;
   teams: number;
   winner: string | null;
   myPlace: number | null;
@@ -132,13 +137,13 @@ export function tournamentRows(input: {
   myKolos: number;
   place: {name: string; url: string | null} | null;
 }): OverviewRow[] {
-  const {id, teams, winner, myPlace, myRecord, myKolos, place} = input;
+  const {id, teams, winner, myPlace, myRecord, myKolos, place, myTeamId = null} = input;
   const rows: OverviewRow[] = [
     {key: "poredak", icon: "list", title: "Poredak turnira", sub: myPlace != null && winner ? `Pobjednik ${winner} · vi ste ${myPlace}.` : count(teams, NOUN.ekipa), href: `/turniri/${id}/poredak`},
     {key: "kola", icon: "grid", title: "Rezultati kola", sub: "Svi stolovi, kolo po kolo", href: `/turniri/${id}/poredak?kolo=1`},
   ];
   if (myRecord && myKolos > 0) rows.push({key: "partije", icon: "cards", title: "Moje partije", sub: gamesSub(myKolos, myRecord), href: `/turniri/${id}/moje-partije`});
-  rows.push(STATISTIKA);
+  rows.push(myTeamId != null && myRecord && myKolos > 0 ? teamStatsRow(myTeamId, `turnir=${id}`, "Vaša ekipa na ovom turniru") : STATISTIKA);
   rows.push({key: "ekipe", icon: "teams", title: "Ekipe", sub: count(teams, NOUN.ekipa), href: `/turniri/${id}/ekipe`});
   if (place) rows.push({key: "mjesto", icon: "place", title: place.name, sub: place.url ? "Gdje se igralo · karta" : "Gdje se igralo", href: place.url, external: place.url != null});
   return rows;
@@ -171,7 +176,7 @@ export function leagueRows(input: {
   const rows: OverviewRow[] = [
     {key: "ukupno", icon: "cup", title: "Ukupni poredak", sub: overallSub, href: `/league/${leagueId}/standings`},
     {key: "okupljanja", icon: "night", title: "Okupljanja", sub: `Poredak svake večeri · ${count(nightsPlayed, NOUN.večer)}`, href: `/league/${leagueId}/daily-standings?date=${date}`},
-    STATISTIKA,
+    myTeamId != null && myGames && myGames.count > 0 ? teamStatsRow(myTeamId, `liga=${leagueId}`, "Vaša ekipa u ovoj ligi") : STATISTIKA,
   ];
   if (myTeamId != null) {
     rows.push({

@@ -4619,3 +4619,22 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       standings PR8, PR8b, Repasaž do 1/4 and the main final's loser who didn't pay (or paid and lost Finale
       repasaža), a finalist who left, a team that
       left Repasaž, a no-show in Repasaž; each rule checked red by breaking it.
+187. **Statistika ekipe na natjecanju (statistics package 2)** (the user, 20.12.: "nastavi"; STATISTIKA_PLAN.md O14, O16,
+    O25, O27, O44, O45, O77; canvas Ekipa · redizajn S3, S4, D2).
+    - **One page, a scope**: `/teams/[id]/statistika?liga=<id>` or `?turnir=<id>` (and `GET /api/teams/[id]/stats` with
+      the same query). A league is the full catalogue of package 1 over that league's counted partije, its averages
+      and Graf hrabrosti over that league's teams, and the threshold of 20 partije with hands (O16); a league still on
+      counts its nights that are over (O61). A tournament is reduced (O27, O45): Rezultati with the final place, the
+      **Igra** table as Bela blok's (Zvanja · Padovi · Rušenja · Zvao adut · Štiglje, ours on the left, the tournament's
+      average per team-partija times our partije on the right, O44), Zvanja po vrsti, Tempo against the tournament's,
+      Rekordi ekipe na turniru; no streak, no form, no threshold; it shows once the tournament is finished (O61).
+    - **The way in** (O77): on Završeno natjecanje the Statistika row, off until now ("Uskoro dolazi"), opens the
+      player's team's statistics on that competition when the team played there (a tournament with its tables, a league
+      with partije); for anyone else it stays off until "Svi" (package 3). So the competition page needs no pills yet;
+      package 3 adds Moja ekipa · Svi there.
+    - Tests: unit `teamStats.test.ts` (17: a league's scope and averages, the tournament table with its scaled average, its tempo and records of the tournament only, the summaries),
+      `zavrseno.test.ts` (the row on, and still off for someone who didn't play), db `teamStatsLoad.test.ts` (5: a
+      league's partije and name, a finished tournament's place, one still on without, no such competition), Playwright
+      `profil/c9-statistika-natjecanje.spec.ts` (2: from a finished tournament and from a league night, partije from
+      the database, the place, the Igra table with our partije with hands), `--repeat-each=5` 10/10; `nav-zavrseno-liga.spec.ts` and `turniri/c3-kolo2.spec.ts`
+      changed for the intended change (the row was "Uskoro dolazi", it is now a link).

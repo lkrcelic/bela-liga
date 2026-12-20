@@ -1,12 +1,13 @@
 // Guards a team's statistics (STATISTIKA_PLAN.md package 1): Rezultati from partije (O23, O24, O26, O29), the Bela
 // figures only from 20 partije with hands (O16, O60), zovete / prođete / srušite with a kontra štiglja as a fall (O30–O32),
 // points when calling or not, with and without zvanja (O33, O81), zvanja and štiglje (O34–O38, O82, O83), the tempo
-// (O41), the records (O43, O58), the averages over every team (O17) and the difference tag (O75).
+// (O41), the records (O43, O58), the averages over every team (O17) and the difference tag (O75); on one competition
+// (package 2) a league's partije and averages only, a tournament's reduced view with the Bela blok table (O27, O44, O45).
 import assert from "node:assert/strict";
 import {computeHandTotals} from "../bela/scoring";
 import {test} from "node:test";
-import {num, recordRow, sectionSummaries, streakLabel} from "../stats/statsView";
-import {callerFell, diffTag, monthOf, remaining, StatHand, StatMatch, ZvanjeType, streaks, teamRecords, teamStats, ordered, minutesOf, STATS_THRESHOLD} from "../stats/teamStats";
+import {num, recordRow, scopeLine, sectionSummaries, streakLabel, tournamentSummaries} from "../stats/statsView";
+import {callerFell, diffTag, inCompetition, monthOf, remaining, StatHand, StatMatch, tournamentStats, ZvanjeType, streaks, teamRecords, teamStats, ordered, minutesOf, STATS_THRESHOLD} from "../stats/teamStats";
 
 const A = 1,
   B = 2,
@@ -189,4 +190,63 @@ test("the closed sections' summaries and a record's row", () => {
   assert.equal(sum.stiglje, "0 štiglji · 0,00 po partiji · primljene 20");
   const r = recordRow({kind: "biggest", value: 1012, match: {id: 1, round_id: 2, competition: {kind: "league", id: 1, name: "Jesen"}, opponent: "Kumovi", date: "2026-03-12", score: [1124, 112]}});
   assert.deepEqual(r, {title: "Najveća pobjeda", sub: "1124 : 112 · Kumovi · 12.3.2026.", value: "+1012"});
+});
+
+// ---------- one competition (package 2) ----------
+
+test("a league's statistics count only its partije, and its averages only its teams", () => {
+  const ms = [
+    ...Array.from({length: 20}, () => match({competition: {kind: "league", id: 1, name: "Jesen"}, hands: [real({caller: 1, game: [100, 62]})]})),
+    // league 2's hands have no caller (old rows): leaked into league 1, they would halve its average
+    ...Array.from({length: 20}, () => match({competition: {kind: "league", id: 2, name: "Proljeće"}, team1: C, names: ["C", "B"], hands: [hand({caller: null})]})),
+  ];
+  const s = teamStats(inCompetition(ms, "league", 1), A, {kind: "league", id: 1, name: "Jesen"});
+  assert.deepEqual(s.scope, {kind: "league", id: 1, name: "Jesen"});
+  assert.equal(s.results.partije, 20);
+  // in league 1 only A and B played: A always called and passed, so the league's average is half of the hands
+  assert.deepEqual(s.adut!.zovete, {value: 100, avg: 50});
+});
+
+test("a tournament: Rezultati, the Bela blok table with the tournament's average scaled to our partije, zvanja by kind, the tempo and records of the tournament only", () => {
+  const t = {kind: "tournament" as const, id: 9, name: "Petak u centru"};
+  const at = (min: number) => ({start: new Date("2026-11-01T20:00:00Z"), end: new Date(new Date("2026-11-01T20:00:00Z").getTime() + min * 60_000)});
+  const ms = [
+    // A against B, twice (20 minutes each): A calls and passes (20), then B calls and A takes a kontra štiglja
+    match({competition: t, ...at(20), hands: [real({caller: 1, game: [100, 62], zvanja: [[20], []]}), real({caller: 2, game: [252, 0], stiglja: true})]}),
+    match({competition: t, ...at(20), score: [700, 1001], hands: [real({caller: 1, game: [100, 62], zvanja: [[20], []]}), real({caller: 2, game: [252, 0], stiglja: true})]}),
+    // C against B, four partije of 30 minutes: C calls and falls, no zvanja, no štiglja
+    ...Array.from({length: 4}, () => match({competition: t, ...at(30), team1: C, names: ["C", "B"], hands: [real({caller: 1, game: [60, 102]})]})),
+    // a partija of another competition is no part of it: a bigger win, 200 in zvanja, a quicker clock
+    match({competition: {kind: "league", id: 1, name: "Jesen"}, ...at(10), score: [1001, 100], hands: [real({caller: 1, game: [100, 62], zvanja: [[200], []]})]}),
+  ];
+  const s = tournamentStats(ms, A, {id: 9, name: "Petak u centru"}, 2);
+  const by = (k: string) => s.records.find((x) => x.kind === k);
+  assert.deepEqual([s.results.partije, s.results.won, s.results.lost, s.place], [2, 1, 1, 2]);
+  const row = (k: string) => s.game.find((g) => g.key === k)!;
+  // ours: 40 points of zvanja, 2 calls, 0 falls, 2 rušenja (the kontra štiglje), 2 štiglje
+  assert.deepEqual([row("zvanja").mi, row("zvao").mi, row("padovi").mi, row("rusenja").mi, row("stiglje").mi], [40, 2, 0, 2, 2]);
+  // the tournament: 12 team-partije with hands; 40 zvanja points, 8 calls, 6 falls (B twice, C four times), 6 rušenja
+  // (A twice, B four times), 2 štiglje in all → per partija × our 2
+  assert.deepEqual([row("zvanja").prosjek, row("zvao").prosjek, row("padovi").prosjek, row("rusenja").prosjek, row("stiglje").prosjek], [7, 1, 1, 1, 0]);
+  // the tempo against the tournament's (12 sides: 4 of 20 and 8 of 30 minutes), not the league's partija
+  assert.deepEqual(s.tempo, {minutes: 20, all: 27});
+  // the team's records on the tournament only
+  assert.deepEqual([by("biggest")?.value, by("biggest")?.match.competition.id, by("zvanja")?.value, by("fastest")?.value], [301, 9, 20, 20]);
+  assert.equal(s.po_vrsti[20], 2);
+  assert.equal(s.po_vrsti[200], 0);
+});
+
+test("a tournament's summaries: the place in Rezultati, the zvanja counted, the tournament's tempo; Igra needs hands; the line under the title names the competition", () => {
+  const clock = {start: new Date("2026-11-01T20:00:00Z"), end: new Date("2026-11-01T20:22:00Z")};
+  const base = tournamentStats([match({competition: {kind: "tournament", id: 9, name: "Kup"}, ...clock, hands: [real({caller: 1, game: [100, 62], zvanja: [[20, 50], []]})]})], A, {id: 9, name: "Kup"}, 3);
+  const sum = tournamentSummaries(base);
+  assert.equal(sum.rezultati, "1 – 0 · 3. mjesto · gol razlika +301");
+  assert.equal(sum.zvanja, "2 zvanja");
+  assert.equal(sum.tempo, "22 min po partiji · turnir 22 min");
+  assert.equal(sum.rekordi, "Najveća pobjeda +301 · najbrža 22 min");
+  assert.equal(sum.hasHands, true);
+  assert.equal(tournamentSummaries(tournamentStats([match({competition: {kind: "tournament", id: 9, name: "Kup"}})], A, {id: 9, name: "Kup"}, null)).hasHands, false);
+  assert.equal(scopeLine(null, null), "ukupno, kroz sva natjecanja");
+  assert.equal(scopeLine({kind: "league", id: 1, name: "Jesen 2026"}, {kind: "league"}), "Jesen 2026");
+  assert.equal(scopeLine(null, {kind: "tournament"}), "na turniru");
 });

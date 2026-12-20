@@ -29,6 +29,7 @@ export default function TournamentOverview({t}: {t: Pick<TournamentCard, "id" | 
   const url = t.location.url && isSafeUrl(t.location.url) ? t.location.url : null;
   const rows = tournamentRows({
     id: t.id,
+    myTeamId: r.my_team_id,
     teams: t.teams,
     winner,
     myPlace: hero?.kind === "mine" ? hero.place : null,

@@ -5,11 +5,13 @@ import {BYE_TEAM_ID} from "@/app/_lib/bye";
 import {leagueNightString} from "@/app/_lib/dates";
 import {countedMatches, forgetStatsCache} from "@/app/_lib/service/stats/load";
 import {teamStatsOf} from "@/app/_lib/service/stats/team";
+import type {TeamStats, TournamentTeamStats} from "@/app/_lib/stats/teamStats";
 
 // What the team statistics count (STATISTIKA_PLAN.md package 1, O20, O61, O63): finished partije of closed, published
 // league and tournament tables; not the bye, not a Nedolazak or Preskočen table; tonight's league night once it is played
 // out (not before), a tournament of today once it is finished (not while it is on); the hands with their zvanja by kind;
-// what is kept is computed again when the counted partije change.
+// what is kept is computed again when the counted partije change; on one competition a league's partije and a
+// tournament's reduced view with the final place once it is finished (package 2).
 // Run with `npm run test:db` on a throwaway database. Never point it at production.
 
 const tag = `ts${Date.now()}`;
@@ -106,13 +108,13 @@ test("what counts: a past night's played partija, tonight's night once played ou
 
 test("what is kept is computed again when a partija is added or its score corrected", async () => {
   forgetStatsCache();
-  const before = (await teamStatsOf(teams[0]))!.results;
+  const before = ((await teamStatsOf(teams[0])) as TeamStats).results;
   const added = await table(teams[0], teams[1], daysAgo(3), {league: leagueId});
-  const after = (await teamStatsOf(teams[0]))!.results;
+  const after = ((await teamStatsOf(teams[0])) as TeamStats).results;
   assert.deepEqual([after.partije, after.won], [before.partije + 1, before.won + 1]);
   // an admin corrects the new partija: team 2 won it
   await prisma.match.updateMany({where: {round_id: added.id}, data: {player_pair1_score: 700, player_pair2_score: 1001}});
-  const corrected = (await teamStatsOf(teams[0]))!.results;
+  const corrected = ((await teamStatsOf(teams[0])) as TeamStats).results;
   assert.deepEqual([corrected.partije, corrected.won, corrected.lost], [after.partije, before.won, before.lost + 1]);
   await prisma.match.deleteMany({where: {round_id: added.id}});
   await prisma.round.delete({where: {id: added.id}});
@@ -126,9 +128,24 @@ test("the hands come with each side's zvanja by kind", async () => {
 
 test("the team's statistics: three partije, one with hands, still under the threshold; no such team has none", async () => {
   forgetStatsCache();
-  const s = (await teamStatsOf(teams[0]))!;
+  const s = (await teamStatsOf(teams[0])) as TeamStats;
   // the past night's partija (won) and the two of today (lost): only the first has hands
   assert.deepEqual([s.results.partije, s.results.won, s.bela_partije, s.unlocked], [3, 1, 1, false]);
   assert.equal(await teamStatsOf(BYE_TEAM_ID), null);
   assert.equal(await teamStatsOf(2_000_000_000), null);
+});
+
+test("on one competition: a league's partije only with its name; a finished tournament reduced, with the team's final place; one still on has neither; no such competition has none", async () => {
+  forgetStatsCache();
+  const league = (await teamStatsOf(teams[0], {kind: "league", id: leagueId})) as TeamStats;
+  assert.deepEqual(league.scope, {kind: "league", id: leagueId, name: `${tag} liga`});
+  assert.deepEqual([league.results.partije, league.results.won], [1, 1]);
+  // today's finished tournament: B won the one table, so A is second
+  const t = (await teamStatsOf(teams[0], {kind: "tournament", id: doneTournament})) as TournamentTeamStats;
+  assert.deepEqual([t.scope.kind, t.results.partije, t.results.lost, t.place], ["tournament", 1, 1, 2]);
+  // the tournament still on: none of its partije yet and no place
+  const on = (await teamStatsOf(teams[0], {kind: "tournament", id: tournamentId})) as TournamentTeamStats;
+  assert.deepEqual([on.results.partije, on.place], [0, null]);
+  assert.equal(await teamStatsOf(teams[0], {kind: "league", id: 2_000_000_000}), null);
+  assert.equal(await teamStatsOf(teams[0], {kind: "tournament", id: 2_000_000_000}), null);
 });

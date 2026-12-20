@@ -231,8 +231,12 @@ export type StatRecord = {
   extra?: string;
 };
 
+// The scope a team's statistics cover: every competition, or one league or tournament (package 2, O14)
+export type StatsScope = {kind: "all"} | {kind: CompetitionKind; id: number; name: string};
+
 export type TeamStats = {
   team_id: number;
+  scope: StatsScope;
   // partije with hands on: the threshold counts these (O60)
   bela_partije: number;
   threshold: number;
@@ -357,7 +361,7 @@ export function teamRecords(own: StatMatch[], teamId: number): StatRecord[] {
 }
 
 // The team's statistics over a scope's partije; every team's figures in the same scope make the averages
-export function teamStats(matches: StatMatch[], teamId: number): TeamStats {
+export function teamStats(matches: StatMatch[], teamId: number, scope: StatsScope = {kind: "all"}): TeamStats {
   const byTeam = accumulate(matches);
   const a = byTeam.get(teamId) ?? emptyAcc();
   const all = Array.from(byTeam.values()).reduce(addAcc, emptyAcc());
@@ -397,6 +401,7 @@ export function teamStats(matches: StatMatch[], teamId: number): TeamStats {
 
   return {
     team_id: teamId,
+    scope,
     bela_partije: a.belaPartije,
     threshold: STATS_THRESHOLD,
     unlocked,
@@ -464,4 +469,66 @@ export function diffTag(f: Figure, decimals = 0, betterWhenMore = false): {text:
 // "Statistika nakon 20 partija · još N" (O60)
 export function remaining(s: Pick<TeamStats, "bela_partije" | "threshold">): number {
   return Math.max(0, s.threshold - s.bela_partije);
+}
+
+// ---------- a tournament (O27, O44, O45) ----------
+
+// The partije of one competition (league or tournament)
+export const inCompetition = (matches: StatMatch[], kind: CompetitionKind, id: number) => matches.filter((m) => m.competition.kind === kind && m.competition.id === id);
+
+// One row of the tournament's table, as Bela blok's: ours on the left, the tournament's average scaled to our partije on
+// the right
+export type GameRow = {key: "zvanja" | "padovi" | "rusenja" | "zvao" | "stiglje"; label: string; mi: number; prosjek: number | null};
+
+export type TournamentTeamStats = {
+  team_id: number;
+  scope: {kind: "tournament"; id: number; name: string};
+  // the final place (null while there is none)
+  place: number | null;
+  results: Pick<TeamStats["results"], "partije" | "won" | "lost" | "win_pct" | "points_for" | "points_against" | "points_per" | "diff_total" | "diff_per">;
+  // partije with hands: the table needs them
+  bela_partije: number;
+  game: GameRow[];
+  po_vrsti: Record<ZvanjeType, number>;
+  tempo: {minutes: number | null; all: number | null};
+  records: StatRecord[];
+};
+
+// A team on one tournament (reduced, O16, O27): Rezultati, the Bela blok table with the tournament's average scaled to
+// our partije (O44), zvanja by kind, the tempo and the team's records there; no streak, no form (O25, O45)
+export function tournamentStats(matches: StatMatch[], teamId: number, scope: {id: number; name: string}, place: number | null): TournamentTeamStats {
+  const own = inCompetition(matches, "tournament", scope.id);
+  const byTeam = accumulate(own);
+  const a = byTeam.get(teamId) ?? emptyAcc();
+  const all = Array.from(byTeam.values()).reduce(addAcc, emptyAcc());
+  // the tournament's average per partija of a team, times our partije with hands
+  const avg = (total: number) => (all.belaPartije > 0 ? Math.round((total / all.belaPartije) * a.belaPartije) : null);
+  const padovi = (x: Acc) => x.called - x.passed;
+  return {
+    team_id: teamId,
+    scope: {kind: "tournament", ...scope},
+    place,
+    results: {
+      partije: a.partije,
+      won: a.won,
+      lost: a.lost,
+      win_pct: pct(a.won, a.won + a.lost),
+      points_for: a.pointsFor,
+      points_against: a.pointsAgainst,
+      points_per: whole(ratio(a.pointsFor, a.partije)),
+      diff_total: a.pointsFor - a.pointsAgainst,
+      diff_per: whole(ratio(a.pointsFor - a.pointsAgainst, a.partije)),
+    },
+    bela_partije: a.belaPartije,
+    game: [
+      {key: "zvanja", label: "Zvanja", mi: a.annPoints, prosjek: avg(all.annPoints)},
+      {key: "padovi", label: "Padovi", mi: padovi(a), prosjek: avg(padovi(all))},
+      {key: "rusenja", label: "Rušenja", mi: a.oppFell, prosjek: avg(all.oppFell)},
+      {key: "zvao", label: "Zvao adut", mi: a.called, prosjek: avg(all.called)},
+      {key: "stiglje", label: "Štiglje", mi: a.stiglje, prosjek: avg(all.stiglje)},
+    ],
+    po_vrsti: a.byKind,
+    tempo: {minutes: whole(ratio(a.tempoMinutes, a.tempoPartije)), all: whole(ratio(all.tempoMinutes, all.tempoPartije))},
+    records: teamRecords(ordered(own, teamId), teamId),
+  };
 }

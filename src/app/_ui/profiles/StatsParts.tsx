@@ -3,9 +3,10 @@
 // Statistika ekipe (STATISTIKA_PLAN.md package 1, canvas Ekipa · redizajn S1, S2, D1): six sections that open and close
 // like Nagrade on a tournament (closed on entry, O72; on the computer all open, O90), each item with its value, every
 // team's average and the difference (O75), Graf hrabrosti (O18), and under 20 partije with hands only Rezultati (O60).
-import type {FormRow, StatRecord, TeamStats} from "@/app/_lib/stats/teamStats";
+import type {FormRow, StatRecord, TeamStats, TournamentTeamStats} from "@/app/_lib/stats/teamStats";
+import type {TeamStatsResponse} from "@/app/_lib/service/stats/team";
 import {diffTag, remaining, ZVANJA} from "@/app/_lib/stats/teamStats";
-import {avgLine, dateLine, num, recordRow, sectionSummaries, streakLabel} from "@/app/_lib/stats/statsView";
+import {avgLine, dateLine, num, recordRow, sectionSummaries, streakLabel, tournamentSummaries} from "@/app/_lib/stats/statsView";
 import {count, NOUN} from "@/app/_lib/ui/text";
 import {TransitionLink} from "@/app/_lib/viewTransitions";
 import {color, font, tint} from "@/app/_styles/tokens";
@@ -165,7 +166,7 @@ function ResultsBody({s}: {s: TeamStats}) {
   const streak = streakLabel(r.streak);
   return (
     <>
-      <Item title="Partije" sub="ukupno odigrano" value={num(r.partije)} />
+      <Item title="Partije" sub={s.scope.kind === "league" ? "odigrano u ligi" : "ukupno odigrano"} value={num(r.partije)} />
       <Item title="Pobjede – porazi" sub={r.win_pct == null ? undefined : `${r.win_pct} % pobjeda`} value={`${r.won} – ${r.lost}`} />
       <Item title="Ukupno bodova" sub={`primljeno ${num(r.points_against)}`} value={num(r.points_for)} under={r.points_per == null ? null : `${num(r.points_per)} po partiji`} />
       <Item title="Gol razlika" sub={`ukupno ${num(r.diff_total, 0, true)}`} value={num(r.diff_per, 0, true)} under="prosjek po partiji" />
@@ -385,9 +386,9 @@ function LockCard({s}: {s: TeamStats}) {
 
 // desktop: every section open, in three columns (D1); phone: one under the other, closed on entry (S1), Rezultati open
 // while the rest is locked (S2)
-export function StatsSections({stats, desktop = false}: {stats: Overview<TeamStats>; desktop?: boolean}) {
-  const s = stats.data;
-  if (!s) {
+export function StatsSections({stats, desktop = false}: {stats: Overview<TeamStatsResponse>; desktop?: boolean}) {
+  const any = stats.data;
+  if (!any) {
     if (stats.error) return <ErrorNote onRetry={stats.reload}>{stats.error}</ErrorNote>;
     return (
       <Card>
@@ -395,6 +396,8 @@ export function StatsSections({stats, desktop = false}: {stats: Overview<TeamSta
       </Card>
     );
   }
+  if (any.scope.kind === "tournament") return <TournamentSections s={any as TournamentTeamStats} desktop={desktop} />;
+  const s = any as TeamStats;
   const sum = sectionSummaries(s);
   const collapsible = !desktop;
   const results = (
@@ -460,6 +463,110 @@ export function StatsSections({stats, desktop = false}: {stats: Overview<TeamSta
         {stiglje}
         {records}
       </Box>
+    </Box>
+  );
+}
+
+// ---------- a tournament (S4, D2) ----------
+
+// Rezultati, the Bela blok table with the tournament's average scaled to our partije, zvanja by kind, the tempo and the
+// team's records on the tournament (O27, O44, O45)
+function TournamentSections({s, desktop}: {s: TournamentTeamStats; desktop: boolean}) {
+  const collapsible = !desktop;
+  const r = s.results;
+  const sum = tournamentSummaries(s);
+  const results = (
+    <StatSection icon={ICON.rezultati} title="Rezultati" summary={sum.rezultati} collapsible={collapsible} startsOpen>
+      <Item title="Partije" sub="odigrano na turniru" value={num(r.partije)} />
+      <Item title="Pobjede – porazi" sub={s.place != null ? `${s.place}. mjesto` : undefined} value={`${r.won} – ${r.lost}`} />
+      <Item title="Ukupno bodova" sub={`primljeno ${num(r.points_against)}`} value={num(r.points_for)} under={r.points_per == null ? null : `${num(r.points_per)} po partiji`} />
+      <Item title="Gol razlika" sub={`ukupno ${num(r.diff_total, 0, true)}`} value={num(r.diff_per, 0, true)} under="po partiji" />
+    </StatSection>
+  );
+  const game = sum.hasHands && (
+    <StatSection icon={ICON.adut} title="Igra" summary="Kao u Bela bloku · mi lijevo, prosjek turnira desno" collapsible={collapsible}>
+      <Box component="table" aria-label="Igra: mi i prosjek turnira" sx={{width: "100%", borderCollapse: "collapse", "& th, & td": {p: "11px 16px", borderTop: `1px solid ${tint.navy[8]}`}, "& thead th": {borderTop: 0, pt: "8px", fontSize: 12, fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", color: color.muted}}}>
+        <thead>
+          <tr>
+            <Box component="th" scope="col" sx={{textAlign: "left"}}>
+              Mi
+            </Box>
+            <th scope="col" aria-label="Što" />
+            <Box component="th" scope="col" sx={{textAlign: "right"}}>
+              Prosjek
+            </Box>
+          </tr>
+        </thead>
+        <tbody>
+          {s.game.map((g) => (
+            <tr key={g.key}>
+              <Box component="td" sx={{fontFamily: font.display, fontSize: 21, fontWeight: 800, color: color.navy, fontVariantNumeric: "tabular-nums", width: "25%"}}>
+                {num(g.mi)}
+              </Box>
+              <Box component="th" scope="row" sx={{fontSize: 14, fontWeight: 600, textAlign: "center"}}>
+                {g.label}
+              </Box>
+              <Box component="td" sx={{fontFamily: font.display, fontSize: 21, fontWeight: 800, color: color.faint, textAlign: "right", fontVariantNumeric: "tabular-nums", width: "25%"}}>
+                {num(g.prosjek)}
+              </Box>
+            </tr>
+          ))}
+        </tbody>
+      </Box>
+      <Box component="p" sx={{m: "0 16px 14px", fontSize: 12.5, color: color.muted}}>
+        Prosjek turnira preračunat na vaših {count(s.bela_partije, NOUN.partija)}.
+      </Box>
+    </StatSection>
+  );
+  const kinds = sum.hasHands && (
+    <StatSection icon={ICON.zvanja} title="Zvanja po vrsti" summary={sum.zvanja} collapsible={collapsible}>
+      <Box component="ul" aria-label="Zvanja po vrsti" sx={{m: 0, p: "12px 16px 14px", listStyle: "none", display: "grid", gridTemplateColumns: "repeat(5, minmax(0,1fr))", gap: "6px"}}>
+        {ZVANJA.map((k) => (
+          <Box key={k} component="li" aria-label={`${k}: ${s.po_vrsti[k]}`} sx={{borderRadius: "12px", background: color.paper, p: "8px 4px", display: "flex", flexDirection: "column", alignItems: "center", gap: "2px"}}>
+            <Box component="b" sx={{fontFamily: font.display, fontSize: 18, fontWeight: 800}}>
+              {k}
+            </Box>
+            <Box component="span" sx={{fontSize: 11, fontWeight: 700, color: color.muted}}>
+              {s.po_vrsti[k]}
+            </Box>
+          </Box>
+        ))}
+      </Box>
+    </StatSection>
+  );
+  const tempo = (
+    <StatSection icon={ICON.tempo} title="Tempo" summary={sum.tempo} collapsible={collapsible}>
+      <Item title="Prosječna partija" sub="na ovom turniru" value={s.tempo.minutes != null ? `${s.tempo.minutes} min` : "–"} under={s.tempo.all != null ? `turnir ${s.tempo.all} min` : null} />
+    </StatSection>
+  );
+  const records = (
+    <StatSection icon={ICON.rekordi} title="Rekordi ekipe na turniru" summary={sum.rekordi} collapsible={collapsible}>
+      <RecordsBody records={s.records} />
+    </StatSection>
+  );
+  if (!desktop) {
+    return (
+      <>
+        {results}
+        {game}
+        {kinds}
+        {tempo}
+        {records}
+      </>
+    );
+  }
+  const col = {minWidth: 0, display: "flex", flexDirection: "column", gap: "16px"} as const;
+  return (
+    <Box sx={{display: "grid", gridTemplateColumns: "repeat(3, minmax(0,1fr))", gap: "20px", alignItems: "start"}}>
+      <Box sx={col}>
+        {results}
+        {game}
+      </Box>
+      <Box sx={col}>
+        {kinds}
+        {tempo}
+      </Box>
+      <Box sx={col}>{records}</Box>
     </Box>
   );
 }

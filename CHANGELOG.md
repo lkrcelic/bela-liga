@@ -10,6 +10,14 @@ On development, not live yet. (DECISIONS 184).
 - **Playoff se sada može odigrati**: u Kolima Složi ždrijeb izvuče kostur, Novi ždrijeb ga izvuče ponovo, a Objavi kolo pokreće turnir. Svaka iduća runda čeka kao skica dok je ne objaviš (ili ide sama uz Iduća kola Automatski).
 - Playoff s repasažom još nije dostupan.
 
+## 20.12.2026 · Statistika ekipe na ligi i turniru
+
+On development, not live yet. (DECISIONS 187).
+
+### Igrači
+- Na završenom turniru i odigranoj večeri lige redak **Statistika** više nije „Uskoro”: otvara statistiku vaše ekipe **samo na tom natjecanju**.
+- U ligi je to ista statistika kao ukupna, s prosjekom ekipa te lige. Na turniru je kraća: rezultati s mjestom, tablica **Igra** kao u Bela bloku (vi lijevo, prosjek turnira desno), zvanja po vrsti, tempo i rekordi ekipe na turniru.
+
 ## 19.12.2026 · Statistika ekipe
 
 On development, not live yet. (DECISIONS 185).

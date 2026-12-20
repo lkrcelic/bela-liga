@@ -15,6 +15,7 @@ import {teamDeleteBlocker} from "@/app/_lib/service/team/delete";
 import {teamHistory} from "@/app/_lib/service/team/competitions";
 import {teamStatsOf} from "@/app/_lib/service/stats/team";
 import {remaining, type TeamStats} from "@/app/_lib/stats/teamStats";
+import type {TeamStatsResponse} from "@/app/_lib/service/stats/team";
 import {headToHeadOf, partijeTotals, trophiesOf, winPct} from "@/app/_lib/ui/teamPage";
 import type {TeamCardFacts} from "@/app/_interfaces/teamPage";
 
@@ -127,7 +128,9 @@ export async function getTeamOverview(teamId: number, viewer: Viewer): Promise<T
 
 // The card's facts from the team's history: the first table's date, natjecanja · % pobjeda · trofeji, the boxes'
 // sublines, and Vi protiv njih for the viewer's teams (none on the viewer's own team)
-function cardFacts(history: Awaited<ReturnType<typeof teamHistory>>, stats: TeamStats | null, teamId: number, viewerTeams: ReadonlySet<number>): TeamCardFacts {
+function cardFacts(history: Awaited<ReturnType<typeof teamHistory>>, any: TeamStatsResponse | null, teamId: number, viewerTeams: ReadonlySet<number>): TeamCardFacts {
+  // the overall scope is always a TeamStats
+  const stats = any && "unlocked" in any ? (any as TeamStats) : null;
   const games = history?.games ?? [];
   const competitions = history?.competitions ?? [];
   const totals = partijeTotals(games, teamId);

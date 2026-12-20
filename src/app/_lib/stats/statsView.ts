@@ -1,7 +1,7 @@
 // What the Statistika screen writes (canvas Ekipa · redizajn S1, S2, D1): the closed sections' summaries, the streak,
 // the records' lines, numbers in Croatian. Pure; StatsParts.tsx draws them.
 import {plural} from "@/app/_lib/ui/text";
-import type {Figure, StatRecord, StreakFact, TeamStats} from "./teamStats";
+import {ZVANJA, type Figure, type StatRecord, type StatsScope, type StreakFact, type TeamStats, type TournamentTeamStats} from "./teamStats";
 
 // "1012", "0,30", "+1840": whole numbers as one word, as everywhere in the app (no groups of three)
 export function num(n: number | null, decimals = 0, signed = false): string {
@@ -62,4 +62,27 @@ export function recordRow(r: StatRecord): {title: string; sub: string; value: st
     sub: [lead, r.match.opponent, dateLine(r.match.date)].filter(Boolean).join(" · "),
     value: r.kind === "fastest" ? `${r.value} min` : r.kind === "biggest" || r.kind === "thinnest" ? num(r.value, 0, true) : num(r.value),
   };
+}
+
+// A tournament's sections (S4): their summaries, and whether Igra and Zvanja po vrsti show (they need hands on)
+export function tournamentSummaries(s: TournamentTeamStats): {rezultati: string; zvanja: string; tempo: string; rekordi: string; hasHands: boolean} {
+  const r = s.results;
+  const biggest = s.records.find((x) => x.kind === "biggest");
+  const fastest = s.records.find((x) => x.kind === "fastest");
+  const zvanja = ZVANJA.reduce((n, k) => n + s.po_vrsti[k], 0);
+  return {
+    rezultati: [`${r.won} – ${r.lost}`, s.place != null ? `${s.place}. mjesto` : null, `gol razlika ${num(r.diff_total, 0, true)}`].filter(Boolean).join(" · "),
+    zvanja: `${zvanja} ${plural(zvanja, "zvanje", "zvanja", "zvanja")}`,
+    tempo: [s.tempo.minutes != null ? `${s.tempo.minutes} min po partiji` : "Još nema mjerenih partija", s.tempo.all != null ? `turnir ${s.tempo.all} min` : null].filter(Boolean).join(" · "),
+    rekordi: [biggest ? `Najveća pobjeda ${num(biggest.value, 0, true)}` : null, fastest ? `najbrža ${fastest.value} min` : null].filter(Boolean).join(" · "),
+    hasHands: s.bela_partije > 0,
+  };
+}
+
+// The line under Statistika's title: the whole history, or the league's or tournament's name (while it loads, what
+// kind it is)
+export function scopeLine(scope: StatsScope | null, asked: {kind: "league" | "tournament"} | null): string {
+  if (!asked) return "ukupno, kroz sva natjecanja";
+  if (scope && scope.kind !== "all") return scope.name;
+  return asked.kind === "league" ? "u ligi" : "na turniru";
 }
