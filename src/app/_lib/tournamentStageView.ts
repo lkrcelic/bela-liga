@@ -23,6 +23,7 @@ import {
   StageTournament,
   teamStage,
 } from "@/app/_lib/tournamentStages";
+import {BracketTable, repechageOn, repechagePlaces, RepechageTournament} from "@/app/_lib/tournamentRepechage";
 
 // Švicarac + playoff as the screens show it (phase 2, packages 3 and 4; DECISIONS 169): every Kolo with its name and
 // how many drop after it, Glavna and Repasaž with their lines, what each team is in (Prijave's line and its Repasaž
@@ -32,9 +33,9 @@ import {
 // A team's entry as the snapshot has it
 export type StageEntryRow = {teamId: number; name: string; eliminatedKolo: number | null; repechageFrom: number | null};
 
-// A published table as the stages read it (slot: the playoff's place, null for a Swiss table)
-// absent: its teams that didn't play it (absentOf)
-export type StageTableRow = TableResult & {slot: number | null; absent?: number[]};
+// A published table as the stages read it (slot: the playoff's place, null for a Swiss table; repechage: a table of
+// Playoff s repasažom's Repasaž bracket) absent: its teams that didn't play it (absentOf)
+export type StageTableRow = TableResult & {slot: number | null; repechage?: boolean; absent?: number[]};
 
 // The teams of a table that didn't play it: Nedolazak's team that didn't come (it lost by the majority), both of a
 // skipped table; none of a table played or still open (DECISIONS 174)
@@ -131,7 +132,9 @@ export type StageView = {
 
 const real = (id: number) => !isByeTeam(id);
 
-export function stageView(t: StageTournament & {matches_per_round: number}, entries: StageEntry[], tables: StageTableRow[], published: number, startTeams: number): StageView {
+type RepechageFields = Partial<Pick<RepechageTournament, "repechage_until" | "extra_life" | "repechage_best_of">>;
+
+export function stageView(t: StageTournament & {matches_per_round: number} & RepechageFields, entries: StageEntry[], tables: StageTableRow[], published: number, startTeams: number): StageView {
   // a Playoff: no Swiss, its bracket drawn at Kolo 1 (its size here the planned one until then), no seeds
   const knockout = t.format === "PLAYOFF";
   const state: StageState = stageState(t, entries, tables, published);
@@ -234,7 +237,13 @@ export function stageView(t: StageTournament & {matches_per_round: number}, entr
     });
   // a Playoff's standings share a place within a round (PO7); Švicarac + playoff's rank by seed
   const gone = new Set(entries.filter((e) => e.outAfter != null).map((e) => e.teamId));
-  const groups = knockout ? playoffStandings(t, allPlayoff, gone) : null;
+  // Playoff s repasažom (DECISIONS 189): its final standings once settled (repechagePlaces), none while it is played
+  const rt: RepechageTournament = {...t, repechage_until: t.repechage_until ?? null, extra_life: t.extra_life ?? false, repechage_best_of: t.repechage_best_of ?? []};
+  const bracket: BracketTable[] = tables
+    .filter((x) => x.slot != null)
+    .map((x) => ({kolo: x.kolo, slot: x.slot!, repechage: !!x.repechage, team1: x.team1Id, team2: x.team2Id, team1Wins: x.team1Wins, team2Wins: x.team2Wins, matches: x.matches, decided: !x.open, absent: x.absent}));
+  const paid = new Set(entries.filter((e) => e.repechageFrom != null).map((e) => e.teamId));
+  const groups = repechageOn(rt) ? repechagePlaces(rt, bracket, paid, gone) : knockout ? playoffStandings(t, allPlayoff, gone) : null;
   const settled = groups != null && groups.length > 0 && groups.every((g) => g.place != null);
   const places = knockout
     ? settled

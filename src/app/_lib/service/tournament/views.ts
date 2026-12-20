@@ -351,7 +351,7 @@ export function stageOf(s: Snapshot): StageView | null {
     const published = s.tables.filter((x) => x.status === "PUBLISHED");
     const results = published.map((x) => {
       const r = toResult(x);
-      return {...r, slot: x.bracket_slot, absent: absentOf({...r, attendance: x.attendance})};
+      return {...r, slot: x.bracket_slot, repechage: x.repechage, absent: absentOf({...r, attendance: x.attendance})};
     });
     const rows = s.entries
       .filter((e) => e.status === "REGISTERED")

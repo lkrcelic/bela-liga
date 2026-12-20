@@ -9,7 +9,8 @@ import {count, NOUN} from "@/app/_lib/ui/text";
 //   into a bracket of the next power of 2 (13 teams: 16, with 3 free passes), so its size isn't set in the form but at
 //   the draw; no Swiss Kolos (Broj kola 0). Its logic is here and in tournamentStages.ts, the services in
 //   service/tournament (DECISIONS 179), the form and the screens since packages 3 and 4 (DECISIONS 181, 182), played
-//   since package 5 (DECISIONS 184). Repasaž stays locked until package 9.
+//   since package 5 (DECISIONS 184). With a repasaž its logic is tournamentRepechage.ts (DECISIONS 186) and the
+//   services play it (DECISIONS 189), but the form refuses to make one until package 9.
 // - Grupe + playoff comes later: the form shows it as "Uskoro" and the server refuses it.
 // Phase 1 made and showed these tournaments; playing Švicarac + playoff (A and B, the playoff) is phase 2.
 
@@ -77,8 +78,9 @@ export const maxTeamsBelowPlayoffError = (size: number) => `Najveći broj ekipa 
 export const notPlayableError = (format: TournamentFormat) => `${formatInfo(format).name} se još ne igra u aplikaciji.`;
 
 // Whether the organizer may start the format's Kolos (Složi Kolo 1's route): Švicarac, Švicarac + playoff since its
-// screens are done (phase 2, DECISIONS 172), and Playoff since package 5 (DECISIONS 184; with a repasaž Složi still
-// refuses it, PLAYOFF_REPECHAGE_SOON, until package 9). Grupe + playoff can't be chosen yet (FORMAT_SOON_ERROR).
+// screens are done (phase 2, DECISIONS 172), and Playoff since package 5 (DECISIONS 184; with a repasaž since
+// DECISIONS 189, though the form refuses to make one, PLAYOFF_REPECHAGE_SOON, until package 9). Grupe + playoff can't
+// be chosen yet (FORMAT_SOON_ERROR).
 export const playable = (format: TournamentFormat) => format === "SWISS" || format === "SWISS_PLAYOFF" || format === "PLAYOFF";
 
 // What is stored for the settings the form sends: Švicarac keeps none of the playoff's, a tournament without repasaž

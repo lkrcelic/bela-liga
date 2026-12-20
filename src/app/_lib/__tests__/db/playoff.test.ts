@@ -14,7 +14,7 @@ import {stageTournamentOf} from "@/app/_lib/service/tournament/stages";
 import {refuseUnplayable} from "@/app/_lib/service/tournament/routes";
 import {createOngoingMatch} from "@/app/_lib/service/ongoingMatch/create";
 import {finishOngoingMatch} from "@/app/_lib/service/match/finishOngoingMatch";
-import {notPlayableError, PLAYOFF_MIN_TEAMS_ERROR, PLAYOFF_REPECHAGE_SOON} from "@/app/_lib/tournamentFormat";
+import {notPlayableError, PLAYOFF_MIN_TEAMS_ERROR} from "@/app/_lib/tournamentFormat";
 import {playoffPlaces, playoffWinnerOf} from "@/app/_lib/tournamentStages";
 import {absentOf} from "@/app/_lib/tournamentStageView";
 import {TournamentRequest} from "@/app/_interfaces/tournament";
@@ -530,7 +530,7 @@ describe("R: the form's Playoff (DECISIONS 181)", () => {
     ]);
   });
 
-  // (a Playoff with a repasaž: Složi refuses it in the service, "the database keeps both Playoff formats consistent")
+  // (a Playoff with a repasaž is played by the service since DECISIONS 189: playoffRepechage.test.ts)
   test("Složi kolo's route still refuses a format not built yet (Grupe + playoff)", async () => {
     const groups = await createTournament(request(), organizer);
     tournaments.push(groups);
@@ -572,8 +572,9 @@ test("the database keeps both Playoff formats consistent", async () => {
   await assert.rejects(set({repechage_until: 0, extra_life: true}), refused);
   await set({repechage_until: 0, extra_life: true, repechage_best_of: [1, 3, 5, 5]});
   await assert.rejects(set({repechage_best_of: [1, 3, 5, 4]}), refused);
-  // Složi kolo 1 of a Playoff with a repasaž waits for its packages
-  await assert.rejects(makeKoloDraft(c.id), {message: PLAYOFF_REPECHAGE_SOON});
+  // Složi kolo 1 of a Playoff with a repasaž is made as any Playoff's (DECISIONS 189; only the form still refuses to
+  // make one, until package 9): this one has no teams
+  await assert.rejects(makeKoloDraft(c.id), {message: PLAYOFF_MIN_TEAMS_ERROR});
   // Švicarac + playoff has no Repasaž do
   await assert.rejects(
     set({format: "SWISS_PLAYOFF", rounds: 4, playoff_size: 4, playoff_best_of: [3, 3], third_place_best_of: 1, repechage_until: 0, extra_life: false, repechage_best_of: [1, 3, 5]}),

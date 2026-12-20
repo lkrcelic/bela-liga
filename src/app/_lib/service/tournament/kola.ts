@@ -14,9 +14,26 @@ import {beforeTournamentDay, KOLO_BEFORE_DAY, koloTeams, TOO_FEW_TEAMS} from "@/
 import {dayClosed, dayEntries, runStartSwitch, windowOf} from "./day";
 import {lockTournament} from "./lock";
 import {TOURNAMENT_NOT_FOUND} from "./tournaments";
-import {notPlayableError, playable, PLAYOFF_MIN_TEAMS_ERROR, PLAYOFF_REPECHAGE_SOON} from "@/app/_lib/tournamentFormat";
-import {drawBracket, firstPlayoffTables, koloCount, koloStage, PlannedTable, tableWinGames} from "@/app/_lib/tournamentStages";
-import {drawsBracket, hasBracket, isStaged, planStageKolo, seatedTeams, setRepechageIn, StageInputs, stageInputs, stageTournamentOf, storeDrops, unstoreDrops} from "./stages";
+import {notPlayableError, playable, PLAYOFF_MIN_TEAMS_ERROR} from "@/app/_lib/tournamentFormat";
+import {drawBracket, firstPlayoffTables, koloStage, PlannedTable, tableWinGames} from "@/app/_lib/tournamentStages";
+import {PlannedBracketTable, repechageOn} from "@/app/_lib/tournamentRepechage";
+import {
+  bracketKoloCount,
+  clearStaleRepechage,
+  drawsBracket,
+  hasBracket,
+  isStaged,
+  passOnlyClosed,
+  planStageKolo,
+  seatedTeams,
+  setBracketRepechageIn,
+  setRepechageIn,
+  StageInputs,
+  stageInputs,
+  stageTournamentOf,
+  storeDrops,
+  unstoreDrops,
+} from "./stages";
 
 // A tournament's Kolos (Turniri · Kola). A Kolo is made as a draft only the admins see (Skica Kola N): Kolo 1 drawn
 // at random whenever the admin wants it (sign-ups open or closed, before or after Okupljanje and Početak), every later
@@ -25,7 +42,9 @@ import {drawsBracket, hasBracket, isStaged, planStageKolo, seatedTeams, setRepec
 // never see a draft. With Pušački stolovi, the matches with the most smokers sit at them, counting this tournament's
 // Kolos only (DECISIONS 100, 101). They are picked on Skica kola, as on the league's Novo kolo, and the tournament
 // remembers them for the Kolos made after it, by Složi or by themselves (DECISIONS 127). A Playoff (DECISIONS 179) has no
-// Kolos until Kolo 1 is drawn into its bracket; its later Kolos are the bracket's rounds, as in Švicarac + playoff.
+// Kolos until Kolo 1 is drawn into its bracket; its later Kolos are the bracket's rounds, as in Švicarac + playoff. With
+// a repasaž (DECISIONS 189) a Kolo also holds the round of Repasaž, then Veliko finale and Revanš; every Kolo is a
+// draft and Objavi, so the admin collects the repasaži first.
 
 type Tx = Prisma.TransactionClient;
 
@@ -65,6 +84,7 @@ const roundSelect = {
   matches_per_round: true,
   majority: true,
   bracket_slot: true,
+  repechage: true,
   smoking_table: true,
   team1_smokers: true,
   team2_smokers: true,
@@ -143,12 +163,11 @@ async function reseatDraft(tx: Tx, t: {date: Date}, rounds: RoundRow[], draft: R
   }
 }
 
-const stageOf = (t: Parameters<typeof stageInputs>[2]) => ({format: t.format, playoff_size: t.playoff_size, rounds: t.rounds});
-
 // A staged Kolo's tables (Švicarac + playoff): a Swiss Kolo of Glavna and Repasaž seated as any Kolo (Pušački stolovi
 // too), a playoff round with its tables numbered by their place in the round (the final 1, the match for 3rd place 2;
 // smoking tables aren't looked at, DECISIONS 168 E), each won by the majority of its games
-async function createStageTables(tx: Tx, t: KoloTournament & {date: Date; declarations: boolean}, tournamentId: number, rounds: RoundRow[], number: number, planned: PlannedTable[], smokingTables: number[]) {
+// A table of Repasaž (Playoff s repasažom) is a playoff table with its own places (repechage, DECISIONS 189).
+async function createStageTables(tx: Tx, t: KoloTournament & {date: Date; declarations: boolean}, tournamentId: number, rounds: RoundRow[], number: number, planned: (PlannedTable | PlannedBracketTable)[], smokingTables: number[]) {
   const playoff = planned.some((x) => x.majority);
   const teams = seatedTeams(planned);
   const {smokers, setup} = await smokingOf(tx, t, rounds, teams, playoff ? [] : smokingTables);
@@ -171,6 +190,7 @@ async function createStageTables(tx: Tx, t: KoloTournament & {date: Date; declar
         matches_per_round: x.matches,
         majority: x.majority,
         bracket_slot: x.slot,
+        repechage: "repechage" in x ? x.repechage : false,
         declarations: t.declarations,
         ...(bye && {team1_wins: isByeTeam(x.team1) ? 0 : wins, team2_wins: isByeTeam(x.team1) ? wins : 0, open: false}),
         tournamentRounds: {create: {tournament_id: tournamentId}},
@@ -191,16 +211,15 @@ export async function makeKoloDraft(tournamentId: number, {redo = false, smoking
     const t = await tx.tournament.findUnique({where: {tournament_id: tournamentId}});
     if (!t) throw new NotFoundError(TOURNAMENT_NOT_FOUND);
     if (t.cancelled_at) throw new InvalidResultError("Turnir je otkazan.");
-    // a format not built yet (Grupe + playoff) is refused rather than played as a plain Swiss; a Playoff's repasaž
-    // comes later (packages 6–9)
+    // a format not built yet (Grupe + playoff) is refused rather than played as a plain Swiss. A Playoff with a
+    // repasaž is played here (DECISIONS 189); the form still refuses to make one until package 9.
     if (!playable(t.format)) throw new InvalidResultError(notPlayableError(t.format));
-    if (drawsBracket(t) && t.repechage) throw new InvalidResultError(PLAYOFF_REPECHAGE_SOON);
 
     const rounds = await tournamentRounds(tx, tournamentId);
     const last = lastPublished(rounds);
     const number = last + 1;
     // a Playoff has no Kolos until its bracket is drawn: Kolo 1 is the draw
-    const count = drawsBracket(t) && number === 1 ? 1 : koloCount(stageOf(t));
+    const count = drawsBracket(t) && number === 1 ? 1 : bracketKoloCount(stageTournamentOf(t));
     if (number > count) throw new InvalidResultError("Sva kola su već objavljena.");
     const tables = smokingTables ? Array.from(new Set(smokingTables)).sort((a, b) => a - b) : t.smoking_tables;
     if (smokingTables) await tx.tournament.update({where: {tournament_id: tournamentId}, data: {smoking_tables: tables}});
@@ -316,6 +335,9 @@ export async function publishKolo(tournamentId: number, number: number): Promise
     } else if (draftIsStale(draft, playing)) throw new StaleDraftError();
     const now = new Date();
     if (stage) await storeDrops(tx, tournamentId, stage, number);
+    // Playoff s repasažom: publishing locks the repasaži of this Kolo (their switch reads it), and takes away one paid
+    // for a round a corrected or deleted result no longer has the team lose (DECISIONS 189)
+    if (stage && repechageOn(stage.t)) await clearStaleRepechage(tx, tournamentId, stage, rounds);
     if (number === 1 && !dayClosed(t) && windowOf(t) != null) await runStartSwitch(tx, t, now);
     await tx.round.updateMany({where: {id: {in: tables.map((r) => r.id)}}, data: {status: "PUBLISHED", published_at: now, draft_order: null}});
     // the tournament starts: the arrival window is over (the switch above, or none without a start time) and sign-ups
@@ -339,16 +361,43 @@ export async function publishKolo(tournamentId: number, number: number): Promise
 // table closed; on a read of the admin's page the draft waits, so a round the admin deleted isn't out again at once).
 // Playoff (DECISIONS 179): Kolo 1 is always a draft and Objavi; a later round goes out by itself after a table closed
 // only with Automatska kola (Iduća kola · Automatski), else it waits for Objavi.
+// Playoff s repasažom (DECISIONS 189): every Kolo waits for Objavi, but one that is only free passes goes out by itself
+// after a table closed, once nobody can still pay to play in it (the user, 19.12.), and the next one is made after it.
 export async function ensureNextKoloDraft(tournamentId: number, {afterTable = false}: {afterTable?: boolean} = {}): Promise<void> {
-  const t = await prisma.tournament.findUnique({where: {tournament_id: tournamentId}, select: {started_at: true, cancelled_at: true, rounds: true, format: true, playoff_size: true, repechage: true}});
+  const t = await prisma.tournament.findUnique({
+    where: {tournament_id: tournamentId},
+    select: {
+      started_at: true,
+      cancelled_at: true,
+      rounds: true,
+      format: true,
+      playoff_size: true,
+      repechage: true,
+      repechage_fee: true,
+      playoff_best_of: true,
+      third_place_best_of: true,
+      matches_per_round: true,
+      repechage_until: true,
+      extra_life: true,
+      repechage_best_of: true,
+    },
+  });
   if (!t || !t.started_at || t.cancelled_at) return;
+  const st = stageTournamentOf(t);
   const rounds = await prisma.round.findMany({where: {tournamentRounds: {some: {tournament_id: tournamentId}}}, select: {round_number: true, status: true, open: true}});
   const last = Math.max(0, ...rounds.filter((r) => r.status === "PUBLISHED").map((r) => r.round_number ?? 0));
-  if (last === 0 || last >= koloCount(t)) return;
+  if (last === 0 || last >= bracketKoloCount(st)) return;
   if (rounds.some((r) => r.status !== "PUBLISHED")) return;
   if (rounds.some((r) => r.round_number === last && r.open)) return;
   try {
     const {number} = await makeKoloDraft(tournamentId);
+    if (repechageOn(st)) {
+      if (afterTable && (await passOnlyClosed(tournamentId, number))) {
+        await publishKolo(tournamentId, number);
+        await ensureNextKoloDraft(tournamentId, {afterTable: true});
+      }
+      return;
+    }
     // the setting as it is now, not as it was when the tournament was made
     const now = await prisma.tournament.findUnique({where: {tournament_id: tournamentId}, select: {auto_publish: true}});
     const stage = hasBracket(t) ? koloStage({...t, playoff_best_of: [], third_place_best_of: null}, number) : null;
@@ -497,19 +546,26 @@ export async function remakeStaleStagedDraft(tournamentId: number): Promise<void
 }
 
 // Prijave's Repasaž switch (Platili repasaž, DECISIONS 168): on for a team that dropped out of Glavna, off until the
-// Kolo it plays Repasaž from is published; the waiting draft is made again with it in or out
+// Kolo it plays Repasaž from is published; the waiting draft is made again with it in or out. A Playoff s repasažom's
+// (DECISIONS 189): on for a loser of the main bracket up to Repasaž do, or the main winner who lost Veliko finale with
+// Ekstra život (Revanš), until that Kolo is published; a Kolo it makes possible is made (Revanš after the tournament
+// ended, which publishing it reopens).
 export async function setRepechage(tournamentId: number, teamId: number, on: boolean, adminId: number): Promise<void> {
   const changed = await prisma.$transaction(async (tx) => {
     await lockTournament(tx, tournamentId);
     const t = await tx.tournament.findUnique({where: {tournament_id: tournamentId}});
     if (!t) throw new NotFoundError(TOURNAMENT_NOT_FOUND);
     if (t.cancelled_at) throw new InvalidResultError("Turnir je otkazan.");
-    if (!isStaged(t) || !t.repechage) throw new InvalidResultError("Ovaj turnir nema repasaž.");
+    if (!hasBracket(t) || !t.repechage) throw new InvalidResultError("Ovaj turnir nema repasaž.");
     if (!t.started_at) throw new InvalidResultError("Turnir još nije počeo: repasaž se uključuje ekipi koja ispadne.");
     const rounds = await tournamentRounds(tx, tournamentId);
-    return setRepechageIn(tx, tournamentId, teamId, on, adminId, await stageInputs(tx, tournamentId, t, rounds, await playingTeams(tx, t)));
+    const inputs = await stageInputs(tx, tournamentId, t, rounds, await playingTeams(tx, t));
+    if (drawsBracket(t)) return setBracketRepechageIn(tx, tournamentId, teamId, on, adminId, inputs, rounds);
+    return setRepechageIn(tx, tournamentId, teamId, on, adminId, inputs);
   }, {timeout: 30_000});
-  if (changed) await remakeStaleStagedDraft(tournamentId);
+  if (!changed) return;
+  await remakeStaleStagedDraft(tournamentId);
+  await ensureNextKoloDraft(tournamentId);
 }
 
 // After a finished match's hands were corrected: a staged tournament's waiting draft follows the standings

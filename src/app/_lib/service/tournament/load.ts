@@ -11,6 +11,9 @@ import {displayName} from "@/app/_lib/players/names";
 import {playerPhotoUrls, teamPhotoUrls} from "@/app/_lib/service/players/photos";
 import {completedKolos, KoloSummary, koloSummaries, liveKolo, rankTeams, TableResult, tableStarted, TeamTotals, tournamentPhase, TournamentPhase, tournamentTotals} from "@/app/_lib/tournaments";
 import {koloCount} from "@/app/_lib/tournamentStages";
+import {formatSettingsOf} from "@/app/_lib/tournamentFormat";
+import {BracketTable, repechageKolos, repechageOn, repechagePlaces, RepechageTournament} from "@/app/_lib/tournamentRepechage";
+import {absentOf} from "@/app/_lib/tournamentStageView";
 
 // Everything the tournament screens are built from, read in a few queries: the tournament, its entries with their
 // players, and the tables of its Kolos. A player and a visitor see only the published Kolos; an admin sees the draft too.
@@ -78,6 +81,8 @@ export type LoadedTable = {
   // last round 1 is the final, 2 the match for 3rd place)
   majority: boolean;
   bracket_slot: number | null;
+  // a table of the Repasaž bracket (Playoff s repasažom, DECISIONS 189): its bracket_slot is a place in Repasaž
+  repechage: boolean;
   // Vrijeme partije of this table alone (an admin set it when they unlocked it); null: the tournament's
   game_minutes: number | null;
   // Nedolazak za stol: the answer (or SKIPPED), which team gave it and when
@@ -171,6 +176,7 @@ export async function loadSnapshots(ids: number[], viewer: Viewer | null, db: Db
         matches_per_round: true,
         majority: true,
         bracket_slot: true,
+        repechage: true,
         game_minutes: true,
         attendance: true,
         attendance_team_id: true,
@@ -261,6 +267,7 @@ export async function loadSnapshots(ids: number[], viewer: Viewer | null, db: Db
         matches_per_round: r.matches_per_round,
         majority: r.majority,
         bracket_slot: r.bracket_slot,
+        repechage: r.repechage,
         game_minutes: r.game_minutes,
         attendance: r.attendance,
         attendance_team_id: r.attendance_team_id,
@@ -276,9 +283,10 @@ export async function loadSnapshots(ids: number[], viewer: Viewer | null, db: Db
       for (const e of loadedEntries) teams.set(e.team_id, {name: e.team_name, photo_url: e.photo_url});
 
       const kolos = koloSummaries(tables);
-      // Švicarac + playoff ends with its final (koloCount: the Swiss Kolos and the playoff's rounds, DECISIONS 168)
+      // Švicarac + playoff ends with its final (koloCount: the Swiss Kolos and the playoff's rounds, DECISIONS 168);
+      // Playoff s repasažom with Veliko finale or Revanš, or the main final when nobody is left in Repasaž (phaseKolos)
       const phase = tournamentPhase(
-        {startedAt: tournament.started_at, cancelledAt: tournament.cancelled_at, rounds: koloCount(tournament), date: tournament.date.toISOString().slice(0, 10)},
+        {startedAt: tournament.started_at, cancelledAt: tournament.cancelled_at, rounds: phaseKolos(tournament, tables, loadedEntries), date: tournament.date.toISOString().slice(0, 10)},
         kolos
       );
       const published = tables.filter((t) => t.status === "PUBLISHED");
@@ -332,3 +340,38 @@ export function toResult(t: LoadedTable): TableResult {
 
 // Every Kolo with its tables (_lib/tournaments.ts, unit tested there)
 export {koloSummaries};
+
+// The Kolos a tournament is played to (tournamentPhase's): koloCount's, but a Playoff s repasažom's last Kolo is the
+// last one published once its final standings are settled (repechagePlaces: Veliko finale and Revanš played, or the
+// main final with nobody left in Repasaž), and every Kolo it may have until then (DECISIONS 189). A Kolo published
+// after it (Revanš paid for later) reopens it.
+function phaseKolos(tournament: Tournament, tables: LoadedTable[], entries: LoadedEntry[]): number {
+  const t: RepechageTournament = {
+    ...formatSettingsOf(tournament),
+    rounds: tournament.rounds,
+    repechage_until: tournament.repechage_until,
+    extra_life: tournament.extra_life,
+    repechage_best_of: tournament.repechage_best_of,
+  };
+  if (!repechageOn(t)) return koloCount(tournament);
+  const published = tables.filter((x) => x.status === "PUBLISHED");
+  const bracket: BracketTable[] = published
+    .filter((x) => x.bracket_slot != null)
+    .map((x) => ({
+      kolo: x.kolo,
+      slot: x.bracket_slot!,
+      repechage: x.repechage,
+      team1: x.team1_id,
+      team2: x.team2_id,
+      team1Wins: x.team1_wins,
+      team2Wins: x.team2_wins,
+      matches: x.matches_per_round,
+      decided: !x.open,
+      absent: absentOf({attendance: x.attendance, open: x.open, team1Id: x.team1_id, team2Id: x.team2_id, team1Wins: x.team1_wins, team2Wins: x.team2_wins}),
+    }));
+  const registered = entries.filter((e) => e.status === "REGISTERED");
+  const paid = new Set(registered.filter((e) => e.repechage_from != null).map((e) => e.team_id));
+  const gone = new Set(registered.filter((e) => !e.active || e.excluded_at != null || e.left_at != null).map((e) => e.team_id));
+  if (repechagePlaces(t, bracket, paid, gone) == null) return repechageKolos(t).length;
+  return Math.max(0, ...published.map((x) => x.kolo));
+}

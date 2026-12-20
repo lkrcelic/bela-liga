@@ -4666,3 +4666,43 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       `turniri/c3-kolo2.spec.ts` changed for the intended change (the row opens the competition's page); crawl rows
       for both pages; permission rows for both routes.
 
+189. **Playoff, package 7: the repasaž in the database and the services** (the user, 20.12.: "Da, kreni", after package
+    6; the plan FORMAT_PLAYOFF_PROGRAMIRANJE_PLAN.md §9). No migration (`repechage_until`, `extra_life`,
+    `repechage_best_of` and `Round.repechage` came with package 2). The services play a Playoff s repasažom, but the form
+    and the save still refuse to make one ("Playoff s repasažom još nije dostupan.", until package 9), and the screens
+    are package 8: nobody can meet it in the app yet.
+    - **Složi kolo** (`makeKoloDraft`, `planStageKolo`): from Kolo 2 the main round and the round of Repasaž in one Kolo
+      (`nextBracketTables`), Repasaž's tables with `repechage` and their own places, then Veliko finale and Revanš. The
+      Kolos are counted with Repasaž (`bracketKoloCount`: 8 teams do finala with Ekstra život, 7). A Kolo where nobody
+      plays (nobody in Repasaž, no Veliko finale) isn't made: "U Kolu N nitko ne igra: turnir je gotov." The service no
+      longer refuses a Playoff with a repasaž.
+    - **Every Kolo is a draft and Objavi**, so the organizer collects the repasaži first. **One that is only free
+      passes goes out by itself** after the last table of the Kolo before closes, once nobody can still pay to play in
+      it (the user, 20.12., to my proposal: a team alone in Repasaž passes through Kolos with nobody to meet); then the
+      next one is made. One that a team may still pay into waits (Finale repasaža for the main final's loser; in a
+      bracket of 16, Repasaž 4 for the 1/2 finala's losers), unless that team went home.
+    - **Prijave's Repasaž switch** (`setRepechage` → `setBracketRepechageIn`, by `repechageOffer`): on for a loser of
+      the main bracket up to Repasaž do who played its table, or with Ekstra život the main winner who lost Veliko
+      finale, until the Kolo it would play in is published; it plays from that Kolo (`repechage_from`). The waiting
+      draft is made again with it in or out, and a Kolo it makes possible is made (Revanš). Refused with a reason: not
+      started, still in the main bracket, out after Repasaž do, didn't play its table, left, no Ekstra život, the Kolo
+      already published, or a bracket without the round of Repasaž do.
+    - **Objavi** locks the repasaži of its Kolo (the switch reads it) and takes away one paid for a round the team no
+      longer lost in (a result corrected or deleted since: `clearStaleRepechage`).
+    - **The end** (`load.ts`' phase, `phaseKolos`): over once the final standings are settled (`repechagePlaces`):
+      Veliko finale (and Revanš, if published) played, or the main final with nobody left in Repasaž. Before, the main
+      final being played doesn't end it. Revanš paid for after the end is made as a draft; publishing it reopens the
+      tournament, as any published Kolo. The final standings (`stageView`'s places, a team's place) are
+      `repechagePlaces`'; while it is played there are none yet (package 8 draws the bracket).
+    - Odlazimo, a no-show and Isključi need nothing new: a team out of the tournament isn't seated and can't pay, so in
+      the main bracket it is out without a repasaž and in Repasaž its opponent goes on (DECISIONS 186).
+    - Tests: db `playoffRepechage.test.ts` (15): 8 teams do finala with Ekstra život (the switch and its draft, its
+      deadline and lock, a stale repasaž taken away, the free pass to the latest out, Finale repasaža with the main
+      final's loser, Veliko finale won from Repasaž, over without Revanš, Revanš paid for and published reopening it);
+      8 teams do 1/2 (a no-show without a repasaž, the main final's loser without one and 3rd, no Ekstra život); one
+      payer (its free-pass Kolo out by itself; Finale repasaža waiting for the main final's loser); a bracket without
+      the round (no repasaž, the final ends it); a payer who went home not seated, a Nedolazak in Repasaž letting the
+      other go on; nobody paying (the main final ends it, no Kolo after it); the one team in Repasaž going home (the
+      main final ends it); bracket 16 with one payer and the 1/2 finala's losers gone home (Repasaž 4 and Finale
+      repasaža out by themselves). Each service rule checked red by breaking it. db `playoff.test.ts`
+      changed for the intended change: Složi of a Playoff with a repasaž is made, not refused.
