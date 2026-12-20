@@ -4935,7 +4935,7 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     - **The tournament's page names it**: "Playoff s repasažom · kostur …" and, below, up to which round it is bought
       ("repasaž do 1/2 finala", "repasaž do finala · ekstra život u velikom finalu"); the price row as for Švicarac +
       playoff (`formatRow`).
-    - **A paid Revanš reopens the tournament at once** (my call, told to the user): Veliko finale won from Repasaž ends
+    - **A paid Revanš reopens the tournament at once** (my proposal; the user, 20.12.: "Da, varijanta 1", rather than keeping it over until Revanš is published with Objavi kolo on the finished card): Veliko finale won from Repasaž ends
       it, and switching the main winner's repasaž on makes Revanš's draft and the tournament goes on, as with a team
       paid into Repasaž (`repechagePlaces` is null while a paid Revanš isn't out). Until now it stayed over until
       Revanš was published (DECISIONS 189), but Kola and the phone show a finished tournament's card instead of Objavi
