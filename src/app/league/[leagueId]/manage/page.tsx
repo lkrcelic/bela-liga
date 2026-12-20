@@ -58,6 +58,7 @@ import {kolaRows, placeStatus} from "@/app/_lib/ui/adminTonight";
 import {PlaceMenuButton, PlaceOption} from "@/app/_ui/league/PlacePicker";
 import {CreatePlace} from "@/app/_ui/round/CreateRound";
 import TeamChipBadge from "@/app/_ui/teams/TeamChipBadge";
+import {TeamNameLink} from "@/app/_ui/teams/TeamNameLink";
 import {DraftPlace} from "./DraftView";
 import {placesOfNights} from "./RoundsView";
 import {leagueNightString} from "@/app/_lib/dates";
@@ -476,9 +477,9 @@ function ManageLeagueDesktop() {
                   >
                     <Box component="span" sx={{minWidth: 0, display: "flex", flexDirection: "column", py: "8px"}}>
                       <Box component="span" sx={{display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 8px", minWidth: 0}}>
-                        <Box component="span" sx={{fontSize: 16, fontWeight: 600, color: r.active ? color.ink : color.muted, ...ellipsis, [NARROW_DESKTOP]: {whiteSpace: "normal", overflowWrap: "anywhere"}}}>
+                        <TeamNameLink teamId={r.id} sx={{fontSize: 16, fontWeight: 600, color: r.active ? color.ink : color.muted, ...ellipsis, [NARROW_DESKTOP]: {whiteSpace: "normal", overflowWrap: "anywhere"}}}>
                           {r.name}
-                        </Box>
+                        </TeamNameLink>
                         {/* Zabrana beside the name; Neaktivna is the Status column here (DECISIONS 145) */}
                         {r.ban && <TeamChipBadge chip={teamTag({ban: r.ban})!} />}
                       </Box>

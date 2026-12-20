@@ -2,6 +2,7 @@
 
 import {teamTag} from "@/app/_lib/ui/teamTag";
 import TeamChipBadge from "@/app/_ui/teams/TeamChipBadge";
+import {TeamNameLink} from "@/app/_ui/teams/TeamNameLink";
 import useCan from "@/app/_hooks/useCan";
 import {
   addKoloAPI,
@@ -425,9 +426,9 @@ function EntriesTab({t, toWaiting, onChanged}: {t: AdminTournament; toWaiting: b
         )}
         <Box sx={{flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "4px", py: "8px"}}>
           <Box component="span" sx={{display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 8px", minWidth: 0}}>
-            <Box component="span" sx={{fontSize: 16, fontWeight: 600, ...ellipsis}}>
+            <TeamNameLink teamId={e.team_id} sx={{fontSize: 16, fontWeight: 600, ...ellipsis}}>
               {e.team_name}
-            </Box>
+            </TeamNameLink>
             {/* Zabrana beside the name, as on every admin list of teams (DECISIONS 145) */}
             {e.ban && <TeamChipBadge chip={teamTag({ban: e.ban})!} />}
           </Box>
@@ -582,9 +583,9 @@ function EntriesTab({t, toWaiting, onChanged}: {t: AdminTournament; toWaiting: b
                 <Box component="li" key={r.team_id} aria-label={r.team_name} sx={{minHeight: 60, display: "flex", alignItems: "center", gap: "10px", pl: "16px", pr: "6px", borderTop: i ? `1px solid ${color.line}` : "none"}}>
                   <Box sx={{flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "2px", py: "8px"}}>
                     <Box component="span" sx={{display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 8px", minWidth: 0}}>
-                      <Box component="span" sx={{fontSize: 16, fontWeight: 600, color: color.muted, ...ellipsis}}>
+                      <TeamNameLink teamId={r.team_id} sx={{fontSize: 16, fontWeight: 600, color: color.muted, ...ellipsis}}>
                         {r.team_name}
-                      </Box>
+                      </TeamNameLink>
                       {r.ban && <TeamChipBadge chip={teamTag({ban: r.ban})!} />}
                     </Box>
                     <Box component="span" title={label.title} sx={{fontSize: 13, color: color.faint, ...ellipsis}}>

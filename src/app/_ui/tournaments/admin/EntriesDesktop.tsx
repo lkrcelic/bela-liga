@@ -3,6 +3,7 @@
 import {teamTag} from "@/app/_lib/ui/teamTag";
 import {registeredTeamsLabel} from "@/app/_lib/tournaments";
 import TeamChipBadge from "@/app/_ui/teams/TeamChipBadge";
+import {TeamNameLink} from "@/app/_ui/teams/TeamNameLink";
 import useCan from "@/app/_hooks/useCan";
 import {addTournamentTeamAPI, admitTournamentTeamAPI, candidateTeamsAPI, removeTournamentTeamAPI} from "@/app/_fetchers/tournament";
 import {AdminTournament, CandidateTeam, EntryPlayer} from "@/app/_interfaces/tournament";
@@ -327,6 +328,7 @@ function EntryRow({
 }) {
   const removed = row.kind === "removed";
   const name = row.kind === "entry" ? row.e.team_name : row.r.team_name;
+  const teamId = row.kind === "entry" ? row.e.team_id : row.r.team_id;
   const ban = row.kind === "entry" ? row.e.ban : row.r.ban;
   const prijava = prijavaLabel(row);
   const status = row.kind === "entry" && showArrival ? entryArrival(row.e) : null;
@@ -348,9 +350,9 @@ function EntryRow({
     >
       <Box component="span" sx={{display: "flex", flexDirection: "column", gap: "2px", minWidth: 0, py: "6px"}}>
         <Box component="span" sx={{display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 8px", minWidth: 0}}>
-          <Box component="span" sx={{fontSize: 15, fontWeight: 700, color: removed ? color.faint : undefined, ...ellipsis}}>
+          <TeamNameLink teamId={teamId} sx={{fontSize: 15, fontWeight: 700, color: removed ? color.faint : undefined, ...ellipsis}}>
             {name}
-          </Box>
+          </TeamNameLink>
           {/* Zabrana beside the name, as on every admin list of teams (DECISIONS 145) */}
           {ban && <TeamChipBadge chip={teamTag({ban})!} />}
         </Box>

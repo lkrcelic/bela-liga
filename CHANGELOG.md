@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 21.12.2026 · Ime ekipe u adminskim popisima otvara ekipu
+
+On development, not live yet.
+
+### Admin
+- U **Prijavama turnira** (mobitel i računalo, i lista čekanja i Obrisane prijave) i u **Ekipama lige** u Upravljanju ligom (mobitel i računalo) dodir na **ime ekipe** otvara njenu stranicu. Gumbi i prekidači u retku rade kao prije.
+
 ## 21.12.2026 · Info ikona kod Zvanja u Bela bloku
 
 On development, not live yet.
