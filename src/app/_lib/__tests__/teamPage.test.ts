@@ -1,11 +1,12 @@
 // Guards the redesigned team page's rules (STATISTIKA_PLAN.md package 0): trophies are the top three of finished
-// competitions (O55, O92), badges stack from five on, % pobjeda counts partije (O69), Moja natjecanja filters and
+// competitions (O55, O92), the card's badges: trophies, then achievements, four and +N (DECISIONS 212), % pobjeda counts partije (O69), Moja natjecanja filters and
 // searches by year, Moje partije groups by month and competition with two tables and "Još N" (O71), Vi protiv njih (O68).
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import type {TeamCompetition, TeamGame} from "@/app/_interfaces/teamPage";
 import {
-  badgeLayout,
+  cardBadges,
+  medalCounts,
   medalWord,
   competitionLine,
   competitionYears,
@@ -79,15 +80,26 @@ test("a trophy is a top three place of a finished competition, newest first; a l
   );
 });
 
-test("up to four badges stand side by side; from five on they stack, four shown and +N, counted by colour", () => {
-  const trophies = trophiesOf([1, 2, 3, 1, 2, 3, 1].map((place, i) => comp({kind: "tournament", id: i + 1, date: `2026-0${i + 1}-01`, place, of: 20})));
-  assert.equal(badgeLayout([]).mode, "none");
-  assert.equal(badgeLayout(trophies.slice(0, 4)).mode, "row");
-  const stack = badgeLayout(trophies);
-  assert.equal(stack.mode, "stack");
-  assert.equal(stack.shown.length, 4);
-  assert.equal(stack.more, 3);
-  assert.deepEqual([stack.gold, stack.silver, stack.bronze], [3, 2, 2]);
+test("the card's row: trophies first, then achievements, four shown and +N; achievements alone without trophies", () => {
+  const trophies = trophiesOf([1, 2, 3].map((place, i) => comp({kind: "tournament", id: i + 1, date: `2026-0${i + 1}-01`, place, of: 20})));
+  const ach = ["kontra", "zid", "dvjesto"];
+  const row = cardBadges(trophies, ach);
+  assert.deepEqual(
+    row.shown.map((b) => (b.kind === "trophy" ? `t${b.trophy.place}` : b.achievement)),
+    ["t3", "t2", "t1", "kontra"]
+  );
+  assert.equal(row.more, 2);
+  const alone = cardBadges([], ach);
+  assert.deepEqual(alone.shown.map((b) => (b.kind === "achievement" ? b.achievement : "")), ach);
+  assert.equal(alone.more, 0);
+  assert.deepEqual(cardBadges(trophies.slice(0, 2), []).shown.length, 2);
+  assert.equal(cardBadges([], []).shown.length, 0);
+});
+
+test("the trophies by colour: how many golds, silvers and bronzes", () => {
+  const trophies = trophiesOf([1, 2, 3, 3].map((place, i) => comp({kind: "tournament", id: i + 1, date: `2026-0${i + 1}-01`, place, of: 20})));
+  assert.deepEqual(medalCounts(trophies), {gold: 1, silver: 1, bronze: 2});
+  assert.deepEqual(medalCounts([]), {gold: 0, silver: 0, bronze: 0});
 });
 
 test("% pobjeda counts partije: each table's wins are partije won, a Nedolazak table counts none", () => {

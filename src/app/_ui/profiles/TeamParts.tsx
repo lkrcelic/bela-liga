@@ -7,7 +7,8 @@ import type {HeadToHead, TeamCompetition, TeamGame, TeamHistoryResponse, TeamTro
 import {teamInitial} from "@/app/_lib/ui/profiles";
 import {formatChange} from "@/app/_lib/ui/ratings";
 import {
-  badgeLayout,
+  cardBadges,
+  medalCounts,
   competitionLine,
   competitionYears,
   gamesTiles,
@@ -86,52 +87,42 @@ export function TrophyBadge({trophy, size, ring = false}: {trophy: Pick<TeamTrop
 
 const trophyAria = (t: TeamTrophy) => `${t.title}, ${t.competition}`;
 
-// The card's badges: up to four side by side with their names; from five on stacked one over another (four, then "+N")
-// with the count by colour. Either way a tap opens Bedževi.
+// The card's badges (DECISIONS 212, canvas B1, B3): one over another in a light box, the trophies first and then the
+// achievements, four shown and "+N" for the rest, and an arrow: a tap opens Bedževi. The achievements come with their
+// own request (as on Bedževi, whose cache this fills), so the trophies show first.
 export function TeamBadges({trophies, teamId, desktop = false}: {trophies: TeamTrophy[]; teamId: number; desktop?: boolean}) {
-  const layout = badgeLayout(trophies);
-  if (layout.mode === "none") return null;
-  const href = teamPath(teamId, "bedzevi");
-  if (layout.mode === "row") {
-    return (
-      <Box component={TransitionLink} href={href} aria-label={`Bedževi: ${count(trophies.length, NOUN.trofej)}`} sx={{...buttonBase, display: "grid", gridTemplateColumns: "repeat(4, minmax(0,1fr))", gap: "6px", textDecoration: "none", color: color.white}}>
-        {layout.shown.map((t) => (
-          <Box key={`${t.kind}-${t.competition_id}`} component="span" title={trophyAria(t)} sx={{display: "flex", flexDirection: "column", alignItems: "center", gap: "3px", minWidth: 0, textAlign: "center"}}>
-            <TrophyBadge trophy={t} size={desktop ? 48 : 44} />
-            <Box component="b" sx={{mt: "2px", fontSize: desktop ? 12.5 : 11.5, fontWeight: 700, lineHeight: 1.2, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>
-              {t.title}
-            </Box>
-            <Box component="span" sx={{fontSize: desktop ? 11.5 : 10.5, lineHeight: 1.2, color: tint.white[70], maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>
-              {t.competition}
-            </Box>
-          </Box>
-        ))}
-      </Box>
-    );
-  }
+  const achievements = useTeamAchievements(teamId).data ?? [];
+  const {shown, more} = cardBadges(trophies, achievements);
+  if (shown.length === 0) return null;
   const size = desktop ? 48 : 40;
+  const ring = `0 0 0 2.5px ${color.navy}`;
+  const label = [count(trophies.length, NOUN.trofej), achievements.length > 0 ? count(achievements.length, NOUN.postignuce) : null].filter(Boolean).join(", ");
   return (
     <Box
       component={TransitionLink}
-      href={href}
-      aria-label={`Bedževi: ${count(trophies.length, NOUN.trofej)}, ${layout.gold} zlatnih, ${layout.silver} srebrnih, ${layout.bronze} brončanih`}
+      href={teamPath(teamId, "bedzevi")}
+      aria-label={`Bedževi: ${label}`}
       sx={{...buttonBase, display: "flex", alignItems: "center", gap: "12px", p: desktop ? "14px 16px" : "10px 12px", borderRadius: "16px", background: tint.white[8], color: color.white, textDecoration: "none"}}
     >
       <Box component="span" sx={{display: "flex", flex: "none", "& > * + *": {ml: `-${Math.round(size * 0.3)}px`}}}>
-        {layout.shown.map((t) => (
-          <TrophyBadge key={`${t.kind}-${t.competition_id}`} trophy={t} size={size} ring />
-        ))}
-        <Box component="span" sx={{width: size, height: size, borderRadius: "50%", background: color.cream, color: color.navy, boxShadow: `0 0 0 2.5px ${color.navy}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 800}}>
-          +{layout.more}
-        </Box>
+        {shown.map((b) =>
+          b.kind === "trophy" ? (
+            <Box key={`t-${b.trophy.kind}-${b.trophy.competition_id}`} component="span" role="img" aria-label={trophyAria(b.trophy)} title={trophyAria(b.trophy)} sx={{display: "flex", borderRadius: "50%"}}>
+              <TrophyBadge trophy={b.trophy} size={size} ring />
+            </Box>
+          ) : (
+            <Box key={`a-${b.achievement.key}`} component="span" role="img" aria-label={b.achievement.title} title={b.achievement.title} sx={{display: "flex", borderRadius: "50%", boxShadow: ring}}>
+              <AchievementBadge k={b.achievement.key} tier={b.achievement.tier} earned size={size} />
+            </Box>
+          )
+        )}
+        {more > 0 && (
+          <Box component="span" sx={{width: size, height: size, borderRadius: "50%", background: color.cream, color: color.navy, boxShadow: ring, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 800}}>
+            +{more}
+          </Box>
+        )}
       </Box>
-      <Box component="span" sx={{flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "2px"}}>
-        <Box component="b" sx={{fontSize: 15, fontWeight: 700}}>
-          {count(trophies.length, NOUN.trofej)}
-        </Box>
-        <MedalCounts gold={layout.gold} silver={layout.silver} bronze={layout.bronze} />
-      </Box>
-      <ChevronRightRoundedIcon aria-hidden sx={{fontSize: 22, color: tint.white[70], flex: "none"}} />
+      <ChevronRightRoundedIcon aria-hidden sx={{ml: "auto", fontSize: 22, color: tint.white[70], flex: "none"}} />
     </Box>
   );
 }
@@ -375,7 +366,7 @@ export function CompetitionsList({history, teamId}: {history: Overview<TeamHisto
   const data = history.data;
   if (!data) return <HistoryStatus history={history} />;
   const years = competitionYears(data.competitions, filter, query);
-  const layout = badgeLayout(data.trophies);
+  const layout = medalCounts(data.trophies);
   return (
     <>
       <SearchInput variant="white" height={48} placeholder="Traži natjecanje" aria-label="Traži natjecanje" value={query} onChange={(e) => setQuery(e.target.value)} onClear={() => setQuery("")} />
@@ -537,7 +528,7 @@ export function GamesList({history, teamId, against = null}: {history: Overview<
 export function BadgesList({history, teamId, desktop = false}: {history: Overview<TeamHistoryResponse>; teamId: number; desktop?: boolean}) {
   const data = history.data;
   if (!data) return <HistoryStatus history={history} />;
-  const layout = badgeLayout(data.trophies);
+  const layout = medalCounts(data.trophies);
   const groups = [
     {kind: "league" as const, label: "Lige", items: data.trophies.filter((t) => t.kind === "league")},
     {kind: "tournament" as const, label: "Turniri", items: data.trophies.filter((t) => t.kind === "tournament")},

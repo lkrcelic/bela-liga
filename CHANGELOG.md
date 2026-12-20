@@ -2,6 +2,16 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 21.12.2026 · Red bedževa na kartici ekipe
+
+On development, not live yet. (DECISIONS 212).
+
+### Igrači
+- Na plavoj kartici ekipe uz trofeje su sad i **postignuća**: prvo trofeji, pa postignuća, četiri vidljiva i „+N” za ostale. Ekipa bez trofeja tu vidi svoja postignuća.
+
+### Promijenjeno
+- Bedževi na kartici uvijek su jedan red sa strelicom; bez natpisa „N trofeja” i zbroja po bojama. Dodir otvara Bedževe.
+
 ## 21.12.2026 · Ekipa na popisu prijavljenih otvara svoju stranicu
 
 On development, not live yet.

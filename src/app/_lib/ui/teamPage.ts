@@ -39,23 +39,22 @@ export function trophiesOf(competitions: TeamCompetition[]): TeamTrophy[] {
     .sort((a, b) => b.date.localeCompare(a.date) || a.kind.localeCompare(b.kind));
 }
 
-// How the card draws the badges: up to 4 side by side with their names; 5 and more stacked one over another, the newest
-// SHOWN and "+N", with the count by colour
-export const BADGES_SIDE_BY_SIDE = 4;
-export const BADGES_STACKED = 4;
-export function badgeLayout(trophies: TeamTrophy[]): {
-  mode: "none" | "row" | "stack";
-  shown: TeamTrophy[];
-  more: number;
-  gold: number;
-  silver: number;
-  bronze: number;
-} {
+// The trophies by colour: how many golds, silvers and bronzes
+export function medalCounts(trophies: Pick<TeamTrophy, "place">[]): {gold: number; silver: number; bronze: number} {
   const by = (p: number) => trophies.filter((t) => t.place === p).length;
-  const base = {gold: by(1), silver: by(2), bronze: by(3)};
-  if (trophies.length === 0) return {mode: "none", shown: [], more: 0, ...base};
-  if (trophies.length <= BADGES_SIDE_BY_SIDE) return {mode: "row", shown: trophies, more: 0, ...base};
-  return {mode: "stack", shown: trophies.slice(0, BADGES_STACKED), more: trophies.length - BADGES_STACKED, ...base};
+  return {gold: by(1), silver: by(2), bronze: by(3)};
+}
+
+// One badge in the card's row: a trophy, or an earned achievement
+export type CardBadge<A> = {kind: "trophy"; trophy: TeamTrophy} | {kind: "achievement"; achievement: A};
+
+// The card's row of badges (DECISIONS 212, canvas Ekipa · redizajn B1, B3): one over another, the trophies first
+// (newest first), then the achievements (as given: rarest first); four shown, the rest as "+N". Without trophies the
+// achievements fill the row; with neither there is no row.
+export const CARD_BADGES_SHOWN = 4;
+export function cardBadges<A>(trophies: TeamTrophy[], achievements: A[]): {shown: CardBadge<A>[]; more: number} {
+  const all: CardBadge<A>[] = [...trophies.map((trophy) => ({kind: "trophy" as const, trophy})), ...achievements.map((achievement) => ({kind: "achievement" as const, achievement}))];
+  return {shown: all.slice(0, CARD_BADGES_SHOWN), more: Math.max(0, all.length - CARD_BADGES_SHOWN)};
 }
 
 // ---------- partije and the card's tiles (O69) ----------

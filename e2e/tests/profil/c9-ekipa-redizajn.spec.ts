@@ -174,3 +174,41 @@ test("Vi protiv njih: na tuđoj ekipi redak za moju ekipu otvara samo partije pr
   await expect(page).toHaveURL(new RegExp(`/teams/${other.id}/partije$`));
   await healthy(page);
 });
+
+// DECISIONS 212 (canvas B1): the card's row is the trophies first, then the achievements, four shown and "+N"; a team
+// with no trophy shows its achievements there. Teams picked from the finished tournament's, by the API.
+test("Red bedževa na kartici: prvo trofeji pa postignuća, četiri i +N; bez trofeja samo postignuća", async ({as, api, world, healthy}) => {
+  const player = await api("player");
+  const results = await (await player.get(`/api/tournaments/${world.tournaments.finished.id}/results`)).json();
+  type Trophy = {title: string; competition: string};
+  const teams = await Promise.all(
+    (results.standings as {team_id: number}[]).map(async (s) => ({
+      id: s.team_id,
+      trophies: ((await (await player.get(`/api/teams/${s.team_id}/overview`)).json()).card.trophies as Trophy[]).map((t) => `${t.title}, ${t.competition}`),
+      achievements: ((await (await player.get(`/api/teams/${s.team_id}/achievements`)).json()) as {title: string}[]).map((a) => a.title),
+    }))
+  );
+  // more than four badges, so the row ends in +N, with an achievement among the four shown
+  const both = teams.find((t) => t.trophies.length > 0 && t.trophies.length < 4 && t.trophies.length + t.achievements.length > 4);
+  const alone = teams.find((t) => t.trophies.length === 0 && t.achievements.length > 0);
+  expect(both, "a team with trophies and achievements, more than four in all").toBeTruthy();
+  expect(alone, "a team with achievements and no trophy").toBeTruthy();
+
+  const page = await as("player");
+  for (const team of [both!, alone!]) {
+    await page.goto(`/teams/${team.id}`);
+    const row = page.getByRole("link", {name: /^Bedževi: /});
+    const all = [...team.trophies, ...team.achievements];
+    const shown = all.slice(0, 4);
+    // the achievements come with their own request: wait for the last one shown
+    await expect(row.getByRole("img", {name: shown[shown.length - 1], exact: true})).toBeVisible();
+    const badges = row.getByRole("img");
+    await expect(badges).toHaveCount(shown.length);
+    for (let i = 0; i < shown.length; i++) await expect(badges.nth(i)).toHaveAccessibleName(shown[i]);
+    // both has more than four (picked so), alone may have either
+    if (all.length > 4) await expect(row).toContainText(`+${all.length - 4}`);
+    else await expect(row).not.toContainText("+");
+    await expect(row).toHaveAttribute("href", `/teams/${team.id}/bedzevi`);
+  }
+  await healthy(page);
+});

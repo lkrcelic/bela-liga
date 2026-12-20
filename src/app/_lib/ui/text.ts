@@ -86,6 +86,7 @@ export const NOUN = {
   slobodanProlaz: ["slobodan prolaz", "slobodna prolaza", "slobodnih prolaza"],
   prolaz: ["prolaz", "prolaza", "prolaza"],
   trofej: ["trofej", "trofeja", "trofeja"],
+  postignuce: ["postignuće", "postignuća", "postignuća"],
   natjecanje: ["natjecanje", "natjecanja", "natjecanja"],
   turnir: ["turnir", "turnira", "turnira"],
   zvanje: ["zvanje", "zvanja", "zvanja"],

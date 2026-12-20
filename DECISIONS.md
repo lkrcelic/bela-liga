@@ -5155,3 +5155,19 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     (menu item under Kuća slavnih, Zvanja left, Prolaz and Štiglje right), `nav-zajednica.spec.ts` (the row under Kuća
     slavnih, none for a guest), `c9-statistika-svi.spec.ts` (no Postoci, changed for the intended change), the crawl
     and the permissions table.
+
+212. **Red bedževa na plavoj kartici ekipe** (the user, 21.12.: "tu sa trofejima dodaj i ove badge-eve i napravi kao
+    što je na slici… broj trofeja tu mi ne mora biti… samo stavi strelicu… prvo prioritet imaju trofeji, medalje, pehari,
+    a onda kad se oni popune stavi plus x za ove badge-eve. Ali ako nemaš trofeje, onda stavi badge-eve u tu liniju";
+    canvas Ekipa · redizajn B1 and B3, where the user took away "9 trofeja" and the count by colour). The card's badges
+    are always one row, on the phone and the computer: the badges one over another in a light box and an arrow on the
+    right, without a name, a count or the colours; a tap opens Bedževi (as before). The trophies come first (newest
+    first), then the team's earned achievements (rarest first, as Bedževi lists them, DECISIONS 195); four are shown and
+    the rest is "+N". A team without trophies fills the row with its achievements; with neither there is no row. The
+    side-by-side badges with their names (up to four trophies, O92) are gone. The achievements come with their own
+    request (`/api/teams/[id]/achievements`, the one Bedževi uses, whose cache it fills), so the trophies show first.
+    `badgeLayout` gives way to `cardBadges` (the row) and `medalCounts` (Moja natjecanja's and Bedževi's counts by colour).
+    Tests: `teamPage.test.ts` (trophies then achievements, four and +N, achievements alone, nothing; the counts by
+    colour; changed for the intended change) and Playwright `c9-ekipa-redizajn.spec.ts` (a team with a trophy and
+    achievements, more than four in all, and one with only achievements: the row's badges by role and name in that
+    order, +N for the rest, opening Bedževi). Each badge in the row is an image named as on Bedževi.
