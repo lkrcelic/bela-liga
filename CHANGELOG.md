@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 20.12.2026 · Plava kartica ekipe kao na canvasu
+
+On development, not live yet.
+
+### Promijenjeno
+- Bedževi na plavoj kartici ekipe i na Bedževima imaju ikone s canvasa: **pehar** za ligu, **medalju na vrpci** za turnir.
+
 ## 20.12.2026 · Raspored bez odabira lige
 
 On development, not live yet.

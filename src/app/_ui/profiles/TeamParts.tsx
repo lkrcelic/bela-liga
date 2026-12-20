@@ -27,8 +27,6 @@ import {NatDateTile, NatRowLink} from "@/app/_ui/natjecanja/NatjecanjaList";
 import {buttonBase, Card, EmptyState, ErrorNote, eyebrowSx, InitialsAvatar, LoadingRows, SearchInput, Segmented} from "@/app/_ui/sp";
 import {PhoneRoundTables} from "@/app/league/[leagueId]/daily-standings/ui/RoundTables";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
-import EmojiEventsRoundedIcon from "@mui/icons-material/EmojiEventsRounded";
-import MilitaryTechRoundedIcon from "@mui/icons-material/MilitaryTechRounded";
 import MilitaryTechOutlinedIcon from "@mui/icons-material/MilitaryTechOutlined";
 import SwapHorizRoundedIcon from "@mui/icons-material/SwapHorizRounded";
 import {Box} from "@mui/material";
@@ -55,9 +53,13 @@ const BADGE = [
 ] as const;
 
 // One badge: a cup for a league, a medal for a tournament, in its place's colour
+const TROPHY_PATH = "M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3";
+const MEDAL_PATH = "M12 15m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0M8.5 10 6 3h4l2 5 2-5h4l-2.5 7";
+
 export function TrophyBadge({trophy, size, ring = false}: {trophy: Pick<TeamTrophy, "kind" | "place">; size: number; ring?: boolean}) {
   const b = BADGE[trophy.place - 1];
-  const Icon = trophy.kind === "league" ? EmojiEventsRoundedIcon : MilitaryTechRoundedIcon;
+  // the canvas's drawn marks (Ekipa · redizajn E1, B1): a league's cup, a tournament's medal on its ribbon
+  const path = trophy.kind === "league" ? TROPHY_PATH : MEDAL_PATH;
   return (
     <Box
       component="span"
@@ -73,10 +75,11 @@ export function TrophyBadge({trophy, size, ring = false}: {trophy: Pick<TeamTrop
         alignItems: "center",
         justifyContent: "center",
         boxShadow: ring ? `0 0 0 2.5px ${color.navy}` : undefined,
-        "& svg": {fontSize: Math.round(size * 0.52)},
       }}
     >
-      <Icon />
+      <Box component="svg" viewBox="0 0 24 24" sx={{width: Math.round(size * 0.5), height: Math.round(size * 0.5), fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round"}}>
+        <path d={path} />
+      </Box>
     </Box>
   );
 }
