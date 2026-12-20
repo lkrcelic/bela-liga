@@ -54,6 +54,61 @@ export function bracketLayout(counts: number[], third: boolean, s: LayoutSizes):
   return {boxes, lines, columns, width: counts.length ? columns[last] + s.boxW : 0, height};
 }
 
+// Playoff s repasažom's board (canvas Format turnira PR3; DECISIONS 194): its columns are the Kolos. The main bracket on
+// top (bracketLayout, its rounds the first columns), each round of Repasaž below in its Kolo's column, its matches
+// stacked and centred on the tallest round of Repasaž, under a band for the rounds' titles; Veliko finale and Revanš in
+// their columns to the right, level with the middle of the main final and Finale repasaža, each with a line from both.
+// main: the main rounds' matches; repasaz and grand: each round's column and matches. A box's round is its index in
+// its own list.
+export type RepechageLayout = BracketLayout & {
+  repasaz: LayoutBox[];
+  repasazHeads: {round: number; x: number; y: number}[];
+  grand: LayoutBox[];
+  grandHeads: {round: number; x: number; y: number}[];
+  // the top of Repasaž's band (its title and its rounds' titles)
+  repasazTop: number;
+};
+
+export function repechageLayout(main: number[], repasaz: {column: number; count: number}[], grand: {column: number; count: number}[], s: LayoutSizes): RepechageLayout {
+  const base = bracketLayout(main, false, s);
+  const step = s.boxW + s.gapX;
+  const x = (column: number) => column * step;
+  const repasazTop = main.length > 0 ? base.height + s.gapY * 3 : 0;
+  const most = Math.max(0, ...repasaz.map((r) => r.count));
+  const bodyTop = repasazTop + s.headH;
+  const lb: LayoutBox[] = [];
+  const repasazHeads = repasaz.map((r, ri) => {
+    const offset = ((most - r.count) * (s.boxH + s.gapY)) / 2;
+    for (let i = 0; i < r.count; i++) lb.push({round: ri, index: i, x: x(r.column), y: bodyTop + offset + i * (s.boxH + s.gapY), w: s.boxW, h: s.boxH});
+    return {round: ri, x: x(r.column), y: repasazTop};
+  });
+  const lbBottom = repasaz.length > 0 ? bodyTop + most * (s.boxH + s.gapY) - s.gapY : 0;
+  const mainFinal = base.boxes.find((b) => b.round === main.length - 1);
+  const lbFinal = lb.filter((b) => b.round === repasaz.length - 1).sort((a, b) => a.index - b.index)[0];
+  const middle = mainFinal && lbFinal ? (mainFinal.y + lbFinal.y + s.boxH) / 2 : Math.max(base.height, lbBottom, s.headH + s.boxH) / 2;
+  const grandBoxes: LayoutBox[] = [];
+  const grandHeads = grand.map((g, gi) => {
+    const top = Math.max(s.headH, middle - s.boxH / 2);
+    for (let i = 0; i < g.count; i++) grandBoxes.push({round: gi, index: i, x: x(g.column), y: top + i * (s.boxH + s.gapY), w: s.boxW, h: s.boxH});
+    return {round: gi, x: x(g.column), y: top - s.headH};
+  });
+  const lines = [...base.lines];
+  const first = grandBoxes.find((b) => b.round === 0);
+  if (first) {
+    const cy = first.y + first.h / 2;
+    for (const f of [mainFinal, lbFinal]) {
+      if (!f || f.x >= first.x) continue;
+      const x1 = f.x + f.w;
+      const xm = first.x - s.gapX / 2;
+      lines.push({from: {round: -1, index: f === mainFinal ? 0 : 1}, d: `M ${x1} ${f.y + f.h / 2} H ${xm} V ${cy} H ${first.x}`});
+    }
+  }
+  const all = [...base.boxes, ...lb, ...grandBoxes];
+  const width = Math.max(0, ...all.map((b) => b.x + b.w));
+  const height = Math.max(base.height, lbBottom, ...grandBoxes.map((b) => b.y + b.h));
+  return {boxes: base.boxes, lines, columns: base.columns, width, height, repasaz: lb, repasazHeads, grand: grandBoxes, grandHeads, repasazTop};
+}
+
 // ---------- the TV's zoom (PO4, PO4b, PO4c) ----------
 
 // 0: the whole bracket; 1: the round being played with one round on each side; 2: that round alone, in two columns
@@ -111,7 +166,9 @@ export function fitScale(board: {width: number; height: number}, view: {width: n
 export type View = {x: number; y: number; k: number};
 export type Size = {width: number; height: number};
 
-export const ZOOM_MIN = 0.25;
+// small enough for the whole board of a Playoff s repasažom (16 teams, Repasaž do finala, Ekstra život: 9 Kolos side by
+// side) to fit a phone's width (DECISIONS 194)
+export const ZOOM_MIN = 0.12;
 export const ZOOM_MAX = 2.5;
 
 // Keeps the board on the view, as a map: it moves until its edge reaches the middle of the view, so any of its points

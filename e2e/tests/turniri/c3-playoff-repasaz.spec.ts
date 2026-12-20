@@ -6,9 +6,9 @@
 // so the waiting draft of Kolo 2 seats it in Repasaž 1 against the team that paid; once Kolo 2 is out, its Kolo shows
 // the 1/2 finala and Repasaž 1 apart, with the team's table under Repasaž 1.
 import type {Page} from "@playwright/test";
-import {addTeams, day, expect, koloTables, markArrived, pickTeams, publishNextKolo, setSignUps, test} from "../../helpers/c3";
+import {expect, koloTables, pickTeams, publishNextKolo, test} from "../../helpers/c3";
 import {phoneOf, publishKolo, setRepechage} from "../../helpers/repasaz";
-import {playByStrength} from "../../helpers/turnir";
+import {knockoutCup, playByStrength} from "../../helpers/turnir";
 
 const BYE = 0;
 const prijave = (page: Page, id: number) => page.goto(`/turniri/${id}/upravljanje?view=prijave`);
@@ -21,25 +21,7 @@ test("Playoff s repasažom: ispali u 1/4 finala vidi cijenu i rok, organizator m
   const strength = teams.map((x) => x.id);
   const play = playByStrength(a, strength);
   const nameOf = (id: number) => teams.find((x) => x.id === id)!.name;
-  const t = await tournaments.make({
-    name: "C3 · Playoff s repasažom",
-    date: day(),
-    rounds: 0,
-    max_teams: 8,
-    format: "PLAYOFF",
-    playoff_size: null,
-    repechage: false,
-    repechage_fee: 0,
-    playoff_best_of: [1, 1, 1, 1, 1],
-    third_place_best_of: 1,
-  });
-  await db.tournament.update({
-    where: {tournament_id: t.id},
-    data: {repechage: true, repechage_fee: 10, repechage_until: 1, extra_life: false, repechage_best_of: [1, 1, 1], third_place_best_of: null},
-  });
-  await addTeams(a, t.id, teams);
-  await markArrived(a, t.id, teams);
-  await setSignUps(a, t.id, false);
+  const t = await knockoutCup(tournaments.make, a, db, teams, "C3 · Playoff s repasažom", {until: 1});
 
   // Kolo 1, the 1/4 finala: 4 tables, the stronger team winning each
   const {tables: quarter} = await publishNextKolo(a, db, t.id);
@@ -95,4 +77,28 @@ test("Playoff s repasažom: ispali u 1/4 finala vidi cijenu i rok, organizator m
   await expect(repasaz).toContainText(nameOf(payer));
   await expect(main).not.toContainText(nameOf(late));
   await healthy(player);
+
+  // Kostur (PR3): Repasaž under the main bracket, the late team's table at its table of the club, Veliko finale waiting
+  // for both winners; Cijeli kostur shows all of it on the phone
+  await player.getByRole("tab", {name: "Kostur"}).click();
+  const map = player.getByRole("region", {name: "Kostur"});
+  await expect(map.getByRole("list", {name: "Repasaž 1"}).getByRole("group", {name: new RegExp(`^Repasaž 1 · stol 3: .*${nameOf(late)}`)})).toHaveCount(1);
+  await expect(map.getByRole("list", {name: "Finale repasaža"}).getByRole("group")).toHaveCount(1);
+  await expect(map.getByRole("list", {name: "Veliko finale"}).getByRole("group", {name: "Veliko finale · stol 1: Pobjednik glavnog, Pobjednik Repasaža"})).toHaveCount(1);
+  await expect(map.getByRole("list", {name: "Finale glavnog"})).toHaveCount(1);
+  await map.getByRole("button", {name: "Cijeli kostur"}).click();
+  const area = (await map.boundingBox())!;
+  for (const g of await map.getByRole("group").all()) {
+    const box = (await g.boundingBox())!;
+    expect(box.x >= area.x - 1 && box.x + box.width <= area.x + area.width + 1, "every match inside the map").toBe(true);
+  }
+  // Moja ekipa from there: the late team's latest match, its table of Repasaž 1 (not its 1/4 finala), to the middle
+  await map.getByRole("button", {name: "Moja ekipa"}).click();
+  const mine = map.getByRole("list", {name: "Repasaž 1"}).getByRole("group", {name: /stol 3/});
+  await expect
+    .poll(async () => {
+      const b = (await mine.boundingBox())!;
+      return Math.round(Math.abs(b.x + b.width / 2 - (area.x + area.width / 2)) + Math.abs(b.y + b.height / 2 - (area.y + area.height / 2)));
+    })
+    .toBeLessThan(8);
 });

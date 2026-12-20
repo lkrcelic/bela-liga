@@ -3,7 +3,7 @@
 import useElementSize from "@/app/_hooks/useElementSize";
 import type {KoloView, TournamentStage} from "@/app/_interfaces/tournament";
 import {centerOn, fitView, panBy, pinchView, viewRect, wheelView, zoomAt, type View} from "@/app/_lib/ui/bracketLayout";
-import {playoffBracket} from "@/app/_lib/ui/tournamentScreen";
+import {latestBox} from "@/app/_lib/ui/tournamentScreen";
 import {color, shadow, tint} from "@/app/_styles/tokens";
 import {buttonBase} from "@/app/_ui/sp";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
@@ -13,18 +13,19 @@ import PinchRoundedIcon from "@mui/icons-material/PinchRounded";
 import RemoveRoundedIcon from "@mui/icons-material/RemoveRounded";
 import {Box, SxProps, Theme} from "@mui/material";
 import React, {useCallback, useEffect, useMemo, useRef, useState} from "react";
-import {BracketBoard, boardLayout, PHONE_LOOK} from "./BracketBoard";
+import {BracketBoard, boardBoxes, boardOf, PHONE_LOOK} from "./BracketBoard";
 
 // Kostur on the phone (canvas Format turnira PO3; DECISIONS 182), as Karta on Zajednica: the bracket is moved with a
 // finger and pinched (a mouse drags and its wheel zooms), + and − zoom around the middle, fit_screen shows it all; the
 // whole bracket small at the top right with a frame on the part shown; Moja ekipa brings the viewer's latest match to
 // the middle. It opens on that match, else on the whole bracket. The pan and zoom are bracketLayout's (pure, tested).
+// A Playoff s repasažom's board has Repasaž under the main bracket and Veliko finale to the right (DECISIONS 194).
 
 const STEP = 1.35;
 
 export function BracketMap({stage, kolos, myTeamId = null, sx}: {stage: TournamentStage; kolos: KoloView[]; myTeamId?: number | null; sx?: SxProps<Theme>}) {
-  const rounds = useMemo(() => playoffBracket(stage, kolos), [stage, kolos]);
-  const layout = useMemo(() => boardLayout(rounds, PHONE_LOOK), [rounds]);
+  const drawn = useMemo(() => boardOf(stage, kolos, PHONE_LOOK), [stage, kolos]);
+  const layout = drawn.layout;
   const board = {width: layout.width, height: layout.height};
   const [areaRef, area] = useElementSize<HTMLDivElement>();
   const el = useRef<HTMLDivElement | null>(null);
@@ -42,18 +43,8 @@ export function BracketMap({stage, kolos, myTeamId = null, sx}: {stage: Tourname
   );
 
   // the viewer's latest match: its box (the last round they are seated in)
-  const myBox = useMemo(() => {
-    if (myTeamId == null) return null;
-    const at = (m: {top: {team_id: number | null}; bottom: {team_id: number | null}}) => m.top.team_id === myTeamId || m.bottom.team_id === myTeamId;
-    let found: (typeof layout.boxes)[number] | null = null;
-    rounds.forEach((r, ri) => {
-      r.matches.forEach((m, i) => {
-        if (at(m)) found = layout.boxes.find((b) => b.round === ri && b.index === i && !b.third) ?? found;
-      });
-      if (r.third && at(r.third)) found = layout.boxes.find((b) => b.third) ?? found;
-    });
-    return found as (typeof layout.boxes)[number] | null;
-  }, [rounds, layout, myTeamId]);
+  // (the rightmost: the latest of its Kolos, of either bracket)
+  const myBox = useMemo(() => latestBox(boardBoxes(drawn), myTeamId), [drawn, myTeamId]);
 
   // the first view once the map has a size (on the team's match, else the whole bracket); a new size (the panel grew)
   // keeps the view on the board. Only the size starts it: the results come in again every 30 s with new objects
@@ -132,14 +123,14 @@ export function BracketMap({stage, kolos, myTeamId = null, sx}: {stage: Tourname
     >
       {view && (
         <Box data-view={`${Math.round(view.x)},${Math.round(view.y)},${view.k.toFixed(2)}`} sx={{position: "absolute", left: 0, top: 0, width: layout.width, height: layout.height, transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})`, transformOrigin: "0 0"}}>
-          <BracketBoard rounds={rounds} look={PHONE_LOOK} layout={layout} mine={myTeamId} />
+          <BracketBoard rounds={drawn.rounds} repasaz={drawn.repasaz} grand={drawn.grand} look={PHONE_LOOK} layout={layout} mine={myTeamId} />
         </Box>
       )}
       {/* the whole bracket, small, with the part shown framed */}
       <Box aria-hidden sx={{position: "absolute", top: 10, right: 10, p: "6px", borderRadius: "12px", background: tint.navy[7], backdropFilter: "blur(2px)", pointerEvents: "none"}}>
         <Box component="svg" width={board.width * mini} height={board.height * mini} sx={{display: "block"}}>
-          {layout.boxes.map((b) => (
-            <rect key={`${b.round}-${b.index}-${b.third ? "t" : ""}`} x={b.x * mini} y={b.y * mini} width={b.w * mini} height={b.h * mini} rx={1.5} fill={color.white} />
+          {boardBoxes(drawn).map(({box: b}) => (
+            <rect key={`${b.x}-${b.y}`} x={b.x * mini} y={b.y * mini} width={b.w * mini} height={b.h * mini} rx={1.5} fill={color.white} />
           ))}
           {frame && <rect x={frame.x * mini} y={frame.y * mini} width={frame.width * mini} height={frame.height * mini} fill="none" stroke={color.navy} strokeWidth={1.5} rx={2} />}
         </Box>

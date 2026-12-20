@@ -8,10 +8,10 @@ import useElementHeight from "@/app/_hooks/useElementHeight";
 import type {AdminTournament, KoloView} from "@/app/_interfaces/tournament";
 import type {TableRow} from "@/app/_lib/ui/tables";
 import {count, NOUN} from "@/app/_lib/ui/text";
-import {playoffBracket, SCREEN_TURN_MS, screenPageAt, screenPageRows, screenPages, screenPick, type BracketRound, type ScreenPool} from "@/app/_lib/ui/tournamentScreen";
+import {playoffBracket, repechageBracket, SCREEN_TURN_MS, screenPageAt, screenPageRows, screenPages, screenPick, type BracketRound, type ScreenPool} from "@/app/_lib/ui/tournamentScreen";
 import {activeRound, fitScale, nextSlot, splitColumns, zoomLabel, zoomRounds, type ZoomLevel} from "@/app/_lib/ui/bracketLayout";
 import useElementSize from "@/app/_hooks/useElementSize";
-import {BracketBoard, boardLayout, MatchCard, RoundHead, TV_LOOK} from "../BracketBoard";
+import {BracketBoard, boardLayout, boardOf, MatchCard, RoundHead, TV_LOOK} from "../BracketBoard";
 import {color, font, shadow} from "@/app/_styles/tokens";
 import {Card, EmptyState, IconCircleButton, StandingsGrid} from "@/app/_ui/sp";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
@@ -174,6 +174,50 @@ export function ScreenStandings({t}: {t: AdminTournament}) {
 // played with one round on each side, and that round alone in two columns, each match with the next round's match its
 // winner goes to. The zoom follows the round being played: when the next one starts, the view moves with it.
 export function PlayoffTree({stage, kolos}: {stage: NonNullable<AdminTournament["results"]["stage"]>; kolos: KoloView[]}) {
+  if (repechageBracket(stage, kolos)) return <RepechageTree stage={stage} kolos={kolos} />;
+  return <KnockoutTree stage={stage} kolos={kolos} />;
+}
+
+// A Playoff s repasažom over the whole screen (canvas PR3; DECISIONS 194): its columns are the Kolos, the main bracket on
+// top, Repasaž below, Veliko finale to the right; − and + show the whole board, the Kolo being played with one Kolo on
+// each side, and that Kolo alone, both its rounds
+function RepechageTree({stage, kolos}: {stage: NonNullable<AdminTournament["results"]["stage"]>; kolos: KoloView[]}) {
+  const [level, setLevel] = useState<ZoomLevel>(0);
+  const [areaRef, area] = useElementSize<HTMLDivElement>();
+  const states = stage.kolos.map((k) => {
+    const view = kolos.find((x) => x.number === k.number && x.published);
+    return {state: !view ? ("waiting" as const) : view.tables.some((t) => t.open) ? ("live" as const) : ("played" as const)};
+  });
+  const active = activeRound(states);
+  const shown = zoomRounds(stage.kolos.length, active, level);
+  const drawn = boardOf(stage, kolos, TV_LOOK, level === 0 ? undefined : shown);
+  const k = area ? fitScale(drawn.layout, area, 1.6) : 1;
+  const step = (d: number) => setLevel((l) => Math.min(2, Math.max(0, l + d)) as ZoomLevel);
+  return (
+    <Box component="section" aria-label="Playoff" sx={{flex: 1, minHeight: 0, display: "flex", flexDirection: "column", gap: "12px", p: "0 24px 24px"}}>
+      <Box role="group" aria-label="Zum kostura" sx={{flex: "none", alignSelf: "flex-start", display: "flex", alignItems: "center", gap: "4px", p: "4px", borderRadius: "14px", background: color.white, boxShadow: shadow.card}}>
+        <IconCircleButton label="Manje" size={38} onClick={() => step(-1)} disabled={level === 0} sx={{borderRadius: "10px", boxShadow: "none", background: color.lineFill}}>
+          <RemoveRoundedIcon />
+        </IconCircleButton>
+        <Box component="span" aria-live="polite" sx={{minWidth: 150, px: "10px", textAlign: "center", fontSize: 15, fontWeight: 700}}>
+          {zoomLabel(stage.kolos.map((x) => `Kolo ${x.number}`), shown, level)}
+        </Box>
+        <IconCircleButton label="Više" size={38} onClick={() => step(1)} disabled={level === 2} sx={{borderRadius: "10px", boxShadow: "none", background: color.lineFill}}>
+          <AddRoundedIcon />
+        </IconCircleButton>
+      </Box>
+      <Box ref={areaRef} sx={{flex: 1, minHeight: 0, overflow: "hidden", position: "relative"}}>
+        <Box sx={{width: drawn.layout.width * k, height: drawn.layout.height * k, mx: "auto"}}>
+          <Box sx={{width: drawn.layout.width, height: drawn.layout.height, transform: `scale(${k})`, transformOrigin: "0 0"}}>
+            <BracketBoard rounds={drawn.rounds} repasaz={drawn.repasaz} grand={drawn.grand} look={TV_LOOK} layout={drawn.layout} />
+          </Box>
+        </Box>
+      </Box>
+    </Box>
+  );
+}
+
+function KnockoutTree({stage, kolos}: {stage: NonNullable<AdminTournament["results"]["stage"]>; kolos: KoloView[]}) {
   const rounds = playoffBracket(stage, kolos);
   const [level, setLevel] = useState<ZoomLevel>(0);
   const [areaRef, area] = useElementSize<HTMLDivElement>();

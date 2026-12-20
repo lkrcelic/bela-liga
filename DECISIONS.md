@@ -4814,3 +4814,28 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       finished tournament's winner's player has a gold among Turniri, a player in no team has no card; on the computer
       Lige and Turniri side by side).
 
+194. **Playoff, package 8 (part 2): the drawn bracket with Repasaž** (the user, 20.12.: "Da", the second of package 8's
+    three commits; canvas Format turnira PR3). Still behind the form's refusal (package 9).
+    - **The board's columns are the Kolos** (`repechageLayout`): the main bracket on top as before (`bracketLayout`),
+      each round of Repasaž below in its Kolo's column under a band for the titles, its tables stacked and centred on
+      the tallest round of Repasaž; Veliko finale and Revanš in their columns to the right, level with the middle of the
+      main final and Finale repasaža, with a line from each of the two finals. No lines between Repasaž's rounds: its
+      tables are paired again whenever fewer teams pay (DECISIONS 186), so a fixed tree would draw what didn't happen.
+    - **Its rounds** (`repechageBracket`): Repasaž's tables in their places' order, each numbered by its table at the
+      club (Stol 3 after the 1/2 finala's two, DECISIONS 192), a free pass with "Slobodan prolaz"; a round not made
+      yet as many waiting places as when every loser pays, "—" on both sides (who comes in depends on who pays);
+      Veliko finale and Revanš "Pobjednik glavnog" and "Pobjednik Repasaža" until made. A plain Playoff's board is the
+      same as before.
+    - **The TV** (PR3): − and + by Kolos: the whole board, the Kolo being played with one Kolo on each side, that Kolo
+      alone (both its rounds, scaled up), the label "Cijeli kostur", "Kolo 1 – Kolo 3", "Kolo 2". A plain Playoff
+      keeps its levels by rounds (round alone in two columns).
+    - **The phone's Kostur and Početna's small bracket** draw the same board; Moja ekipa goes to the team's latest
+      match of either bracket (`latestBox`: the rightmost of its boxes; a plain Playoff's as before). The map's smallest zoom is 0.12 (was 0.25), so Cijeli kostur fits a phone's width also
+      for 16 teams with Repasaž do finala and Ekstra život (9 Kolos side by side).
+    - Tests: unit `repechageScreens.test.ts` (+2: the layout's columns, Repasaž under the main bracket, the centring,
+      Veliko finale between the two finals with its lines, the whole board fitting a phone; the rounds by table
+      number, waiting places, Veliko finale's placeholders, the TV's columns, Moja ekipa's box); Playwright
+      `c3-playoff-repasaz.spec.ts` (+ Kostur: Repasaž 1 with the late team at Stol 3, Finale repasaža, Veliko finale
+      waiting, Moja ekipa centring its Repasaž 1 table, Cijeli kostur inside the map) and `c3-playoff-repasaz.racunalo.spec.ts` (the TV: every round of both brackets, Repasaž 1 under the 1/2
+      finala in Kolo 2's column, Veliko finale right of Finale repasaža, + by Kolos), `--repeat-each=5` 10/10; the
+      tournament of those tests made by `knockoutCup` (helpers/turnir.ts).

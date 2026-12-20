@@ -7,6 +7,7 @@ import {isByeTeam} from "@/app/_lib/bye";
 import {toStandingsRows, type StandingsRow} from "@/app/_lib/ui/standings";
 import {matchWinner} from "@/app/_lib/tournamentStages";
 import {gamesLabel, glavnaLine, repasazLine, type StageLineMark} from "./tournamentStageUi";
+import type {BracketLayout, LayoutBox, RepechageLayout} from "./bracketLayout";
 
 export type ScreenPool = "glavna" | "repasaz";
 
@@ -196,3 +197,85 @@ export function playoffBracket(stage: Pick<TournamentStage, "kolos">, kolos: Pic
 
 // A main round's pill: 1/4, 1/2, F (Finale glavnog)
 const mainPill = (name: string) => (name.startsWith("Finale") ? "F" : name.replace(" finala", ""));
+
+// ---------- Playoff s repasažom's bracket (canvas Format turnira PR3; DECISIONS 194) ----------
+
+// A round of Repasaž, Veliko finale or Revanš on the board: column the Kolo's place among the tournament's Kolos (the
+// main bracket's rounds sit in the same columns, above)
+export type BoardRound = BracketRound & {column: number};
+export type RepechageBracket = {main: BracketRound[]; repasaz: BoardRound[]; grand: BoardRound[]};
+
+// "R1", "R2", "FR": a round of Repasaž's short name
+const repasazPill = (name: string) => (name === "Finale repasaža" ? "FR" : name.replace("Repasaž ", "R"));
+
+// The whole board of a Playoff s repasažom: the main bracket (playoffBracket), each round of Repasaž in its Kolo's column
+// (its tables, each by its table at the club, else as many waiting places as when every loser pays), and Veliko finale
+// and Revanš (their table, else who plays them); null for any other tournament
+export function repechageBracket(stage: Pick<TournamentStage, "kolos">, kolos: Pick<KoloView, "number" | "published" | "tables">[]): RepechageBracket | null {
+  if (!stage.kolos.some((k) => k.repasaz !== undefined)) return null;
+  const main = playoffBracket(stage, kolos);
+  const repasaz: BoardRound[] = [];
+  const grand: BoardRound[] = [];
+  stage.kolos.forEach((k, column) => {
+    const bestOf = k.best_of ?? 1;
+    const view = kolos.find((x) => x.number === k.number && x.published);
+    const round = (name: string, pill: string, matches: BracketMatch[]): BoardRound => ({
+      column,
+      kolo: k.number,
+      name,
+      pill,
+      games: gamesLabel(bestOf),
+      state: !view ? "waiting" : matches.some((m) => m.state === "live") ? "live" : "played",
+      matches,
+      third: null,
+      third_games: null,
+    });
+    if (k.repasaz) {
+      const tables = (view?.tables ?? []).filter((t) => t.playoff?.repechage && t.status === "PUBLISHED").sort((a, b) => a.playoff!.slot - b.playoff!.slot);
+      const matches =
+        tables.length > 0
+          ? tables.map((t) => tableMatch(t, t.table_number ?? t.playoff!.slot, bestOf))
+          : Array.from({length: k.repasaz.tables}, (_, i): BracketMatch => ({slot: i + 1, state: "waiting", top: placeholder("—"), bottom: placeholder("—")}));
+      repasaz.push(round(k.repasaz.name, repasazPill(k.repasaz.name), matches));
+    }
+    if (k.grand) {
+      const t = (view?.tables ?? []).find((x) => x.playoff && x.status === "PUBLISHED");
+      const match: BracketMatch = t ? tableMatch(t, 1, bestOf) : {slot: 1, state: "waiting", top: placeholder("Pobjednik glavnog"), bottom: placeholder("Pobjednik Repasaža")};
+      grand.push(round(k.name, k.grand === "grand" ? "VF" : "Rev", [match]));
+    }
+  });
+  return {main, repasaz, grand};
+}
+
+// The Kolos a TV zoom level shows of Playoff s repasažom (its columns): the board cut to those columns, each round
+// re-placed among them
+export function repechageColumns(b: RepechageBracket, columns: number[]): RepechageBracket {
+  const first = columns[0] ?? 0;
+  const keep = (r: BoardRound) => columns.includes(r.column);
+  return {
+    main: b.main.filter((_, i) => columns.includes(i)),
+    repasaz: b.repasaz.filter(keep).map((r) => ({...r, column: r.column - first})),
+    grand: b.grand.filter(keep).map((r) => ({...r, column: r.column - first})),
+  };
+}
+
+// Every box of a board with its match: the main bracket's (the match for 3rd place too), Repasaž's, Veliko finale's and
+// Revanš's (DECISIONS 194)
+export function boardMatches(
+  board: {rounds: BracketRound[]; repasaz: BracketRound[]; grand: BracketRound[]; layout: BracketLayout & Partial<RepechageLayout>},
+): {box: LayoutBox; match: BracketMatch}[] {
+  const {rounds, repasaz, grand, layout} = board;
+  return [
+    ...layout.boxes.map((box) => ({box, match: box.third ? rounds[box.round]?.third : rounds[box.round]?.matches[box.index]})),
+    ...(layout.repasaz ?? []).map((box) => ({box, match: repasaz[box.round]?.matches[box.index]})),
+    ...(layout.grand ?? []).map((box) => ({box, match: grand[box.round]?.matches[box.index]})),
+  ].filter((x): x is {box: LayoutBox; match: BracketMatch} => x.match != null);
+}
+
+// Moja ekipa's box: the team's latest match on the board, of either bracket (the rightmost of its boxes); null when it
+// has none
+export function latestBox(entries: {box: LayoutBox; match: BracketMatch}[], teamId: number | null): LayoutBox | null {
+  if (teamId == null) return null;
+  const mine = entries.filter(({match: m}) => m.top.team_id === teamId || m.bottom.team_id === teamId);
+  return mine.reduce<LayoutBox | null>((best, {box}) => (best == null || box.x > best.x ? box : best), null);
+}

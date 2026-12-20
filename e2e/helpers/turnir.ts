@@ -4,6 +4,7 @@
 // down can, and standingsAfter (helpers/repasaz.ts) breaks them by head-to-head as the rule does.
 import {addHands, startMatch} from "./scorepad";
 import {addTeams, day, expect, markArrived, setSignUps, type Admin, type Entry, type Spec} from "./c3";
+import type {Db} from "./db";
 
 type Table = {id: number; team1_id: number; team2_id: number};
 
@@ -60,4 +61,39 @@ export async function slozi(a: Admin, id: number): Promise<number> {
 export async function correctHand(a: Admin, resultId: number, points1: number, points2: number) {
   const res = await a.put(`/api/admin/hands/finished/${resultId}`, {data: {manual: true, points1, points2}});
   expect(res.ok(), `Ispravi igru: ${await res.text()}`).toBeTruthy();
+}
+
+// ---------- a Playoff s repasažom of the test's own (DECISIONS 192, 194) ----------
+
+// Today, the teams signed up and here, sign-ups closed, every game 1, a repasaž of 10 €: until is Repasaž do counted
+// from the final (0 Finale, 1 1/2). The form can't make one yet (package 9 of FORMAT_PLAYOFF_PROGRAMIRANJE_PLAN.md), so
+// it is made as a Playoff and given its repasaž in the database.
+export async function knockoutCup(
+  make: (spec: Spec) => Promise<{id: number; name: string}>,
+  a: Admin,
+  db: Db,
+  teams: Entry[],
+  name: string,
+  {until, extraLife = false}: {until: number; extraLife?: boolean}
+) {
+  const t = await make({
+    name,
+    date: day(),
+    rounds: 0,
+    max_teams: Math.max(8, teams.length),
+    format: "PLAYOFF",
+    playoff_size: null,
+    repechage: false,
+    repechage_fee: 0,
+    playoff_best_of: [1, 1, 1, 1, 1],
+    third_place_best_of: 1,
+  });
+  await db.tournament.update({
+    where: {tournament_id: t.id},
+    data: {repechage: true, repechage_fee: 10, repechage_until: until, extra_life: extraLife, repechage_best_of: extraLife ? [1, 1, 1, 1] : [1, 1, 1], third_place_best_of: null},
+  });
+  await addTeams(a, t.id, teams);
+  await markArrived(a, t.id, teams);
+  await setSignUps(a, t.id, false);
+  return t;
 }

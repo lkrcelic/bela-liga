@@ -27,7 +27,8 @@ import {
   stageKolaText,
   KNOCKOUT_REPECHAGE_KOLA_TEXT,
 } from "@/app/_lib/ui/tournamentStageUi";
-import {playoffBracket} from "@/app/_lib/ui/tournamentScreen";
+import {boardMatches, latestBox, playoffBracket, repechageBracket, repechageColumns} from "@/app/_lib/ui/tournamentScreen";
+import {fitView, repechageLayout, ZOOM_MIN} from "@/app/_lib/ui/bracketLayout";
 import {run, tournament, type Play} from "./helpers/repechageRun";
 
 // ---------- the view, from a tournament played through its logic ----------
@@ -345,4 +346,109 @@ test("a round after u: u Repasažu 2, u finalu repasaža, u finalu glavnog, u ve
     ["Repasaž 2", "Finale repasaža", "Finale glavnog", "Veliko finale", "Revanš", "1/2 finala"].map(inKolo),
     ["u Repasažu 2", "u finalu repasaža", "u finalu glavnog", "u velikom finalu", "u revanšu", "u 1/2 finala"]
   );
+});
+
+// ---------- the drawn board (PR3, DECISIONS 194) ----------
+
+const SIZES = {boxW: 200, boxH: 60, gapX: 40, gapY: 10, headH: 50};
+
+test("the board's columns are the Kolos: the main bracket on top, each round of Repasaž below in its Kolo's column, Veliko finale to the right between the two finals", () => {
+  // bracket 8, Repasaž do finala, Ekstra život: the main rounds in Kolos 1–3, Repasaž 1–4 in Kolos 2–5, Veliko finale 6, Revanš 7
+  const l = repechageLayout(
+    [4, 2, 1],
+    [
+      {column: 1, count: 2},
+      {column: 2, count: 2},
+      {column: 3, count: 1},
+      {column: 4, count: 1},
+    ],
+    [
+      {column: 5, count: 1},
+      {column: 6, count: 1},
+    ],
+    SIZES
+  );
+  const step = SIZES.boxW + SIZES.gapX;
+  const mainBottom = Math.max(...l.boxes.map((b) => b.y + b.h));
+  // every round of Repasaž in its Kolo's column, below the main bracket and its titles
+  assert.deepEqual(Array.from(new Set(l.repasaz.map((b) => b.x))), [1, 2, 3, 4].map((c) => c * step));
+  assert.ok(l.repasazTop >= mainBottom);
+  assert.ok(Math.min(...l.repasaz.map((b) => b.y)) >= l.repasazTop + SIZES.headH);
+  assert.deepEqual(l.repasazHeads.map((h) => [h.x, h.y]), [1, 2, 3, 4].map((c) => [c * step, l.repasazTop]));
+  // the rounds of one table centred on the tallest round of Repasaž
+  const two = l.repasaz.filter((b) => b.round === 0);
+  const one = l.repasaz.find((b) => b.round === 2)!;
+  assert.equal(one.y + one.h / 2, (two[0].y + two[1].y + SIZES.boxH) / 2);
+  // Veliko finale and Revanš to the right, level with the middle of the main final and Finale repasaža
+  const mainFinal = l.boxes.find((b) => b.round === 2)!;
+  const lbFinal = l.repasaz.find((b) => b.round === 3)!;
+  assert.deepEqual(l.grand.map((b) => b.x), [5 * step, 6 * step]);
+  assert.equal(l.grand[0].y + SIZES.boxH / 2, (mainFinal.y + lbFinal.y + SIZES.boxH) / 2);
+  // a line from each final into Veliko finale
+  const into = l.lines.filter((x) => x.d.endsWith(`H ${5 * step}`));
+  assert.equal(into.length, 2);
+  assert.ok(into.some((x) => x.d.startsWith(`M ${mainFinal.x + mainFinal.w} `)) && into.some((x) => x.d.startsWith(`M ${lbFinal.x + lbFinal.w} `)));
+  assert.equal(l.width, 6 * step + SIZES.boxW);
+  // the whole board fits a phone's width
+  const wide = repechageLayout([8, 4, 2, 1], [1, 2, 3, 4, 5, 6].map((c, i) => ({column: c, count: [4, 4, 2, 2, 1, 1][i]})), [{column: 7, count: 1}, {column: 8, count: 1}], {boxW: 196, boxH: 62, gapX: 36, gapY: 12, headH: 48});
+  const v = fitView(wide, {width: 340, height: 600});
+  assert.ok(v.k * wide.width <= 340 && v.k >= ZOOM_MIN);
+});
+
+test("the board's rounds: Repasaž's tables by their table at the club, else waiting places as when every loser pays; Veliko finale's two winners until it is made; the TV's columns", () => {
+  const stage = stageWith([]);
+  const t = (id: number, team1: number, team2: number, repechage: boolean, slot: number, table: number) => ({
+    id,
+    team1_id: team1,
+    team2_id: team2,
+    team1_wins: 0,
+    team2_wins: 0,
+    open: true,
+    status: "PUBLISHED",
+    table_number: table,
+    team1: {team_name: `E${team1}`},
+    team2: {team_name: `E${team2}`},
+    matches: [],
+    ongoingMatches: [],
+    playoff: {slot, name: repechage ? "Repasaž 1" : "1/2 finala", best_of: 3, repechage},
+  });
+  const kolos = [{number: 2, published: true, tables: [t(3, 6, 7, true, 2, 4), t(1, 1, 4, false, 1, 1), t(2, 2, 3, false, 2, 2), t(4, 5, 0, true, 1, 3)]}];
+  const b = repechageBracket(stage, kolos as never)!;
+  assert.deepEqual(b.main.map((r) => r.name), ["1/4 finala", "1/2 finala", "Finale glavnog"]);
+  assert.deepEqual(
+    b.repasaz.map((r) => [r.column, r.name, r.pill, r.state, r.matches.length]),
+    [
+      [1, "Repasaž 1", "R1", "live", 2],
+      [2, "Repasaž 2", "R2", "waiting", 2],
+      [3, "Repasaž 3", "R3", "waiting", 1],
+      [4, "Finale repasaža", "FR", "waiting", 1],
+    ]
+  );
+  // in their places' order, numbered by their tables at the club; the free pass's
+  assert.deepEqual(b.repasaz[0].matches.map((m) => [m.slot, m.top.name, m.bottom.name]), [[3, "E5", "Slobodan prolaz"], [4, "E6", "E7"]]);
+  assert.deepEqual(b.repasaz[1].matches.map((m) => [m.state, m.top.name]), [["waiting", "—"], ["waiting", "—"]]);
+  assert.deepEqual(b.grand.map((r) => [r.column, r.name, r.pill, r.matches[0].top.name, r.matches[0].bottom.name]), [
+    [5, "Veliko finale", "VF", "Pobjednik glavnog", "Pobjednik Repasaža"],
+    [6, "Revanš", "Rev", "Pobjednik glavnog", "Pobjednik Repasaža"],
+  ]);
+  // the TV's Kolo 2 with its neighbours (Kolos 1–3): their main rounds, Repasaž 1 and 2
+  const around = repechageColumns(b, [0, 1, 2]);
+  assert.deepEqual(around.main.map((r) => r.name), ["1/4 finala", "1/2 finala", "Finale glavnog"]);
+  assert.deepEqual(around.repasaz.map((r) => [r.column, r.name]), [[1, "Repasaž 1"], [2, "Repasaž 2"]]);
+  assert.deepEqual(around.grand, []);
+  // Kolos 3–5: re-placed from the first column
+  const later = repechageColumns(b, [2, 3, 4]);
+  assert.deepEqual(later.main.map((r) => r.name), ["Finale glavnog"]);
+  assert.deepEqual(later.repasaz.map((r) => [r.column, r.name]), [[0, "Repasaž 2"], [1, "Repasaž 3"], [2, "Finale repasaža"]]);
+  // Moja ekipa: the team's latest match of either bracket (E5 lost the 1/4 finala and has its free pass in Repasaž 1)
+  const layout = repechageLayout(b.main.map((r) => r.matches.length), b.repasaz.map((r) => ({column: r.column, count: r.matches.length})), b.grand.map((r) => ({column: r.column, count: 1})), SIZES);
+  const boxes = boardMatches({rounds: b.main, repasaz: b.repasaz, grand: b.grand, layout});
+  const lostQuarter = {...b, main: b.main.map((r, i) => (i === 0 ? {...r, matches: r.matches.map((m, j) => (j === 0 ? {...m, bottom: {...m.bottom, team_id: 5, name: "E5"}} : m))} : r))};
+  const withQuarter = boardMatches({rounds: lostQuarter.main, repasaz: b.repasaz, grand: b.grand, layout});
+  assert.equal(latestBox(withQuarter, 5), layout.repasaz.find((x) => x.round === 0 && x.index === 0));
+  assert.equal(latestBox(boxes, 1)?.x, layout.boxes.find((x) => x.round === 1 && x.index === 0)?.x);
+  assert.equal(latestBox(boxes, 99), null);
+  assert.equal(latestBox(boxes, null), null);
+  // a plain Playoff has none
+  assert.equal(repechageBracket({kolos: [kolo({number: 1, name: "1/2 finala", repasaz: undefined, main_name: undefined, grand: undefined})]}, []), null);
 });
