@@ -4979,3 +4979,14 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       `tournamentStages`, `playoffRepechage` (tables moved to the new minutes), Playwright `c3-nedolazak`,
       `c3-popravci`, `c3-playoff-nedolazak`, `c7-dan-turnira`, and the seed's live tournament (Kolo 2 out 16 minutes
       ago, so its skip is still due).
+
+200. **Tko miješa: no round written out, and one Udesno · Ulijevo for before and during a serija** (the user, 20.12.:
+    "ne želim da piše … zatim Ja → Desni → Partner → Lijevi, neka samo piše Prvi miješa nasumično"; "gumb smjer
+    miješanja kada uđem u igru želim da bude isti kao na izborniku prije pokreta igre"). Changes DECISIONS 180.
+    - Under Smjer miješanja in a new serija's settings (Mi · Vi, and Postavke in Ekipe) only "Prvi miješa nasumično".
+    - Tko miješa? no longer writes "Miješa se redom: …" under the table; the round shows by the arrow on the table.
+    - Tko miješa? picks the direction with the same two fields as the settings (`DealDirTrack`, Smjer miješanja over
+      them) instead of the small slider, and the screen scrolls, so the fields are reached on a short phone (375 × 667)
+      too; on 390 × 844 all of it fits without scrolling.
+    - Tests: Playwright blok-mijesa (the settings' caption; on Tko miješa? the Udesno · Ulijevo fields turn the table's
+      arrow both ways).

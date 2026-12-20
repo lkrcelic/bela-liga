@@ -2,6 +2,14 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 20.12.2026 · Tko miješa: kraći tekst i isti odabir smjera
+
+On development, not live yet. (DECISIONS 200).
+
+### Promijenjeno
+- Ispod **Smjera miješanja** u postavkama nove serije piše samo **Prvi miješa nasumično**, bez redoslijeda igrača.
+- Na ekranu **Tko miješa?** smjer se bira istim poljima **Udesno · Ulijevo** kao u postavkama (umjesto malog klizača), a redoslijed se više ne ispisuje ispod stola.
+
 ## 20.12.2026 · Nedolazak za stol: 5, 10 i 15 minuta
 
 On development, not live yet. (DECISIONS 199).
