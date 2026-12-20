@@ -4999,3 +4999,14 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       Playwright `c9-kuca-slavnih.spec.ts` (Cijeli poredak on Najviše štiglji instead, no Najviše zvanja), changed for
       the intended change.
 
+202. **Brojač Kuće slavnih po opciji A** (the user, 20.12.: "idemo s ovim dizajnom … A · Dva reda bez kutija"; canvas
+    Ekipa · redizajn K1; STATISTIKA_PLAN.md O102). A navy card with the competitions on top ("1 liga · 10 turnira",
+    cream, no date since), then six figures in two rows of three without boxes, thin lines between: partije ·
+    dijeljenja · štiglje larger, then bodova · zvanja · kartanja smaller. Points are shortened from a million ("2,3
+    mil.", one decimal, "2 mil." when whole; under a million the whole number); the points of zvanja are not there
+    (DECISIONS 197's counter stays on a competition's Svi). The line "Sva natjecanja od …" under the title is gone too
+    (comment on K1). On the computer the six in one row.
+    - Tests: unit `competitionStats.test.ts` (shortPoints at and around a million, the six tiles), Playwright
+      `c9-kuca-slavnih.spec.ts` (the heading, six tiles with partije, bodova, zvanja and kartanja in their places, two rows, no points of zvanja, no date line) and
+      `c9-kuca-slavnih.racunalo.spec.ts` (six in one row), changed for the intended change.
+

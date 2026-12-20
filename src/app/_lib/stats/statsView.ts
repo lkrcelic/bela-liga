@@ -2,7 +2,6 @@
 // the records' lines, numbers in Croatian. Pure; StatsParts.tsx draws them.
 import {plural} from "@/app/_lib/ui/text";
 import type {HallList, HallOfFame} from "./competitionStats";
-import {sinceLabel} from "@/app/_lib/ui/teamPage";
 import {ZVANJA, type Figure, type StatRecord, type StatsScope, type StreakFact, type TeamStats, type TournamentTeamStats} from "./teamStats";
 
 // "1012", "0,30", "+1840": whole numbers as one word, as everywhere in the app (no groups of three)
@@ -112,10 +111,24 @@ export function hallCounterTiles(c: {partije: number; dijeljenja: number; stiglj
 
 // ---------- Kuća slavnih (package 4) ----------
 
-// "Sva natjecanja od listopada 2025."
-export function hallSinceLine(since: string | null): string {
-  const from = sinceLabel(since);
-  return from ? `Sva natjecanja ${from.charAt(0).toLowerCase()}${from.slice(1)}` : "Sva natjecanja";
+// points shortened from a million on: "2,3 mil.", "2 mil."; under it the whole number (no grouping, the app's rule)
+export function shortPoints(n: number): string {
+  if (n < 1_000_000) return num(n);
+  const m = Math.round(n / 100_000) / 10;
+  return `${Number.isInteger(m) ? num(m) : num(m, 1)} mil.`;
+}
+
+// Kuća slavnih's counter (canvas K1, option A, the user 20.12.): partije · dijeljenja · štiglje, then points (shortened)
+// · zvanja shown · hours of play; no points of zvanja there
+export function hallOfFameTiles(c: {partije: number; dijeljenja: number; stiglje: number; bodovi: number; broj_zvanja: number; sati: number}): {value: string; label: string}[] {
+  return [
+    {value: num(c.partije), label: plural(c.partije, "partija", "partije", "partija")},
+    {value: num(c.dijeljenja), label: plural(c.dijeljenja, "dijeljenje", "dijeljenja", "dijeljenja")},
+    {value: num(c.stiglje), label: plural(c.stiglje, "štiglja", "štiglje", "štiglji")},
+    {value: shortPoints(c.bodovi), label: "bodova"},
+    {value: num(c.broj_zvanja), label: plural(c.broj_zvanja, "zvanje", "zvanja", "zvanja")},
+    {value: `${c.sati} h`, label: "kartanja"},
+  ];
 }
 
 // "3 lige · 8 turnira"

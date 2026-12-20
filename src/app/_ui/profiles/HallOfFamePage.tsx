@@ -9,7 +9,7 @@ import useHallOfFame from "@/app/_hooks/useHallOfFame";
 import useIsDesktop from "@/app/_hooks/useIsDesktop";
 import useNavStack from "@/app/_hooks/useNavStack";
 import type {HallLine, HallOfFame, TrophyLine} from "@/app/_lib/stats/competitionStats";
-import {hallCompetitionsLine, hallCounterTiles, hallSinceLine, hallSummaries, num} from "@/app/_lib/stats/statsView";
+import {hallCompetitionsLine, hallOfFameTiles, hallSummaries, num} from "@/app/_lib/stats/statsView";
 import {color, font, tint} from "@/app/_styles/tokens";
 import {Card, DesktopShell, ErrorNote, eyebrowSx, LoadingRows, PlayerPageTop} from "@/app/_ui/sp";
 import PlayerFrame from "@/app/_ui/tournaments/PlayerFrame";
@@ -29,18 +29,39 @@ const label = (text: string) => (
   </Box>
 );
 
-// the counter: a navy card, "3 lige · 8 turnira" and six tiles (no title, O86)
+// the counter (canvas K1, option A): a navy card with "1 liga · 10 turnira" on top, then two rows of three without
+// boxes, thin lines between them: partije · dijeljenja · štiglje larger, points (shortened) · zvanja · hours smaller.
+// On the computer the six in one row.
 function Counter({h, desktop}: {h: HallOfFame; desktop: boolean}) {
-  const tiles = hallCounterTiles(h.counter);
+  const tiles = hallOfFameTiles(h.counter);
+  const line = `1px solid ${tint.white[14]}`;
   return (
-    <Box component="section" aria-label="Brojač zajednice" sx={{flex: "none", background: color.navy, color: color.white, borderRadius: "24px", p: desktop ? "16px 18px" : "16px", display: "flex", flexDirection: desktop ? "row" : "column", alignItems: desktop ? "center" : "stretch", gap: "12px"}}>
-      <Box component="p" sx={{m: 0, fontSize: 12.5, fontWeight: 700, color: tint.white[70], textAlign: desktop ? "left" : "right", flex: "none", width: desktop ? 96 : "auto"}}>
+    <Box component="section" aria-label="Brojač zajednice" sx={{flex: "none", background: color.navy, color: color.white, borderRadius: "24px", p: "16px 18px 18px", display: "flex", flexDirection: "column", gap: "14px"}}>
+      <Box component="h2" sx={{m: 0, fontSize: 12.5, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: color.cream}}>
         {hallCompetitionsLine(h)}
       </Box>
-      <Box component="ul" sx={{m: 0, p: 0, listStyle: "none", flex: 1, display: "grid", gridTemplateColumns: desktop ? "repeat(7, minmax(0,1fr))" : "repeat(3, minmax(0,1fr))", gap: "8px", "& > li:last-of-type": desktop ? {} : {gridColumn: "1 / -1"}}}>
+      <Box
+        component="ul"
+        sx={{
+          m: 0,
+          p: 0,
+          listStyle: "none",
+          display: "grid",
+          gridTemplateColumns: desktop ? "repeat(6, minmax(0,1fr))" : "repeat(3, minmax(0,1fr))",
+          "& > li": {display: "flex", flexDirection: "column", gap: "4px", minWidth: 0, px: "10px", borderLeft: line},
+          ...(desktop
+            ? {"& > li:first-of-type": {pl: 0, borderLeft: 0}}
+            : {
+                "& > li:nth-of-type(3n+1)": {pl: 0, borderLeft: 0},
+                "& > li:nth-of-type(-n+3)": {pb: "14px"},
+                "& > li:nth-of-type(n+4)": {pt: "14px", borderTop: line},
+                "& > li:nth-of-type(n+4) b": {fontSize: 20},
+              }),
+        }}
+      >
         {tiles.map((t) => (
-          <Box key={t.label} component="li" sx={{background: tint.white[14], borderRadius: "14px", p: "10px 12px", display: "flex", flexDirection: "column", gap: "3px"}}>
-            <Box component="b" sx={{fontFamily: font.display, fontSize: 19, fontWeight: 800, lineHeight: 1, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap"}}>
+          <Box key={t.label} component="li">
+            <Box component="b" sx={{fontFamily: font.display, fontSize: desktop ? 28 : 26, fontWeight: 800, lineHeight: 1, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap"}}>
               {t.value}
             </Box>
             <Box component="span" sx={{fontSize: 12, color: tint.white[70]}}>
@@ -137,11 +158,6 @@ export default function HallOfFamePage() {
     )
   ) : (
     <>
-      {!isDesktop && (
-        <Box component="p" sx={{m: "-4px 4px 0", fontSize: 14, color: color.muted}}>
-          {hallSinceLine(h.since)}
-        </Box>
-      )}
       <Counter h={h} desktop={isDesktop} />
       <Sections h={h} desktop={isDesktop} />
     </>
@@ -159,13 +175,6 @@ export default function HallOfFamePage() {
       active="hall"
       eyebrow="Zajednica"
       title="Kuća slavnih"
-      right={
-        h ? (
-          <Box component="span" sx={{fontSize: 14, color: color.muted}}>
-            {hallSinceLine(h.since)}
-          </Box>
-        ) : null
-      }
     >
       <Box sx={{flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", gap: "20px", pb: "16px", "& > *": {flex: "none"}}}>{body}</Box>
     </DesktopShell>

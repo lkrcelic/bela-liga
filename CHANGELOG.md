@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 20.12.2026 · Kuća slavnih: novi brojač
+
+On development, not live yet. (DECISIONS 202).
+
+### Promijenjeno
+- Brojač na vrhu **Kuće slavnih** je preuređen: gore koliko liga i turnira, pa dva reda po tri brojke (partije, dijeljenja, štiglje; bodovi, zvanja, sati kartanja). Bodovi su skraćeni (npr. **2,3 mil.**), bodovi zvanja su maknuti, a nema ni datuma "od listopada 2025.".
+
 ## 20.12.2026 · Kuća slavnih bez Najviše zvanja
 
 On development, not live yet. (DECISIONS 201).

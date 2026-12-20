@@ -9,14 +9,22 @@ test("Kuća slavnih sa Zajednice: brojač, Najviše pobjeda otvorena s 10 ekipa 
   await page.goto("/zajednica");
   await page.getByRole("navigation", {name: "Zajednica"}).getByRole("link", {name: /^Kuća slavnih/}).click();
   await expect(page).toHaveURL(/\/zajednica\/kuca-slavnih$/);
-  await expect(page.getByText(/^Sva natjecanja od \p{L}+ \d{4}\.$/u)).toBeVisible();
+  // the counter as canvas K1 option A (DECISIONS 202): the competitions on top, no date since; partije, dijeljenja,
+  // štiglje, then points (shortened from a million), zvanja shown and hours of play; no points of zvanja
   const counter = page.getByRole("region", {name: "Brojač zajednice"});
-  await expect(counter).toContainText(/\d+ (liga|lige) · \d+ (turnir|turnira)/);
-  // seven tiles; how many zvanja were shown and the points they brought are two (the user, 20.12., DECISIONS 197)
+  await expect(counter.getByRole("heading", {name: /^\d+ (liga|lige) · \d+ (turnir|turnira)$/})).toBeVisible();
+  await expect(page.getByText(/^Sva natjecanja/)).toHaveCount(0);
   const tiles = counter.getByRole("listitem");
-  await expect(tiles).toHaveCount(7);
+  await expect(tiles).toHaveCount(6);
+  await expect(tiles.nth(0)).toHaveText(/^\d+partij[ae]$/);
+  await expect(tiles.nth(3)).toHaveText(/^(\d+|\d+(,\d)? mil\.)bodova$/);
   await expect(tiles.nth(4)).toHaveText(/^\d+zvanj[ea]$/);
-  await expect(tiles.nth(5)).toHaveText(/^\d+bodova zvanja$/);
+  await expect(tiles.nth(5)).toHaveText(/^\d+ hkartanja$/);
+  await expect(counter).not.toContainText("bodova zvanja");
+  // two rows of three: the fourth tile below the first
+  const [tile1, tile4] = [(await tiles.nth(0).boundingBox())!, (await tiles.nth(3).boundingBox())!];
+  expect(tile4.y).toBeGreaterThan(tile1.y);
+  expect(Math.round(tile4.x)).toBe(Math.round(tile1.x));
 
   // Najviše pobjeda: open, the top 10 in order, the summary is the first place
   const wins = page.getByRole("region", {name: "Najviše pobjeda"});
