@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 20.12.2026 · Trofeji igrača
+
+On development, not live yet. (DECISIONS 193).
+
+### Igrači
+- Na stranici igrača je kartica **Trofeji kroz ekipe**: koliko zlata, srebra i bronce ima u **ligama** i na **turnirima** s ekipama za koje je igrao. Trofej ekipe računa se igraču koji je za nju odigrao barem jedno kolo tog natjecanja. Igrač bez trofeja nema karticu.
+
 ## 20.12.2026 · Bez najbrže partije
 
 On development, not live yet. (DECISIONS 191).

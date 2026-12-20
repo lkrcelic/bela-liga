@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import {after, before, test} from "node:test";
 import {prisma} from "@/app/_lib/prisma";
+import {BYE_TEAM_ID} from "@/app/_lib/bye";
 import {leagueNightString} from "@/app/_lib/dates";
 import {countedMatches, forgetStatsCache} from "@/app/_lib/service/stats/load";
-import {podiumsOf} from "@/app/_lib/service/stats/hall";
+import {forgetPodiums, podiumsOf} from "@/app/_lib/service/stats/hall";
+import {playerTrophiesOf} from "@/app/_lib/service/stats/player";
 import {hallOfFame} from "@/app/_lib/stats/competitionStats";
 
 // Kuća slavnih's trophies (STATISTIKA_PLAN.md package 4, O55, O62): the top three of a league that is over (among the
@@ -15,13 +17,14 @@ const tag = `hl${Date.now()}`;
 const teams: number[] = [];
 const leagues: number[] = [];
 const tournaments: number[] = [];
+const players: number[] = [];
 const tonight = leagueNightString(new Date());
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`);
 const daysAgo = (n: number) => new Date(day(tonight).getTime() - n * 86_400_000);
 
 // a closed table the first team won
 async function table(winner: number, loser: number, date: Date, comp: {league?: number; tournament?: number}) {
-  await prisma.round.create({
+  return prisma.round.create({
     data: {
       team1_id: winner,
       team2_id: loser,
@@ -74,7 +77,25 @@ before(async () => {
   const done = (await prisma.tournament.create({data: {tournament_name: `${tag} gotov`, date: day(tonight), rounds: 1, registrations_open: false, started_at: new Date()}})).tournament_id;
   const going = (await prisma.tournament.create({data: {tournament_name: `${tag} traje`, date: day(tonight), rounds: 2, registrations_open: false, started_at: new Date()}})).tournament_id;
   tournaments.push(done, going);
-  await table(B, A, day(tonight), {tournament: done});
+  const finalTable = await table(B, A, day(tonight), {tournament: done});
+  // two players of A: X on the roster today (the league's Kolos have no lineup, so X played them); Y left A, but the
+  // tournament's Kolo saved A's lineup with Y alone
+  for (const n of ["x", "y", "z"]) players.push((await prisma.player.create({data: {username: `${tag}${n}`, email: `${tag}${n}@test.invalid`, first_name: n, last_name: tag, password_hash: "x", player_role: "PLAYER"}})).id);
+  await prisma.teamPlayer.create({data: {team_id: A, player_id: players[0]}});
+  await prisma.roundPlayer.create({data: {round_id: finalTable.id, team_id: A, player_id: players[1]}});
+  // Z is in A's lineup only on Kolos A did not play in the league that is over: a Nedolazak, a Preskočen and a bye
+  await prisma.team.upsert({where: {team_id: BYE_TEAM_ID}, update: {}, create: {team_id: BYE_TEAM_ID, team_name: `${tag} Bye`}});
+  const unplayed = [
+    {team2_id: B, attendance: "NO_SHOW" as const, attendance_team_id: B, attendance_at: daysAgo(14)},
+    {team2_id: B, attendance: "SKIPPED" as const, attendance_at: daysAgo(14)},
+    {team2_id: BYE_TEAM_ID},
+  ];
+  for (const u of unplayed) {
+    const r = await prisma.round.create({
+      data: {team1_id: A, team1_wins: 1, team2_wins: 0, open: false, status: "PUBLISHED", published_at: daysAgo(14), round_date: daysAgo(14), round_number: 2, ...u, leagueRounds: {create: {league_id: over}}},
+    });
+    await prisma.roundPlayer.create({data: {round_id: r.id, team_id: A, player_id: players[2]}});
+  }
   await table(C, B, day(tonight), {tournament: going});
 });
 
@@ -83,7 +104,9 @@ after(async () => {
   await prisma.tournament.deleteMany({where: {tournament_id: {in: tournaments}}});
   await prisma.league.deleteMany({where: {league_id: {in: leagues}}});
   await prisma.team.deleteMany({where: {team_id: {in: teams}}});
+  await prisma.player.deleteMany({where: {id: {in: players}}});
   forgetStatsCache();
+  forgetPodiums();
   await prisma.$disconnect();
 });
 
@@ -111,4 +134,27 @@ test("the partije of every competition count, a league still on with its nights 
   const h = hallOfFame(ours, []);
   const byName = Object.fromEntries(h.partije.map((l) => [l.team_name, l.value]));
   assert.deepEqual(byName, {[`${tag} A`]: 4, [`${tag} B`]: 3, [`${tag} C`]: 3});
+});
+
+test("a player's trophies through the team: by the Kolo's lineup where one was saved, else by the roster of today", async () => {
+  const [x, y] = players;
+  // X: the league's gold (A first, no lineup, X on the roster), not the tournament's silver (A's lineup was Y alone)
+  assert.deepEqual(await playerTrophiesOf(x), {leagues: {gold: 1, silver: 0, bronze: 0}, tournaments: {gold: 0, silver: 0, bronze: 0}});
+  // Y: the tournament's silver only
+  assert.deepEqual(await playerTrophiesOf(y), {leagues: {gold: 0, silver: 0, bronze: 0}, tournaments: {gold: 0, silver: 1, bronze: 0}});
+  // Z: in A's lineup only on a Nedolazak, a Preskočen and a bye: never played a Kolo, no trophy
+  assert.deepEqual(await playerTrophiesOf(players[2]), {leagues: {gold: 0, silver: 0, bronze: 0}, tournaments: {gold: 0, silver: 0, bronze: 0}});
+});
+
+test("the kept places are read again when a league comes to its end", async () => {
+  const [A, , C] = teams;
+  const on = leagues[1];
+  const inOn = async () => (await podiumsOf()).filter((p) => p.kind === "league" && p.competition_id === on).map((p) => [p.team_id, p.place]);
+  assert.deepEqual(await inOn(), []);
+  // the league still on ends: its end date moves into the past, nothing else changes
+  await prisma.league.update({where: {league_id: on}, data: {end_date: daysAgo(1)}});
+  assert.deepEqual(await inOn(), [
+    [C, 1],
+    [A, 2],
+  ]);
 });

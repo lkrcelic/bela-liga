@@ -4793,3 +4793,24 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       of package 6's test moved to `helpers/repechageRun.ts`; db `playoffRepechage.test.ts` asserts Repasaž's table
       numbers (red before the fix) and the results' stage (`repechage` false, `knockout.repechage`); Playwright `c3-playoff-repasaz.spec.ts` (phone: the card with price and deadline, Prijave's line, note
       and switch, the draft remade, Kolo 2 in two sections).
+
+193. **Trofeji igrača kroz ekipe (statistics package 5)** (the user, 20.12.: "start phase 5"; STATISTIKA_PLAN.md O5, O7).
+    - On a player's page (phone and computer) the card **Trofeji kroz ekipe**: **Lige** and **Turniri**, each with its
+      gold, silver and bronze. A team's top three place (the same places as Kuća slavnih and a team's badges: a league
+      that is over among the teams that played, a finished tournament, O55) counts for a player who played at least
+      one Kolo of that competition for that team: the Kolo's lineup (RoundPlayer) says who played, and a Kolo without
+      one was played by the team's roster of today (O5; right because freezeRosterLineups writes the roster into every
+      Kolo without a lineup before the roster changes). A Nedolazak or Preskočen Kolo and a bye are not played.
+    - The card shows **only for a player with at least one trophy** (no row of zeros on most pages); no design frame
+      was drawn for it, it uses the page's card and the badge colours (my call).
+    - The top three places are kept until the counted partije or the leagues that are over change (O63), as every
+      player page asks for them; only the Kolos of the player's teams (today's or a saved lineup's) are read.
+    - Tests: unit `playerTrophies.test.ts` (4: by the lineup, by the roster without one, not off every lineup, not
+      another team's place, one Kolo is enough and more are still one trophy, not another competition's, what a row
+      reads), db `hallLoad.test.ts` (+2: a player on the roster gets the league's gold, the one in the tournament's
+      lineup its silver, one in lineups only on a Nedolazak, a Preskočen and a bye nothing; the kept places are read
+      again when a league ends; each red by breaking the lineup rule, the lineup teams, the attendance or bye filter,
+      or the key), Playwright `profil/c9-trofeji-igraca(.racunalo).spec.ts` (the
+      finished tournament's winner's player has a gold among Turniri, a player in no team has no card; on the computer
+      Lige and Turniri side by side).
+

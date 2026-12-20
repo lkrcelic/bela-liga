@@ -43,6 +43,7 @@ import {PhotoAdminBadge, PhotoAdminCard} from "@/app/_ui/photo/PhotoAdmin";
 import type {PhotoInfo} from "@/app/_ui/photo/PhotoParts";
 import BanSection from "./BanSection";
 import {TeamCards} from "./TeamCards";
+import {PlayerTrophiesCard} from "./PlayerTrophies";
 
 // The Player page (/players/[playerId], handoff §6, frames 13c, 13g, 13j, 13l): the player's name and rating (to the
 // rating's detail), Osobni podaci (first and last name for everyone, everything for the player and admins: the server
@@ -100,6 +101,7 @@ export function PlayerPagePhone({playerId}: {playerId: number}) {
             ratingHref={ratingHref(data)}
             tag={!data.player.active ? <Tag variant="inactive" size="sm" /> : <RoleTag role={data.player.role} size="sm" />}
           />
+          <PlayerTrophiesCard trophies={data.trophies} />
           <PersonalDataCard player={data.player} full={data.full} action={admin && <EditDataButton expanded={editing} onClick={() => setEditing(true)} />} />
           {admin && <AdminPhoto data={data} overview={overview} />}
           {admin ? <PlayerTeamsPhone data={data} admin={admin} /> : <TeamCards title="Ekipe" empty={NO_TEAMS} emptyIcon teams={data.teams} />}
@@ -158,6 +160,7 @@ export function PlayerPageDesktop({playerId, embedded = false}: {playerId: numbe
             aside={<HeaderRating rating={data.rating.rating} provisional={data.rating.provisional} href={ratingHref(data)} short={short} />}
             tiles={playerTiles(data.rating, data.teams)}
           />
+          <PlayerTrophiesCard trophies={data.trophies} desktop />
           <PageColumns template={PLAYER_GRID} stackedTemplate={PLAYER_STACKED_GRID}>
             <DesktopTeams data={data} admin={admin} />
             <PersonalDataCard

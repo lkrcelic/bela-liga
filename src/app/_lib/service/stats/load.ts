@@ -153,6 +153,11 @@ export async function countedMatches(now: Date = new Date(), db: Db = prisma): P
   return matches;
 }
 
+// what the kept list is keyed on, without reading the hands: for what else is kept until the counted partije change
+export async function countedKey(now: Date = new Date(), db: Db = prisma): Promise<string> {
+  return keyOf(await countedMatchRows(now, db));
+}
+
 // for the db tests: forget what was kept
 export function forgetStatsCache() {
   cache = null;
