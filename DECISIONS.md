@@ -5023,3 +5023,36 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     - Tests: unit `teamStats.test.ts` (Zvanja has no other side's figure), Playwright `c9-statistika.racunalo.spec.ts`
       (Zvanja po partiji there, Zvanja protivnika po partiji not), changed for the intended change.
 
+205. **Playoff with 31 teams, and a correction while the next round is a draft** (the user, 20.12.: "Složi kompleksnije
+    playwright testove za playoff format … stavi sa 31 ekipom … stavi realne situacije").
+    - **Bug: a result corrected after the next round's draft could never change who goes on.** A playoff correction
+      that turns a table around was refused while any later round existed ("sljedeća runda je već složena: obriši je
+      pa ispravi rezultat", DECISIONS 168 F). The next round's draft is made by the clock (`ensureNextKoloDraft`) on
+      every read of the tournament once the round before is played, so Obriši kolo brought it straight back: the
+      organizer's Kola page made it again before the correction could be typed. Now only a **published** next round
+      refuses it ("… sljedeća runda je već objavljena: obriši je pa ispravi rezultat.", `PLAYOFF_NEXT_PUBLISHED`); a
+      draft is made again with the new winner (`afterStagedCorrection`). Švicarac + playoff the same, through the same
+      check. Nothing published changes, which was the rule's point.
+    - With it, in a Playoff s repasažom a correction that gives a table to the team that lost it and paid for a
+      repasaž now takes that repasaž away at once (`afterStagedCorrection` runs `clearStaleRepechage`, as publishing
+      does): the team plays the main bracket's next round, and Prijave no longer shows it in Repasaž with a locked
+      switch until the next Kolo is published (found by the review; the same state was there before while the round
+      was still played).
+    - Everything else held with 31 teams: the bracket of 32 with one free pass ("kostur 32, 15 stolova i 1 slobodan
+      prolaz"), a team that signed up and never came left out of the draw, Nedolazak in the 1/16 finala and in Repasaž
+      2, a team that won its 1/8 finala and went home (its 1/4 finala opponent's free pass, itself placed with the 1/8
+      finala's losers), a team that paid for Repasaž and went home before it, paying and switching off before the
+      Kolo, paying too late (refused), a 1/2 finala's loser past Repasaž do 1/4 (refused), Repasaž's six rounds with
+      free passes where the number is odd, Veliko finale and the final standings of both formats by the rules (DECISIONS
+      174; PR8, PR8b, DECISIONS 186), and Kostur of 32 with Repasaž inside the phone.
+    - The e2e helper `playByStrength` gave a loser below the 8th team negative points (a margin of 2^(rank − 1) past
+      the 1134 points of seven hands); past the 8th team the margin is the rank.
+    - **Tests**: Playwright `c3-playoff-31.racunalo.spec.ts` (new: the plain Playoff and Playoff s repasažom do 1/4 of
+      31 teams played to the final standings, expected values worked out in the test from the tables and the rules;
+      the plain one was red before the fix: the correction refused), `c3-playoff-31.spec.ts` (new, on the phone: a
+      1/16 finala loser's price and deadline, its Repasaž 1 in Kolo 2, Kostur of 32 inside the phone, Moja ekipa), db
+      `playoff.test.ts` C (new: a 1/4 finala turned around while the 1/2 finala is a draft is taken and the draft seats
+      the new winner, refused once the 1/2 finala is out; red before the fix), `playoffRepechage.test.ts` K (new: the
+      team the correction gives the table to loses its repasaž at once and plays the 1/2 finala, the other team can pay;
+      red without `clearStaleRepechage` at the correction), `tournamentStages.test.ts` (the refusal's new words, changed
+      for the intended change).

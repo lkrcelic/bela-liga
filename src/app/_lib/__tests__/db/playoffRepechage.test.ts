@@ -21,6 +21,7 @@ import {
 } from "@/app/_lib/service/tournament/stages";
 import {arrivalAction} from "@/app/_lib/service/tournament/day";
 import {createOngoingMatch} from "@/app/_lib/service/ongoingMatch/create";
+import {updateHand} from "@/app/_lib/service/admin/hands";
 import {finishOngoingMatch} from "@/app/_lib/service/match/finishOngoingMatch";
 import {TournamentRequest} from "@/app/_interfaces/tournament";
 
@@ -482,6 +483,45 @@ describe("L: 8 teams, Repasaž do 1/2, teams that leave", () => {
     const seated = r2.flatMap(teamsAt);
     assert.ok(seated.includes(here));
     assert.ok(!seated.includes(away));
+  });
+});
+
+describe("K: 8 teams, Repasaž do 1/2, a 1/4 finala corrected while Kolo 2 is a draft", () => {
+  let c: Ctx;
+
+  before(async () => {
+    c = await repechageOf("K", 8, {until: 1});
+  });
+
+  test("the team the correction gives the table to loses the repasaž it paid for and plays the 1/2 finala; the other team can pay instead (DECISIONS 205)", async () => {
+    await makeKoloDraft(c.id);
+    await publishKolo(c.id, 1);
+    await playKolo(c, 1);
+    const table = (await mainOf(c, 1))[0];
+    const [wrong, right] = [winnerOf(table), loserOf(table)];
+    await on(c, right);
+    assert.deepEqual((await repasazOf(c, 2)).map(teamsAt), [[right]]);
+    // the last hand typed wrong, corrected: the table is the other team's (the 1/2 finala is still a draft)
+    const [match] = await prisma.match.findMany({where: {round_id: table.id}, orderBy: {id: "asc"}});
+    const hands = await prisma.belaResult.findMany({where: {match_id: match.id}, orderBy: {result_id: "asc"}});
+    const last = hands[hands.length - 1];
+    const t1 = hands.reduce((s, h) => s + h.player_pair1_total_points, 0);
+    const t2 = hands.reduce((s, h) => s + h.player_pair2_total_points, 0);
+    const m = Math.abs(t1 - t2);
+    const [p1, p2] = t1 > t2 ? [last.player_pair1_total_points - m, last.player_pair2_total_points + m] : [last.player_pair1_total_points + m, last.player_pair2_total_points - m];
+    await updateHand("finished", last.result_id, {manual: true, points1: p1, points2: p2});
+    assert.equal(winnerOf(await prisma.round.findUniqueOrThrow({where: {id: table.id}})), right);
+    // its repasaž is gone at once (it stayed, locked in Prijave, until Kolo 2 was published), it is in the main
+    // bracket and plays the 1/2 finala; Repasaž 1 has nobody yet
+    assert.equal((await entry(c, right)).repechage_from, null);
+    const team = stageOf((await loadSnapshot(c.id, null))!)!.teams.find((x) => x.teamId === right)!;
+    assert.deepEqual([team.stage, team.repechage], ["glavna", "off"]);
+    assert.ok((await mainOf(c, 2)).flatMap(teamsAt).includes(right));
+    assert.ok(!(await mainOf(c, 2)).flatMap(teamsAt).includes(wrong));
+    assert.deepEqual(await repasazOf(c, 2), []);
+    // the team that lost it now can pay and plays Repasaž 1
+    await on(c, wrong);
+    assert.deepEqual((await repasazOf(c, 2)).map(teamsAt), [[wrong]]);
   });
 });
 

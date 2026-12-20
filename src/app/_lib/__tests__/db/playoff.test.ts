@@ -13,6 +13,7 @@ import {loadSnapshot} from "@/app/_lib/service/tournament/load";
 import {stageTournamentOf} from "@/app/_lib/service/tournament/stages";
 import {refuseUnplayable} from "@/app/_lib/service/tournament/routes";
 import {createOngoingMatch} from "@/app/_lib/service/ongoingMatch/create";
+import {PLAYOFF_NEXT_PUBLISHED, updateHand} from "@/app/_lib/service/admin/hands";
 import {finishOngoingMatch} from "@/app/_lib/service/match/finishOngoingMatch";
 import {notPlayableError, PLAYOFF_MIN_TEAMS_ERROR} from "@/app/_lib/tournamentFormat";
 import {playoffPlaces, playoffWinnerOf} from "@/app/_lib/tournamentStages";
@@ -28,6 +29,7 @@ import {TournamentRequest} from "@/app/_interfaces/tournament";
 // - Q: 4 teams, no match for 3rd place, Automatska kola: a Nedolazak at a 1/2 finala, the final going out by itself and
 //   won by the majority of its games, the standings with both semi-finals' losers apart.
 // - S: 5 teams, the start time's switch run with Kolo 1 a draft: a team that comes then still comes in.
+// - C: 8 teams: a 1/4 finala corrected after the 1/2 finala's draft is made (DECISIONS 205).
 // - R: the form's Playoff (DECISIONS 181): saved without Broj kola and without a bracket size, its draft drawn again when
 //   its games change before the start, saved while it is played, its draw gone with Otkaži.
 // What the screens read (getAdminTournament, getTournamentResults) is checked along the way: the bracket planned
@@ -444,6 +446,49 @@ describe("Q: 4 teams, no match for 3rd place, Automatska kola", () => {
       [3, [loserOf(b)]],
       [4, [absent]],
     ]);
+  });
+});
+
+// The admin scorepad turns a finished one-game table around: its last hand gives the loser the margin (updateHand)
+async function turnTable(roundId: number) {
+  const [match] = await gamesOf(roundId);
+  const hands = await prisma.belaResult.findMany({where: {match_id: match.id}, orderBy: {result_id: "asc"}});
+  const last = hands[hands.length - 1];
+  const t1 = hands.reduce((s, h) => s + h.player_pair1_total_points, 0);
+  const t2 = hands.reduce((s, h) => s + h.player_pair2_total_points, 0);
+  const m = Math.abs(t1 - t2);
+  const [p1, p2] = t1 > t2 ? [last.player_pair1_total_points - m, last.player_pair2_total_points + m] : [last.player_pair1_total_points + m, last.player_pair2_total_points - m];
+  return updateHand("finished", last.result_id, {manual: true, points1: p1, points2: p2});
+}
+
+describe("C: 8 teams, a result corrected after the next round's draft is made", () => {
+  let c: Ctx;
+
+  before(async () => {
+    c = await playoffOf("C", 8, {third: null});
+  });
+
+  test("a correction that gives a 1/4 finala to the other team while the 1/2 finala is a draft is taken, and the draft seats it; once the 1/2 finala is out it is refused (DECISIONS 205)", async () => {
+    await makeKoloDraft(c.id);
+    await publishKolo(c.id, 1);
+    const quarter = await tablesOf(c, 1);
+    for (const r of quarter) await playTable(c, r.id);
+    const played = await prisma.round.findUniqueOrThrow({where: {id: quarter[0].id}});
+    const [wrong, right] = [winnerOf(played), loserOf(played)];
+    // the last table made the 1/2 finala's draft, with the table's winner as it was typed
+    assert.ok((await tablesOf(c, 2)).every((r) => r.status === "DRAFT"));
+    assert.ok((await tablesOf(c, 2)).flatMap(teamsAt).includes(wrong));
+    // the hand typed wrong is corrected: the other team has the table, and the draft is made again with it (before,
+    // refused: "sljedeća runda je već složena", and Obriši kolo couldn't help, the clock made the draft again at once)
+    await turnTable(played.id);
+    assert.equal(winnerOf(await prisma.round.findUniqueOrThrow({where: {id: played.id}})), right);
+    const semis = await tablesOf(c, 2);
+    assert.ok(semis.flatMap(teamsAt).includes(right));
+    assert.ok(!semis.flatMap(teamsAt).includes(wrong));
+    assert.deepEqual(sorted(semis.flatMap(teamsAt)), sorted((await tablesOf(c, 1)).map(winnerOf)));
+    // the 1/2 finala out: a correction that changes who went on waits until it is deleted
+    await publishKolo(c.id, 2);
+    await assert.rejects(turnTable(quarter[1].id), {message: PLAYOFF_NEXT_PUBLISHED});
   });
 });
 

@@ -54,6 +54,13 @@ On development, not live yet. (DECISIONS 197).
 - Kartica **Trofeji kroz ekipe** je na stranici svakog igrača, i kad su sve nule.
 - Igraču se trofej ekipe računa tek od kad je u ekipi: novi igrač ne dobiva trofeje osvojene prije njegova ulaska.
 
+## 20.12.2026 · Ispravak rezultata u playoffu
+
+On development, not live yet. (DECISIONS 205).
+
+### Admin
+- Kad ispraviš igru pa stol u playoffu dobije druga ekipa, ispravak sada prolazi dok je sljedeća runda još skica, a skica se sama složi s pravom ekipom. Dosad je bio odbijen s porukom da obrišeš sljedeću rundu, a obrisana skica se odmah vraćala. Kad je sljedeća runda objavljena, nju i dalje prvo obrišeš.
+
 ## 20.12.2026 · Playoff s repasažom
 
 On development, not live yet. (DECISIONS 186, 189, 192, 194, 196, 198).

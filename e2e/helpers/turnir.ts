@@ -8,10 +8,14 @@ import type {Db} from "./db";
 
 type Table = {id: number; team1_id: number; team2_id: number};
 
+// The winner's margin over 1007 tells the losers apart: 2^(rank − 1) up to the 8th team (each sum of a Swiss's
+// differences is its own), then the rank itself, since seven hands hold 1134 points at most (a margin past 127 gave the
+// loser negative points; a Playoff of 31 teams)
 export function playByStrength(a: Admin, strength: number[]) {
   const rank = (teamId: number) => strength.indexOf(teamId);
+  const margin = (loser: number) => (rank(loser) <= 7 ? 2 ** (rank(loser) - 1) : Math.min(rank(loser), 127));
   const game = async (roundId: number, winnerIsTeam1: boolean, loser: number) => {
-    const total = 1007 + 2 ** (rank(loser) - 1);
+    const total = 1007 + margin(loser);
     const hands = Array.from({length: 7}, (_, i) => Math.floor(total / 7) + (i < total % 7 ? 1 : 0));
     const matchId = await startMatch(a, roundId);
     await addHands(a, matchId, hands.map((g) => ({caller: winnerIsTeam1 ? 1 : 2, game1: winnerIsTeam1 ? g : 162 - g})));

@@ -11,7 +11,7 @@ import {REPECHAGE_NOT_DROPPED} from "@/app/_lib/service/tournament/stages";
 import {loadSnapshot} from "@/app/_lib/service/tournament/load";
 import {answerAttendance, setTableOutcome, skipDueTables} from "@/app/_lib/service/tournament/attendance";
 import {addCompetitionTable, editTablePair, PLAYOFF_PAIRS_FIXED} from "@/app/_lib/service/admin/tables";
-import {deleteHand, updateHand} from "@/app/_lib/service/admin/hands";
+import {deleteHand, PLAYOFF_NEXT_PUBLISHED, updateHand} from "@/app/_lib/service/admin/hands";
 import {createOngoingMatch} from "@/app/_lib/service/ongoingMatch/create";
 import {finishOngoingMatch} from "@/app/_lib/service/match/finishOngoingMatch";
 import {TournamentRequest, TournamentResults} from "@/app/_interfaces/tournament";
@@ -467,7 +467,7 @@ describe("A: 12 teams, 4 Kolos, playoff 4 with a repasaž", () => {
     const t2 = (await tablesOf(c, 5)).find((r) => r.bracket_slot === 2)!;
     const [first, , third] = await gamesOf(t2.id);
     // 2:1: turning the first game around makes it 1:2, the other team goes on
-    await assert.rejects(turnGame(first.id), /sljedeća runda je već složena/);
+    await assert.rejects(turnGame(first.id), {message: PLAYOFF_NEXT_PUBLISHED});
     // the last game's last hand gone: that game has no winner and the match is 1:1
     const hands = await prisma.belaResult.findMany({where: {match_id: third.id}, orderBy: {result_id: "asc"}});
     await assert.rejects(deleteHand("finished", hands[1].result_id, {allowNoWinner: true}), /bez pobjednika/);

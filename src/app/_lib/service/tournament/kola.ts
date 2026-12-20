@@ -577,11 +577,30 @@ export async function setRepechage(tournamentId: number, teamId: number, on: boo
   await ensureNextKoloDraft(tournamentId);
 }
 
-// After a finished match's hands were corrected: a staged tournament's waiting draft follows the standings
+// After a finished match's hands were corrected: a staged tournament's waiting draft follows the standings. In a
+// Playoff s repasažom a repasaž paid for a loss the correction took away goes at once (DECISIONS 205), so the team
+// isn't shown in Repasaž with a locked switch until the next Kolo is published
 export async function afterStagedCorrection(roundId: number | null): Promise<void> {
   if (roundId == null) return;
   const tournamentId = await tournamentOfRound(roundId);
-  if (tournamentId != null) await remakeStaleStagedDraft(tournamentId);
+  if (tournamentId == null) return;
+  await clearStaleRepechageOf(tournamentId);
+  await remakeStaleStagedDraft(tournamentId);
+}
+
+async function clearStaleRepechageOf(tournamentId: number): Promise<void> {
+  try {
+    await prisma.$transaction(async (tx) => {
+      await lockTournament(tx, tournamentId);
+      const t = await tx.tournament.findUnique({where: {tournament_id: tournamentId}});
+      if (!t || !drawsBracket(t) || !t.repechage || !t.started_at || t.cancelled_at) return;
+      const rounds = await tournamentRounds(tx, tournamentId);
+      const inputs = await stageInputs(tx, tournamentId, t, rounds, await playingTeams(tx, t));
+      if (repechageOn(inputs.t)) await clearStaleRepechage(tx, tournamentId, inputs, rounds);
+    }, {timeout: 30_000});
+  } catch (error) {
+    console.error(error);
+  }
 }
 
 // Novi stol in a tournament's Kolo (a draft or a published one), with two teams in the tournament or one and the bye

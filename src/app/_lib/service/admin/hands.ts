@@ -423,7 +423,11 @@ async function recountFinishedMatch(tx: Tx, matchId: number, allowNoWinner: bool
 }
 
 // A playoff table's correction (DECISIONS 168 F): the match keeps a winner once it had one, a table being played isn't
-// decided by it, and a correction that changes who goes on waits until the next round is deleted
+// decided by it, and a correction that changes who goes on waits until the next round is deleted. A next round that is
+// only a draft doesn't stop it (DECISIONS 205): the clock makes a deleted draft again at once, so it could never be
+// deleted for long enough, and the draft is made again with the new winner (afterStagedCorrection)
+export const PLAYOFF_NEXT_PUBLISHED = "Ispravak mijenja tko ide dalje, a sljedeća runda je već objavljena: obriši je pa ispravi rezultat.";
+
 async function refusePlayoffChange(
   tx: Tx,
   round: {open: boolean; team1_wins: number; team2_wins: number; matches_per_round: number; round_number: number | null; tournamentRounds: {tournament_id: number}[]},
@@ -438,9 +442,13 @@ async function refusePlayoffChange(
   if (after == null) throw new InvalidResultError("Ispravak bi ostavio meč playoffa bez pobjednika.");
   if (after === before) return;
   const next = await tx.round.count({
-    where: {round_number: {gt: round.round_number ?? 0}, tournamentRounds: {some: {tournament_id: {in: round.tournamentRounds.map((x) => x.tournament_id)}}}},
+    where: {
+      round_number: {gt: round.round_number ?? 0},
+      status: "PUBLISHED",
+      tournamentRounds: {some: {tournament_id: {in: round.tournamentRounds.map((x) => x.tournament_id)}}},
+    },
   });
-  if (next > 0) throw new InvalidResultError("Ispravak mijenja tko ide dalje, a sljedeća runda je već složena: obriši je pa ispravi rezultat.");
+  if (next > 0) throw new InvalidResultError(PLAYOFF_NEXT_PUBLISHED);
 }
 
 // Runs a change of a finished match's hands with the round locked, then recounts
