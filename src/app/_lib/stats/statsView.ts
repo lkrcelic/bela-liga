@@ -86,3 +86,21 @@ export function scopeLine(scope: StatsScope | null, asked: {kind: "league" | "to
   if (scope && scope.kind !== "all") return scope.name;
   return asked.kind === "league" ? "u ligi" : "na turniru";
 }
+
+// "64 %", "1,6 %": a percentage with one decimal, the decimal only when it isn't 0
+export function pctText(v: number | null): string {
+  if (v == null) return "–";
+  return `${Number.isInteger(v) ? v : num(v, 1)} %`;
+}
+
+// the competition's counter (O46): partije · dijeljenja · štiglje · points · the sum of zvanja · hours
+export function hallCounterTiles(c: {partije: number; dijeljenja: number; stiglje: number; bodovi: number; zvanja: number; sati: number}): {value: string; label: string}[] {
+  return [
+    {value: num(c.partije), label: plural(c.partije, "partija", "partije", "partija")},
+    {value: num(c.dijeljenja), label: plural(c.dijeljenja, "dijeljenje", "dijeljenja", "dijeljenja")},
+    {value: num(c.stiglje), label: plural(c.stiglje, "štiglja", "štiglje", "štiglji")},
+    {value: num(c.bodovi), label: "bodova"},
+    {value: num(c.zvanja), label: "bodova zvanja"},
+    {value: `${c.sati} h`, label: "kartanja"},
+  ];
+}

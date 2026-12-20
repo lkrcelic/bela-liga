@@ -112,10 +112,9 @@ export type OverviewRow = {
   soon?: boolean;
 };
 
-// Statistika: the player's team on this competition once it played there (STATISTIKA_PLAN.md package 2, O77); anyone
-// else still waits for "Svi" (package 3)
-const STATISTIKA: OverviewRow = {key: "statistika", icon: "stats", title: "Statistika", sub: "Uskoro dolazi", href: null, soon: true};
-const teamStatsRow = (teamId: number, q: string, sub: string): OverviewRow => ({key: "statistika", icon: "stats", title: "Statistika", sub, href: `/teams/${teamId}/statistika?${q}`});
+// Statistika (STATISTIKA_PLAN.md packages 2, 3): the competition's page, with Moja ekipa · Svi for a player whose team
+// played there and Svi for anyone else (O77)
+const statsRow = (href: string, played: boolean, what: string): OverviewRow => ({key: "statistika", icon: "stats", title: "Statistika", sub: played ? "Moja ekipa i svi" : `Brojke i najbolji ${what}`, href});
 
 // "5 kola · 4 pobjede, 1 poraz" (Moje partije of a tournament)
 function gamesSub(kolos: number, r: Record3): string {
@@ -143,7 +142,7 @@ export function tournamentRows(input: {
     {key: "kola", icon: "grid", title: "Rezultati kola", sub: "Svi stolovi, kolo po kolo", href: `/turniri/${id}/poredak?kolo=1`},
   ];
   if (myRecord && myKolos > 0) rows.push({key: "partije", icon: "cards", title: "Moje partije", sub: gamesSub(myKolos, myRecord), href: `/turniri/${id}/moje-partije`});
-  rows.push(myTeamId != null && myRecord && myKolos > 0 ? teamStatsRow(myTeamId, `turnir=${id}`, "Vaša ekipa na ovom turniru") : STATISTIKA);
+  rows.push(statsRow(`/turniri/${id}/statistika`, myTeamId != null && myRecord != null && myKolos > 0, "turnira"));
   rows.push({key: "ekipe", icon: "teams", title: "Ekipe", sub: count(teams, NOUN.ekipa), href: `/turniri/${id}/ekipe`});
   if (place) rows.push({key: "mjesto", icon: "place", title: place.name, sub: place.url ? "Gdje se igralo · karta" : "Gdje se igralo", href: place.url, external: place.url != null});
   return rows;
@@ -176,7 +175,7 @@ export function leagueRows(input: {
   const rows: OverviewRow[] = [
     {key: "ukupno", icon: "cup", title: "Ukupni poredak", sub: overallSub, href: `/league/${leagueId}/standings`},
     {key: "okupljanja", icon: "night", title: "Okupljanja", sub: `Poredak svake večeri · ${count(nightsPlayed, NOUN.večer)}`, href: `/league/${leagueId}/daily-standings?date=${date}`},
-    myTeamId != null && myGames && myGames.count > 0 ? teamStatsRow(myTeamId, `liga=${leagueId}`, "Vaša ekipa u ovoj ligi") : STATISTIKA,
+    statsRow(`/league/${leagueId}/statistika`, myTeamId != null && myGames != null && myGames.count > 0, "lige"),
   ];
   if (myTeamId != null) {
     rows.push({

@@ -76,7 +76,7 @@ test("league points are wins × 2 + draws (the user, 17.12.), P-N-I as 44-2-14",
   assert.equal(recordLabel({wins: 44, draws: 2, losses: 14}), "44-2-14");
 });
 
-test("tournament rows: Moje partije and the team's Statistika only for a team that played (O77); the place opens its map", () => {
+test("tournament rows: Moje partije only for a team that played; Statistika for everyone (Moja ekipa i svi for a team that played, O77); the place opens its map", () => {
   const base = {id: 5, teams: 24, winner: "Žabe", place: {name: "Lanterna", url: "https://maps.example/l"}};
   const played = tournamentRows({...base, myTeamId: 9, myPlace: 3, myRecord: {wins: 4, draws: 0, losses: 1}, myKolos: 5});
   assert.deepEqual(
@@ -90,10 +90,10 @@ test("tournament rows: Moje partije and the team's Statistika only for a team th
   assert.equal(played[1].href, "/turniri/5/poredak?kolo=1");
   assert.equal(played[4].href, "/turniri/5/ekipe");
   assert.equal(played[2].href, "/turniri/5/moje-partije");
-  // since STATISTIKA_PLAN.md package 2 (DECISIONS 187) the team's statistics on this tournament
+  // since STATISTIKA_PLAN.md package 3 (DECISIONS 188) the tournament's Statistika for everyone
   const stats = played.find((r) => r.key === "statistika");
-  assert.equal(stats?.href, "/teams/9/statistika?turnir=5");
-  assert.equal(stats?.sub, "Vaša ekipa na ovom turniru");
+  assert.equal(stats?.href, "/turniri/5/statistika");
+  assert.equal(stats?.sub, "Moja ekipa i svi");
   assert.equal(stats?.soon, undefined);
   assert.equal(played[5].external, true);
   const watched = tournamentRows({...base, myPlace: null, myRecord: null, myKolos: 0, place: null});
@@ -102,8 +102,8 @@ test("tournament rows: Moje partije and the team's Statistika only for a team th
     ["Poredak turnira", "Rezultati kola", "Statistika", "Ekipe"]
   );
   assert.equal(watched[0].sub, "24 ekipe");
-  // someone who didn't play waits for "Svi" (package 3)
-  assert.equal(watched.find((r) => r.key === "statistika")?.soon, true);
+  // someone who didn't play gets Svi
+  assert.deepEqual(watched.find((r) => r.key === "statistika"), {key: "statistika", icon: "stats", title: "Statistika", sub: "Brojke i najbolji turnira", href: "/turniri/5/statistika"});
 });
 
 const leagueBase = {leagueId: 3, date: "2026-11-12", teams: 18, leader: "Kumovi", nightsPlayed: 7, nightsTotal: 12, nextNight: "2026-11-19", lastNight: "2026-12-17"};
@@ -119,11 +119,13 @@ test("league rows while it runs: Moje partije whenever the league is the player'
   assert.equal(mine[3].sub, "35 partija · 21 pobjeda");
   assert.equal(mine[3].href, "/league/3/moje-partije");
   assert.equal(mine[5].sub, "Sljedeća večer ČET 19.11.");
-  // the team's statistics in this league (package 2, O77); none for a league the player's team hasn't played in yet
-  assert.equal(mine[2].href, "/teams/7/statistika?liga=3");
-  assert.equal(leagueRows({...leagueBase, ended: false, myTeamId: 7, myOverallPlace: null, myGames: {count: 0, wins: 0}})[2].soon, true);
+  // the league's Statistika (package 3): Moja ekipa i svi for a team that has played, Svi for anyone else (O77)
+  assert.deepEqual([mine[2].href, mine[2].sub], ["/league/3/statistika", "Moja ekipa i svi"]);
+  assert.equal(leagueRows({...leagueBase, ended: false, myTeamId: 7, myOverallPlace: null, myGames: {count: 0, wins: 0}})[2].sub, "Brojke i najbolji lige");
   const theirs = leagueRows({...leagueBase, ended: false, myTeamId: null, myOverallPlace: null, myGames: null});
   assert.ok(!theirs.some((r) => r.title === "Moje partije"));
+  const theirStats = theirs.find((r) => r.key === "statistika")!;
+  assert.deepEqual([theirStats.href, theirStats.sub], ["/league/3/statistika", "Brojke i najbolji lige"]);
   assert.equal(theirs[0].sub, "Vodi Kumovi · 7 od 12 večeri");
 });
 

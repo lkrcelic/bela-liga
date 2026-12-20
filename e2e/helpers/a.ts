@@ -437,6 +437,7 @@ export const PAGES: Row[] = [
   // Završeno natjecanje (DECISIONS 176): a night's start screen (its rows under "Liga") and the team's Moje partije
   {route: "/league/[leagueId]/okupljanje/[date]", path: (ids) => `/league/${ids.league}/okupljanje/${ids.night.split(".").reverse().join("-")}`, all: shows({role: "navigation", name: "Liga"})},
   {route: "/league/[leagueId]/moje-partije", path: (ids) => `/league/${ids.league}/moje-partije`, all: h("Moje partije")},
+  {route: "/league/[leagueId]/statistika", path: (ids) => `/league/${ids.league}/statistika`, all: per(h("Statistika lige"), shows({role: "list", name: "Brojač natjecanja"}))},
   // a table (DECISIONS #60): its own player goes into the game, the admin to Tko igra (every time), anyone else gets
   // Pregled stola
   {
@@ -534,6 +535,7 @@ export const PAGES: Row[] = [
   // own tournaments, so the server answers "Ovo nije tvoj turnir." (DECISIONS #86)
   // Moje partije of a finished tournament (DECISIONS 176): needs a login
   {route: "/turniri/[id]/moje-partije", path: (ids) => `/turniri/${ids.tournaments.finished.id}/moje-partije`, all: h("Moje partije")},
+  {route: "/turniri/[id]/statistika", path: (ids) => `/turniri/${ids.tournaments.finished.id}/statistika`, all: per(h("Statistika turnira"), shows({role: "list", name: "Brojač natjecanja"}))},
   {
     route: "/turniri/[id]/stol/[roundId]",
     path: (ids) => `/turniri/${ids.tournaments.live.id}/stol/${ids.tournamentTable.roundId}`,

@@ -61,8 +61,8 @@ test("Završena večer lige: Vaša večer s mjestom iz Dnevnog poretka, kartice 
   const rows = page.getByRole("navigation", {name: "Liga"});
   await expect(rows.getByRole("link")).toHaveText([/^Ukupni poredak/, /^Okupljanja/, /^Statistika/, /^Moje partije/, /^Ekipe/, /^Raspored/]);
   await expect(rows.getByRole("link", {name: /^Okupljanja/})).toHaveAttribute("href", `/league/${league.id}/daily-standings?date=${night}`);
-  // Statistika opens the team's statistics in this league (it was off until package 2, DECISIONS 187)
-  await expect(rows.getByRole("link", {name: /^Statistika Vaša ekipa u ovoj ligi/})).toHaveAttribute("href", `/teams/${team}/statistika?liga=${league.id}`);
+  // Statistika opens the league's statistics, Moja ekipa i svi (off until package 2; DECISIONS 187, 188)
+  await expect(rows.getByRole("link", {name: /^Statistika Moja ekipa i svi/})).toHaveAttribute("href", `/league/${league.id}/statistika`);
   await healthy(page);
 
   // Podijeli copies the night's address (no share sheet in the test browser)

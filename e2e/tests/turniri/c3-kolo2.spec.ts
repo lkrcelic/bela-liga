@@ -80,8 +80,8 @@ test("Kolo 2 spaja susjede na poretku, slobodna runda ide najnižoj ekipi, a nak
   const rows = player.getByRole("navigation", {name: "Turnir"});
   await expect(rows.getByRole("link", {name: /^Poredak turnira/})).toContainText(`Pobjednik ${w1.name}`);
   await expect(rows.getByRole("link", {name: /^Moje partije/})).toContainText("2 kola · 2 pobjede");
-  // Statistika opens the winner's statistics on this tournament (it was off until package 2, DECISIONS 187)
-  await expect(rows.getByRole("link", {name: /^Statistika Vaša ekipa na ovom turniru/})).toHaveAttribute("href", `/teams/${w1.id}/statistika?turnir=${t.id}`);
+  // Statistika opens the tournament's statistics, Moja ekipa i svi (off until package 2; DECISIONS 187, 188)
+  await expect(rows.getByRole("link", {name: /^Statistika Moja ekipa i svi/})).toHaveAttribute("href", `/turniri/${t.id}/statistika`);
   expect(await openTable(await api(w1.phone!)), "no table of the tournament is left to play").toBeNull();
   await healthy(player);
   // Podijeli (a finished tournament only) copies its address

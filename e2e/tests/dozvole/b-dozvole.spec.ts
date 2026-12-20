@@ -140,6 +140,7 @@ const ROWS: Row[] = [
   {method: "POST", route: "/api/leagues", body: INVALID, guard: "admin", allowed: status(400)},
   {method: "PATCH", route: "/api/leagues/[id]", params: (i) => ({id: i.league}), body: INVALID, guard: "admin", allowed: status(400)},
   {method: "GET", route: "/api/leagues/[id]/arrivals", params: (i) => ({id: i.league}), guard: "admin", allowed: status(200)},
+  {method: "GET", route: "/api/leagues/[id]/stats", params: (i) => ({id: i.league}), guard: "user", allowed: status(200)},
   {method: "POST", route: "/api/leagues/[id]/arrivals", params: (i) => ({id: i.league}), body: INVALID, guard: "admin", allowed: status(400)},
   {method: "POST", route: "/api/leagues/[id]/night-list", params: (i) => ({id: i.league}), body: INVALID, guard: "admin", allowed: status(400)},
   {method: "GET", route: "/api/leagues/[id]/create-round-draft", params: (i) => ({id: i.league}), guard: "admin", allowed: status(200)},
@@ -293,6 +294,7 @@ const ROWS: Row[] = [
   // ---------- tournaments for the players ----------
   {method: "GET", route: "/api/tournaments", guard: "public", allowed: status(200)},
   {method: "GET", route: "/api/tournaments/[id]", params: (i) => ({id: i.adminTournament.id}), guard: "public", allowed: status(200)},
+  {method: "GET", route: "/api/tournaments/[id]/stats", params: (i) => ({id: i.adminTournament.id}), guard: "user", allowed: status(200)},
   {method: "GET", route: "/api/tournaments/[id]/results", params: (i) => ({id: i.adminTournament.id}), guard: "public", allowed: status(200)},
   {method: "GET", route: "/api/tournaments/attention", guard: "user", allowed: status(200)},
   {method: "POST", route: "/api/tournaments/[id]/arrival", params: (i) => ({id: i.openTournament.id}), body: INVALID, guard: "user", allowed: status(400)},

@@ -2,6 +2,14 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 20.12.2026 · Statistika lige i turnira za sve
+
+On development, not live yet. (DECISIONS 188).
+
+### Igrači
+- Na završenom turniru i odigranoj večeri lige redak **Statistika** sad otvara **statistiku cijelog natjecanja**, za svakoga: brojač (partije, dijeljenja, štiglje, bodovi, zvanja, sati kartanja), **Postoci** (koliko često ima zvanja, pada, štiglje), **Top 3** liste (najbolji prolaz aduta, najhrabriji, najviše ruše, najviše zvanja i štiglji, najbrži, u ligi i najdulji niz pobjeda) s gumbom **Cijeli poredak** i **rekordi** natjecanja.
+- Ako je vaša ekipa igrala, gore su pilule **Moja ekipa · Svi**: Moja ekipa je statistika vaše ekipe na tom natjecanju.
+
 ## 19.12.2026 · Playoff se igra (paket 5)
 
 On development, not live yet. (DECISIONS 184).

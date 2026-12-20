@@ -5,13 +5,15 @@ import {BYE_TEAM_ID} from "@/app/_lib/bye";
 import {leagueNightString} from "@/app/_lib/dates";
 import {countedMatches, forgetStatsCache} from "@/app/_lib/service/stats/load";
 import {teamStatsOf} from "@/app/_lib/service/stats/team";
+import {competitionHallOf} from "@/app/_lib/service/stats/competition";
 import type {TeamStats, TournamentTeamStats} from "@/app/_lib/stats/teamStats";
 
 // What the team statistics count (STATISTIKA_PLAN.md package 1, O20, O61, O63): finished partije of closed, published
 // league and tournament tables; not the bye, not a Nedolazak or Preskočen table; tonight's league night once it is played
 // out (not before), a tournament of today once it is finished (not while it is on); the hands with their zvanja by kind;
 // what is kept is computed again when the counted partije change; on one competition a league's partije and a
-// tournament's reduced view with the final place once it is finished (package 2).
+// tournament's reduced view with the final place once it is finished (package 2); "Svi" on a competition with the
+// viewer's team that played there (package 3).
 // Run with `npm run test:db` on a throwaway database. Never point it at production.
 
 const tag = `ts${Date.now()}`;
@@ -148,4 +150,23 @@ test("on one competition: a league's partije only with its name; a finished tour
   assert.deepEqual([on.results.partije, on.place], [0, null]);
   assert.equal(await teamStatsOf(teams[0], {kind: "league", id: 2_000_000_000}), null);
   assert.equal(await teamStatsOf(teams[0], {kind: "tournament", id: 2_000_000_000}), null);
+});
+
+test("Svi on a competition: its counted partije with its name, the viewer's team that played there, none for anyone else; no such competition has none", async () => {
+  forgetStatsCache();
+  const player = await prisma.player.create({data: {username: `${tag}p`, email: `${tag}p@test.invalid`, first_name: "Test", last_name: tag, password_hash: "x", player_role: "PLAYER"}});
+  try {
+    await prisma.teamPlayer.create({data: {team_id: teams[0], player_id: player.id}});
+    const hall = (await competitionHallOf("league", leagueId, {id: player.id, player_role: "PLAYER"}))!;
+    // last week's one counted table (not the bye, Nedolazak or Preskočen ones, not tonight's night still on)
+    assert.deepEqual([hall.scope.name, hall.counter.partije, hall.my_team_id], [`${tag} liga`, 1, teams[0]]);
+    // the tournament still on: nothing counted yet, so the viewer's team hasn't played there
+    const on = (await competitionHallOf("tournament", tournamentId, {id: player.id, player_role: "PLAYER"}))!;
+    assert.deepEqual([on.counter.partije, on.my_team_id], [0, null]);
+    assert.equal((await competitionHallOf("league", leagueId, {id: 2_000_000_000, player_role: "PLAYER"}))!.my_team_id, null);
+    assert.equal(await competitionHallOf("league", 2_000_000_000, {id: player.id, player_role: "PLAYER"}), null);
+  } finally {
+    await prisma.teamPlayer.deleteMany({where: {player_id: player.id}});
+    await prisma.player.delete({where: {id: player.id}});
+  }
 });

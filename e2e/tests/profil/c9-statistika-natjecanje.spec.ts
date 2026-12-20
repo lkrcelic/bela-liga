@@ -1,6 +1,7 @@
-// C9 · a team's statistics on one competition (STATISTIKA_PLAN.md package 2, O14, O27, O44, O77; canvas S3, S4): on a
-// finished tournament or a played league night the player whose team played opens Statistika, which covers that
-// competition only; a tournament's is reduced, with the Bela blok table and the tournament's average. Reads only.
+// C9 · a team's statistics on one competition (STATISTIKA_PLAN.md packages 2, 3, O14, O27, O44, O77; canvas S3, S4): on a
+// finished tournament or a played league night the player whose team played opens Statistika, where Moja ekipa is
+// chosen and covers that competition only; a tournament's is reduced, with the Bela blok table and the tournament's
+// average. Reads only.
 import {BYE_TEAM_ID} from "@/app/_lib/bye";
 import {leagueNightString} from "@/app/_lib/dates";
 import type {Db} from "../../helpers/db";
@@ -33,9 +34,10 @@ test("Turnir: igrač čija je ekipa igrala otvara Statistiku turnira, s Rezultat
   // the team's final place as the finished tournament's page says it ("vi ste 4.")
   const poredak = page.getByRole("link", {name: /^Poredak turnira/});
   const place = Number((await poredak.textContent())!.match(/vi ste (\d+)\./)![1]);
-  await page.getByRole("link", {name: /^Statistika Vaša ekipa na ovom turniru/}).click();
-  await expect(page).toHaveURL(new RegExp(`/teams/${who.team_id}/statistika\\?turnir=${t.id}$`));
-  await expect(page.getByText(new RegExp(` · ${t.name}$`))).toBeVisible();
+  await page.getByRole("link", {name: /^Statistika Moja ekipa i svi/}).click();
+  await expect(page).toHaveURL(new RegExp(`/turniri/${t.id}/statistika$`));
+  await expect(page.getByText(t.name, {exact: true})).toBeVisible();
+  await expect(page.getByRole("tab", {name: "Moja ekipa"})).toHaveAttribute("aria-selected", "true");
   const rez = page.getByRole("region", {name: "Rezultati"});
   await expect(rez.getByRole("group", {name: "Partije", exact: true})).toContainText(String(partije));
   await expect(rez.getByRole("group", {name: "Pobjede – porazi"})).toContainText(`${place}. mjesto`);
@@ -61,9 +63,10 @@ test("Liga: s večeri lige igrač otvara Statistiku svoje ekipe u toj ligi, samo
   const partije = await partijeOn(db, team.id, {league: league.id});
   const page = await as("player");
   await page.goto(`/league/${league.id}/okupljanje/${night.d}`);
-  await page.getByRole("link", {name: /^Statistika Vaša ekipa u ovoj ligi/}).click();
-  await expect(page).toHaveURL(new RegExp(`/teams/${team.id}/statistika\\?liga=${league.id}$`));
-  await expect(page.getByText(new RegExp(` · ${league.name}$`))).toBeVisible();
+  await page.getByRole("link", {name: /^Statistika Moja ekipa i svi/}).click();
+  await expect(page).toHaveURL(new RegExp(`/league/${league.id}/statistika$`));
+  await expect(page.getByText(league.name, {exact: true})).toBeVisible();
+  await expect(page.getByRole("tab", {name: "Moja ekipa"})).toHaveAttribute("aria-selected", "true");
   const rez = page.getByRole("region", {name: "Rezultati"});
   if (!(await rez.getByRole("button", {expanded: true}).isVisible())) await rez.getByRole("button", {expanded: false}).click();
   await expect(rez.getByRole("group", {name: "Partije", exact: true})).toContainText(String(partije));

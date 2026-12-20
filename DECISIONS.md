@@ -4638,3 +4638,31 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       `profil/c9-statistika-natjecanje.spec.ts` (2: from a finished tournament and from a league night, partije from
       the database, the place, the Igra table with our partije with hands), `--repeat-each=5` 10/10; `nav-zavrseno-liga.spec.ts` and `turniri/c3-kolo2.spec.ts`
       changed for the intended change (the row was "Uskoro dolazi", it is now a link).
+
+188. **"Svi" na natjecanju (statistics package 3)** (the user, 20.12.: "nastavi"; STATISTIKA_PLAN.md O21, O45–O51, O77,
+    O85; canvas Ekipa · redizajn S5, S6, D3).
+    - **Its own page**: `/league/[id]/statistika` and `/turniri/[id]/statistika` (with `GET /api/leagues/[id]/stats`
+      and `GET /api/tournaments/[id]/stats`, any signed-in player, 404 for no such competition). The competition's
+      counted partije (O61), the same as the team statistics.
+    - **Svi** is the competition's small hall of fame: the counter (partije · dijeljenja · štiglje · bodova · the sum
+      of zvanja in points · hours of play, O46), **Postoci** on top (a dijeljenje with a zvanje, a 50, a 100, a 150 or 200, the caller's
+      fall with a kontra štiglja as one, a štiglja; O51, O85), the **Top 3** lists (Najbolji prolaz aduta, Najhrabriji,
+      Najviše ruše, Najviše zvanja, Najviše štiglji, Najbrži, and in a league Najdulji niz pobjeda; a tournament has no
+      streak, O45) with "Cijeli poredak" opening every team, no threshold (O47, O50), and the competition's records
+      with whose they were (O48), each opening its table.
+    - **Pills Moja ekipa · Svi** (O77): only for a viewer whose team has counted partije there, Moja ekipa chosen; it is
+      package 2's view of that team on that competition. Anyone else sees Svi alone.
+    - **The way in**: Završeno natjecanje's Statistika row now opens this page for everyone ("Moja ekipa i svi" for a
+      team that played, "Brojke i najbolji turnira/lige" for anyone else). `/teams/[id]/statistika?liga=|turnir=`
+      stays as package 2 left it.
+    - Tests: unit `competitionStats.test.ts` (5: the counter with the sum of zvanja, Postoci with a kontra štiglja as a
+      fall, every list in order without a threshold and the streak only in a league, every record with whose it was and
+      a tie keeping the first time, the percentage and counter labels), `zavrseno.test.ts` (the
+      row for everyone), db `teamStatsLoad.test.ts` (+1: the counted partije, the viewer's team that played, none for
+      anyone else, no such competition), Playwright `profil/c9-statistika-svi(.racunalo).spec.ts` (the counter from the
+      database, Postoci before the lists, Cijeli poredak, no streak on a tournament, records open tables, no pills for a
+      player whose team didn't play; pills in a league; 404 for no such competition; on the computer the counter in
+      one row and the lists side by side), `c9-statistika-natjecanje.spec.ts`, `nav-zavrseno-liga.spec.ts` and
+      `turniri/c3-kolo2.spec.ts` changed for the intended change (the row opens the competition's page); crawl rows
+      for both pages; permission rows for both routes.
+
