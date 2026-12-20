@@ -4564,3 +4564,58 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       Rezultati and "još N" from the database) and `.racunalo.spec.ts` (1: the strip's partije and P – I from the
       database), `--repeat-each=5` 15/15; the crawl lists the page. `c9-ekipa-redizajn.spec.ts` (package 0) got the
       right `Db` type for `tsc -p e2e`.
+
+186. **Playoff, package 6: the repasaž's logic** (the user, 19.12.: "Da, kreni", after package 5; the plan
+    FORMAT_PLAYOFF_PROGRAMIRANJE_PLAN.md §8, the rules FORMAT_PLAYOFF_PLAN.md B–D and the answers of 19.12., §13). Pure
+    functions in `_lib/tournamentRepechage.ts` with unit tests (`tournamentRepechage.test.ts`); nothing reads them
+    yet, so no screen or service changes and a Playoff with a repasaž is still refused (until package 9).
+    - **The Kolos** (`repechageKolos`): the main bracket's round w in Kolo w + 1, Repasaž's round j in Kolo j + 1, one
+      Kolo with both ("1/4 finala · Repasaž 1"), then Veliko finale and, with Ekstra život, Revanš. Repasaž do is cut,
+      the last main round whose losers may buy one; Repasaž has cut + R − 1 rounds (bracket 16 with Repasaž do 1/2: 7
+      Kolos, do finala 8 and Revanš 9, as the plan's table). A bracket without the round of Repasaž do has no repasaž
+      (`repechageOn` false). With a repasaž the main final is called **Finale glavnog** (PR1–PR3).
+    - **Games:** a Kolo with a main round plays its games, both brackets (Finale repasaža in that Kolo too); the
+      Kolos of Repasaž alone, Finale repasaža, Veliko finale and Revanš play `repechage_best_of`'s.
+    - **Crossing, different from the board:** a team coming into Repasaž meets the team in the place next to its own
+      (1↔2, 3↔4), at every round. The board PR1b sketched the 1/4 finala's losers in reverse (4, 3, 2, 1); in a
+      bracket of 16 or more that lets a 1/2 finala's loser meet in Repasaž a team it beat in the 1/8 finala, which the
+      rule "doesn't meet a team it has played" (answer 18) forbids; the pair flip keeps it for every bracket from 4 to
+      256 (bracket 8: the same as reverse). Finale repasaža with the main final's loser is one table, so there it can
+      happen. Package 8 draws the board's labels this way.
+    - **Fewer teams pay** (`repechagePairs`): every team in Repasaž that can play plays, the teams coming in against
+      the teams already in, in order, then the rest among themselves; with an odd number the team out of the main
+      bracket latest has the free pass, the top one of them (answer 17). So 6 payers of 8 play Repasaž 1 at 3 tables
+      and Repasaž 2 is 3 + 4: 3 tables and a free pass for a 1/4 finala's loser, as the board PR3. A team coming in
+      that would meet a team it has played swaps with the nearest team coming in that hasn't. When every loser pays
+      this is the bracket itself. One payer goes to Veliko finale by free passes; with none there is no Repasaž and
+      no Veliko finale (the user, 19.12.). The Kolos keep their numbers, so a Kolo can be only a free pass; package 7
+      decides how it is published.
+    - **The next Kolo** (`nextBracketTables`): the main round as before (`nextPlayoffTables`), the round of Repasaž
+      from its round before and the losers who paid, Veliko finale (the main winner first) from the main final and
+      Finale repasaža, Revanš when the main winner lost Veliko finale and paid. A team that didn't come to its main
+      table, or left, is out without a repasaž. A team out of the tournament since its last table isn't seated, so
+      the other has a free pass, also in Veliko finale and Revanš: a Repasaž's winner who won Veliko finale and left
+      loses Revanš if the main winner paid for it (Odlazimo is a forfeit, answer 6; DECISIONS 174), else keeps 1st.
+      Revanš is the main winner's own: one that paid for it and left has none, and Veliko finale stands.
+    - **Who may buy** (`repechageOffer`, `repechageSwitchOf`): a main loser up to Repasaž do who played its table,
+      until its Kolo in Repasaž is published (the 1/8 finala's losers until Kolo 2, round w's until Kolo 2w + 1); with
+      Ekstra život the main winner who lost Veliko finale, until Revanš is published. The switch in Prijave is open
+      until then, then locked on if paid, off if not (PR5).
+    - **Final standings** (`repechagePlaces`, PR8, PR8b): 1st and 2nd from Veliko finale or Revanš, without them
+      from the main final; then the main losers after Repasaž do, the later round first (do 1/2: the main final's
+      loser 3rd; do 1/4: 3rd, then the 1/2 finala's losers 4th both); then by the round out of Repasaž; last the teams
+      out without a repasaž. Shared within a group, a team that didn't play its table after those who did. **The main
+      final's loser is 3rd also when it could buy a repasaž and didn't** (Repasaž do finala; the user, 20.12., to my
+      reading of answer 20 that put it after every team of Repasaž: "Pa on je treći a ne iza svih"); the other teams
+      without a repasaž stay after every team of Repasaž (answer 20, PR8). The tournament is over at Veliko finale (and Revanš, once made), or at the main final when nobody is
+      in Repasaž or paid to come into it; a later payment and a published Kolo reopen it, as for Revanš.
+    - **Before the draw** (`repechagePlan`): each Kolo's tables of both brackets for a number of teams, every loser
+      paying (the simulation's longest tournament); 13 teams: Repasaž 1 has 5 losers, 2 tables and a free pass.
+    - Tests: unit `tournamentRepechage.test.ts` (26): the Kolos of brackets 4, 8, 16 and 32, the games, no repasaž
+      without the round (the main final gives 1st and 2nd), the simulation, the crossing over 100 random tournaments
+      of 8–64 teams with the bracket checked table by table, the swap, free passes, one payer and none, who may buy
+      and until when, a no-show and a payer who left, Ekstra život and Revanš (a main winner who didn't come or left,
+      a Repasaž's winner who left before Revanš, a main winner who paid for it and left),
+      standings PR8, PR8b, Repasaž do 1/4 and the main final's loser who didn't pay (or paid and lost Finale
+      repasaža), a finalist who left, a team that
+      left Repasaž, a no-show in Repasaž; each rule checked red by breaking it.
