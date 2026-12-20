@@ -2,7 +2,7 @@ import {prisma} from "@/app/_lib/prisma";
 import {BYE_TEAM_ID} from "@/app/_lib/bye";
 import {PUBLISHED_ROUND} from "@/app/_lib/roundStatus";
 import {podiumsOf} from "@/app/_lib/service/stats/hall";
-import {playerTrophies, type PlayedKolo, type PlayerTrophies} from "@/app/_lib/stats/playerTrophies";
+import {joinedNight, playerTrophies, type PlayedKolo, type PlayerTrophies} from "@/app/_lib/stats/playerTrophies";
 
 type Db = typeof prisma;
 
@@ -38,6 +38,7 @@ export async function playerTrophiesOf(playerId: number, now: Date = new Date(),
       select: {
         team1_id: true,
         team2_id: true,
+        round_date: true,
         leagueRounds: {select: {league_id: true}},
         tournamentRounds: {select: {tournament_id: true}},
         roundPlayers: {select: {player_id: true, team_id: true}},
@@ -50,9 +51,12 @@ export async function playerTrophiesOf(playerId: number, now: Date = new Date(),
     const tournament = r.tournamentRounds[0]?.tournament_id;
     const competition = league != null ? {kind: "league" as const, competition_id: league} : tournament != null ? {kind: "tournament" as const, competition_id: tournament} : null;
     if (!competition) return [];
-    return [r.team1_id, r.team2_id].map((team_id) => ({...competition, team_id, lineup: r.roundPlayers.filter((p) => p.team_id === team_id).map((p) => p.player_id)}));
+    const date = r.round_date ? r.round_date.toISOString().slice(0, 10) : "";
+    return [r.team1_id, r.team2_id].map((team_id) => ({...competition, team_id, date, lineup: r.roundPlayers.filter((p) => p.team_id === team_id).map((p) => p.player_id)}));
   });
   const rosters = new Map<number, number[]>();
   for (const m of members) rosters.set(m.team_id, [...(rosters.get(m.team_id) ?? []), m.player_id]);
-  return playerTrophies(playerId, ours, kolos, rosters);
+  // the first day the player can have played: the team keeps no joining date, so the day their account was made
+  const account = await db.player.findUnique({where: {id: playerId}, select: {created_at: true}});
+  return playerTrophies(playerId, ours, kolos, rosters, account ? joinedNight(account.created_at) : null);
 }

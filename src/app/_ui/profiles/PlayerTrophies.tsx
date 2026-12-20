@@ -1,8 +1,8 @@
 "use client";
 
 // Trofeji on a player's page (STATISTIKA_PLAN.md package 5, O7): "Lige" and "Turniri", each with its gold, silver and
-// bronze through the player's teams; only for a player with at least one trophy
-import {hasTrophies, medalsLabel, type Medals, type PlayerTrophies} from "@/app/_lib/stats/playerTrophies";
+// bronze through the player's teams; for every player, zeros too (the user, 20.12.)
+import {medalsLabel, type Medals, type PlayerTrophies} from "@/app/_lib/stats/playerTrophies";
 import {color, font} from "@/app/_styles/tokens";
 import {Card, eyebrowSx} from "@/app/_ui/sp";
 import {Box} from "@mui/material";
@@ -32,7 +32,6 @@ function Row({title, m, first}: {title: string; m: Medals; first: boolean}) {
 }
 
 export function PlayerTrophiesCard({trophies, desktop = false}: {trophies: PlayerTrophies; desktop?: boolean}) {
-  if (!hasTrophies(trophies)) return null;
   return (
     <Card component="section" aria-label="Trofeji" sx={{p: 0, overflow: "hidden", flex: "none"}}>
       <Box component="h2" sx={{m: 0, p: "14px 16px 2px", ...eyebrowSx, color: color.muted}}>

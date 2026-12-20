@@ -4903,3 +4903,26 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       `playoffScreens` tests changed for the intended change (formats carry the three fields, PLAYOFF_START their
       defaults). The fields behind the locked Da get their Playwright test with package 9; the form's specs for the
       plain Playoff and Švicarac + playoff pass unchanged.
+
+197. **Odgovori na krug 8 statistike** (the user, 20.12.; STATISTIKA_PLAN.md O94–O100).
+    - **Brojač zvanja is two figures**: how many zvanja were shown (bela, terca, četiri, pedeset…: every zvanje,
+      "N zvanja") and the points they brought ("N bodova zvanja"), on a competition's Svi and in Kuća slavnih; the
+      counter has seven tiles (on the phone the last, kartanja, across the row).
+    - **Trofeji igrača for every player**: the card shows zeros too (it showed only with a trophy, DECISIONS 193).
+    - **A player counts only from when they joined the team**: a Kolo with a saved lineup says who played, as before;
+      a Kolo without one counts the roster of today only from the day the player joined. The team keeps no joining
+      date: since 12.10.2026 every roster change writes the old roster into the Kolos without a lineup
+      (freezeRosterLineups), so a newcomer is never in them; for the changes before, the day the player's account was
+      made stands for it (a player can't have played before they had an account), as a night (an account made at 01:00
+      belongs to the night before, until 08:00); a Kolo with no date (the oldest) counts by the roster, as before.
+      Told to the user.
+    - Unchanged on the user's word: badges later (P97–P102), Tempo stays (P103), the thresholds of Kuća slavnih stay
+      (P105), the Karta test is not for now (P109), production only when the user says so (P108).
+    - Tests: unit `competitionStats.test.ts` (the counter's count of zvanja and its tile), `playerTrophies.test.ts`
+      (+2: by the roster only from the joining night, a lineup before it still counts, none known or no date counts
+      all; the joining night of an account made at 01:30 is the night before), db
+      `hallLoad.test.ts` (a newcomer on the roster gets none of the league's older Kolos; red without the date),
+      Playwright `c9-kuca-slavnih.spec.ts` (seven tiles, the count and the points of zvanja), `c9-statistika-svi.racunalo.spec.ts`
+      (seven tiles in a row) and `c9-trofeji-igraca.spec.ts` (a player in no team has the card with zeros) changed for
+      the intended change.
+

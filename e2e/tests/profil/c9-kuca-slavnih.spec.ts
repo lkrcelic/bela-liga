@@ -12,7 +12,11 @@ test("Kuća slavnih sa Zajednice: brojač, Najviše pobjeda otvorena s 10 ekipa 
   await expect(page.getByText(/^Sva natjecanja od \p{L}+ \d{4}\.$/u)).toBeVisible();
   const counter = page.getByRole("region", {name: "Brojač zajednice"});
   await expect(counter).toContainText(/\d+ (liga|lige) · \d+ (turnir|turnira)/);
-  await expect(counter.getByRole("listitem")).toHaveCount(6);
+  // seven tiles; how many zvanja were shown and the points they brought are two (the user, 20.12., DECISIONS 197)
+  const tiles = counter.getByRole("listitem");
+  await expect(tiles).toHaveCount(7);
+  await expect(tiles.nth(4)).toHaveText(/^\d+zvanj[ea]$/);
+  await expect(tiles.nth(5)).toHaveText(/^\d+bodova zvanja$/);
 
   // Najviše pobjeda: open, the top 10 in order, the summary is the first place
   const wins = page.getByRole("region", {name: "Najviše pobjeda"});

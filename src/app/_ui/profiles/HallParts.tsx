@@ -32,7 +32,7 @@ const label = (text: string) => (
 
 function Counter({hall, desktop}: {hall: CompetitionHall; desktop: boolean}) {
   return (
-    <Box component="ul" aria-label="Brojač natjecanja" sx={{m: 0, p: 0, listStyle: "none", display: "grid", gridTemplateColumns: desktop ? "repeat(6, minmax(0,1fr))" : "repeat(3, minmax(0,1fr))", gap: "8px"}}>
+    <Box component="ul" aria-label="Brojač natjecanja" sx={{m: 0, p: 0, listStyle: "none", display: "grid", gridTemplateColumns: desktop ? "repeat(7, minmax(0,1fr))" : "repeat(3, minmax(0,1fr))", gap: "8px", "& > li:last-of-type": desktop ? {} : {gridColumn: "1 / -1"}}}>
       {hallCounterTiles(hall.counter).map((t) => (
         <Card key={t.label} component="li" sx={{p: "10px 12px", borderRadius: "16px", display: "flex", flexDirection: "column", gap: "3px"}}>
           <Box component="b" sx={{fontFamily: font.display, fontSize: 20, fontWeight: 800, lineHeight: 1, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap"}}>

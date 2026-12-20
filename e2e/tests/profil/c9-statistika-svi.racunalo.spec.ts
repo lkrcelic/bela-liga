@@ -2,12 +2,12 @@
 // and the records on the left, the Top 3 lists three to a row. Reads only.
 import {expect, test} from "../../helpers/fixtures";
 
-test("Svi na računalu: šest polja brojača u jednom redu, prve tri Top 3 liste jedna do druge, rekordi", async ({as, world, healthy}) => {
+test("Svi na računalu: sedam polja brojača u jednom redu, prve tri Top 3 liste jedna do druge, rekordi", async ({as, world, healthy}) => {
   const t = world.tournaments.finished;
   const page = await as("bez.ekipe");
   await page.goto(`/turniri/${t.id}/statistika`);
   const tiles = page.getByRole("list", {name: "Brojač natjecanja"}).getByRole("listitem");
-  await expect(tiles).toHaveCount(6);
+  await expect(tiles).toHaveCount(7);
   const ys = await tiles.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
   expect(new Set(ys).size).toBe(1);
   const tops = await Promise.all(["Najbolji prolaz aduta", "Najhrabriji", "Najviše ruše"].map(async (n) => (await page.getByRole("region", {name: n}).boundingBox())!));

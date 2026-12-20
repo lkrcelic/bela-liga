@@ -37,7 +37,7 @@ function Counter({h, desktop}: {h: HallOfFame; desktop: boolean}) {
       <Box component="p" sx={{m: 0, fontSize: 12.5, fontWeight: 700, color: tint.white[70], textAlign: desktop ? "left" : "right", flex: "none", width: desktop ? 96 : "auto"}}>
         {hallCompetitionsLine(h)}
       </Box>
-      <Box component="ul" sx={{m: 0, p: 0, listStyle: "none", flex: 1, display: "grid", gridTemplateColumns: desktop ? "repeat(6, minmax(0,1fr))" : "repeat(3, minmax(0,1fr))", gap: "8px"}}>
+      <Box component="ul" sx={{m: 0, p: 0, listStyle: "none", flex: 1, display: "grid", gridTemplateColumns: desktop ? "repeat(7, minmax(0,1fr))" : "repeat(3, minmax(0,1fr))", gap: "8px", "& > li:last-of-type": desktop ? {} : {gridColumn: "1 / -1"}}}>
         {tiles.map((t) => (
           <Box key={t.label} component="li" sx={{background: tint.white[14], borderRadius: "14px", p: "10px 12px", display: "flex", flexDirection: "column", gap: "3px"}}>
             <Box component="b" sx={{fontFamily: font.display, fontSize: 19, fontWeight: 800, lineHeight: 1, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap"}}>

@@ -2,6 +2,15 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 20.12.2026 · Statistika: zvanja u brojaču, trofeji za sve
+
+On development, not live yet. (DECISIONS 197).
+
+### Promijenjeno
+- Brojač lige, turnira i Kuće slavnih pokazuje **broj pokazanih zvanja** i posebno **bodove zvanja**.
+- Kartica **Trofeji kroz ekipe** je na stranici svakog igrača, i kad su sve nule.
+- Igraču se trofej ekipe računa tek od kad je u ekipi: novi igrač ne dobiva trofeje osvojene prije njegova ulaska.
+
 ## 20.12.2026 · Postignuća ekipe
 
 On development, not live yet. (DECISIONS 195).

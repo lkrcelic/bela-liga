@@ -97,13 +97,14 @@ export function pctText(v: number | null): string {
   return `${Number.isInteger(v) ? v : num(v, 1)} %`;
 }
 
-// the competition's counter (O46): partije · dijeljenja · štiglje · points · the sum of zvanja · hours
-export function hallCounterTiles(c: {partije: number; dijeljenja: number; stiglje: number; bodovi: number; zvanja: number; sati: number}): {value: string; label: string}[] {
+// the competition's counter (O46): partije · dijeljenja · štiglje · points · how many zvanja · their points · hours
+export function hallCounterTiles(c: {partije: number; dijeljenja: number; stiglje: number; bodovi: number; broj_zvanja: number; zvanja: number; sati: number}): {value: string; label: string}[] {
   return [
     {value: num(c.partije), label: plural(c.partije, "partija", "partije", "partija")},
     {value: num(c.dijeljenja), label: plural(c.dijeljenja, "dijeljenje", "dijeljenja", "dijeljenja")},
     {value: num(c.stiglje), label: plural(c.stiglje, "štiglja", "štiglje", "štiglji")},
     {value: num(c.bodovi), label: "bodova"},
+    {value: num(c.broj_zvanja), label: plural(c.broj_zvanja, "zvanje", "zvanja", "zvanja")},
     {value: num(c.zvanja), label: "bodova zvanja"},
     {value: `${c.sati} h`, label: "kartanja"},
   ];

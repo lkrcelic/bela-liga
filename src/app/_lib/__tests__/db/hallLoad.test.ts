@@ -80,8 +80,11 @@ before(async () => {
   const finalTable = await table(B, A, day(tonight), {tournament: done});
   // two players of A: X on the roster today (the league's Kolos have no lineup, so X played them); Y left A, but the
   // tournament's Kolo saved A's lineup with Y alone
-  for (const n of ["x", "y", "z"]) players.push((await prisma.player.create({data: {username: `${tag}${n}`, email: `${tag}${n}@test.invalid`, first_name: n, last_name: tag, password_hash: "x", player_role: "PLAYER"}})).id);
-  await prisma.teamPlayer.create({data: {team_id: A, player_id: players[0]}});
+  // (X's account is a month old; W, on A's roster too, joined today: the team keeps no joining date, so the account's
+  // day stands for it)
+  for (const n of ["x", "y", "z", "w"])
+    players.push((await prisma.player.create({data: {username: `${tag}${n}`, email: `${tag}${n}@test.invalid`, first_name: n, last_name: tag, password_hash: "x", player_role: "PLAYER", ...(n === "w" ? {} : {created_at: daysAgo(30)})}})).id);
+  await prisma.teamPlayer.createMany({data: [{team_id: A, player_id: players[0]}, {team_id: A, player_id: players[3]}]});
   await prisma.roundPlayer.create({data: {round_id: finalTable.id, team_id: A, player_id: players[1]}});
   // Z is in A's lineup only on Kolos A did not play in the league that is over: a Nedolazak, a Preskočen and a bye
   await prisma.team.upsert({where: {team_id: BYE_TEAM_ID}, update: {}, create: {team_id: BYE_TEAM_ID, team_name: `${tag} Bye`}});
@@ -144,6 +147,8 @@ test("a player's trophies through the team: by the Kolo's lineup where one was s
   assert.deepEqual(await playerTrophiesOf(y), {leagues: {gold: 0, silver: 0, bronze: 0}, tournaments: {gold: 0, silver: 1, bronze: 0}});
   // Z: in A's lineup only on a Nedolazak, a Preskočen and a bye: never played a Kolo, no trophy
   assert.deepEqual(await playerTrophiesOf(players[2]), {leagues: {gold: 0, silver: 0, bronze: 0}, tournaments: {gold: 0, silver: 0, bronze: 0}});
+  // W: on A's roster today, but joined after the league's Kolos (which have no lineup): not the league's gold
+  assert.deepEqual(await playerTrophiesOf(players[3]), {leagues: {gold: 0, silver: 0, bronze: 0}, tournaments: {gold: 0, silver: 0, bronze: 0}});
 });
 
 test("the kept places are read again when a league comes to its end", async () => {

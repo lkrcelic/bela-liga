@@ -4,9 +4,10 @@
 import type {CompetitionKind} from "@/app/_interfaces/teamPage";
 import {accumulate, callerFell, minutesOf, ordered, streaks, teamRecords, type StatMatch, type StatRecord} from "./teamStats";
 
-// the counter on top (O46): partije · dijeljenja · štiglje · points scored · the sum of zvanja · hours of play (from
+// the counter on top (O46): partije · dijeljenja · štiglje · points scored · how many zvanja were shown (bela, terca,
+// četiri, pedeset…) · the points they brought (the user, 20.12.) · hours of play (from
 // October 2026)
-export type HallCounter = {partije: number; dijeljenja: number; stiglje: number; bodovi: number; zvanja: number; sati: number};
+export type HallCounter = {partije: number; dijeljenja: number; stiglje: number; bodovi: number; broj_zvanja: number; zvanja: number; sati: number};
 
 // Postoci (O51): how often a dijeljenje has a zvanje, a 50, a 100, a 150 or 200, a fall of the caller, a štiglja
 export type HallPercent = {key: "zvanje" | "z50" | "z100" | "z150" | "pad" | "stiglja"; label: string; value: number | null};
@@ -43,6 +44,7 @@ function countsOf(matches: StatMatch[]): {counter: HallCounter; percents: HallPe
     fell = 0,
     stiglje = 0,
     zvanja = 0,
+    brojZvanja = 0,
     bodovi = 0,
     minutes = 0;
   for (const m of matches) {
@@ -52,6 +54,7 @@ function countsOf(matches: StatMatch[]): {counter: HallCounter; percents: HallPe
       hands++;
       const all = [...h.zvanja[0], ...h.zvanja[1]];
       zvanja += all.reduce((x, y) => x + y, 0);
+      brojZvanja += all.length;
       if (all.length > 0) withZvanje++;
       if (all.includes(50)) z50++;
       if (all.includes(100)) z100++;
@@ -65,7 +68,7 @@ function countsOf(matches: StatMatch[]): {counter: HallCounter; percents: HallPe
   }
 
   return {
-    counter: {partije: matches.length, dijeljenja: hands, stiglje, bodovi, zvanja, sati: Math.round(minutes / 60)},
+    counter: {partije: matches.length, dijeljenja: hands, stiglje, bodovi, broj_zvanja: brojZvanja, zvanja, sati: Math.round(minutes / 60)},
     percents: [
       {key: "zvanje", label: "Dijeljenja s barem jednim zvanjem", value: pct1(withZvanje, hands)},
       {key: "z50", label: "Zvanje 50", value: pct1(z50, hands)},
