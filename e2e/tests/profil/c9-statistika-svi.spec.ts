@@ -19,7 +19,13 @@ test("Svi na turniru: brojač partija iz baze, Postoci prije Top 3, Cijeli pored
   await expect(page).toHaveURL(new RegExp(`/turniri/${t.id}/statistika$`));
   // no team of the viewer played: no pills
   await expect(page.getByRole("tablist", {name: "Čija statistika"})).toHaveCount(0);
-  await expect(page.getByRole("list", {name: "Brojač natjecanja"}).getByRole("listitem").first()).toHaveText(new RegExp(`^${partije}partij`));
+  // the blue counter (DECISIONS 209): the tournament's partije from the database as the big number, five tiles, no
+  // line with competitions (the page names it)
+  const counter = page.getByRole("region", {name: "Brojač natjecanja"});
+  await expect(counter.getByRole("group", {name: new RegExp(`^${partije} partij[ae]$`)})).toBeVisible();
+  await expect(counter.getByRole("listitem")).toHaveCount(5);
+  await expect(counter).not.toContainText("bodova zvanja");
+  await expect(counter.getByText(/^u \d+/)).toHaveCount(0);
   // Postoci come before the Top 3 lists (O85), with a percentage on every row
   const postoci = page.getByRole("region", {name: "Postoci"});
   await expect(postoci).toContainText(/Dijeljenja s barem jednim zvanjem\d+(,\d)? %/);
@@ -45,7 +51,7 @@ test("Pilule u ligi: igrač čija je ekipa igrala ima Moja ekipa i Svi; Svi poka
   await expect(tabs.getByRole("tab", {name: "Moja ekipa"})).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("region", {name: "Rezultati"})).toBeVisible();
   await tabs.getByRole("tab", {name: "Svi"}).click();
-  await expect(page.getByRole("list", {name: "Brojač natjecanja"})).toBeVisible();
+  await expect(page.getByRole("region", {name: "Brojač natjecanja"})).toBeVisible();
   await expect(page.getByRole("region", {name: "Najdulji niz pobjeda"})).toBeVisible();
   // a league or tournament that doesn't exist has no statistics
   expect((await page.request.get("/api/leagues/2000000000/stats")).status()).toBe(404);

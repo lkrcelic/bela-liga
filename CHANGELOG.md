@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 20.12.2026 · Statistika lige i turnira: plavi brojač
+
+On development, not live yet. (DECISIONS 209).
+
+### Promijenjeno
+- Statistika lige i turnira počinje istim **plavim brojačem** kao Kuća slavnih: partije velikim brojem, pa dijeljenja, štiglje, bodovi, zvanja i sati kartanja.
+
 ## 20.12.2026 · Nadolazeći turniri kao na Natjecanjima
 
 On development, not live yet. (Korisnik, 20.12.)

@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import {test} from "node:test";
 import {computeHandTotals} from "../bela/scoring";
 import {competitionHall, hallOfFame, HALL_TOP} from "../stats/competitionStats";
-import {competitionsSentence, hallCounterTiles, hallOfFameTiles, hallSummaries, hallValue, pctText, shortPoints} from "../stats/statsView";
+import {competitionsSentence, hallOfFameTiles, hallSummaries, hallValue, pctText, shortPoints} from "../stats/statsView";
 import type {StatHand, StatMatch, ZvanjeType} from "../stats/teamStats";
 
 const A = 1,
@@ -88,10 +88,10 @@ test("the competition's records: the best of every team's, with whose it was", (
   assert.deepEqual([by("hand").value, by("hand").team], [362, "B"]);
 });
 
-test("what the screen shows: a percentage with a decimal comma only when needed, a dash for none; the counter's tiles with their plurals", () => {
+test("what the screen shows: a percentage with a decimal comma only when needed, a dash for none; the blue counter's tiles with their plurals (a competition's too, DECISIONS 209)", () => {
   assert.deepEqual([pctText(null), pctText(60), pctText(33.3), pctText(0)], ["–", "60 %", "33,3 %", "0 %"]);
-  const tiles = (c: Partial<Parameters<typeof hallCounterTiles>[0]>) => hallCounterTiles({partije: 0, dijeljenja: 0, stiglje: 0, bodovi: 0, broj_zvanja: 0, zvanja: 0, sati: 0, ...c}).map((t) => `${t.value} ${t.label}`);
-  assert.deepEqual(tiles({partije: 1, dijeljenja: 1, stiglje: 1, bodovi: 1001, broj_zvanja: 1, zvanja: 20, sati: 1}), ["1 partija", "1 dijeljenje", "1 štiglja", "1001 bodova", "1 zvanje", "20 bodova zvanja", "1 h kartanja"]);
+  const tiles = (c: Partial<Parameters<typeof hallOfFameTiles>[0]>) => hallOfFameTiles({partije: 0, dijeljenja: 0, stiglje: 0, bodovi: 0, broj_zvanja: 0, sati: 0, ...c}).map((t) => `${t.value} ${t.label}`);
+  assert.deepEqual(tiles({partije: 1, dijeljenja: 1, stiglje: 1, bodovi: 1001, broj_zvanja: 1, sati: 1}), ["1 partija", "1 dijeljenje", "1 štiglja", "1001 bodova", "1 zvanje", "1 h kartanja"]);
   assert.deepEqual(tiles({broj_zvanja: 3}).slice(4, 5), ["3 zvanja"]);
   assert.deepEqual(tiles({partije: 3, dijeljenja: 4, stiglje: 2}).slice(0, 3), ["3 partije", "4 dijeljenja", "2 štiglje"]);
   assert.deepEqual(tiles({partije: 30, dijeljenja: 284, stiglje: 16}).slice(0, 3), ["30 partija", "284 dijeljenja", "16 štiglji"]);

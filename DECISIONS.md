@@ -5105,3 +5105,14 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       `c9-statistika-natjecanje.spec.ts` (no line on one league; a tournament's Rezultati opened first), changed for the
       intended change.
 
+209. **Statistika lige i turnira s plavim brojačem** (the user, 20.12.: "treba biti statistika turnira isto s plavim boxom,
+    isto vrijedi i za statistiku lige"; STATISTIKA_PLAN.md O107, replaces DECISIONS 197's counter on a competition).
+    A league's or tournament's Svi opens with the same blue counter as Kuća slavnih and a team's Statistika (option B,
+    DECISIONS 208): the partije as the big number, then dijeljenja, štiglje, bodovi (shortened from a million), zvanja
+    shown and kartanja in tiles; no line with competitions (the page names the competition) and no points of zvanja.
+    - Tests: unit `competitionStats.test.ts` (the tiles with their plurals, now the shared ones), Playwright
+      `c9-statistika-svi.spec.ts` (the tournament's partije as the big number, five tiles, no points of zvanja, no line),
+      `.racunalo.spec.ts` (five tiles in one row) and the crawl rows (the league's statistics: the competition's counter
+      for anyone, the team's for the player whose team played there, O77, DECISIONS 206), changed for the intended
+      change.
+

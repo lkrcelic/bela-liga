@@ -8,7 +8,8 @@ import useIsDesktop from "@/app/_hooks/useIsDesktop";
 import useNavStack from "@/app/_hooks/useNavStack";
 import useTeamStats from "@/app/_hooks/useTeamStats";
 import type {CompetitionHall, HallList, HallRecord} from "@/app/_lib/stats/competitionStats";
-import {hallCounterTiles, hallValue, pctText} from "@/app/_lib/stats/statsView";
+import {hallOfFameTiles, hallValue, pctText} from "@/app/_lib/stats/statsView";
+import {BlueCounter} from "./BlueCounter";
 import {recordRow} from "@/app/_lib/stats/statsView";
 import {TransitionLink} from "@/app/_lib/viewTransitions";
 import {color, font, tint} from "@/app/_styles/tokens";
@@ -30,21 +31,10 @@ const label = (text: string) => (
   </Box>
 );
 
+// the counter: the blue counter of Kuća slavnih and a team's Statistika (canvas K1 option B, DECISIONS 209); the page
+// already names the competition, so no line under the big number
 function Counter({hall, desktop}: {hall: CompetitionHall; desktop: boolean}) {
-  return (
-    <Box component="ul" aria-label="Brojač natjecanja" sx={{m: 0, p: 0, listStyle: "none", display: "grid", gridTemplateColumns: desktop ? "repeat(7, minmax(0,1fr))" : "repeat(3, minmax(0,1fr))", gap: "8px", "& > li:last-of-type": desktop ? {} : {gridColumn: "1 / -1"}}}>
-      {hallCounterTiles(hall.counter).map((t) => (
-        <Card key={t.label} component="li" sx={{p: "10px 12px", borderRadius: "16px", display: "flex", flexDirection: "column", gap: "3px"}}>
-          <Box component="b" sx={{fontFamily: font.display, fontSize: 20, fontWeight: 800, lineHeight: 1, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap"}}>
-            {t.value}
-          </Box>
-          <Box component="span" sx={{fontSize: 12, color: color.muted}}>
-            {t.label}
-          </Box>
-        </Card>
-      ))}
-    </Box>
-  );
+  return <BlueCounter label="Brojač natjecanja" sentence={null} tiles={hallOfFameTiles(hall.counter)} desktop={desktop} />;
 }
 
 function Percents({hall}: {hall: CompetitionHall}) {
