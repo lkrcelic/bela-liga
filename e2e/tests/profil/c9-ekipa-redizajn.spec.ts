@@ -119,7 +119,9 @@ test("Bedževi: pobjednik završenog turnira ima zlatni bedž na kartici, a dodi
   const trophy = page.getByRole("link", {name: `1. mjesto, ${t.name}`});
   await expect(trophy).toHaveAttribute("href", `/turniri/${t.id}`);
   await expect(page.getByRole("list", {name: "Trofeji po boji"})).toBeVisible();
-  await expect(page.getByText("Ostali bedževi dolaze kasnije.")).toBeVisible();
+  // under the trophies, the team's achievements (package 6, DECISIONS 195; the note "Ostali bedževi dolaze kasnije." is gone)
+  await expect(page.getByRole("region", {name: "Postignuća"}).getByRole("heading", {name: /^Postignuća/})).toBeVisible();
+  await expect(page.getByText("Ostali bedževi dolaze kasnije.")).toHaveCount(0);
   await healthy(page);
 });
 

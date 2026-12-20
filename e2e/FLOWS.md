@@ -339,6 +339,8 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Kuća slavnih na računalu: stavka izbornika ispod Burze igrača, sve otvoreno, četiri top 10 liste jedna do druge | igrač | `profil/c9-kuca-slavnih.racunalo.spec.ts` › Kuća slavnih na računalu… |
 | Trofeji igrača (paket 5): igrač pobjedničke ekipe završenog turnira ima zlato među Turnirima, igrač bez ekipe nema karticu | igrač | `profil/c9-trofeji-igraca.spec.ts` › Trofeji igrača… |
 | Trofeji igrača na računalu: u kartici Trofeji su Lige i Turniri jedno do drugog | igrač | `profil/c9-trofeji-igraca.racunalo.spec.ts` › Trofeji igrača na računalu… |
+| Postignuća ekipe (paket 6): na Bedževima svako postignuće ekipe redom, ×N i prvi put, zbroj u naslovu | igrač | `profil/c9-postignuca.spec.ts` › Postignuća na Bedževima… |
+| Postignuća ekipe koja nije odigrala nijednu partiju: "Još nema postignuća" | igrač | `profil/c9-postignuca.spec.ts` › ekipa koja nije odigrala nijednu partiju… |
 | Odjava s profila | igrač | `profil/c9-podaci.spec.ts` › Odjava: mobitel je odjavljen, profil traži Prijavu, a… |
 | Admin: Makni sliku igrača | admin | `profil/c9-admin-slika.spec.ts` › Makni sliku: prvo pita, onda slike… |
 | Admin: Zabrani novu sliku | admin, igrač | `profil/c9-admin-slika.spec.ts` › Zabrani novu sliku: slika ostaje, ali igrač ne… |

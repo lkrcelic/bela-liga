@@ -4,7 +4,7 @@ import {prisma} from "@/app/_lib/prisma";
 import {BYE_TEAM_ID} from "@/app/_lib/bye";
 import {leagueNightString} from "@/app/_lib/dates";
 import {countedMatches, forgetStatsCache} from "@/app/_lib/service/stats/load";
-import {teamStatsOf} from "@/app/_lib/service/stats/team";
+import {teamAchievementsOf, teamStatsOf} from "@/app/_lib/service/stats/team";
 import {competitionHallOf} from "@/app/_lib/service/stats/competition";
 import type {TeamStats, TournamentTeamStats} from "@/app/_lib/stats/teamStats";
 
@@ -169,4 +169,17 @@ test("Svi on a competition: its counted partije with its name, the viewer's team
     await prisma.teamPlayer.deleteMany({where: {player_id: player.id}});
     await prisma.player.delete({where: {id: player.id}});
   }
+});
+
+test("a team's achievements come from its counted partije; no such team and the bye have none (package 6)", async () => {
+  forgetStatsCache();
+  // A won last week's table with hands, B showed no zvanje there: Zid, once; A's other counted tables have no hands
+  // and the other side above 300, so nothing else
+  const a = (await teamAchievementsOf(teams[0]))!;
+  assert.deepEqual(
+    a.map((x) => [x.key, x.count, x.first.date]),
+    [["zid", 1, daysAgo(7).toISOString().slice(0, 10)]]
+  );
+  assert.equal(await teamAchievementsOf(2_000_000_000), null);
+  assert.equal(await teamAchievementsOf(BYE_TEAM_ID), null);
 });

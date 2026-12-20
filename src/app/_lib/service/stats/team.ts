@@ -6,6 +6,7 @@ import {loadSnapshot} from "@/app/_lib/service/tournament/load";
 import {finalPlace} from "@/app/_lib/service/tournament/views";
 import {inCompetition, teamStats, tournamentStats, type TeamStats, type TournamentTeamStats} from "@/app/_lib/stats/teamStats";
 import type {CompetitionKind} from "@/app/_interfaces/teamPage";
+import {teamAchievements, type Achievement} from "@/app/_lib/stats/achievements";
 
 export type TeamStatsResponse = TeamStats | TournamentTeamStats;
 
@@ -32,4 +33,11 @@ export async function teamStatsOf(
   if (!snapshot) return null;
   const place = snapshot.phase === "finished" ? finalPlace(snapshot, teamId) : 0;
   return tournamentStats(matches, teamId, {id: competition.id, name: snapshot.tournament.tournament_name}, place > 0 ? place : null);
+}
+
+// A team's achievements over its counted partije (package 6, DECISIONS 195); null for no such team or the bye
+export async function teamAchievementsOf(teamId: number, now: Date = new Date(), db: typeof prisma = prisma): Promise<Achievement[] | null> {
+  if (!isDbId(teamId) || isByeTeam(teamId)) return null;
+  if (!(await db.team.findUnique({where: {team_id: teamId}, select: {team_id: true}}))) return null;
+  return teamAchievements(await countedMatches(now, db), teamId);
 }

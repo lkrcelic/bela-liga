@@ -4839,3 +4839,34 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       waiting, Moja ekipa centring its Repasaž 1 table, Cijeli kostur inside the map) and `c3-playoff-repasaz.racunalo.spec.ts` (the TV: every round of both brackets, Repasaž 1 under the 1/2
       finala in Kolo 2's column, Veliko finale right of Finale repasaža, + by Kolos), `--repeat-each=5` 10/10; the
       tournament of those tests made by `knockoutCup` (helpers/turnir.ts).
+
+195. **Bedževi: postignuća ekipe (statistics package 6)** (the user, 20.12.: "Odradi sve pakete i na kraju mi dostavi
+    pitanja i nedoumice"; krug 7 P83–P92 was never answered, so these are **my calls, to be confirmed** — they are in
+    the list of questions handed to the user the same day).
+    - **Whose** (P83): the team's; the player page keeps only its trophies (DECISIONS 193), no achievements there.
+    - **Kinds** (P84): trophies (since package 0) and **achievements**; **no rank badges** for now (P85, P86: ~200 of
+      them for the top 3 of seven lists would bury the rest; waiting for the user).
+    - **Which** (P87), in this order, rarest first: Kontra! (a kontra štiglja), Bez riječi (a win with none of our
+      zvanja), Tisuću partija, Deset zaredom (a run of wins reaching 10), Petsto partija, Pregazili (a win with the
+      other side under 300, counted without hands too), Zid (a win with none of theirs), Dvostruka štiglja (a win with
+      two or more štiglje of our own), Dvjesto (our 200 in a partija), Pet zaredom (a run reaching 5), Sto partija. A
+      partija with no winner leaves a run as it is and reaches nothing; what needs zvanja or štiglje comes only from a
+      partija with hands written in. "Prvi trofej" and "Tri trofeja" left out: the
+      trophies show themselves.
+    - **Repeats** (P88): what is done in a partija counts every time (×N); a run counts each time it reaches 5 or 10; a
+      milestone once. The first time is shown.
+    - **Where** (P89): on **Bedževi** (/teams/[id]/bedzevi), under the trophies, the section **Postignuća** (it replaces
+      the note "Ostali bedževi dolaze kasnije."); not on the blue card and not beside the name in standings yet.
+    - **History** (P90): every counted partija (O61), so from October 2025; the ones needing hands only where hands
+      were written in. **Notice** (P91): none. **Design** (P92): no canvas frame; one star icon in the cream tile of
+      the page's sections (my call).
+    - `GET /api/teams/[id]/achievements` for any signed-in player (O2), 404 for no such team or the bye; computed from
+      the kept counted partije (O63).
+    - Tests: unit `achievements.test.ts` (6: each one in a partija and ×N; what is not one: our štiglja on our call,
+      the other side's štiglje, two štiglje in a lost partija or one each, exactly 300; Pregazili without hands and
+      nothing hand-based without hands; streaks reaching 5 and 10 with a draw right after the 5th and the 10th;
+      milestones once at 100; the full order; the first time and the labels — each rule checked red by breaking it),
+      db `teamStatsLoad.test.ts` (+1: exactly Zid once from the counted partije, none for no such team or the bye),
+      Playwright `profil/c9-postignuca.spec.ts` (each achievement of the team in order with ×N and the date of the
+      first time, the total in the heading; a team that never played has none), `c9-ekipa-redizajn.spec.ts` changed for the intended change (the note is gone, Postignuća is there);
+      permission row.

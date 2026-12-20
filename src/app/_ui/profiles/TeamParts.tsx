@@ -29,10 +29,13 @@ import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import EmojiEventsRoundedIcon from "@mui/icons-material/EmojiEventsRounded";
 import MilitaryTechRoundedIcon from "@mui/icons-material/MilitaryTechRounded";
 import MilitaryTechOutlinedIcon from "@mui/icons-material/MilitaryTechOutlined";
+import StarRoundedIcon from "@mui/icons-material/StarRounded";
 import SwapHorizRoundedIcon from "@mui/icons-material/SwapHorizRounded";
 import {Box} from "@mui/material";
 import React, {useState} from "react";
 import type {Overview} from "@/app/_hooks/useOverview";
+import useTeamAchievements from "@/app/_hooks/useTeamAchievements";
+import {achievementsLine, timesLabel} from "@/app/_lib/stats/achievements";
 
 // ---------- links ----------
 
@@ -618,12 +621,58 @@ export function BadgesList({history, teamId, desktop = false}: {history: Overvie
           </React.Fragment>
         ))
       )}
-      <Card sx={{p: "14px 18px"}}>
-        <Box component="p" sx={{m: 0, fontSize: 14, lineHeight: 1.45, color: color.ink2}}>
-          <b>Ostali bedževi dolaze kasnije.</b> Za sada su ovdje trofeji: prva tri mjesta završenih liga i turnira.
-        </Box>
-      </Card>
+      <AchievementsList teamId={teamId} desktop={desktop} />
     </>
+  );
+}
+
+// Postignuća (package 6, DECISIONS 195): each one the team earned, the rarest first, with how many times and the first
+function AchievementsList({teamId, desktop}: {teamId: number; desktop: boolean}) {
+  const list = useTeamAchievements(teamId);
+  const data = list.data;
+  return (
+    <section aria-label="Postignuća" style={{display: "contents"}}>
+      {yearLabel(data ? `Postignuća · ${achievementsLine(data)}` : "Postignuća")}
+      {!data ? (
+        list.error ? (
+          <ErrorNote onRetry={list.reload}>{list.error}</ErrorNote>
+        ) : (
+          <Card>
+            <LoadingRows rows={3} height={56} />
+          </Card>
+        )
+      ) : data.length === 0 ? (
+        <Card>
+          <EmptyState>Ekipa još nema postignuća: kontra štiglja, pobjeda bez zvanja, pet pobjeda zaredom…</EmptyState>
+        </Card>
+      ) : (
+        <Box component="ul" sx={{m: 0, p: 0, listStyle: "none", display: "grid", gridTemplateColumns: desktop ? "repeat(auto-fill, minmax(260px, 1fr))" : "1fr", gap: desktop ? "12px" : "8px"}}>
+          {data.map((a) => (
+            <Card key={a.key} component="li" aria-label={`${a.title}${a.count > 1 ? `, ${a.count} puta` : ""}`} sx={{p: "12px 14px", display: "flex", alignItems: "center", gap: "12px"}}>
+              <Box aria-hidden sx={{width: 44, height: 44, borderRadius: "22px", flex: "none", background: color.cream, color: color.navy, display: "flex", alignItems: "center", justifyContent: "center"}}>
+                <StarRoundedIcon sx={{fontSize: 24}} />
+              </Box>
+              <Box sx={{flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "1px"}}>
+                <Box component="strong" sx={{fontSize: 15}}>
+                  {a.title}
+                </Box>
+                <Box component="span" sx={{fontSize: 13, color: color.ink2}}>
+                  {a.rule}
+                </Box>
+                <Box component="span" sx={{fontSize: 12, color: color.faint}}>
+                  Prvi put {dateLine(a.first.date)}
+                </Box>
+              </Box>
+              {a.count > 1 && (
+                <Box component="b" sx={{flex: "none", fontFamily: font.display, fontSize: 18, fontWeight: 800, color: color.navy}}>
+                  {timesLabel(a.count)}
+                </Box>
+              )}
+            </Card>
+          ))}
+        </Box>
+      )}
+    </section>
   );
 }
 

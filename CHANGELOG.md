@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 20.12.2026 · Postignuća ekipe
+
+On development, not live yet. (DECISIONS 195).
+
+### Igrači
+- Na **Bedževima** ekipe, ispod trofeja, su **Postignuća**: Kontra!, Bez riječi, Pregazili, Zid, Dvostruka štiglja, Dvjesto, Pet i Deset zaredom te Sto, Petsto i Tisuću partija. Uz svako piše koliko puta (×N) i kada prvi put. Računaju se sve odigrane partije od listopada 2025.
+
 ## 20.12.2026 · Trofeji igrača
 
 On development, not live yet. (DECISIONS 193).
