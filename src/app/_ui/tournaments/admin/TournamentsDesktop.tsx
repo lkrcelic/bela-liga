@@ -9,9 +9,9 @@ import {capacityLabel} from "@/app/_lib/tournaments";
 import {dayMonth} from "@/app/_lib/ui/burza";
 import {count, NOUN} from "@/app/_lib/ui/text";
 import {koloTitle} from "@/app/_lib/ui/tournamentStageUi";
-import {useTransitionRouter} from "@/app/_lib/viewTransitions";
+import {TransitionLink, useTransitionRouter} from "@/app/_lib/viewTransitions";
 import {color, font, shadow, tint} from "@/app/_styles/tokens";
-import {buttonBase, Card, DesktopShell, ellipsis, EmptyState, ErrorNote, InfoNote, LoadingRows, NARROW_DESKTOP, PrimaryButton, Spinner} from "@/app/_ui/sp";
+import {buttonBase, Card, DesktopShell, ellipsis, stretchedArea, EmptyState, ErrorNote, InfoNote, LoadingRows, NARROW_DESKTOP, PrimaryButton, Spinner} from "@/app/_ui/sp";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import EventListRoundedIcon from "@mui/icons-material/EventNoteRounded";
 import EventUpcomingRoundedIcon from "@mui/icons-material/EventRounded";
@@ -370,6 +370,10 @@ function PickedCard({t, onChanged}: {t: TournamentCard; onChanged: () => void}) 
 
 const LATEST = 5;
 
+// A row of Zadnje prijave or of the first three: the whole row opens the team's page (the name is the link, stretched)
+const teamRow = {position: "relative", "&:hover": {filter: "brightness(0.97)"}, "&:has(a:focus-visible)": {outline: `2px solid ${color.navy}`, outlineOffset: "-2px"}} as const;
+const teamLink = {...stretchedArea, display: "block", color: color.ink, textDecoration: "none", "&:focus-visible": {outline: "none"}} as const;
+
 // Nadolazeći: the last teams to sign up (the waiting list too), newest first, with their players and when
 function LatestEntries({full}: {full: AdminTournament | null}) {
   if (!full) return <LoadingRows rows={3} height={48} />;
@@ -386,9 +390,9 @@ function LatestEntries({full}: {full: AdminTournament | null}) {
       ) : (
         <Box component="ul" sx={{listStyle: "none", m: 0, p: 0, borderRadius: "16px", background: color.paper2, overflow: "hidden"}}>
           {latest.map((e, i) => (
-            <Box component="li" key={e.team_id} sx={{display: "flex", alignItems: "center", gap: "10px", p: "9px 12px", borderTop: i ? `1px solid ${color.line}` : "none"}}>
+            <Box component="li" key={e.team_id} sx={{...teamRow, display: "flex", alignItems: "center", gap: "10px", p: "9px 12px", borderTop: i ? `1px solid ${color.line}` : "none"}}>
               <Box sx={{flex: 1, minWidth: 0, display: "flex", flexDirection: "column"}}>
-                <Box component="span" sx={{fontSize: 14.5, fontWeight: 700, ...ellipsis}}>
+                <Box component={TransitionLink} href={`/teams/${e.team_id}`} sx={{...teamLink, fontSize: 14.5, fontWeight: 700, ...ellipsis}}>
                   {e.team_name}
                   {e.status === "WAITING" && (
                     <Box component="span" sx={{ml: "6px", fontSize: 12, fontWeight: 700, color: color.medal[0]}}>
@@ -441,12 +445,12 @@ function TopThree({full, title}: {full: AdminTournament | null; title: string}) 
       </Box>
       <Box component="ol" sx={{listStyle: "none", m: 0, p: 0, display: "flex", flexDirection: "column", gap: "6px"}}>
         {top.map((r, i) => (
-          <Box component="li" key={r.team_id} sx={{display: "flex", alignItems: "center", gap: "12px", p: "10px 12px", borderRadius: "14px", background: color.medalBg[i]}}>
+          <Box component="li" key={r.team_id} sx={{...teamRow, display: "flex", alignItems: "center", gap: "12px", p: "10px 12px", borderRadius: "14px", background: color.medalBg[i]}}>
             <Box component="span" sx={{width: 30, height: 30, flex: "none", borderRadius: "10px", background: color.white, color: color.medal[i], display: "flex", alignItems: "center", justifyContent: "center", fontFamily: font.display, fontSize: 17, fontWeight: 800}}>
               {i + 1}
             </Box>
             <Box sx={{flex: 1, minWidth: 0, display: "flex", flexDirection: "column"}}>
-              <Box component="span" sx={{fontSize: 15, fontWeight: 700, ...ellipsis}}>
+              <Box component={TransitionLink} href={`/teams/${r.team_id}`} sx={{...teamLink, fontSize: 15, fontWeight: 700, ...ellipsis}}>
                 {r.team.team_name}
               </Box>
               <Box component="span" sx={{fontSize: 12.5, color: color.ink2, ...ellipsis}}>

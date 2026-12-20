@@ -2,6 +2,16 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 21.12.2026 · Ekipa na popisu prijavljenih otvara svoju stranicu
+
+On development, not live yet.
+
+### Igrači
+- Na turniru (i završenom) dodir na ekipu u **Prijavljenim ekipama** otvara stranicu te ekipe, na stranici turnira i na cijelom popisu. Gost i dalje vidi samo popis.
+
+### Admin
+- Na računalu u **Turnirima** retci **Zadnje prijave**, **Pobjednici** i **Trenutno vode** otvaraju stranicu ekipe.
+
 ## 20.12.2026 · Postoci na Zajednici
 
 On development, not live yet. (DECISIONS 211).

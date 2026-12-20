@@ -367,29 +367,41 @@ function PrizeList({prize, description}: {prize: string; description: string}) {
   );
 }
 
-// One team of the tournament (Prijavljene ekipe): its letter, its players and their average rating
+// One team of the tournament (Prijavljene ekipe): its letter, its players and their average rating. For a signed-in
+// player the row opens the team's page (a guest can't open one)
 export function EntryLine({e, meId, last = false}: {e: TournamentEntryView; meId: number | null; last?: boolean}) {
+  const link = meId != null;
   return (
-    <Box
-      component="li"
-      aria-current={e.mine ? "true" : undefined}
-      sx={{minHeight: 64, display: "flex", alignItems: "center", gap: "12px", px: "14px", borderBottom: last ? "none" : `1px solid ${color.line}`, background: e.mine ? color.cream2 : "transparent"}}
-    >
-      <InitialsAvatar name={e.team_name} letters={teamInitial(e.team_name)} src={e.photo_url} size={40} variant={e.mine ? "navy" : "paper"} />
-      <Box sx={{flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "1px"}}>
-        <Box component="span" sx={{fontSize: 16, fontWeight: 700, ...ellipsis}}>
-          {e.team_name}
+    <Box component="li" aria-current={e.mine ? "true" : undefined} sx={{borderBottom: last ? "none" : `1px solid ${color.line}`, background: e.mine ? color.cream2 : "transparent"}}>
+      <Box
+        {...(link ? {component: TransitionLink, href: `/teams/${e.team_id}`} : {})}
+        sx={{
+          minHeight: 64,
+          display: "flex",
+          alignItems: "center",
+          gap: "12px",
+          px: "14px",
+          color: color.ink,
+          textDecoration: "none",
+          ...(link && {transition: "background 150ms ease", "&:hover": {background: e.mine ? color.cream2 : color.paper2}, "&:focus-visible": {outline: `2px solid ${color.navy}`, outlineOffset: "-2px"}}),
+        }}
+      >
+        <InitialsAvatar name={e.team_name} letters={teamInitial(e.team_name)} src={e.photo_url} size={40} variant={e.mine ? "navy" : "paper"} />
+        <Box sx={{flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "1px"}}>
+          <Box component="span" sx={{fontSize: 16, fontWeight: 700, ...ellipsis}}>
+            {e.team_name}
+          </Box>
+          <Box component="span" sx={{fontSize: 13, color: color.muted, ...ellipsis}}>
+            {meFirst(e.players, meId).map((p) => (p.id === meId ? `${p.name} (ti)` : p.name)).join(" · ")}
+          </Box>
         </Box>
-        <Box component="span" sx={{fontSize: 13, color: color.muted, ...ellipsis}}>
-          {meFirst(e.players, meId).map((p) => (p.id === meId ? `${p.name} (ti)` : p.name)).join(" · ")}
-        </Box>
+        {e.rating != null && (
+          <Box component="span" aria-label={`Rejting ${e.rating}`} sx={{flex: "none", display: "flex", alignItems: "center", gap: "4px", fontSize: 14, fontWeight: 700, color: color.navy, "& svg": {fontSize: 17}}}>
+            <LeaderboardRoundedIcon aria-hidden />
+            {e.rating}
+          </Box>
+        )}
       </Box>
-      {e.rating != null && (
-        <Box component="span" aria-label={`Rejting ${e.rating}`} sx={{flex: "none", display: "flex", alignItems: "center", gap: "4px", fontSize: 14, fontWeight: 700, color: color.navy, "& svg": {fontSize: 17}}}>
-          <LeaderboardRoundedIcon aria-hidden />
-          {e.rating}
-        </Box>
-      )}
     </Box>
   );
 }

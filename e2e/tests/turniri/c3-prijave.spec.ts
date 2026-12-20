@@ -286,3 +286,41 @@ test("Sakrij broj prijava na organizatorovu turniru: on vidi njegove ekipe, igra
   expect([answer.teams, answer.entries]).toEqual([0, []]);
   await healthy(player);
 });
+
+// A team listed in Prijavljene ekipe opens its page, as every list of teams does: on the tournament's page (the first
+// five) and on Prijavljene ekipe (all); a guest, who can't open a team's page, gets no link
+test("ekipa na popisu Prijavljene ekipe otvara stranicu te ekipe, na stranici turnira i na cijelom popisu; gost nema poveznicu", async ({as, db, world, healthy}) => {
+  const {open} = world.tournaments;
+  const entries = await db.tournamentTeam.findMany({where: {tournament_id: open.id, status: "REGISTERED"}, include: {team: true}, orderBy: {team_id: "asc"}});
+  expect(entries.length).toBeGreaterThan(5);
+  const [outsider] = await pickTeams(db, 1, {phones: 1, notIn: [open.id]});
+  const page = await as(outsider.phone!);
+
+  // Prijavljene ekipe: the last team (not among the first five) opens its page
+  const last = entries[entries.length - 1].team;
+  await page.goto(`/turniri/${open.id}/ekipe`);
+  await page.getByRole("searchbox", {name: "Traži ekipu ili igrača"}).fill(last.team_name);
+  await page.getByRole("link", {name: new RegExp(`^${escape(last.team_name)}`)}).click();
+  await expect(page).toHaveURL(new RegExp(`/teams/${last.team_id}$`));
+  await expect(page.getByRole("heading", {name: last.team_name, level: 1})).toBeVisible();
+  await healthy(page);
+
+  // the tournament's page: the first team of the list opens its page
+  await page.goto(`/turniri/${open.id}`);
+  const preview = page.getByRole("region", {name: "Prijavljene ekipe"});
+  const first = preview.getByRole("listitem").first().getByRole("link");
+  const lines = (await first.innerText()).split("\n").map((l) => l.trim());
+  const firstTeam = entries.find((e) => lines.includes(e.team.team_name))!.team;
+  await first.click();
+  await expect(page).toHaveURL(new RegExp(`/teams/${firstTeam.team_id}$`));
+  await expect(page.getByRole("heading", {name: firstTeam.team_name, level: 1})).toBeVisible();
+  await healthy(page);
+
+  // a guest sees the same rows, none a link
+  const guest = await as("guest");
+  await guest.goto(`/turniri/${open.id}/ekipe`);
+  const list = guest.getByRole("main").getByRole("list");
+  await expect(list.getByRole("listitem")).toHaveCount(entries.length);
+  await expect(list.getByRole("link")).toHaveCount(0);
+  await healthy(guest);
+});
