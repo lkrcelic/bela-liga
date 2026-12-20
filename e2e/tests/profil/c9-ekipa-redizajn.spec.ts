@@ -117,8 +117,28 @@ test("Bedževi: pobjednik završenog turnira ima zlatni bedž na kartici, a dodi
   await badges.click();
   await expect(page).toHaveURL(new RegExp(`/teams/${winner.team_id}/bedzevi$`));
   const trophy = page.getByRole("link", {name: `1. mjesto, ${t.name}`});
+  // drawn, not squeezed to nothing when the page grows past the screen (the cards are flex: none, DECISIONS 210)
+  // (measured on the card around it: the link keeps its own height while the card that clips it shrinks to 0,
+  // and toBeVisible / toBeInViewport both pass on that)
+  await expect(trophy).toBeVisible();
+  expect((await trophy.locator("xpath=..").boundingBox())!.height).toBeGreaterThan(40);
   await expect(trophy).toHaveAttribute("href", `/turniri/${t.id}`);
-  await expect(page.getByRole("list", {name: "Trofeji po boji"})).toBeVisible();
+  // the medal counts with the word that follows the number, by the Croatian rule: "1 zlato", "2 srebra", "0 bronci"
+  // (they read "1 zlata", DECISIONS 210)
+  const word = (n: number, [one, few, many]: [string, string, string]) =>
+    n % 10 === 1 && n % 100 !== 11 ? one : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? few : many;
+  const forms: [string, string, string][] = [
+    ["zlato", "zlata", "zlata"],
+    ["srebro", "srebra", "srebara"],
+    ["bronca", "bronce", "bronci"],
+  ];
+  const medals = page.getByRole("list", {name: "Trofeji po boji"}).getByRole("listitem");
+  await expect(medals).toHaveCount(3);
+  for (let i = 0; i < 3; i++) {
+    const text = (await medals.nth(i).textContent())!;
+    const n = parseInt(text, 10);
+    expect(text).toBe(`${n}${word(n, forms[i])}`);
+  }
   // under the trophies, the team's achievements (package 6, DECISIONS 195; the note "Ostali bedževi dolaze kasnije." is gone)
   await expect(page.getByRole("region", {name: "Postignuća"}).getByRole("heading", {name: /^Postignuća/})).toBeVisible();
   await expect(page.getByText("Ostali bedževi dolaze kasnije.")).toHaveCount(0);

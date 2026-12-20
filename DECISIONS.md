@@ -5116,3 +5116,18 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       for anyone, the team's for the player whose team played there, O77, DECISIONS 206), changed for the intended
       change.
 
+210. **Bedževi po opciji C** (the user, 20.12.: "Opcija C"; canvas Ekipa · redizajn B7; STATISTIKA_PLAN.md O108). On
+    a team's Bedževi, under the trophies, Postignuća shows "Osvojeno N od 11" with a bar, then all 11 achievements in a
+    grid (three to a row on the phone, as many as fit on the computer), rarest first. An earned one has its own badge
+    (a drawn icon, or the number for 100/500/1000 and the 200) in its tier's colours (gold: Kontra!, Bez riječi,
+    Tisuću partija, Deset zaredom; silver: Petsto partija, Pregazili, Zid, Dvostruka štiglja; bronze: Dvjesto, Pet
+    zaredom, Sto partija), ×N in its corner, and opens the table where it was first earned; one not earned yet is grey
+    with a dashed edge. A team with none sees 0 od 11 and all grey (there was an empty note).
+    - The medal counts on top take the word the number needs: "1 zlato", "2 srebra", "0 bronci" (they read "1 zlata").
+    - Tests: unit `achievements.test.ts` (the tiers, the board of all 11 with the earned ones and N od 11) and
+      `teamPage.test.ts` (medalWord), Playwright `c9-postignuca.spec.ts` (N od 11 and the bar, 11 tiles, each earned one
+      a link to its first table with ×N, the rest grey, in the rarest-first order; a team that never played 0 od 11) and
+      `c9-ekipa-redizajn.spec.ts` (the medal words by the Croatian rule; the trophy's card measured, not squeezed to nothing
+      once the grid makes the page longer than the screen — the cards are flex: none now), changed for the intended
+      change.
+

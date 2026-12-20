@@ -6,6 +6,7 @@ import {test} from "node:test";
 import type {TeamCompetition, TeamGame} from "@/app/_interfaces/teamPage";
 import {
   badgeLayout,
+  medalWord,
   competitionLine,
   competitionYears,
   headToHeadLine,
@@ -183,4 +184,10 @@ test("the card says Od <month in the genitive> <year>.; a month heading is Prosi
   assert.equal(moreLabel(5, "tournament"), "Još 5 partija ovog turnira");
   assert.equal(moreLabel(1, "league"), "Još 1 partija ove večeri");
   assert.equal(moreLabel(3, "league"), "Još 3 partije ove večeri");
+});
+
+test("Bedževi's medal counts take the word that follows the number: 1 zlato, 2 srebra, 5 bronci (it read \"1 zlata\", DECISIONS 210)", () => {
+  assert.deepEqual([medalWord(1, 0), medalWord(2, 0), medalWord(5, 0), medalWord(21, 0)], ["zlato", "zlata", "zlata", "zlato"]);
+  assert.deepEqual([medalWord(1, 1), medalWord(3, 1), medalWord(0, 1)], ["srebro", "srebra", "srebara"]);
+  assert.deepEqual([medalWord(1, 2), medalWord(4, 2), medalWord(0, 2), medalWord(11, 2)], ["bronca", "bronce", "bronci", "bronci"]);
 });

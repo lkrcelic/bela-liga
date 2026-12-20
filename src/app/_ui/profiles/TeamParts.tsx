@@ -13,6 +13,7 @@ import {
   gamesTiles,
   headToHeadLine,
   KindFilter,
+  medalWord,
   moreLabel,
   sinceLabel,
   TeamGameGroup,
@@ -29,13 +30,13 @@ import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import EmojiEventsRoundedIcon from "@mui/icons-material/EmojiEventsRounded";
 import MilitaryTechRoundedIcon from "@mui/icons-material/MilitaryTechRounded";
 import MilitaryTechOutlinedIcon from "@mui/icons-material/MilitaryTechOutlined";
-import StarRoundedIcon from "@mui/icons-material/StarRounded";
 import SwapHorizRoundedIcon from "@mui/icons-material/SwapHorizRounded";
 import {Box} from "@mui/material";
 import React, {useState} from "react";
 import type {Overview} from "@/app/_hooks/useOverview";
 import useTeamAchievements from "@/app/_hooks/useTeamAchievements";
-import {achievementsLine, timesLabel} from "@/app/_lib/stats/achievements";
+import {achievementBoard, timesLabel} from "@/app/_lib/stats/achievements";
+import {AchievementBadge} from "./AchievementBadge";
 
 // ---------- links ----------
 
@@ -540,11 +541,11 @@ export function BadgesList({history, teamId, desktop = false}: {history: Overvie
   ].filter((g) => g.items.length > 0);
   return (
     <>
-      <Box component="ul" aria-label="Trofeji po boji" sx={{m: 0, p: 0, listStyle: "none", display: "grid", gridTemplateColumns: desktop ? "repeat(3, minmax(0, 220px))" : "repeat(3, minmax(0,1fr))", gap: "8px"}}>
+      <Box component="ul" aria-label="Trofeji po boji" sx={{flex: "none", m: 0, p: 0, listStyle: "none", display: "grid", gridTemplateColumns: desktop ? "repeat(3, minmax(0, 220px))" : "repeat(3, minmax(0,1fr))", gap: "8px"}}>
         {[
-          {n: layout.gold, label: "zlata", i: 0},
-          {n: layout.silver, label: "srebra", i: 1},
-          {n: layout.bronze, label: "bronce", i: 2},
+          {n: layout.gold, label: medalWord(layout.gold, 0), i: 0},
+          {n: layout.silver, label: medalWord(layout.silver, 1), i: 1},
+          {n: layout.bronze, label: medalWord(layout.bronze, 2), i: 2},
         ].map((m) => (
           <Card key={m.label} component="li" sx={{p: "12px 14px", display: "flex", alignItems: "center", gap: "8px"}}>
             <Box component="span" sx={{width: 14, height: 14, borderRadius: "7px", background: BADGE[m.i].bg, flex: "none"}} />
@@ -558,7 +559,7 @@ export function BadgesList({history, teamId, desktop = false}: {history: Overvie
         ))}
       </Box>
       {groups.length === 0 ? (
-        <Card>
+        <Card sx={{flex: "none"}}>
           <EmptyState>Ekipa još nema trofeja: prva tri mjesta završene lige ili turnira.</EmptyState>
         </Card>
       ) : (
@@ -566,7 +567,7 @@ export function BadgesList({history, teamId, desktop = false}: {history: Overvie
           <React.Fragment key={g.kind}>
             {yearLabel(`${g.label} · ${g.items.length}`)}
             {desktop ? (
-              <Box sx={{display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: "12px"}}>
+              <Box sx={{flex: "none", display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: "12px"}}>
                 {g.items.map((t) => (
                   <Card
                     key={`${t.kind}-${t.competition_id}`}
@@ -589,7 +590,7 @@ export function BadgesList({history, teamId, desktop = false}: {history: Overvie
                 ))}
               </Box>
             ) : (
-              <Card sx={{p: 0, overflow: "hidden"}}>
+              <Card sx={{flex: "none", p: 0, overflow: "hidden"}}>
                 {g.items.map((t) => (
                   <Box
                     key={`${t.kind}-${t.competition_id}`}
@@ -626,14 +627,17 @@ export function BadgesList({history, teamId, desktop = false}: {history: Overvie
   );
 }
 
-// Postignuća (package 6, DECISIONS 195): each one the team earned, the rarest first, with how many times and the first
+// Postignuća (package 6, DECISIONS 195; canvas B7 option C, DECISIONS 210): how many of all the achievements the team
+// has ("Osvojeno 6 od 11", with a bar), then every achievement, rarest first, three to a row on the phone: an earned one
+// in its tier's colours with ×N, opening the table where it was first earned; one not earned yet grey, dashed
 function AchievementsList({teamId, desktop}: {teamId: number; desktop: boolean}) {
   const list = useTeamAchievements(teamId);
   const data = list.data;
+  const board = data ? achievementBoard(data) : null;
   return (
     <section aria-label="Postignuća" style={{display: "contents"}}>
-      {yearLabel(data ? `Postignuća · ${achievementsLine(data)}` : "Postignuća")}
-      {!data ? (
+      {yearLabel("Postignuća")}
+      {!board ? (
         list.error ? (
           <ErrorNote onRetry={list.reload}>{list.error}</ErrorNote>
         ) : (
@@ -641,36 +645,60 @@ function AchievementsList({teamId, desktop}: {teamId: number; desktop: boolean})
             <LoadingRows rows={3} height={56} />
           </Card>
         )
-      ) : data.length === 0 ? (
-        <Card>
-          <EmptyState>Ekipa još nema postignuća: kontra štiglja, pobjeda bez zvanja, pet pobjeda zaredom…</EmptyState>
-        </Card>
       ) : (
-        <Box component="ul" sx={{m: 0, p: 0, listStyle: "none", display: "grid", gridTemplateColumns: desktop ? "repeat(auto-fill, minmax(260px, 1fr))" : "1fr", gap: desktop ? "12px" : "8px"}}>
-          {data.map((a) => (
-            <Card key={a.key} component="li" aria-label={`${a.title}${a.count > 1 ? `, ${a.count} puta` : ""}`} sx={{p: "12px 14px", display: "flex", alignItems: "center", gap: "12px"}}>
-              <Box aria-hidden sx={{width: 44, height: 44, borderRadius: "22px", flex: "none", background: color.cream, color: color.navy, display: "flex", alignItems: "center", justifyContent: "center"}}>
-                <StarRoundedIcon sx={{fontSize: 24}} />
+        <>
+          <Card sx={{flex: "none", p: "12px 14px", display: "flex", flexDirection: "column", gap: "8px", maxWidth: desktop ? 420 : "none"}}>
+            <Box sx={{display: "flex", justifyContent: "space-between", alignItems: "baseline", fontSize: 14}}>
+              <span>Osvojeno</span>
+              <Box component="b" sx={{fontFamily: font.display, fontSize: 18, fontWeight: 800}}>
+                {board.earned} od {board.total}
               </Box>
-              <Box sx={{flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "1px"}}>
-                <Box component="strong" sx={{fontSize: 15}}>
-                  {a.title}
-                </Box>
-                <Box component="span" sx={{fontSize: 13, color: color.ink2}}>
-                  {a.rule}
-                </Box>
-                <Box component="span" sx={{fontSize: 12, color: color.faint}}>
-                  Prvi put {dateLine(a.first.date)}
-                </Box>
-              </Box>
-              {a.count > 1 && (
-                <Box component="b" sx={{flex: "none", fontFamily: font.display, fontSize: 18, fontWeight: 800, color: color.navy}}>
-                  {timesLabel(a.count)}
-                </Box>
-              )}
-            </Card>
-          ))}
-        </Box>
+            </Box>
+            <Box role="progressbar" aria-label="Osvojena postignuća" aria-valuemin={0} aria-valuemax={board.total} aria-valuenow={board.earned} sx={{height: 8, borderRadius: "4px", background: color.lineFill, overflow: "hidden"}}>
+              <Box sx={{width: `${(board.earned / board.total) * 100}%`, height: "100%", background: color.navy, borderRadius: "4px"}} />
+            </Box>
+          </Card>
+          <Box component="ul" sx={{flex: "none", m: 0, p: 0, listStyle: "none", display: "grid", gridTemplateColumns: desktop ? "repeat(auto-fill, minmax(150px, 1fr))" : "repeat(3, minmax(0,1fr))", gap: "8px"}}>
+            {board.tiles.map((t) => {
+              const e = t.earned;
+              const inner = (
+                <>
+                  {e && e.count > 1 && (
+                    <Box component="span" aria-hidden sx={{position: "absolute", top: 8, right: 8, minWidth: 26, height: 22, px: "7px", borderRadius: "11px", background: color.navy, color: color.white, fontSize: 12, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center"}}>
+                      {timesLabel(e.count)}
+                    </Box>
+                  )}
+                  <AchievementBadge k={t.key} tier={t.tier} earned={e != null} />
+                  <Box component="strong" sx={{fontSize: 13.5, lineHeight: 1.2, color: e ? color.ink : color.faint}}>
+                    {t.title}
+                  </Box>
+                  <Box component="small" sx={{fontSize: 11.5, lineHeight: 1.25, color: color.faint}}>
+                    {t.rule}
+                  </Box>
+                </>
+              );
+              const tile = {position: "relative", height: "100%", boxSizing: "border-box", p: "14px 8px 12px", display: "flex", flexDirection: "column", alignItems: "center", gap: "6px", textAlign: "center", borderRadius: "18px"} as const;
+              return (
+                <li key={t.key}>
+                  {e ? (
+                    <Card
+                      component={TransitionLink}
+                      href={e.first.competition.kind === "league" ? `/league/${e.first.competition.id}/daily-standings/table/${e.first.round_id}` : `/turniri/${e.first.competition.id}/stol/${e.first.round_id}`}
+                      aria-label={`${t.title}${e.count > 1 ? `, ${e.count} puta` : ""}, prvi put ${dateLine(e.first.date)}`}
+                      sx={{...buttonBase, ...tile, background: color.white, textDecoration: "none", color: color.ink}}
+                    >
+                      {inner}
+                    </Card>
+                  ) : (
+                    <Box role="group" aria-label={`${t.title}, još nije osvojeno`} sx={{...tile, border: `1.5px dashed ${tint.navy[18]}`, background: "transparent"}}>
+                      {inner}
+                    </Box>
+                  )}
+                </li>
+              );
+            })}
+          </Box>
+        </>
       )}
     </section>
   );

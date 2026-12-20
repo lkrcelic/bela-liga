@@ -3,6 +3,7 @@
 import type {CompetitionKind, HeadToHead, TeamCompetition, TeamGame, TeamTrophy} from "@/app/_interfaces/teamPage";
 import {formatChange} from "./ratings";
 import {groupLine, recordLabel, totalsOf, type Record3} from "./zavrseno";
+import {plural} from "./text";
 
 const MONTHS = ["Siječanj", "Veljača", "Ožujak", "Travanj", "Svibanj", "Lipanj", "Srpanj", "Kolovoz", "Rujan", "Listopad", "Studeni", "Prosinac"];
 const MONTHS_OF = ["siječnja", "veljače", "ožujka", "travnja", "svibnja", "lipnja", "srpnja", "kolovoza", "rujna", "listopada", "studenoga", "prosinca"];
@@ -247,3 +248,13 @@ export function gamesTiles(games: TeamGame[], teamId: number): {partije: number;
 }
 
 export {recordLabel};
+
+// Bedževi's medal counts: "1 zlato", "2 srebra", "5 bronci" (the word follows the number; it read "1 zlata", DECISIONS 210)
+const MEDAL_WORDS: [string, string, string][] = [
+  ["zlato", "zlata", "zlata"],
+  ["srebro", "srebra", "srebara"],
+  ["bronca", "bronce", "bronci"],
+];
+export function medalWord(n: number, place: 0 | 1 | 2): string {
+  return plural(n, ...MEDAL_WORDS[place]);
+}

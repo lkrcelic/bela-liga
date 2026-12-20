@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import {computeHandTotals} from "../bela/scoring";
-import {ACHIEVEMENTS, achievementsLine, teamAchievements, timesLabel} from "../stats/achievements";
+import {ACHIEVEMENTS, achievementBoard, teamAchievements, timesLabel} from "../stats/achievements";
 import type {StatHand, StatMatch, ZvanjeType} from "../stats/teamStats";
 
 const A = 1,
@@ -98,10 +98,22 @@ test("a streak counts each time it reaches 5 and 10, a partija with no winner le
   assert.equal(by("niz5")!.first.date, day(4));
 });
 
-test("every achievement in the order of DECISIONS 195, rarest first", () => {
+test("every achievement in the order of DECISIONS 195, rarest first, with its tier's colour (DECISIONS 210)", () => {
   assert.deepEqual(
-    ACHIEVEMENTS.map((a) => a.key),
-    ["kontra", "bez_rijeci", "p1000", "niz10", "p500", "pregazili", "zid", "dvostruka", "dvjesto", "niz5", "p100"]
+    ACHIEVEMENTS.map((a) => [a.key, a.tier]),
+    [
+      ["kontra", "gold"],
+      ["bez_rijeci", "gold"],
+      ["p1000", "gold"],
+      ["niz10", "gold"],
+      ["p500", "silver"],
+      ["pregazili", "silver"],
+      ["zid", "silver"],
+      ["dvostruka", "silver"],
+      ["dvjesto", "bronze"],
+      ["niz5", "bronze"],
+      ["p100", "bronze"],
+    ]
   );
 });
 
@@ -115,6 +127,11 @@ test("the rarest first, the first time, and what the screen says", () => {
   assert.ok(a.every((x, i) => i === 0 || a[i - 1].rank > x.rank));
   assert.deepEqual([a[0].count, a[0].first.date], [2, "2026-11-05"]);
   assert.deepEqual([timesLabel(1), timesLabel(3)], ["", "×3"]);
-  assert.equal(achievementsLine(a), "8 postignuća · 4 vrste");
-  assert.equal(achievementsLine([]), "Još nema postignuća");
+  // Bedževi's grid (option C, DECISIONS 210): all 11 in this order, the earned ones with the team's earning, the rest
+  // null; 4 of 11
+  const board = achievementBoard(a);
+  assert.deepEqual(board.tiles.map((t) => t.key), ACHIEVEMENTS.map((x) => x.key));
+  assert.deepEqual(board.tiles.filter((t) => t.earned).map((t) => [t.key, t.earned!.count]), [["kontra", 2], ["bez_rijeci", 2], ["pregazili", 2], ["zid", 2]]);
+  assert.deepEqual([board.earned, board.total], [4, 11]);
+  assert.deepEqual([achievementBoard([]).earned, achievementBoard([]).tiles.every((t) => t.earned === null)], [0, true]);
 });

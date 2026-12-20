@@ -2,6 +2,14 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 20.12.2026 · Bedževi: mreža postignuća
+
+On development, not live yet. (DECISIONS 210).
+
+### Igrači
+- Na **Bedževima** ekipe postignuća su mreža svih 11: osvojena u boji (zlatno, srebrno, brončano prema rijetkosti) s ×N, neosvojena sivo. Gore piše **Osvojeno N od 11**. Dodir na osvojeno otvara stol na kojem je prvi put osvojeno.
+- Ispravljeno „1 zlata” u **1 zlato** (i srebra, bronce prema broju).
+
 ## 20.12.2026 · Statistika lige i turnira: plavi brojač
 
 On development, not live yet. (DECISIONS 209).
