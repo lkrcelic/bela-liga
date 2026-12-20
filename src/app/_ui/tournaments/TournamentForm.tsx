@@ -102,6 +102,9 @@ type Source = Pick<
   | "repechage_fee"
   | "playoff_best_of"
   | "third_place_best_of"
+  | "repechage_until"
+  | "extra_life"
+  | "repechage_best_of"
 >;
 
 export function draftOf(t: Source): TournamentDraft {
@@ -153,6 +156,9 @@ export type FormErrors = Partial<
     | "repechageFee"
     | "playoffBestOf"
     | "thirdPlaceBestOf"
+    | "repechageUntil"
+    | "extraLife"
+    | "repechageBestOf"
     | "openSignups"
     | "autoPublish",
     string

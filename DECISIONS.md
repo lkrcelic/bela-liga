@@ -4870,3 +4870,36 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       Playwright `profil/c9-postignuca.spec.ts` (each achievement of the team in order with ×N and the date of the
       first time, the total in the heading; a team that never played has none), `c9-ekipa-redizajn.spec.ts` changed for the intended change (the note is gone, Postignuća is there);
       permission row.
+
+196. **Playoff, package 8 (part 3): the form and the Vremenska simulacija with a repasaž** (the user, 20.12.: "Da", the
+    last of package 8's commits; canvas Format turnira PR1, PR1b). Repasaž Da of a Playoff stays locked
+    (`PLAYOFF_REPECHAGE_OPEN` false) and the server still refuses it (`PLAYOFF_REPECHAGE_SOON`): package 9 opens both.
+    - **What is stored** (`normalizeFormat`): a Playoff s repasažom keeps Repasaž do (1/2 when not given), Ekstra život
+      only with Repasaž do finala, its own games 3 rows or 4 with Revanš (a missing one 5), and no match for 3rd place;
+      every other tournament stores null, false and [] (`SWISS_SETTINGS` carries them too), so switching a format away
+      clears them. **This fixes a save:** Podaci of a Playoff with a repasaž (made in the database, as the tests do)
+      switched to Švicarac or to Repasaž Ne failed on the database's `Tournament_repechage_until_check`. The request takes `repechage_until`, `extra_life`, `repechage_best_of`; the cards give them back
+      to the form.
+    - **The rules** (`playoffFormatErrors`, for when package 9 unlocks it): Repasaž do one of its 4 rounds, Ekstra život
+      only with Repasaž do finala, its games odd 1–9; each error on its own field. Once it started Repasaž do and Ekstra
+      život are locked (`lockedFormatChanged`); its own games still change and remake the next draft, as the playoff's.
+    - **The form** (PR1): with Repasaž Da its price, Repasaž do (1/8 · 1/4 · 1/2 · Finale), Ekstra život (greyed but
+      with Repasaž do finala, default Ne; another Repasaž do switches it off), Meč za 3. mjesto greyed at Ne ("S
+      repasažom ga nema: treće mjesto daje kostur Repasaža."); "Broj partija po kolu": the 5 rows named by Kolo
+      ("Kolo 1/2 finala", "Kolo finala glavnog"), then Kola samo Repasaža, Finale repasaža, Veliko finale and with
+      Ekstra život Revanš (`formGameRows`). Iduća kola stays on Objavljujem ja as before with a repasaž. **Simpler than the board:** the
+      games are a grid of steppers named by Kolo with one line saying both rounds play them, not PR1's table with a
+      column per bracket.
+    - **The simulation** (`formSimulation`): every loser buys a repasaž (the longest tournament, the user 19.12.): each
+      Kolo with both rounds' tables ("4 + 4 stola"), its games, Veliko finale and with Ekstra život Revanš, the estimate
+      (each Kolo as long as its longest match, a break after each but the last), the note "Simulacija računa da svi
+      poraženi kupe repasaž". When the bracket of those teams has no round of Repasaž do: the plain Playoff and "Uz 6
+      ekipa kostur je 8 i nema 1/8 finala: repasaža neće biti, a 1. i 2. mjesto daje finale." (the user, 19.12.).
+      Pogledaj kostur draws the whole board (package 8 part 2) for those teams, every loser paying.
+    - Tests: unit `repechageForm.test.ts` (8: what is stored, the rules, the lock, the draft, the simulation for 16 and
+      13 teams as PR1's table with its estimate pinned, the note and Pogledaj kostur's Kolos, the form's choice of
+      simulation, the rows of games); db `playoffRepechage.test.ts` F (switching to Švicarac or Repasaž Ne clears the
+      three fields; red before: the CHECK); `formatDraft`,
+      `playoffScreens` tests changed for the intended change (formats carry the three fields, PLAYOFF_START their
+      defaults). The fields behind the locked Da get their Playwright test with package 9; the form's specs for the
+      plain Playoff and Švicarac + playoff pass unchanged.

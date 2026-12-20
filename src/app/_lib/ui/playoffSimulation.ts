@@ -2,7 +2,22 @@
 // DECISIONS 181): for a number of teams the admin types (from the sign-ups, 16 while there are none; never stored) the
 // bracket, its Kolos with their tables, free passes and games, how long it runs, and the bracket before the draw.
 // Framework free so it can be unit tested.
-import {bestOfLabel, bracketSize, durationEstimate, durationLabel, endClock, FormatSettings, PLAYOFF_MIN_TEAMS, PLAYOFF_SIMULATION_TEAMS} from "@/app/_lib/tournamentFormat";
+import {
+  BREAK_MINUTES,
+  bestOfLabel,
+  bracketSize,
+  durationEstimate,
+  durationLabel,
+  endClock,
+  FormatSettings,
+  PLAYOFF_MIN_TEAMS,
+  PLAYOFF_SIMULATION_TEAMS,
+  REPECHAGE_UNTIL_ROUNDS,
+  roundGames,
+  type Estimate,
+} from "@/app/_lib/tournamentFormat";
+import {repechageCut, repechagePlan} from "@/app/_lib/tournamentRepechage";
+import type {TournamentStageKolo} from "@/app/_interfaces/tournament";
 import {bracketPlan, firstPlayoffPairs, majority} from "@/app/_lib/tournamentStages";
 import {count, NOUN} from "@/app/_lib/ui/text";
 import {NIGHT_ENDS_AT_HOUR} from "@/app/_lib/dates";
@@ -103,3 +118,102 @@ export function bracketPreview(s: Settings, teams: number): PreviewColumn[] | nu
   }
   return columns;
 }
+
+// ---------- Playoff s repasažom (PR1, PR1b; DECISIONS 196) ----------
+
+type RepechageSettings = Settings & {repechage_until: number | null; extra_life: boolean; repechage_best_of: number[]};
+
+// "4 + 4 stola", "2 stola", "1 stol · 1 prolaz": a Kolo's tables of both brackets
+function bothTables(main: {tables: number; byes: number} | null, repasaz: {tables: number; byes: number} | null, grand: boolean): string {
+  if (grand) return count(1, NOUN.stol);
+  const byes = (main?.byes ?? 0) + (repasaz?.byes ?? 0);
+  const parts = [main?.tables, repasaz?.tables].filter((n): n is number => n != null && n > 0);
+  const tables = parts.length === 2 ? `${parts[0]} + ${count(parts[1], NOUN.stol)}` : count(parts[0] ?? 0, NOUN.stol);
+  return byes > 0 ? `${tables} · ${count(byes, NOUN.prolaz)}` : tables;
+}
+
+// The Vremenska simulacija of a Playoff s repasažom (PR1): every loser buys a repasaž, so the longest tournament (the
+// user, 19.12.): each Kolo with both its rounds' tables and its games, Revanš last with Ekstra život; how long it runs,
+// each Kolo as long as its longest match, a break after each but the last. null below 4 teams or when the bracket has
+// no round of Repasaž do (repechageMissing says so).
+export function repechageSimulation(s: RepechageSettings & {game_minutes: number}, teams: number, start: string | null): Simulation | null {
+  const plan = repechagePlan(s, teams);
+  if (!plan) return null;
+  const rows = plan.kolos.map((k): SimulationRow => ({kolo: `Kolo ${k.kolo}`, name: k.name, tables: bothTables(k.main, k.repasaz, k.grand != null), games: bestOfLabel(k.bestOf)}));
+  const games: Estimate = {min: 0, avg: 0, max: 0};
+  for (const k of plan.kolos) {
+    const n = k.grand ? 1 : (k.main?.tables ?? 0) + (k.repasaz?.tables ?? 0);
+    const r = roundGames(Array<number>(Math.max(1, n)).fill(k.bestOf));
+    games.min += r.min;
+    games.avg += r.avg;
+    games.max += r.max;
+  }
+  const breaks = Math.max(0, plan.kolos.length - 1) * BREAK_MINUTES;
+  const t = {min: breaks + games.min * s.game_minutes, avg: breaks + games.avg * s.game_minutes, max: breaks + games.max * s.game_minutes};
+  const headline = `Kostur ${plan.size}${plan.byes > 0 ? `, ${count(plan.byes, NOUN.slobodanProlaz)}` : ", bez slobodnih prolaza"} · ${count(plan.kolos.length, NOUN.kolo)}`;
+  let end: string | null = null;
+  if (start && /^\d{1,2}:\d{2}$/.test(start)) end = `Početak ${start}, kraj oko ${endClock(start, t.avg).clock}`;
+  return {
+    headline,
+    rows,
+    total: t.min === t.max ? durationLabel(t.avg) : `≈ ${durationLabel(t.avg)}`,
+    range: t.min === t.max ? null : `najkraće ${durationLabel(t.min)}, najdulje ${durationLabel(t.max)}`,
+    end,
+    latest: `najkasnije u ${NIGHT_ENDS_AT_HOUR}:00`,
+  };
+}
+
+// When the bracket of these teams has no round of Repasaž do (6 teams with Repasaž do 1/8: bracket 8 starts with the
+// 1/4 finala): the form's note that there will be no repasaž (the user, 19.12.); null when it has
+export function repechageMissing(until: number | null | undefined, teams: number): string | null {
+  const size = bracketSize(teams);
+  if (size == null || until == null || repechageCut(size, until) >= 0) return null;
+  return `Uz ${count(teams, NOUN.ekipa)} kostur je ${size} i nema ${REPECHAGE_UNTIL_ROUNDS[until] === "Finale" ? "finala" : `${REPECHAGE_UNTIL_ROUNDS[until]} finala`}: repasaža neće biti, a 1. i 2. mjesto daje finale.`;
+}
+
+// Pogledaj kostur of a Playoff s repasažom (PR1b): the stage's Kolos for its board (both brackets, Veliko finale,
+// Revanš), as when every loser pays; null when there is no repasaž
+export function repechagePreviewKolos(s: RepechageSettings, teams: number): TournamentStageKolo[] | null {
+  const plan = repechagePlan(s, teams);
+  if (!plan) return null;
+  return plan.kolos.map((k) => ({
+    number: k.kolo,
+    name: k.name,
+    pill: String(k.kolo),
+    playoff: true,
+    drops: null,
+    dropped: false,
+    keep: null,
+    tables: k.grand ? 1 : k.main ? k.main.tables + k.main.byes : 0,
+    byes: k.main?.byes ?? 0,
+    best_of: k.bestOf,
+    third_best_of: null,
+    repasaz: k.repasaz ? {name: k.repasaz.name, tables: k.repasaz.tables + k.repasaz.byes, byes: k.repasaz.byes} : null,
+    main_name: k.main?.name ?? null,
+    grand: k.grand,
+  }));
+}
+
+// The form's Playoff as its simulation reads it (Novi turnir, Podaci): the 5 rows, Meč za 3. mjesto, the repasaž with
+// Repasaž do, Ekstra život and its own 4 rows as the form holds them
+export type FormPlayoff = {playoff_best_of: number[]; third_place_best_of: number | null; repechage: boolean; repechage_until: number; extra_life: boolean; repechage_best_of: number[]};
+
+// The settings a repasaž's simulation takes: no match for 3rd place, Ekstra život only with Repasaž do finala, Revanš's
+// games only with it
+function repechageOfForm(f: FormPlayoff) {
+  const extra = f.repechage_until === 0 && f.extra_life;
+  return {playoff_best_of: f.playoff_best_of, third_place_best_of: null, repechage_until: f.repechage_until, extra_life: extra, repechage_best_of: f.repechage_best_of.slice(0, extra ? 4 : 3)};
+}
+
+// Vremenska simulacija of the form (PR1, DECISIONS 196): a Playoff s repasažom's when the bracket of these teams has the
+// round of Repasaž do (every loser buying one), else the plain Playoff's with the note why there is no repasaž (missing);
+// repasaz: the simulation is the repasaž's
+export function formSimulation(f: FormPlayoff, teams: number, minutes: number, start: string | null): {sim: Simulation | null; missing: string | null; repasaz: boolean} {
+  const missing = f.repechage ? repechageMissing(f.repechage_until, teams) : null;
+  if (f.repechage && !missing) return {sim: repechageSimulation({...repechageOfForm(f), game_minutes: minutes}, teams, start), missing: null, repasaz: true};
+  const plain = {playoff_best_of: f.playoff_best_of, third_place_best_of: f.repechage ? null : f.third_place_best_of};
+  return {sim: playoffSimulation({...plain, game_minutes: minutes}, teams, start), missing, repasaz: false};
+}
+
+// Pogledaj kostur's Kolos of the form's Playoff s repasažom (PR1b); null without a repasaž in this bracket
+export const formPreviewKolos = (f: FormPlayoff, teams: number) => (f.repechage ? repechagePreviewKolos(repechageOfForm(f), teams) : null);

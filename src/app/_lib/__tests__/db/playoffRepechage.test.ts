@@ -3,7 +3,7 @@ import {after, before, describe, test} from "node:test";
 import {prisma} from "@/app/_lib/prisma";
 import {leagueDateString} from "@/app/_lib/dates";
 import {BYE_TEAM_ID, isByeTeam} from "@/app/_lib/bye";
-import {createTournament, getTournamentResults} from "@/app/_lib/service/tournament/tournaments";
+import {createTournament, getTournamentResults, updateTournament} from "@/app/_lib/service/tournament/tournaments";
 import {afterTableClosed, makeKoloDraft, publishKolo, setRepechage} from "@/app/_lib/service/tournament/kola";
 import {noTablesError} from "@/app/_lib/service/tournament/stages";
 import {adminAddTeam} from "@/app/_lib/service/tournament/entries";
@@ -38,6 +38,7 @@ import {TournamentRequest} from "@/app/_interfaces/tournament";
 // - L: 8 teams, Repasaž do 1/2: a team that paid and left isn't seated; a Nedolazak in Repasaž lets the other go on.
 // - Z: 8 teams, Repasaž do 1/2, nobody pays: the main final ends it.
 // - G: 8 teams, Repasaž do 1/2, the one team in Repasaž goes home: the main final ends it.
+// - F: Podaci switches a Playoff s repasažom to Švicarac, or its repasaž off: its own settings are cleared.
 // - S: 16 teams, Repasaž do 1/2, one team pays and the 1/2 finala's losers go home: Repasaž 4 and Finale repasaža, its
 //   free passes, go out by themselves.
 // The form can't make a Playoff s repasažom yet (package 9), so the tournament is made as a Švicarac and turned into
@@ -531,5 +532,18 @@ describe("S: 16 teams, Repasaž do 1/2, one team pays and the 1/2 finala's loser
     await playKolo(c, 4);
     for (const kolo of [5, 6]) assert.deepEqual((await tablesOf(c, kolo)).map((r) => [r.status, isPass(r), teamsAt(r)]), [["PUBLISHED", true, [payer]]]);
     assert.deepEqual((await tablesOf(c, 7)).map((r) => [r.status, teamsAt(r).includes(payer)]), [["DRAFT", true]]);
+  });
+});
+
+describe("F: Podaci before the start", () => {
+  test("switching a Playoff s repasažom to Švicarac or its repasaž off clears Repasaž do, Ekstra život and their games (DECISIONS 196)", async () => {
+    const row = (id: number) => prisma.tournament.findUniqueOrThrow({where: {tournament_id: id}});
+    const own = (t: Awaited<ReturnType<typeof row>>) => [t.format, t.repechage, t.repechage_until, t.extra_life, t.repechage_best_of, t.third_place_best_of];
+    const swiss = await repechageOf("F", 4, {until: 0, extraLife: true});
+    await updateTournament(swiss.id, {...request(), format: "SWISS", rounds: 3});
+    assert.deepEqual(own(await row(swiss.id)), ["SWISS", false, null, false, [], null]);
+    const plain = await repechageOf("FP", 4, {until: 0, extraLife: true});
+    await updateTournament(plain.id, {...request(), format: "PLAYOFF", rounds: 0, repechage: false, playoff_best_of: [1, 1, 1, 1, 1], third_place_best_of: 1});
+    assert.deepEqual(own(await row(plain.id)), ["PLAYOFF", false, null, false, [], 1]);
   });
 });

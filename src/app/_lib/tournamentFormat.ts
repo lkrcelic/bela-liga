@@ -38,7 +38,10 @@ export const REPECHAGE_FEE_MAX = 999;
 
 // A tournament's format as it is stored. Švicarac has no playoff and no repasaž. playoff_best_of: the games of a
 // playoff match in each round, the first round first and the final last; third_place_best_of: the match for 3rd place.
-// repechage_fee: the price of the repasaž in euros per team (0 without one).
+// repechage_fee: the price of the repasaž in euros per team (0 without one). A Playoff s repasažom (DECISIONS 196):
+// repechage_until Repasaž do counted from the final (0 Finale, 1 1/2, 2 1/4, 3 1/8), extra_life Ekstra život (only with
+// Repasaž do finala), repechage_best_of the games of the Kolos of Repasaž alone, Finale repasaža, Veliko finale and, with
+// Ekstra život, Revanš; null, false and [] for every other tournament (optional for the settings written before them).
 export type FormatSettings = {
   format: TournamentFormat;
   playoff_size: number | null;
@@ -46,9 +49,22 @@ export type FormatSettings = {
   repechage_fee: number;
   playoff_best_of: number[];
   third_place_best_of: number | null;
+  repechage_until?: number | null;
+  extra_life?: boolean;
+  repechage_best_of?: number[];
 };
 
-export const SWISS_SETTINGS: FormatSettings = {format: "SWISS", playoff_size: null, repechage: false, repechage_fee: 0, playoff_best_of: [], third_place_best_of: null};
+export const SWISS_SETTINGS: FormatSettings = {
+  format: "SWISS",
+  playoff_size: null,
+  repechage: false,
+  repechage_fee: 0,
+  playoff_best_of: [],
+  third_place_best_of: null,
+  repechage_until: null,
+  extra_life: false,
+  repechage_best_of: [],
+};
 
 // The format of a tournament's row (or of anything that carries the same fields)
 export function formatSettingsOf(t: FormatSettings): FormatSettings {
@@ -59,7 +75,28 @@ export function formatSettingsOf(t: FormatSettings): FormatSettings {
     repechage_fee: t.repechage_fee,
     playoff_best_of: t.playoff_best_of ?? [],
     third_place_best_of: t.third_place_best_of,
+    repechage_until: t.repechage_until ?? null,
+    extra_life: t.extra_life ?? false,
+    repechage_best_of: t.repechage_best_of ?? [],
   };
+}
+
+// Playoff s repasažom's form (PR1, DECISIONS 196): Repasaž do by its round (index = repechage_until), the rows of its
+// own games, and what a new one starts with (Repasaž do 1/2, no Ekstra život, 3, 3 and 5 games)
+export const REPECHAGE_UNTIL_ROUNDS = ["Finale", "1/2", "1/4", "1/8"] as const;
+export const REPECHAGE_BEST_OF_ROWS = ["Kola samo Repasaža", "Finale repasaža", "Veliko finale", "Revanš"] as const;
+export const REPECHAGE_START = {repechage_until: 1, extra_life: false, repechage_best_of: [3, 3, 5, 5]};
+export const REPECHAGE_UNTIL_ERROR = "Odaberi do koje runde vrijedi repasaž.";
+export const EXTRA_LIFE_ERROR = "Ekstra život ide samo uz Repasaž do finala.";
+
+// A Playoff s repasažom's own settings as stored: Repasaž do (1/2 when not given), Ekstra život only with Repasaž do
+// finala, its games' rows 3, or 4 with Revanš (a missing one 5); none for every other tournament
+function repechageSettings(s: FormatSettings): Pick<FormatSettings, "repechage_until" | "extra_life" | "repechage_best_of"> {
+  if (s.format !== "PLAYOFF" || !s.repechage) return {repechage_until: null, extra_life: false, repechage_best_of: []};
+  const until = s.repechage_until ?? REPECHAGE_START.repechage_until;
+  const extra = until === 0 && !!s.extra_life;
+  const games = s.repechage_best_of ?? REPECHAGE_START.repechage_best_of;
+  return {repechage_until: until, extra_life: extra, repechage_best_of: Array.from({length: extra ? 4 : 3}, (_, i) => games[i] ?? 5)};
 }
 
 export const FORMAT_SOON_ERROR = "Ovaj format još nije dostupan.";
@@ -86,9 +123,18 @@ export const playable = (format: TournamentFormat) => format === "SWISS" || form
 // What is stored for the settings the form sends: Švicarac keeps none of the playoff's, a tournament without repasaž
 // has no price for it (the form keeps what was typed while the admin switches back and forth). A Playoff's bracket
 // size is never the form's: the draw writes it (the service keeps the tournament's, DECISIONS 181)
+// A Playoff s repasažom plays no match for 3rd place and keeps its own settings (repechageSettings); every other
+// tournament clears them (DECISIONS 196).
 export function normalizeFormat(s: FormatSettings): FormatSettings {
   if (s.format === "SWISS") return SWISS_SETTINGS;
-  return {...s, playoff_size: s.format === "PLAYOFF" ? null : s.playoff_size, repechage_fee: s.repechage ? s.repechage_fee : 0};
+  const own = repechageSettings(s);
+  return {
+    ...s,
+    playoff_size: s.format === "PLAYOFF" ? null : s.playoff_size,
+    repechage_fee: s.repechage ? s.repechage_fee : 0,
+    third_place_best_of: own.repechage_until != null ? null : s.third_place_best_of,
+    ...own,
+  };
 }
 
 // The rounds of a playoff, the first first: playoff 16 -> 1/8 finala, 1/4 finala, 1/2 finala, Finale (the user's names
@@ -124,6 +170,8 @@ export const PLAYOFF_MIN_TEAMS = 4;
 export const PLAYOFF_MIN_TEAMS_ERROR = `Za playoff trebaju barem ${PLAYOFF_MIN_TEAMS} ekipe.`;
 export const PLAYOFF_MAX_TEAMS_ERROR = `Playoff treba barem ${PLAYOFF_MIN_TEAMS} ekipe, pa je Najveći broj ekipa najmanje ${PLAYOFF_MIN_TEAMS}.`;
 export const PLAYOFF_REPECHAGE_SOON = "Playoff s repasažom još nije dostupan.";
+// Repasaž Da of a Playoff in the form: package 9 opens it (with the server's PLAYOFF_REPECHAGE_SOON gone)
+export const PLAYOFF_REPECHAGE_OPEN = false;
 
 export function bracketSize(teams: number): number | null {
   if (!Number.isInteger(teams) || teams < PLAYOFF_MIN_TEAMS) return null;
@@ -170,7 +218,10 @@ export function playoffSplit(size: number): {fromA: number; fromB: number} {
 // What is wrong with a tournament's format, by field (empty: nothing). rounds and maxTeams are the tournament's Broj
 // kola and Najveći broj ekipa (null: no limit). Normalized settings (normalizeFormat).
 export type FormatErrors = Partial<
-  Record<"format" | "playoff_size" | "repechage_fee" | "playoff_best_of" | "third_place_best_of" | "rounds" | "max_teams" | "open_signups" | "auto_publish", string>
+  Record<
+    "format" | "playoff_size" | "repechage_fee" | "playoff_best_of" | "third_place_best_of" | "rounds" | "max_teams" | "open_signups" | "auto_publish" | "repechage_until" | "extra_life" | "repechage_best_of",
+    string
+  >
 >;
 
 // Prijave tijekom cijelog turnira only for a plain Švicarac: a team that signs up late can't come into a playoff's
@@ -223,7 +274,15 @@ export function playoffFormatErrors(s: FormatSettings, {maxTeams}: {maxTeams: nu
   else if (!s.playoff_best_of.every(validBestOf)) e.playoff_best_of = BEST_OF_ERROR;
   if (s.third_place_best_of != null && !validBestOf(s.third_place_best_of)) e.third_place_best_of = BEST_OF_ERROR;
   if (maxTeams != null && maxTeams < PLAYOFF_MIN_TEAMS) e.max_teams = PLAYOFF_MAX_TEAMS_ERROR;
-  if (s.repechage) e.format = PLAYOFF_REPECHAGE_SOON;
+  if (s.repechage) {
+    e.format = PLAYOFF_REPECHAGE_SOON;
+    // its own settings (DECISIONS 196), checked already for when package 9 unlocks it
+    const until = s.repechage_until;
+    if (until == null || !Number.isInteger(until) || until < 0 || until >= REPECHAGE_UNTIL_ROUNDS.length) e.repechage_until = REPECHAGE_UNTIL_ERROR;
+    if (s.extra_life && until !== 0) e.extra_life = EXTRA_LIFE_ERROR;
+    const games = s.repechage_best_of ?? [];
+    if (games.length !== (s.extra_life ? 4 : 3) || !games.every(validBestOf)) e.repechage_best_of = BEST_OF_ERROR;
+  }
   if (!Number.isInteger(s.repechage_fee) || s.repechage_fee < 0 || s.repechage_fee > REPECHAGE_FEE_MAX) e.repechage_fee = REPECHAGE_FEE_ERROR;
   return e;
 }
@@ -233,8 +292,16 @@ export const roundsOf = (format: TournamentFormat, rounds: number) => (format ==
 
 // Whether a change of format would touch what is locked once Kolo 1 is out: the format, the playoff's size and the
 // repasaž with its price (the games of the playoff's matches still change)
+// (and a Playoff s repasažom's Repasaž do and Ekstra život; its own games still change, DECISIONS 196)
 export function lockedFormatChanged(before: FormatSettings, after: FormatSettings): boolean {
-  return before.format !== after.format || before.playoff_size !== after.playoff_size || before.repechage !== after.repechage || before.repechage_fee !== after.repechage_fee;
+  return (
+    before.format !== after.format ||
+    before.playoff_size !== after.playoff_size ||
+    before.repechage !== after.repechage ||
+    before.repechage_fee !== after.repechage_fee ||
+    (before.repechage_until ?? null) !== (after.repechage_until ?? null) ||
+    !!before.extra_life !== !!after.extra_life
+  );
 }
 
 // Ispadanje iz A (the user, 14.12.): nobody drops out after Kolo 1; after every Kolo from the 2nd the last teams of A
@@ -304,7 +371,7 @@ function matchOverBy(bestOf: number, games: number): number {
 }
 
 // The games a round of matches played at the same time lasts: as long as its longest match
-function roundGames(bestOfs: number[]): Estimate {
+export function roundGames(bestOfs: number[]): Estimate {
   const min = Math.max(...bestOfs.map((n) => (n + 1) / 2));
   const max = Math.max(...bestOfs);
   const allOverBy = (games: number) => bestOfs.reduce((p, n) => p * matchOverBy(n, games), 1);

@@ -76,6 +76,10 @@ export const TournamentRequestValidation = z
   // the games of a playoff match in each round (the first first, the final last) and for 3rd place
   playoff_best_of: z.array(z.number().int()).max(PLAYOFF_SIZES.length + 1).optional(),
   third_place_best_of: z.number().int().nullable().optional(),
+  // a Playoff s repasažom (DECISIONS 196): Repasaž do, Ekstra život, the games of Repasaž's own Kolos
+  repechage_until: z.number().int().nullable().optional(),
+  extra_life: z.boolean().optional(),
+  repechage_best_of: z.array(z.number().int()).max(4).optional(),
   })
   .superRefine((b, ctx) => {
     // a time in the wrong format is already refused by its field
@@ -93,7 +97,9 @@ export const TournamentRequestValidation = z
   });
 
 // The format the request sets (normalized: Švicarac keeps no playoff), or null when it doesn't send one
-export function formatOfRequest(r: Pick<TournamentRequest, "format" | "playoff_size" | "repechage" | "repechage_fee" | "playoff_best_of" | "third_place_best_of">): FormatSettings | null {
+export function formatOfRequest(
+  r: Pick<TournamentRequest, "format" | "playoff_size" | "repechage" | "repechage_fee" | "playoff_best_of" | "third_place_best_of" | "repechage_until" | "extra_life" | "repechage_best_of">
+): FormatSettings | null {
   if (!r.format) return null;
   return normalizeFormat({
     format: r.format,
@@ -102,6 +108,9 @@ export function formatOfRequest(r: Pick<TournamentRequest, "format" | "playoff_s
     repechage_fee: r.repechage_fee ?? 0,
     playoff_best_of: r.playoff_best_of ?? [],
     third_place_best_of: r.third_place_best_of ?? null,
+    repechage_until: r.repechage_until ?? null,
+    extra_life: r.extra_life ?? false,
+    repechage_best_of: r.repechage_best_of ?? [],
   });
 }
 
@@ -131,6 +140,9 @@ export type TournamentRequest = {
   repechage_fee?: number;
   playoff_best_of?: number[];
   third_place_best_of?: number | null;
+  repechage_until?: number | null;
+  extra_life?: boolean;
+  repechage_best_of?: number[];
 };
 
 export const ORGANIZER_PHONE_REQUIRED = "Upiši telefon organizatora. Igrači ga zovu ako kasne.";
@@ -260,6 +272,10 @@ export type TournamentCard = {
   repechage_fee: number;
   playoff_best_of: number[];
   third_place_best_of: number | null;
+  // a Playoff s repasažom's Repasaž do, Ekstra život and its own games (DECISIONS 196)
+  repechage_until?: number | null;
+  extra_life?: boolean;
+  repechage_best_of?: number[];
   // this viewer doesn't see the count nor the list now: teams, waiting, players and avatars are 0 / empty and entries
   // empty, so nothing on the page can tell how full it is (max_teams stays: the limit alone tells nothing)
   entries_hidden: boolean;

@@ -128,7 +128,10 @@ export async function updateTournament(id: number, request: TournamentRequest): 
     if (t.started_at && lockedFormatChanged(before, format)) throw new InvalidResultError(FORMAT_LOCKED);
     // a Playoff has no Broj kola (its Kolos are the bracket's rounds)
     next.rounds = roundsOf(format.format, next.rounds);
-    const gamesChanged = format.playoff_best_of.join() !== before.playoff_best_of.join() || format.third_place_best_of !== before.third_place_best_of;
+    const gamesChanged =
+      format.playoff_best_of.join() !== before.playoff_best_of.join() ||
+      format.third_place_best_of !== before.third_place_best_of ||
+      (format.repechage_best_of ?? []).join() !== (before.repechage_best_of ?? []).join();
 
     if (t.started_at) {
       if (next.date.getTime() !== t.date.getTime()) throw new InvalidResultError(STARTED_LOCKED);

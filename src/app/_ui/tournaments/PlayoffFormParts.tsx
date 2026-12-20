@@ -1,7 +1,10 @@
 "use client";
 
-import {BEST_OF_MAX, bestOfLabel, PLAYOFF_BEST_OF_ROWS, PLAYOFF_MIN_TEAMS, THIRD_PLACE} from "@/app/_lib/tournamentFormat";
-import {bracketPreview, playoffSimulation, PreviewColumn, SIMULATION_TEAMS_MAX, simulationTeams} from "@/app/_lib/ui/playoffSimulation";
+import {BEST_OF_MAX, bestOfLabel, PLAYOFF_MIN_TEAMS, PLAYOFF_REPECHAGE_OPEN, REPECHAGE_UNTIL_ROUNDS} from "@/app/_lib/tournamentFormat";
+import {formGameRows} from "@/app/_lib/ui/formatDraft";
+import {bracketPreview, formPreviewKolos, formSimulation, type FormPlayoff, PreviewColumn, SIMULATION_TEAMS_MAX, simulationTeams} from "@/app/_lib/ui/playoffSimulation";
+import {BracketBoard, boardOf, PHONE_LOOK} from "./BracketBoard";
+import {Field, TextInput} from "@/app/_ui/sp";
 import {color, font, shadow, tint} from "@/app/_styles/tokens";
 import {buttonBase, InfoNote, OutlineButton, Stepper} from "@/app/_ui/sp";
 import {tabular} from "@/app/_ui/sp/base";
@@ -21,16 +24,23 @@ import type {FormErrors, TournamentDraft} from "./TournamentForm";
 // A Playoff in Novi turnir and Podaci (canvas Format turnira PO1, PO1b; DECISIONS 181): Repasaž (Da locked until
 // package 9 of FORMAT_PLAYOFF_PROGRAMIRANJE_PLAN.md), Meč za 3. mjesto, the games of each round, the bracket's note,
 // and the Vremenska simulacija with Pogledaj kostur. No Broj kola and no Ekipa u playoffu: the bracket is every team
-// that comes, drawn on the day.
+// that comes, drawn on the day. With a repasaž (PR1, PR1b; DECISIONS 196) also its price, Repasaž do and Ekstra život,
+// the games by Kolo (the main round and Repasaž's together, then Repasaž's own Kolos), and a simulation in which every
+// loser buys one.
 
 type Set = <K extends keyof TournamentDraft>(k: K, v: TournamentDraft[K]) => void;
 
 export function KnockoutFields({d, set, errors, locked, compact}: {d: TournamentDraft; set: Set; errors: FormErrors; locked: boolean; compact: boolean}) {
-  const setGames = (i: number, step: number) => set("bracketBestOf", d.bracketBestOf.map((g, j) => (j === i ? g + step : g)));
-  const steppers = [
-    ...PLAYOFF_BEST_OF_ROWS.map((name, i) => ({name, games: d.bracketBestOf[i] ?? 1, change: (s: number) => setGames(i, s)})),
-    ...(d.thirdPlace ? [{name: THIRD_PLACE, games: d.thirdPlaceBestOf, change: (s: number) => set("thirdPlaceBestOf", d.thirdPlaceBestOf + s)}] : []),
-  ];
+  const repasaz = d.repechage;
+  const extra = repasaz && d.repechageUntil === 0 && d.extraLife;
+  // the rows of games (formGameRows, pure and tested): − and + change the row's place in the draft
+  const steppers = formGameRows(d).map((row) => ({
+    name: row.name,
+    games: row.games,
+    change: (step: number) =>
+      row.field === "thirdPlaceBestOf" ? set("thirdPlaceBestOf", d.thirdPlaceBestOf + step) : set(row.field, d[row.field].map((g, j) => (j === row.index ? g + step : g))),
+  }));
+  const until = REPECHAGE_UNTIL_ROUNDS[d.repechageUntil] ?? "1/2";
   const columns = {display: "grid", gridTemplateColumns: compact ? "minmax(0,1fr)" : "repeat(2, minmax(0,1fr))", gap: "14px"} as const;
   return (
     <>
@@ -41,28 +51,84 @@ export function KnockoutFields({d, set, errors, locked, compact}: {d: Tournament
             label="Repasaž"
             value={d.repechage ? "da" : "ne"}
             items={[
-              {key: "da", label: "Da", disabled: true},
+              {key: "da", label: "Da", disabled: !PLAYOFF_REPECHAGE_OPEN},
               {key: "ne", label: "Ne"},
             ]}
             onChange={(v) => set("repechage", v === "da")}
             disabled={locked}
           />
-          <Hint>Bez repasaža: tko izgubi, ispao je. Playoff s repasažom stiže uskoro.</Hint>
+          <Hint>
+            {repasaz
+              ? "Tko izgubi u glavnom kosturu, može kupiti povratak u kostur Repasaža."
+              : PLAYOFF_REPECHAGE_OPEN
+                ? "Bez repasaža: tko izgubi, ispao je."
+                : "Bez repasaža: tko izgubi, ispao je. Playoff s repasažom stiže uskoro."}
+          </Hint>
         </Box>
+        {repasaz && (
+          <Field label="Cijena repasaža · € po ekipi" error={errors.repechageFee}>
+            {(a11y) => (
+              <TextInput {...a11y} type="number" inputMode="numeric" min={0} max={999} soft disabled={locked} value={d.repechageFee} onChange={(e) => set("repechageFee", e.target.value)} sx={{height: 52}} />
+            )}
+          </Field>
+        )}
+        {repasaz && (
+          <Box sx={{display: "flex", flexDirection: "column", gap: "6px", minWidth: 0}}>
+            <Choice<number>
+              label="Repasaž do"
+              value={d.repechageUntil}
+              items={[3, 2, 1, 0].map((k) => ({key: k, label: REPECHAGE_UNTIL_ROUNDS[k]}))}
+              onChange={(v) => set("repechageUntil", v)}
+              disabled={locked}
+            />
+            <Hint>
+              {errors.repechageUntil ??
+                (d.repechageUntil === 0
+                  ? "Repasaž mogu kupiti poraženi do finala; poraženi u finalu glavnog ide ravno u Finale repasaža."
+                  : `Repasaž mogu kupiti poraženi do ${until} finala. Tko izgubi poslije, ispao je.`)}
+            </Hint>
+          </Box>
+        )}
+        {repasaz && (
+          <Box sx={{display: "flex", flexDirection: "column", gap: "6px", minWidth: 0}}>
+            <Choice<"da" | "ne">
+              label="Ekstra život u velikom finalu"
+              value={extra ? "da" : "ne"}
+              items={[
+                {key: "da", label: "Da"},
+                {key: "ne", label: "Ne"},
+              ]}
+              onChange={(v) => set("extraLife", v === "da")}
+              disabled={locked || d.repechageUntil !== 0}
+            />
+            <Hint>
+              {errors.extraLife ??
+                "Samo uz Repasaž do finala, zadano Ne. Uz Da pobjednik glavnog kostura koji izgubi Veliko finale smije kupiti repasaž i igra Revanš."}
+            </Hint>
+          </Box>
+        )}
         <Box sx={{display: "flex", flexDirection: "column", gap: "6px", minWidth: 0}}>
           <Choice<"da" | "ne">
             label="Meč za 3. mjesto"
-            value={d.thirdPlace ? "da" : "ne"}
+            value={d.thirdPlace && !repasaz ? "da" : "ne"}
             items={[
               {key: "da", label: "Da"},
               {key: "ne", label: "Ne"},
             ]}
             onChange={(v) => set("thirdPlace", v === "da")}
+            disabled={repasaz}
           />
-          <Hint>{d.thirdPlace ? "Zadano je da se igra. Poraženi u 1/2 finala igraju za 3. mjesto." : "Poraženi u 1/2 finala dijele 3. mjesto."}</Hint>
+          <Hint>
+            {repasaz
+              ? "S repasažom ga nema: treće mjesto daje kostur Repasaža."
+              : d.thirdPlace
+                ? "Zadano je da se igra. Poraženi u 1/2 finala igraju za 3. mjesto."
+                : "Poraženi u 1/2 finala dijele 3. mjesto."}
+          </Hint>
         </Box>
       </Box>
-      <SubTitle icon={<EmojiEventsRoundedIcon />}>Broj partija po rundi</SubTitle>
+      <SubTitle icon={<EmojiEventsRoundedIcon />}>{repasaz ? "Broj partija po kolu" : "Broj partija po rundi"}</SubTitle>
+      {repasaz && <Hint>Kolo je runda glavnog kostura i runda Repasaža zajedno, pa obje igraju isti broj partija. Kad glavni kostur čeka, kolo igra samo Repasaž.</Hint>}
       <Box sx={{display: "grid", gridTemplateColumns: compact ? "repeat(2, minmax(0,1fr))" : "repeat(3, minmax(0,1fr))", gap: "10px"}}>
         {steppers.map((s) => (
           <Box key={s.name} sx={{display: "flex", flexDirection: "column", gap: "6px", minWidth: 0}}>
@@ -74,7 +140,10 @@ export function KnockoutFields({d, set, errors, locked, compact}: {d: Tournament
         ))}
       </Box>
       <Hint>
-        {errors.playoffBestOf ?? errors.thirdPlaceBestOf ?? "Neparno, od 1 do 9. Ranije runde su sve prije 1/8 finala (1/16, 1/32…), koliko ih bude. Meč staje čim netko ima većinu."}
+        {errors.playoffBestOf ??
+          errors.thirdPlaceBestOf ??
+          errors.repechageBestOf ??
+          "Neparno, od 1 do 9. Ranije runde su sve prije 1/8 finala (1/16, 1/32…), koliko ih bude. Meč staje čim netko ima većinu."}
       </Hint>
       <InfoNote icon={<InfoRoundedIcon />}>
         U kosturu su sve ekipe koje dođu, najmanje 4. Kostur se složi na dan turnira i nema gornje granice: 13 ekipa → kostur 16 i 3 slobodna prolaza, 24 → 32
@@ -126,7 +195,17 @@ function TeamsStepper({value, onChange, id}: {value: number; onChange: (n: numbe
   );
 }
 
-const settingsOf = (d: TournamentDraft) => ({playoff_best_of: d.bracketBestOf, third_place_best_of: d.thirdPlace ? d.thirdPlaceBestOf : null});
+const settingsOf = (d: TournamentDraft) => ({playoff_best_of: d.bracketBestOf, third_place_best_of: d.thirdPlace && !d.repechage ? d.thirdPlaceBestOf : null});
+
+// the form's Playoff as the simulation reads it (formSimulation, pure and tested)
+const playoffOf = (d: TournamentDraft): FormPlayoff => ({
+  playoff_best_of: d.bracketBestOf,
+  third_place_best_of: d.thirdPlace ? d.thirdPlaceBestOf : null,
+  repechage: d.repechage,
+  repechage_until: d.repechageUntil,
+  extra_life: d.extraLife,
+  repechage_best_of: d.repechageBestOf,
+});
 
 // Vremenska simulacija (PO1): the teams from the sign-ups (16 without any), the bracket and its Kolos, the estimate and
 // when it ends; Pogledaj kostur opens the bracket for the same number. registered: the teams signed up now
@@ -137,7 +216,7 @@ export function PlayoffSimulation({d, compact, registered}: {d: TournamentDraft;
   const minutes = Number(d.gameMinutes);
   const id = useId();
   if (!Number.isInteger(minutes) || minutes < 1) return null;
-  const sim = playoffSimulation({...settingsOf(d), game_minutes: minutes}, teams, d.start.trim() || null);
+  const {sim, missing, repasaz} = formSimulation(playoffOf(d), teams, minutes, d.start.trim() || null);
   if (!sim) return null;
   return (
     <Box component="section" aria-label="Vremenska simulacija" sx={{display: "flex", flexDirection: "column", gap: "12px"}}>
@@ -199,7 +278,9 @@ export function PlayoffSimulation({d, compact, registered}: {d: TournamentDraft;
           </Box>
         </Box>
       </Box>
+      {missing && <InfoNote icon={<InfoRoundedIcon />}>{missing}</InfoNote>}
       <Hint>
+        {repasaz ? "Simulacija računa da svi poraženi kupe repasaž, pa je ovo najduži turnir. " : ""}
         Svaka promjena broja ekipa ili postavki odmah mijenja kola, stolove i procjenu. Broj ekipa služi samo simulaciji: kreće od broja prijava (dok ih nema, od
         16), a na dan turnira kostur se složi od ekipa koje dođu.
       </Hint>
@@ -215,8 +296,14 @@ function BracketPreviewDialog({d, teams, onTeams, onClose, total}: {d: Tournamen
   const inputId = useId();
   useBackToClose(true, onClose, false);
   const columns = bracketPreview(settingsOf(d), teams) ?? [];
-  const sim = playoffSimulation({...settingsOf(d), game_minutes: Number(d.gameMinutes) || 35}, teams, null);
-  const facts = [sim?.headline.split(" · ")[0], "Bez repasaža", d.thirdPlace ? "Meč za 3. mjesto" : "Bez meča za 3. mjesto", `${columns.length} kola · ${total}`].filter(Boolean);
+  const {sim, repasaz} = formSimulation(playoffOf(d), teams, Number(d.gameMinutes) || 35, null);
+  // a Playoff s repasažom's whole board, every loser paying (PR1b)
+  const stageKolos = repasaz ? formPreviewKolos(playoffOf(d), teams) : null;
+  const board = stageKolos ? boardOf({kolos: stageKolos}, [], PHONE_LOOK) : null;
+  const until = REPECHAGE_UNTIL_ROUNDS[d.repechageUntil] ?? "1/2";
+  const facts = repasaz
+    ? [sim?.headline.split(" · ")[0], `Repasaž do ${until === "Finale" ? "finala" : until}`, "Svi poraženi kupe repasaž", `${sim?.rows.length ?? 0} kola · ${total}`]
+    : [sim?.headline.split(" · ")[0], "Bez repasaža", d.thirdPlace ? "Meč za 3. mjesto" : "Bez meča za 3. mjesto", `${columns.length} kola · ${total}`];
   return (
     <Dialog open fullScreen onClose={onClose} aria-labelledby={titleId} PaperProps={{sx: {background: color.cream, display: "flex", flexDirection: "column"}}}>
       <Box sx={{flex: "none", display: "flex", alignItems: "flex-start", gap: "12px", p: "18px 20px 12px"}}>
@@ -239,11 +326,17 @@ function BracketPreviewDialog({d, teams, onTeams, onClose, total}: {d: Tournamen
         <TeamsStepper id={inputId} value={teams} onChange={onTeams} />
       </Box>
       <Box sx={{flex: 1, minHeight: 0, overflow: "auto", px: "20px", pb: "20px"}}>
-        <Box sx={{display: "flex", gap: "14px", alignItems: "flex-start", width: "max-content"}}>
-          {columns.map((c) => (
-            <PreviewColumnCard key={c.kolo} c={c} />
-          ))}
-        </Box>
+        {board ? (
+          <Box aria-label="Kostur" sx={{position: "relative", width: board.layout.width, height: board.layout.height}}>
+            <BracketBoard rounds={board.rounds} repasaz={board.repasaz} grand={board.grand} look={PHONE_LOOK} layout={board.layout} />
+          </Box>
+        ) : (
+          <Box sx={{display: "flex", gap: "14px", alignItems: "flex-start", width: "max-content"}}>
+            {columns.map((c) => (
+              <PreviewColumnCard key={c.kolo} c={c} />
+            ))}
+          </Box>
+        )}
         <Box component="p" sx={{m: "14px 0 0", fontSize: 13, lineHeight: 1.45, color: color.muted, maxWidth: 560}}>
           Gdje su slobodni prolazi, ovdje je samo primjer: na dan turnira daje ih ždrijeb, nasumično.
         </Box>
