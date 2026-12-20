@@ -236,6 +236,9 @@ export type StatsScope = {kind: "all"} | {kind: CompetitionKind; id: number; nam
 export type TeamStats = {
   team_id: number;
   scope: StatsScope;
+  // the blue counter on top, as Kuća slavnih's for this team (the user, 20.12., DECISIONS 206): the leagues and
+  // tournaments it played, partije, dijeljenja, its štiglje, its points, its zvanja shown and the hours it played
+  counter: {leagues: number; tournaments: number; partije: number; dijeljenja: number; stiglje: number; bodovi: number; broj_zvanja: number; sati: number};
   // partije with hands on: the threshold counts these (O60)
   bela_partije: number;
   threshold: number;
@@ -397,9 +400,20 @@ export function teamStats(matches: StatMatch[], teamId: number, scope: StatsScop
       }
     : null;
 
+  const played = (kind: CompetitionKind) => new Set(own.filter((m) => m.competition.kind === kind).map((m) => m.competition.id)).size;
   return {
     team_id: teamId,
     scope,
+    counter: {
+      leagues: played("league"),
+      tournaments: played("tournament"),
+      partije: a.partije,
+      dijeljenja: a.hands,
+      stiglje: a.stiglje,
+      bodovi: a.pointsFor,
+      broj_zvanja: a.annCount,
+      sati: Math.round(a.tempoMinutes / 60),
+    },
     bela_partije: a.belaPartije,
     threshold: STATS_THRESHOLD,
     unlocked,

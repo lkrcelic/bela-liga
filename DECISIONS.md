@@ -5056,3 +5056,29 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       team the correction gives the table to loses its repasaž at once and plays the 1/2 finala, the other team can pay;
       red without `clearStaleRepechage` at the correction), `tournamentStages.test.ts` (the refusal's new words, changed
       for the intended change).
+
+206. **Plavi brojač na vrhu statistike ekipe; bez "u N partija"** (the user, 20.12.: "na vrhu statistike ekipa mora
+    biti isti plavi box kao kod kuće slavnih samo za tu ekipu … makni sve natpise u statistici koji spominju broj
+    partija"; STATISTIKA_PLAN.md O105).
+    - A team's Statistika (overall, on a league, and Moja ekipa on a competition) opens with Kuća slavnih's blue counter
+      (DECISIONS 202, now one shared component): partije · dijeljenja · its štiglje, then its points (shortened from a
+      million) · its zvanja shown · its hours of play (the tempo's partije). The heading is the leagues and tournaments
+      it played, overall only (on one league the page already names it). A tournament's reduced view has none.
+    - Rezultati no longer repeats what the counter shows (the user, 20.12.: "automatski sve stvari koje su u plavom
+      boxu miču iz sekcije rezultati"): no Partije and no Ukupno bodova rows (overall and on a league); a tournament's
+      Rezultati, with no counter, keeps them.
+    - Adut's grey summary ("Zovete 35 % · prođete 76 % · srušite 28 %") stays on one line: its font goes smaller in
+      steps as the screen needs (FitText with the new SUMMARY_STEPS: 1, 0.9, 0.8, 0.72, then "…").
+    - Gone: "N zvanja u N partija" (now "N zvanja"), "u N partija" under Štiglje po partiji and Primljene štiglje po
+      partiji, and "preračunat na vaših N partija" under a tournament's table ("na vaše partije"). The threshold card
+      (20 partije with hands) keeps its count: that is what it is for.
+    - Tests: unit `teamStats.test.ts` (the counter's figures from a league and two tournaments, the heading overall
+      only), Playwright `c9-statistika.spec.ts` (the counter with the heading and the team's partije from the database,
+      no "u N partija" in Štiglje and Zvanja, no Partije and Ukupno bodova in Rezultati, Adut's summary on one line and
+      whole; the counter under 20 partije too),
+      unit `fitText.test.ts` (SUMMARY_STEPS), `c9-statistika.racunalo.spec.ts`
+      (the counter in one row, its partije from the database), `c9-statistika-natjecanje.spec.ts` (a league's partije in
+      the counter, without a heading; a tournament with no counter and with Partije and Ukupno bodova; the tournament
+      table's line without the number of partije), changed for the
+      intended change.
+

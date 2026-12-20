@@ -118,6 +118,12 @@ export function shortPoints(n: number): string {
   return `${Number.isInteger(m) ? num(m) : num(m, 1)} mil.`;
 }
 
+// A team's blue counter (DECISIONS 206): its tiles are Kuća slavnih's; its heading the leagues and tournaments it
+// played, overall only (on one league the page says which)
+export function teamCounterHeading(s: Pick<TeamStats, "scope" | "counter">): string | null {
+  return s.scope.kind === "all" ? hallCompetitionsLine(s.counter) : null;
+}
+
 // Kuća slavnih's counter (canvas K1, option A, the user 20.12.): partije · dijeljenja · štiglje, then points (shortened)
 // · zvanja shown · hours of play; no points of zvanja there
 export function hallOfFameTiles(c: {partije: number; dijeljenja: number; stiglje: number; bodovi: number; broj_zvanja: number; sati: number}): {value: string; label: string}[] {

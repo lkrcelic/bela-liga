@@ -4,7 +4,7 @@
 import {expect, test} from "../../helpers/fixtures";
 import {belaPartijeOf, settledTeam} from "../../helpers/stats";
 
-test("Statistika: boks na ekipi otvara šest sekcija, zatvorene sa sažetkom; Rezultati iz baze, Adut s grafom hrabrosti", async ({as, db, healthy}) => {
+test("Statistika: boks na ekipi otvara plavi brojač ekipe i šest sekcija, zatvorene sa sažetkom; Rezultati iz baze, Adut u jednom retku i s grafom hrabrosti, Štiglje bez broja partija", async ({as, db, healthy}) => {
   const t = await settledTeam(db, 40);
   expect(t, "the generated world has a team with 40+ settled partije").toBeTruthy();
   const page = await as("player");
@@ -12,6 +12,15 @@ test("Statistika: boks na ekipi otvara šest sekcija, zatvorene sa sažetkom; Re
   await page.getByRole("navigation", {name: "Ekipa"}).getByRole("link", {name: /^Statistika Ukupno, kroz sva natjecanja/}).click();
   await expect(page).toHaveURL(new RegExp(`/teams/${t.team}/statistika$`));
   await expect(page.getByRole("heading", {name: "Statistika"})).toBeVisible();
+
+  // the blue counter on top, as Kuća slavnih's for this team (DECISIONS 206): its competitions, then its partije from
+  // the database first of six
+  const counter = page.getByRole("region", {name: "Brojač ekipe"});
+  await expect(counter.getByRole("heading", {name: /^\d+ (liga|lige) · \d+ (turnir|turnira)$/})).toBeVisible();
+  const tiles = counter.getByRole("listitem");
+  await expect(tiles).toHaveCount(6);
+  await expect(tiles.nth(0)).toHaveText(new RegExp(`^${t.partije}partij[ae]$`));
+  await expect(tiles.nth(5)).toHaveText(/^\d+ hkartanja$/);
 
   // six sections, every one closed with its summary
   const sections = ["Rezultati", "Adut", "Zvanja", "Štiglje", "Tempo", "Rekordi ekipe"];
@@ -22,16 +31,33 @@ test("Statistika: boks na ekipi otvara šest sekcija, zatvorene sa sažetkom; Re
   // Rezultati opens: partije and P – I from the database, the form's partije open their table
   const rez = page.getByRole("region", {name: "Rezultati"});
   await rez.getByRole("button", {expanded: false}).click();
-  await expect(rez.getByRole("group", {name: "Partije", exact: true})).toContainText(String(t.partije));
+  // partije and points are in the blue counter, not in Rezultati (DECISIONS 206)
+  await expect(rez.getByRole("group", {name: "Partije", exact: true})).toHaveCount(0);
+  await expect(rez.getByRole("group", {name: "Ukupno bodova"})).toHaveCount(0);
   await expect(rez.getByRole("group", {name: "Pobjede – porazi"})).toContainText(`${t.won} – ${lost}`);
   const form = rez.getByRole("list", {name: "Forma: zadnjih 10 partija"}).getByRole("link");
   await expect(form.first()).toHaveAttribute("href", /\/(league\/\d+\/daily-standings\/table|turniri\/\d+\/stol)\/\d+$/);
 
-  // Adut: the three rates with their averages, and Graf hrabrosti with the team on it
+  // Adut: its grey summary on one line, its font smaller as the screen needs (DECISIONS 206)
   const adut = page.getByRole("region", {name: "Adut"});
+  const summary = adut.getByText(/^Zovete \d+ % · prođete \d+ % · srušite \d+ %$/);
+  await expect(summary).toBeVisible();
+  const lineHeight = await summary.evaluate((e) => parseFloat(getComputedStyle(e).lineHeight) || parseFloat(getComputedStyle(e).fontSize) * 1.5);
+  expect((await summary.boundingBox())!.height).toBeLessThan(lineHeight * 1.5);
+  // and whole: smaller if it has to be, not cut off with "…"
+  expect(await summary.evaluate((e) => (e.parentElement as HTMLElement).scrollWidth <= (e.parentElement as HTMLElement).clientWidth + 1)).toBe(true);
+  // Adut: the three rates with their averages, and Graf hrabrosti with the team on it
   await adut.getByRole("button", {expanded: false}).click();
   for (const item of ["Zovete", "Prođete", "Srušite"]) await expect(adut.getByRole("group", {name: item, exact: true})).toContainText(/\d+ %.*prosjek \d+ %/);
   await expect(adut.getByRole("img", {name: /^Graf hrabrosti: vi zovete/})).toBeVisible();
+
+  // Štiglje and Zvanja without "u N partija" lines (DECISIONS 206)
+  for (const name of ["Štiglje", "Zvanja"]) {
+    const sec = page.getByRole("region", {name});
+    await sec.getByRole("button", {expanded: false}).click();
+    await expect(sec.getByRole("group").first()).toBeVisible();
+    await expect(sec).not.toContainText(/u \d+ partij/);
+  }
   await healthy(page);
 });
 
@@ -46,6 +72,8 @@ test("Statistika ispod 20 partija s igrama: samo Rezultati i koliko još treba; 
   await expect(box).toBeVisible();
   await box.click();
   await expect(page.getByRole("region", {name: "Rezultati"}).getByRole("button", {expanded: true})).toBeVisible();
+  // the blue counter is there under 20 partije too (DECISIONS 206)
+  await expect(page.getByRole("region", {name: "Brojač ekipe"}).getByRole("listitem")).toHaveCount(6);
   const lock = page.getByRole("region", {name: "Statistika nakon 20 partija"});
   await expect(lock.getByRole("progressbar", {name: "Odigrane partije s igrama"})).toHaveAttribute("aria-valuenow", String(20 - left));
   await expect(lock).toContainText(`Još ${left} partij`);

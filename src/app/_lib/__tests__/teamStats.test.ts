@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import {computeHandTotals} from "../bela/scoring";
 import {test} from "node:test";
-import {num, recordRow, scopeLine, sectionSummaries, streakLabel, tournamentSummaries} from "../stats/statsView";
+import {num, recordRow, scopeLine, sectionSummaries, streakLabel, teamCounterHeading, tournamentSummaries} from "../stats/statsView";
 import {callerFell, diffTag, inCompetition, monthOf, remaining, StatHand, StatMatch, tournamentStats, ZvanjeType, streaks, teamRecords, teamStats, ordered, minutesOf, STATS_THRESHOLD} from "../stats/teamStats";
 
 const A = 1,
@@ -256,4 +256,22 @@ test("a tournament's summaries: the place in Rezultati, the zvanja counted, the 
   assert.equal(scopeLine(null, null), "ukupno, kroz sva natjecanja");
   assert.equal(scopeLine({kind: "league", id: 1, name: "Jesen 2026"}, {kind: "league"}), "Jesen 2026");
   assert.equal(scopeLine(null, {kind: "tournament"}), "na turniru");
+});
+
+test("the team's blue counter (DECISIONS 206): its leagues and tournaments, partije, dijeljenja, its štiglje, points, zvanja shown and hours; the heading only overall", () => {
+  const at = (min: number) => ({start: new Date("2026-11-01T20:00:00Z"), end: new Date(new Date("2026-11-01T20:00:00Z").getTime() + min * 60_000)});
+  const ms = [
+    // a league partija: A's štiglja and a 20 and 50; 30 minutes
+    match({competition: {kind: "league", id: 1, name: "Jesen"}, score: [1001, 700], ...at(30), hands: [real({caller: 1, game: [252, 0], stiglja: true, zvanja: [[20, 50], []]}), real({caller: 2, game: [62, 100], zvanja: [[], [20]]})]}),
+    // two tournaments, no hands; 60 minutes and none measured; a second partija in tournament 7 (still two tournaments)
+    match({competition: {kind: "tournament", id: 7, name: "Kup"}, score: [600, 1001], ...at(60)}),
+    match({competition: {kind: "tournament", id: 7, name: "Kup"}, score: [1001, 900]}),
+    match({competition: {kind: "tournament", id: 8, name: "Kup 2"}, score: [1001, 400]}),
+    // B's partija without A
+    match({team1: B, team2: 99, names: ["B", "X"]}),
+  ];
+  const s = teamStats(ms, A);
+  assert.deepEqual(s.counter, {leagues: 1, tournaments: 2, partije: 4, dijeljenja: 2, stiglje: 1, bodovi: 1001 + 600 + 1001 + 1001, broj_zvanja: 2, sati: 2});
+  assert.equal(teamCounterHeading(s), "1 liga · 2 turnira");
+  assert.equal(teamCounterHeading({...s, scope: {kind: "league", id: 1, name: "Jesen"}}), null);
 });

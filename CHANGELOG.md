@@ -2,6 +2,18 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 20.12.2026 · Statistika ekipe: plavi brojač
+
+On development, not live yet. (DECISIONS 206).
+
+### Igrači
+- Statistika ekipe počinje **plavim brojačem** kao u Kući slavnih, za tu ekipu: koliko liga i turnira, partije, dijeljenja, štiglje, bodovi, zvanja i sati kartanja.
+
+### Promijenjeno
+- U statistici više nema natpisa poput „u 26 partija”.
+- Iz sekcije **Rezultati** maknuti su retci **Partije** i **Ukupno bodova**: to je sad u plavom brojaču.
+- Sažetak sekcije **Adut** je uvijek u jednom retku; na užem ekranu font se malo smanji.
+
 ## 20.12.2026 · Statistika ekipe bez zvanja protivnika
 
 On development, not live yet. (DECISIONS 204).

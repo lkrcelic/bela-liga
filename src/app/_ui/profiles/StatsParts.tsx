@@ -6,11 +6,12 @@
 import type {FormRow, StatRecord, TeamStats, TournamentTeamStats} from "@/app/_lib/stats/teamStats";
 import type {TeamStatsResponse} from "@/app/_lib/service/stats/team";
 import {diffTag, remaining, ZVANJA} from "@/app/_lib/stats/teamStats";
-import {avgLine, dateLine, num, recordRow, sectionSummaries, streakLabel, tournamentSummaries} from "@/app/_lib/stats/statsView";
+import {avgLine, dateLine, hallOfFameTiles, num, recordRow, sectionSummaries, streakLabel, teamCounterHeading, tournamentSummaries} from "@/app/_lib/stats/statsView";
 import {count, NOUN} from "@/app/_lib/ui/text";
 import {TransitionLink} from "@/app/_lib/viewTransitions";
 import {color, font, tint} from "@/app/_styles/tokens";
-import {buttonBase, Card, ErrorNote, eyebrowSx, LoadingRows} from "@/app/_ui/sp";
+import {buttonBase, Card, ErrorNote, eyebrowSx, FitText, LoadingRows} from "@/app/_ui/sp";
+import {SUMMARY_STEPS} from "@/app/_lib/ui/fitText";
 import BoltRoundedIcon from "@mui/icons-material/BoltRounded";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
@@ -21,6 +22,7 @@ import TimerOutlinedIcon from "@mui/icons-material/TimerOutlined";
 import {Box} from "@mui/material";
 import React, {useState} from "react";
 import type {Overview} from "@/app/_hooks/useOverview";
+import {BlueCounter} from "./BlueCounter";
 
 const tableHref = (m: {round_id: number; competition: {kind: "league" | "tournament"; id: number}}) =>
   m.competition.kind === "league" ? `/league/${m.competition.id}/daily-standings/table/${m.round_id}` : `/turniri/${m.competition.id}/stol/${m.round_id}`;
@@ -42,7 +44,8 @@ export const ICON = {
 
 // ---------- a section and an item ----------
 
-export function StatSection({icon, title, summary, collapsible, startsOpen = false, children}: {icon: React.ReactNode; title: string; summary: string; collapsible: boolean; startsOpen?: boolean; children: React.ReactNode}) {
+// oneLine: the summary stays on one line, its font smaller as the screen needs (FitText, SUMMARY_STEPS; Adut's)
+export function StatSection({icon, title, summary, collapsible, startsOpen = false, oneLine = false, children}: {icon: React.ReactNode; title: string; summary: string; collapsible: boolean; startsOpen?: boolean; oneLine?: boolean; children: React.ReactNode}) {
   const [open, setOpen] = useState(startsOpen || !collapsible);
   const head = (
     <>
@@ -53,9 +56,15 @@ export function StatSection({icon, title, summary, collapsible, startsOpen = fal
         <Box component="span" sx={{fontSize: 15, fontWeight: 700}}>
           {title}
         </Box>
-        <Box component="span" sx={{fontSize: 13, color: color.muted}}>
-          {summary}
-        </Box>
+        {oneLine ? (
+          <FitText steps={SUMMARY_STEPS} sx={{fontSize: 13, color: color.muted}}>
+            {summary}
+          </FitText>
+        ) : (
+          <Box component="span" sx={{fontSize: 13, color: color.muted}}>
+            {summary}
+          </Box>
+        )}
       </Box>
     </>
   );
@@ -166,9 +175,8 @@ function ResultsBody({s}: {s: TeamStats}) {
   const streak = streakLabel(r.streak);
   return (
     <>
-      <Item title="Partije" sub={s.scope.kind === "league" ? "odigrano u ligi" : "ukupno odigrano"} value={num(r.partije)} />
+      {/* partije and points are in the blue counter above (DECISIONS 206) */}
       <Item title="Pobjede – porazi" sub={r.win_pct == null ? undefined : `${r.win_pct} % pobjeda`} value={`${r.won} – ${r.lost}`} />
-      <Item title="Ukupno bodova" sub={`primljeno ${num(r.points_against)}`} value={num(r.points_for)} under={r.points_per == null ? null : `${num(r.points_per)} po partiji`} />
       <Item title="Gol razlika" sub={`ukupno ${num(r.diff_total, 0, true)}`} value={num(r.diff_per, 0, true)} under="prosjek po partiji" />
       {streak && (
         <Box sx={{display: "flex", alignItems: "center", gap: "12px", p: "12px 16px", borderTop: `1px solid ${tint.navy[8]}`}}>
@@ -293,7 +301,7 @@ function ZvanjaBody({s}: {s: TeamStats}) {
   const z = s.zvanja!;
   return (
     <>
-      <Item title="Ukupno zvanja" sub={`${count(z.broj, NOUN.zvanje)} u ${count(s.bela_partije, NOUN.partija)}`} value={num(z.ukupno_bodova)} under="bodova" />
+      <Item title="Ukupno zvanja" sub={count(z.broj, NOUN.zvanje)} value={num(z.ukupno_bodova)} under="bodova" />
       <Item title="Zvanja po partiji" sub={z.broj_po_partiji == null ? undefined : `bodova, prosječno ${num(z.broj_po_partiji, 1)} zvanja`} value={num(z.po_partiji.value)} under={avgLine(z.po_partiji)} tag={diffTag(z.po_partiji, 0, true)} />
       {subhead("Po vrsti · ukupno", "20 uključuje belu")}
       <Box component="ul" aria-label="Zvanja po vrsti" sx={{m: 0, p: "4px 16px 14px", listStyle: "none", display: "grid", gridTemplateColumns: "repeat(5, minmax(0,1fr))", gap: "6px"}}>
@@ -317,9 +325,9 @@ function StigljeBody({s}: {s: TeamStats}) {
   return (
     <>
       <Item title="Ukupno štiglja" sub="svi štihovi vama" value={num(st.ukupno)} />
-      <Item title="Štiglje po partiji" sub={`u ${count(s.bela_partije, NOUN.partija)}`} value={num(st.po_partiji.value, 2)} under={avgLine(st.po_partiji, "", 2)} tag={diffTag(st.po_partiji, 2, true)} />
+      <Item title="Štiglje po partiji" value={num(st.po_partiji.value, 2)} under={avgLine(st.po_partiji, "", 2)} tag={diffTag(st.po_partiji, 2, true)} />
       <Item title="Ukupno primljenih štiglja" sub="svi štihovi protivniku" value={num(st.primljene)} />
-      <Item title="Primljene štiglje po partiji" sub={`u ${count(s.bela_partije, NOUN.partija)}`} value={num(st.primljene_po_partiji.value, 2)} under={avgLine(st.primljene_po_partiji, "", 2)} tag={diffTag(st.primljene_po_partiji, 2)} />
+      <Item title="Primljene štiglje po partiji" value={num(st.primljene_po_partiji.value, 2)} under={avgLine(st.primljene_po_partiji, "", 2)} tag={diffTag(st.primljene_po_partiji, 2)} />
       <Item title="Kontra štiglje" sub="kad zove protivnik" value={num(st.kontra)} />
     </>
   );
@@ -399,6 +407,8 @@ export function StatsSections({stats, desktop = false}: {stats: Overview<TeamSta
   const s = any as TeamStats;
   const sum = sectionSummaries(s);
   const collapsible = !desktop;
+  // the blue counter on top, as Kuća slavnih's for this team (DECISIONS 206)
+  const counter = <BlueCounter label="Brojač ekipe" heading={teamCounterHeading(s)} tiles={hallOfFameTiles(s.counter)} desktop={desktop} />;
   const results = (
     <StatSection icon={ICON.rezultati} title="Rezultati" summary={sum.rezultati} collapsible={collapsible} startsOpen={!s.unlocked}>
       <ResultsBody s={s} />
@@ -407,13 +417,14 @@ export function StatsSections({stats, desktop = false}: {stats: Overview<TeamSta
   if (!s.unlocked) {
     return (
       <>
+        {counter}
         {results}
         <LockCard s={s} />
       </>
     );
   }
   const adut = (
-    <StatSection icon={ICON.adut} title="Adut" summary={sum.adut} collapsible={collapsible}>
+    <StatSection icon={ICON.adut} title="Adut" summary={sum.adut} collapsible={collapsible} oneLine>
       <AdutBody s={s} />
     </StatSection>
   );
@@ -440,6 +451,7 @@ export function StatsSections({stats, desktop = false}: {stats: Overview<TeamSta
   if (!desktop) {
     return (
       <>
+        {counter}
         {results}
         {adut}
         {zvanja}
@@ -451,18 +463,21 @@ export function StatsSections({stats, desktop = false}: {stats: Overview<TeamSta
   }
   const col = {minWidth: 0, display: "flex", flexDirection: "column", gap: "16px"} as const;
   return (
-    <Box sx={{display: "grid", gridTemplateColumns: "repeat(3, minmax(0,1fr))", gap: "20px", alignItems: "start"}}>
-      <Box sx={col}>{results}</Box>
-      <Box sx={col}>
-        {adut}
-        {tempo}
+    <>
+      {counter}
+      <Box sx={{display: "grid", gridTemplateColumns: "repeat(3, minmax(0,1fr))", gap: "20px", alignItems: "start"}}>
+        <Box sx={col}>{results}</Box>
+        <Box sx={col}>
+          {adut}
+          {tempo}
+        </Box>
+        <Box sx={col}>
+          {zvanja}
+          {stiglje}
+          {records}
+        </Box>
       </Box>
-      <Box sx={col}>
-        {zvanja}
-        {stiglje}
-        {records}
-      </Box>
-    </Box>
+    </>
   );
 }
 
@@ -513,7 +528,7 @@ function TournamentSections({s, desktop}: {s: TournamentTeamStats; desktop: bool
         </tbody>
       </Box>
       <Box component="p" sx={{m: "0 16px 14px", fontSize: 12.5, color: color.muted}}>
-        Prosjek turnira preračunat na vaših {count(s.bela_partije, NOUN.partija)}.
+        Prosjek turnira preračunat na vaše partije.
       </Box>
     </StatSection>
   );

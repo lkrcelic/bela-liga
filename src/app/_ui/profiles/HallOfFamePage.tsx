@@ -10,7 +10,7 @@ import useIsDesktop from "@/app/_hooks/useIsDesktop";
 import useNavStack from "@/app/_hooks/useNavStack";
 import type {HallLine, HallOfFame, TrophyLine} from "@/app/_lib/stats/competitionStats";
 import {hallCompetitionsLine, hallOfFameTiles, hallSummaries, num} from "@/app/_lib/stats/statsView";
-import {color, font, tint} from "@/app/_styles/tokens";
+import {color} from "@/app/_styles/tokens";
 import {Card, DesktopShell, ErrorNote, eyebrowSx, LoadingRows, PlayerPageTop} from "@/app/_ui/sp";
 import PlayerFrame from "@/app/_ui/tournaments/PlayerFrame";
 import EmojiEventsOutlinedIcon from "@mui/icons-material/EmojiEventsOutlined";
@@ -20,6 +20,7 @@ import StarOutlineRoundedIcon from "@mui/icons-material/StarOutlineRounded";
 import StyleOutlinedIcon from "@mui/icons-material/StyleOutlined";
 import {Box} from "@mui/material";
 import React from "react";
+import {BlueCounter} from "./BlueCounter";
 import {RankedLines, TopLines} from "./HallParts";
 import {StatSection} from "./StatsParts";
 
@@ -29,49 +30,9 @@ const label = (text: string) => (
   </Box>
 );
 
-// the counter (canvas K1, option A): a navy card with "1 liga · 10 turnira" on top, then two rows of three without
-// boxes, thin lines between them: partije · dijeljenja · štiglje larger, points (shortened) · zvanja · hours smaller.
-// On the computer the six in one row.
+// the counter (canvas K1, option A): the shared blue counter, the competitions as its heading
 function Counter({h, desktop}: {h: HallOfFame; desktop: boolean}) {
-  const tiles = hallOfFameTiles(h.counter);
-  const line = `1px solid ${tint.white[14]}`;
-  return (
-    <Box component="section" aria-label="Brojač zajednice" sx={{flex: "none", background: color.navy, color: color.white, borderRadius: "24px", p: "16px 18px 18px", display: "flex", flexDirection: "column", gap: "14px"}}>
-      <Box component="h2" sx={{m: 0, fontSize: 12.5, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: color.cream}}>
-        {hallCompetitionsLine(h)}
-      </Box>
-      <Box
-        component="ul"
-        sx={{
-          m: 0,
-          p: 0,
-          listStyle: "none",
-          display: "grid",
-          gridTemplateColumns: desktop ? "repeat(6, minmax(0,1fr))" : "repeat(3, minmax(0,1fr))",
-          "& > li": {display: "flex", flexDirection: "column", gap: "4px", minWidth: 0, px: "10px", borderLeft: line},
-          ...(desktop
-            ? {"& > li:first-of-type": {pl: 0, borderLeft: 0}}
-            : {
-                "& > li:nth-of-type(3n+1)": {pl: 0, borderLeft: 0},
-                "& > li:nth-of-type(-n+3)": {pb: "14px"},
-                "& > li:nth-of-type(n+4)": {pt: "14px", borderTop: line},
-                "& > li:nth-of-type(n+4) b": {fontSize: 20},
-              }),
-        }}
-      >
-        {tiles.map((t) => (
-          <Box key={t.label} component="li">
-            <Box component="b" sx={{fontFamily: font.display, fontSize: desktop ? 28 : 26, fontWeight: 800, lineHeight: 1, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap"}}>
-              {t.value}
-            </Box>
-            <Box component="span" sx={{fontSize: 12, color: tint.white[70]}}>
-              {t.label}
-            </Box>
-          </Box>
-        ))}
-      </Box>
-    </Box>
-  );
+  return <BlueCounter label="Brojač zajednice" heading={hallCompetitionsLine(h)} tiles={hallOfFameTiles(h.counter)} desktop={desktop} />;
 }
 
 const plain = (lines: HallLine[], unit = "") => (i: number) => `${num(lines[i].value)}${unit}`;

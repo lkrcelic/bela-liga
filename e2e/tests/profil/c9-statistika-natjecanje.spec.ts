@@ -41,12 +41,18 @@ test("Turnir: igrač čija je ekipa igrala otvara Statistiku turnira, s Rezultat
   const rez = page.getByRole("region", {name: "Rezultati"});
   await expect(rez.getByRole("group", {name: "Partije", exact: true})).toContainText(String(partije));
   await expect(rez.getByRole("group", {name: "Pobjede – porazi"})).toContainText(`${place}. mjesto`);
+  // a tournament's reduced view has no blue counter, so its Rezultati keeps Partije and Ukupno bodova (DECISIONS 206)
+  await expect(page.getByRole("region", {name: "Brojač ekipe"})).toHaveCount(0);
+  await expect(rez.getByRole("group", {name: "Ukupno bodova"})).toBeVisible();
   // the Bela blok table: ours and the tournament's average, five rows
   const igra = page.getByRole("region", {name: "Igra"});
   await igra.getByRole("button", {expanded: false}).click();
   const table = igra.getByRole("table", {name: "Igra: mi i prosjek turnira"});
   await expect(table.getByRole("rowheader")).toHaveText(["Zvanja", "Padovi", "Rušenja", "Zvao adut", "Štiglje"]);
-  await expect(igra.getByText(new RegExp(`^Prosjek turnira preračunat na vaših ${withHands} partij`))).toBeVisible();
+  // the table is there because the team has partije with hands on this tournament; the line under it names no number
+  // of partije any more (DECISIONS 206)
+  expect(withHands).toBeGreaterThan(0);
+  await expect(igra.getByText("Prosjek turnira preračunat na vaše partije.", {exact: true})).toBeVisible();
   // no streak or form on a tournament (O25, O45)
   await expect(page.getByRole("list", {name: "Forma: zadnjih 10 partija"})).toHaveCount(0);
   await healthy(page);
@@ -67,8 +73,9 @@ test("Liga: s večeri lige igrač otvara Statistiku svoje ekipe u toj ligi, samo
   await expect(page).toHaveURL(new RegExp(`/league/${league.id}/statistika$`));
   await expect(page.getByText(league.name, {exact: true})).toBeVisible();
   await expect(page.getByRole("tab", {name: "Moja ekipa"})).toHaveAttribute("aria-selected", "true");
-  const rez = page.getByRole("region", {name: "Rezultati"});
-  if (!(await rez.getByRole("button", {expanded: true}).isVisible())) await rez.getByRole("button", {expanded: false}).click();
-  await expect(rez.getByRole("group", {name: "Partije", exact: true})).toContainText(String(partije));
+  // the league's partije in the team's blue counter, which on one league has no heading (DECISIONS 206)
+  const counter = page.getByRole("region", {name: "Brojač ekipe"});
+  await expect(counter.getByRole("listitem").first()).toHaveText(new RegExp(`^${partije}partij[ae]$`));
+  await expect(counter.getByRole("heading")).toHaveCount(0);
   await healthy(page);
 });
