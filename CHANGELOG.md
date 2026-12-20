@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 21.12.2026 · Info ikona kod Zvanja u Bela bloku
+
+On development, not live yet.
+
+### Promijenjeno
+- **Bela blok, nova partija** (Mi · Vi i Ekipe): ispod izbora Zvanja više nema podcrtanog teksta. Uz naslov **Zvanja** je mala **(i)** ikona koja otvara popis zvanja po jačini.
+
 ## 21.12.2026 · Red bedževa na kartici ekipe
 
 On development, not live yet. (DECISIONS 212).

@@ -50,10 +50,31 @@ export function BlokSubPage({
 
 export const labelSx = {m: 0, p: "6px 4px 0", fontSize: 13, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", color: color.muted} as const;
 
-export function SectionTitle({children, sx}: {children: React.ReactNode; sx?: SxProps<Theme>}) {
-  return (
-    <Box component="h2" sx={{...labelSx, ...(sx as object)}}>
+export function SectionTitle({children, sx, action}: {children: React.ReactNode; sx?: SxProps<Theme>; action?: React.ReactNode}) {
+  const title = (
+    <Box component="h2" sx={{...labelSx, ...(action ? {} : (sx as object))}}>
       {children}
+    </Box>
+  );
+  if (!action) return title;
+  return (
+    <Box sx={{display: "flex", alignItems: "flex-end", justifyContent: "space-between", ...(sx as object)}}>
+      {title}
+      {action}
+    </Box>
+  );
+}
+
+// The (i) next to a section title (canvas Treseta blok · InfoTip): a white 30 px circle in a 44 px hit area
+export function InfoButton({label, onClick}: {label: string; onClick: () => void}) {
+  return (
+    <Box component="button" type="button" aria-label={label} title={label} onClick={onClick} sx={{...buttonBase, width: 44, height: 44, m: "-8px -8px -8px 0", display: "flex", alignItems: "center", justifyContent: "center", flex: "none"}}>
+      <Box component="span" aria-hidden sx={{width: 30, height: 30, borderRadius: "50%", background: color.white, boxShadow: shadow.pill, display: "flex", alignItems: "center", justifyContent: "center"}}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={color.navy} strokeWidth="2.6" strokeLinecap="round">
+          <path d="M12 11v7" />
+          <circle cx="12" cy="6.5" r="0.6" fill={color.navy} />
+        </svg>
+      </Box>
     </Box>
   );
 }
@@ -146,11 +167,13 @@ export function TargetPicker({value, onChange}: {value: BlokTarget; onChange: (t
   );
 }
 
-// Sa zvanjima · Samo Bela, and under it the sheet of the zvanja (Zvanja po jačini, or Bela vrijedi 20)
+// Zvanja: the title with its (i), which opens the sheet of the zvanja (Zvanja po jačini, or only Bela), and Sa zvanjima ·
+// Samo Bela under it
 export function ZvanjaPicker({declarations, onChange}: {declarations: boolean; onChange: (d: boolean) => void}) {
   const [sheet, setSheet] = useState(false);
   return (
     <>
+      <SectionTitle action={<InfoButton label="Koja su zvanja" onClick={() => setSheet(true)} />}>Zvanja</SectionTitle>
       <Segmented<"da" | "ne">
         variant="track"
         size={52}
@@ -163,14 +186,6 @@ export function ZvanjaPicker({declarations, onChange}: {declarations: boolean; o
           {key: "ne", label: "Samo Bela"},
         ]}
       />
-      <Box
-        component="button"
-        type="button"
-        onClick={() => setSheet(true)}
-        sx={{...buttonBase, alignSelf: "center", height: 40, mt: "-6px", px: "4px", fontSize: 14, fontWeight: 600, color: color.muted, textDecoration: "underline", textUnderlineOffset: "3px"}}
-      >
-        {declarations ? "Zvanja po jačini" : "Bela vrijedi 20"}
-      </Box>
       <ZvanjaSheet open={sheet} onClose={() => setSheet(false)} declarations={declarations} />
     </>
   );

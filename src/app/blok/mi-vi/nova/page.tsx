@@ -44,7 +44,6 @@ export default function MiViNewPage() {
       <VersusCard slots={[{name: "Mi"}, {name: "Vi"}]} />
       <SectionTitle>Igra se do</SectionTitle>
       <TargetPicker value={target} onChange={setTarget} />
-      <SectionTitle>Zvanja</SectionTitle>
       <ZvanjaPicker declarations={declarations} onChange={setDeclarations} />
       <SectionTitle>Smjer miješanja</SectionTitle>
       <DealDirPicker value={dealDir} onChange={setDealDir} />

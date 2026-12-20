@@ -426,3 +426,21 @@ test("gostov Mi · Vi prelazi na račun nakon prijave, a na poslužitelju se igr
     await db.blokSeries.deleteMany({where: {owner_id: me.id}});
   }
 });
+
+test("Nova partija: (i) kod Zvanja otvara Zvanja po jačini, a uz Samo Bela samo Bela vrijedi", async ({as, healthy}) => {
+  const page = await as("guest");
+  await page.goto("/blok/mi-vi/nova");
+  // the explanation is an (i) next to the title, no line of text under the choice
+  await expect(page.getByRole("button", {name: "Zvanja po jačini"})).toHaveCount(0);
+  await page.getByRole("button", {name: "Koja su zvanja"}).click();
+  const sheet = page.getByRole("dialog", {name: "Zvanja po jačini"});
+  await expect(sheet.getByText("Četiri dečka")).toBeVisible();
+  await expect(sheet.getByText("Igra se bez zvanja · vrijedi samo Bela")).toHaveCount(0);
+  await sheet.getByRole("button", {name: "Zatvori"}).click();
+  await expect(sheet).toBeHidden();
+
+  await page.getByRole("radiogroup", {name: "Zvanja"}).getByRole("radio", {name: "Samo Bela"}).click();
+  await page.getByRole("button", {name: "Koja su zvanja"}).click();
+  await expect(page.getByRole("dialog", {name: "Zvanja po jačini"}).getByText("Igra se bez zvanja · vrijedi samo Bela")).toBeVisible();
+  await healthy(page);
+});

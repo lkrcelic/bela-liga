@@ -170,7 +170,6 @@ export default function BlokTeamsPage() {
       <>
         <SectionTitle>Igra se do</SectionTitle>
         <TargetPicker value={target} onChange={(t) => swap({do: t})} />
-        <SectionTitle>Zvanja</SectionTitle>
         <ZvanjaPicker declarations={declarations} onChange={(d) => swap({zvanja: d})} />
         <SectionTitle>Smjer miješanja</SectionTitle>
         <DealDirPicker value={dealDir} onChange={(d) => swap({smjer: d})} />
