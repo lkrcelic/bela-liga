@@ -2,7 +2,6 @@
 
 import {QuietCard} from "@/app/_ui/home/TonightCards";
 import {TournamentCard, TournamentDetail, TournamentEntryView, TournamentPrizeView} from "@/app/_interfaces/tournament";
-import useAuthStore from "@/app/_store/authStore";
 import useGuestSheet from "@/app/_store/guestSheetStore";
 import {isSafeUrl, nightLabel} from "@/app/_lib/nights";
 import {daysUntilLabel, feeLabel, formatLabel, formatRow, liveProgressLabel, prizeItems, prizeSummary, repechageRow, rulesLabel} from "@/app/_lib/tournaments";
@@ -123,20 +122,6 @@ export function SeatsNote({t}: {t: Pick<TournamentCard, "max_teams">}) {
         <Box component="span" sx={{fontSize: 13.5, lineHeight: 1.4, color: color.cream}}>
           {limited ? "Prijave idu redom. Ako je turnir pun, odmah ti javimo koji ste na listi čekanja." : "Turnir nema ograničen broj ekipa."}
         </Box>
-      </Box>
-    </Box>
-  );
-}
-
-// The same on a card's light band (UpcomingCard), in place of the bubbles and the count
-function SeatsChip({t}: {t: Pick<TournamentCard, "max_teams">}) {
-  return (
-    <Box sx={{display: "flex", alignItems: "center", gap: "8px", minWidth: 0, fontSize: 14, fontWeight: 600, color: color.ink2}}>
-      <Box aria-hidden sx={{flex: "none", width: 30, height: 30, borderRadius: "50%", background: color.lineFill, color: color.navy, display: "flex", alignItems: "center", justifyContent: "center", "& svg": {fontSize: 18}}}>
-        <EventSeatRoundedIcon />
-      </Box>
-      <Box component="span" sx={ellipsis}>
-        {t.max_teams != null ? "Mjesta ograničena" : "Mjesta za sve"}
       </Box>
     </Box>
   );
@@ -635,68 +620,6 @@ function todayLine(t: TournamentCard): string | null {
 export function NoTournamentCard() {
   // the white card of Liga's Nema zakazane večeri (Claude Design 01 A, Turniri card 14)
   return <QuietCard title="Nema nadolazećih turnira" text="Kad se objavi novi turnir, ovdje se možeš prijaviti." icon={<EmojiEventsRoundedIcon />} />;
-}
-
-// A tournament coming up (S2–S4, D1): the date tile, its name, time, place and Bez zvanja; under it the players
-// signed up and Vidi stranicu (the page first, Prijavi se is there), or that the viewer is in it
-export function UpcomingCard({t}: {t: TournamentCard}) {
-  // a guest's Prijavi se opens "Sjedni za stol." ("Gost i poziv" G1); a player's opens the tournament's page first
-  const guest = useAuthStore((s) => s.user == null);
-  const showGuestSheet = useGuestSheet((s) => s.show);
-  return (
-    <Card component="li" sx={{p: "14px", display: "flex", flexDirection: "column", gap: "12px", borderRadius: "22px"}}>
-      <Box component={TransitionLink} href={tournamentHref(t.id)} sx={{display: "flex", alignItems: "center", gap: "12px", color: color.ink, textDecoration: "none", minWidth: 0}}>
-        <DateTile date={t.date} size={48} />
-        <Box sx={{minWidth: 0, display: "flex", flexDirection: "column", gap: "3px"}}>
-          <Box component="span" sx={{fontSize: 18, fontWeight: 800, lineHeight: 1.15, overflowWrap: "anywhere"}}>
-            {t.name}
-          </Box>
-          <Box component="span" sx={{display: "flex", alignItems: "center", flexWrap: "wrap", gap: "4px 10px", fontSize: 13, color: color.ink2, "& svg": {fontSize: 16, color: color.muted}}}>
-            {t.start_time && (
-              <Box component="span" sx={{display: "inline-flex", alignItems: "center", gap: "3px"}}>
-                <ScheduleRoundedIcon aria-hidden />
-                {t.start_time}
-              </Box>
-            )}
-            {t.location.name && (
-              <Box component="span" sx={{display: "inline-flex", alignItems: "center", gap: "3px"}}>
-                <PlaceRoundedIcon aria-hidden />
-                {t.location.name}
-              </Box>
-            )}
-            {!t.declarations && (
-              <Box component="span" sx={{height: 22, display: "inline-flex", alignItems: "center", px: "8px", borderRadius: "7px", background: color.lineFill, fontSize: 12, fontWeight: 700, color: color.ink2}}>
-                Bez zvanja
-              </Box>
-            )}
-          </Box>
-        </Box>
-      </Box>
-      {/* on a narrow phone Vidi stranicu goes under the teams, on the right */}
-      <Box sx={{display: "flex", alignItems: "center", flexWrap: "wrap", justifyContent: "space-between", gap: "8px 10px", p: "8px 8px 8px 12px", borderRadius: "16px", background: color.paper2}}>
-        {t.entries_hidden ? <SeatsChip t={t} /> : <TeamsCount t={t} max={2} />}
-        {t.me ? (
-          <Box component="span" sx={{display: "flex", alignItems: "center", gap: "5px", fontSize: 14, fontWeight: 700, color: t.me.status === "WAITING" ? color.medal[0] : color.green, "& svg": {fontSize: 19}}}>
-            {t.me.status === "WAITING" ? <HourglassTopRoundedIcon aria-hidden /> : <CheckCircleRoundedIcon aria-hidden />}
-            {t.me.status === "WAITING" ? "Čekaš" : "Prijavljeni"}
-          </Box>
-        ) : t.signups_open_now ? (
-          <Box
-            {...(guest ? {component: "button", type: "button", onClick: () => showGuestSheet(`${tournamentHref(t.id)}?prijava=1`, "signup")} : {component: TransitionLink, href: tournamentHref(t.id)})}
-            sx={{...buttonBase, flex: "none", ml: "auto", height: 44, display: "flex", alignItems: "center", gap: "2px", pl: "12px", pr: "6px", borderRadius: "12px", background: color.navy, color: color.white, fontSize: 15, fontWeight: 700, textDecoration: "none", "& svg": {fontSize: 20}}}
-          >
-            Prijavi se
-            <ChevronRightRoundedIcon aria-hidden />
-          </Box>
-        ) : (
-          <Box component="span" sx={{display: "flex", alignItems: "center", gap: "4px", fontSize: 13, fontWeight: 600, color: color.muted, "& svg": {fontSize: 17}}}>
-            <LockRoundedIcon aria-hidden />
-            Prijave zatvorene
-          </Box>
-        )}
-      </Box>
-    </Card>
-  );
 }
 
 // A row of Početna · Turniri that opens a list of tournaments on its own page (Uživo, Nadolazeći, Završeni): the icon,

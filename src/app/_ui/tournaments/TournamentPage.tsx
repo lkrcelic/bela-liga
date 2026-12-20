@@ -8,8 +8,9 @@ import useStartGame from "@/app/_hooks/useStartGame";
 import {useTournament, useTournamentResults, useTournaments} from "@/app/_hooks/useTournaments";
 import {nextKoloName} from "@/app/_lib/tournamentStages";
 import {finishedOfferCard, mayOfferAfterEnd, waitingWords} from "@/app/_lib/ui/tournamentStageUi";
-import {leagueDateString} from "@/app/_lib/dates";
+import {leagueDateString, leagueNightString} from "@/app/_lib/dates";
 import {isComingUp} from "@/app/_lib/tournaments";
+import {natjecanjaGroups, natjecanjaRows} from "@/app/_lib/ui/natjecanja";
 import {tableToPlay} from "@/app/_lib/ui/openTable";
 import useAuthStore from "@/app/_store/authStore";
 import {useTableChanged} from "@/app/_store/tableSignal";
@@ -21,7 +22,8 @@ import {Box} from "@mui/material";
 import {useSearchParams} from "next/navigation";
 import React, {useEffect, useState} from "react";
 import PlayerFrame from "./PlayerFrame";
-import {EntriesPreview, InfoCard, PrizesCard, ResultsButton, SignUpCard, TournamentHead, UpcomingCard} from "./PlayerParts";
+import {EntriesPreview, InfoCard, PrizesCard, ResultsButton, SignUpCard, TournamentHead} from "./PlayerParts";
+import {NatGroupsCard} from "@/app/_ui/natjecanja/NatjecanjaList";
 import TournamentOverview from "@/app/_ui/zavrseno/TournamentOverview";
 import {useShare} from "@/app/_ui/zavrseno/ZavrsenoParts";
 import SignUpSheet from "./SignUpSheet";
@@ -105,7 +107,8 @@ export default function TournamentPage({id}: {id: number}) {
     setBusy(false);
   };
 
-  const others = (tournaments ?? []).filter((x) => isComingUp(x, leagueDateString()) && x.id !== id).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
+  const night = leagueNightString();
+  const others = natjecanjaRows({tab: "sljedece", today: leagueDateString(), night, tournaments: (tournaments ?? []).filter((x) => isComingUp(x, leagueDateString()) && x.id !== id), leagues: []}).slice(0, 3);
   const myTable = tableToPlay(openTable, id, t?.my_last_table);
   // the day has started (the start time or Kolo 1): no more signing off
   const dayClosed = t?.day?.phase === "closed";
@@ -189,16 +192,13 @@ export default function TournamentPage({id}: {id: number}) {
               <InfoCard t={t} />
             </>
           )}
+          {/* as Natjecanja's list (NatGroupsCard): the date tile, the name, the line under it and the state, by month */}
           {t.phase !== "upcoming" && others.length > 0 && (
-            <Box component="section" aria-label="Nadolazeći turniri" sx={{display: "flex", flexDirection: "column", gap: "8px", pt: "6px"}}>
-              <Box component="h2" sx={{m: 0, px: "4px", fontSize: 12.5, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: color.muted}}>
+            <Box component="section" aria-labelledby="turnir-nadolazeci" sx={{display: "flex", flexDirection: "column", gap: "8px", pt: "6px"}}>
+              <Box component="h2" id="turnir-nadolazeci" sx={{m: 0, px: "4px", fontSize: 12.5, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: color.muted}}>
                 Nadolazeći turniri
               </Box>
-              <Box component="ul" sx={{listStyle: "none", m: 0, p: 0, display: "flex", flexDirection: "column", gap: "10px"}}>
-                {others.map((o) => (
-                  <UpcomingCard key={o.id} t={o} />
-                ))}
-              </Box>
+              <NatGroupsCard groups={natjecanjaGroups(others, "sljedece", night)} loading={false} empty={null} heading="h3" />
             </Box>
           )}
           {signedIn && t.phase === "upcoming" && (

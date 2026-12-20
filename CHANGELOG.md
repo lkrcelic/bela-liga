@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 20.12.2026 · Nadolazeći turniri kao na Natjecanjima
+
+On development, not live yet. (Korisnik, 20.12.)
+
+### Promijenjeno
+- Na stranici turnira koji je u tijeku, završio ili je otkazan, sekcija **Nadolazeći turniri** izgleda kao popis na **Natjecanjima**: jedna kartica s mjesecima, a u svakom retku datumska pločica, ime, vrijeme, broj ekipa i mjesto, te znak stanja (prijavi se, igraš, lista čekanja, zatvoreno). Dodir otvara turnir.
+
 ## 20.12.2026 · Plavi brojač: jedna glavna brojka
 
 On development, not live yet. (DECISIONS 208).
