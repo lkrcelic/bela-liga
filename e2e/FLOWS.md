@@ -336,7 +336,7 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Pilule u ligi: igrač čija je ekipa igrala ima Moja ekipa i Svi, Svi s najduljim nizom pobjeda (O77); natjecanje koje ne postoji: 404 | igrač | `profil/c9-statistika-svi.spec.ts` › Pilule u ligi… |
 | "Svi" na računalu: brojač u jednom redu, Top 3 u mreži, rekordi | igrač | `profil/c9-statistika-svi.racunalo.spec.ts` › Svi na računalu: sedam polja brojača… |
 | Kuća slavnih (paket 4): redak na Zajednici, brojač, Najviše pobjeda otvorena s 10 ekipa redom i sažetkom prvog mjesta, sekcija se otvara i zatvara | igrač | `profil/c9-kuca-slavnih.spec.ts` › Kuća slavnih sa Zajednice… |
-| Kuća slavnih: Najviše trofeja po olimpijskom poretku, Top 3 svih vremena s Cijelim poretkom, rekordi otvaraju stol, nigdje najbrže partije (DECISIONS 191) | igrač | `profil/c9-kuca-slavnih.spec.ts` › Najviše trofeja po olimpijskom poretku… |
+| Kuća slavnih: Najviše trofeja po olimpijskom poretku, Top 3 svih vremena s Cijelim poretkom, rekordi otvaraju stol, nigdje najbrže partije (DECISIONS 191), bez Najviše zvanja (DECISIONS 201) | igrač | `profil/c9-kuca-slavnih.spec.ts` › Najviše trofeja po olimpijskom poretku… |
 | Kuća slavnih bez prijave vodi na prijavu | gost | `profil/c9-kuca-slavnih.spec.ts` › gost na Kući slavnih ide na prijavu |
 | Kuća slavnih na računalu: stavka izbornika ispod Burze igrača, sve otvoreno, četiri top 10 liste jedna do druge | igrač | `profil/c9-kuca-slavnih.racunalo.spec.ts` › Kuća slavnih na računalu… |
 | Trofeji igrača (paket 5): igrač pobjedničke ekipe završenog turnira ima zlato među Turnirima, igrač bez ekipe ima karticu s nulama | igrač | `profil/c9-trofeji-igraca.spec.ts` › Trofeji igrača… |

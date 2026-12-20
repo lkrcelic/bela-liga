@@ -39,7 +39,7 @@ test("Kuća slavnih sa Zajednice: brojač, Najviše pobjeda otvorena s 10 ekipa 
   await healthy(page);
 });
 
-test("Najviše trofeja po olimpijskom poretku, Top 3 svih vremena s Cijelim poretkom, rekordi otvaraju stol, nigdje najbrže partije", async ({as, healthy}) => {
+test("Najviše trofeja po olimpijskom poretku, Top 3 svih vremena s Cijelim poretkom, rekordi otvaraju stol, nigdje najbrže partije, bez Najviše zvanja", async ({as, healthy}) => {
   const page = await as("player");
   await page.goto("/zajednica/kuca-slavnih");
 
@@ -56,14 +56,16 @@ test("Najviše trofeja po olimpijskom poretku, Top 3 svih vremena s Cijelim pore
   }
 
   // a Top 3 list of all time: three teams, Cijeli poredak opens every team that has one
-  const zvanja = page.getByRole("region", {name: "Najviše zvanja"});
-  await zvanja.getByRole("button", {name: /Najviše zvanja/}).click();
-  await expect(zvanja.getByRole("listitem")).toHaveCount(3);
-  const all = zvanja.getByRole("button", {name: /^Cijeli poredak \(\d+\)$/});
+  const stiglje = page.getByRole("region", {name: "Najviše štiglji"});
+  await stiglje.getByRole("button", {name: /Najviše štiglji/}).click();
+  await expect(stiglje.getByRole("listitem")).toHaveCount(3);
+  const all = stiglje.getByRole("button", {name: /^Cijeli poredak \(\d+\)$/});
   const n = Number(/\((\d+)\)/.exec((await all.textContent())!)![1]);
   expect(n).toBeGreaterThan(3);
   await all.click();
-  await expect(zvanja.getByRole("listitem")).toHaveCount(n);
+  await expect(stiglje.getByRole("listitem")).toHaveCount(n);
+  // no Najviše zvanja in Kuća slavnih (the user, 20.12.)
+  await expect(page.getByRole("region", {name: "Najviše zvanja"})).toHaveCount(0);
   await expect(page.getByText("Postotne liste samo za ekipe sa 100+ partija.")).toBeVisible();
 
   // the records of all time open their tables

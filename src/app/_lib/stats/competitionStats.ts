@@ -197,7 +197,8 @@ export function hallOfFame(matches: StatMatch[], podiums: Podium[]): HallOfFame 
     trophies: Array.from(medals.values())
       .sort((a, b) => b.gold - a.gold || b.silver - a.silver || b.bronze - a.bronze || a.team_name.localeCompare(b.team_name, "hr"))
       .slice(0, HALL_TOP),
-    lists: listsOf(matches, {streak: true, minBela: HALL_THRESHOLD}),
+    // without Najviše zvanja: over all time it is only the team with the most partije (the user, 20.12.)
+    lists: listsOf(matches, {streak: true, minBela: HALL_THRESHOLD}).filter((l) => l.key !== "zvanja"),
     records: recordsOf(matches),
   };
 }

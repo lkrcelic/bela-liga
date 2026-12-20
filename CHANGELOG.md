@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 20.12.2026 · Kuća slavnih bez Najviše zvanja
+
+On development, not live yet. (DECISIONS 201).
+
+### Promijenjeno
+- Iz **Kuće slavnih** je maknuta lista **Najviše zvanja**: kroz sva natjecanja to je uvijek ekipa s najviše odigranih partija. Na ligi i turniru ostaje.
+
 ## 20.12.2026 · Tko miješa: kraći tekst i isti odabir smjera
 
 On development, not live yet. (DECISIONS 200).

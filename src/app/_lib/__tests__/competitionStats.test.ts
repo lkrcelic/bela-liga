@@ -140,14 +140,16 @@ test("Kuća slavnih: trophies ranked as at the Olympics, gold before any number 
   assert.deepEqual(t, [["B", 1, 0, 0], ["A", 0, 2, 0], ["C", 0, 1, 2]]);
 });
 
-test("Kuća slavnih: the percentage Top 3 lists only for teams with 100 partije with hands; the others and the records over all", () => {
+test("Kuća slavnih: the percentage Top 3 lists only for teams with 100 partije with hands, no Najviše zvanja over all time (DECISIONS 201); the others and the records over all", () => {
   const h = hallOfFame(hall, podiums);
   const names = (k: string) => h.lists.find((l) => l.key === k)!.lines.map((x) => x.team_name);
   // C called (and fell) once but has one partija with hands; B never passed: 0 of 2
   assert.deepEqual(names("prolaz"), ["A", "B"]);
   assert.deepEqual(names("hrabri"), ["A", "B"]);
   // no threshold on counts and the streak: C is there
-  assert.ok(names("zvanja").includes("B") && names("niz").includes("C"));
+  assert.ok(names("stiglje").includes("A") && names("niz").includes("C"));
+  // no Najviše zvanja over all time: it only follows the partije played (the user, 20.12.); a competition keeps it
+  assert.deepEqual(h.lists.map((l) => l.key), ["prolaz", "hrabri", "rusi", "stiglje", "niz"]);
   assert.deepEqual([h.records.find((r) => r.kind === "biggest")!.value, h.records.find((r) => r.kind === "biggest")!.team], [601, "A"]);
 });
 

@@ -4990,3 +4990,12 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       too; on 390 × 844 all of it fits without scrolling.
     - Tests: Playwright blok-mijesa (the settings' caption; on Tko miješa? the Udesno · Ulijevo fields turn the table's
       arrow both ways).
+
+201. **Kuća slavnih bez liste Najviše zvanja** (the user, 20.12.: "glupo podatak, to će biti ista ekipa koja ima
+    najviše partija"; STATISTIKA_PLAN.md O101). Over all time the most zvanja points only follow the partije played,
+    so Kuća slavnih's Top 3 lists are Najbolji prolaz aduta, Najhrabriji, Najviše ruše, Najviše štiglji and Najdulji
+    niz pobjeda. A league's or tournament's Svi keeps Najviše zvanja (there the teams play about as many partije).
+    - Tests: unit `competitionStats.test.ts` (Kuća slavnih's lists without zvanja, a competition's with it),
+      Playwright `c9-kuca-slavnih.spec.ts` (Cijeli poredak on Najviše štiglji instead, no Najviše zvanja), changed for
+      the intended change.
+
