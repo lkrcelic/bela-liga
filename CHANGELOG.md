@@ -2,16 +2,335 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 21.12.2026 · Ime ekipe u adminskim popisima otvara ekipu
+
+On development, not live yet.
+
+### Admin
+- U **Prijavama turnira** (mobitel i računalo, i lista čekanja i Obrisane prijave) i u **Ekipama lige** u Upravljanju ligom (mobitel i računalo) dodir na **ime ekipe** otvara njenu stranicu. Gumbi i prekidači u retku rade kao prije.
+
+## 21.12.2026 · Info ikona kod Zvanja u Bela bloku
+
+On development, not live yet.
+
+### Promijenjeno
+- **Bela blok, nova partija** (Mi · Vi i Ekipe): ispod izbora Zvanja više nema podcrtanog teksta. Uz naslov **Zvanja** je mala **(i)** ikona koja otvara popis zvanja po jačini.
+
+## 21.12.2026 · Red bedževa na kartici ekipe
+
+On development, not live yet. (DECISIONS 212).
+
+### Igrači
+- Na plavoj kartici ekipe uz trofeje su sad i **postignuća**: prvo trofeji, pa postignuća, četiri vidljiva i „+N” za ostale. Ekipa bez trofeja tu vidi svoja postignuća.
+
+### Promijenjeno
+- Bedževi na kartici uvijek su jedan red sa strelicom; bez natpisa „N trofeja” i zbroja po bojama. Dodir otvara Bedževe.
+
+## 21.12.2026 · Ekipa na popisu prijavljenih otvara svoju stranicu
+
+On development, not live yet.
+
+### Igrači
+- Na turniru (i završenom) dodir na ekipu u **Prijavljenim ekipama** otvara stranicu te ekipe, na stranici turnira i na cijelom popisu. Gost i dalje vidi samo popis.
+
+### Admin
+- Na računalu u **Turnirima** retci **Zadnje prijave**, **Pobjednici** i **Trenutno vode** otvaraju stranicu ekipe.
+
+## 20.12.2026 · Postoci na Zajednici
+
+On development, not live yet. (DECISIONS 211).
+
+### Igrači
+- Na **Zajednici** je novi redak **Postoci** (ispod Kuće slavnih): koliko se često dogodi prolaz i pad aduta, svako zvanje (barem jedno, 20, 50, 100, 150, 200), štiglja i kontra štiglja, preko svih liga i turnira. Uz svaki postotak piše i „svako N. dijeljenje”.
+
+### Promijenjeno
+- Sa statistike lige i turnira maknuta je sekcija Postoci; sad su na Zajednici, za sva natjecanja zajedno.
+
+## 20.12.2026 · Plava kartica ekipe kao na canvasu
+
+On development, not live yet.
+
+### Promijenjeno
+- Bedževi na plavoj kartici ekipe i na Bedževima imaju ikone s canvasa: **pehar** za ligu, **medalju na vrpci** za turnir.
+
+## 20.12.2026 · Raspored bez odabira lige
+
+On development, not live yet.
+
+### Igrači
+- **Raspored** više nema pilove za odabir lige gore. Pokazuje ligu na kojoj jesi: onu s čije si kartice ili stranice došao, inače ligu odabranu u izborniku lige, inače svoju (onu sa sljedećom večeri). Iznad naslova piše ime lige i ekipe.
+- **Raspored** na pregledu završene večeri lige otvara raspored baš te lige.
+
+## 20.12.2026 · Bedževi: mreža postignuća
+
+On development, not live yet. (DECISIONS 210).
+
+### Igrači
+- Na **Bedževima** ekipe postignuća su mreža svih 11: osvojena u boji (zlatno, srebrno, brončano prema rijetkosti) s ×N, neosvojena sivo. Gore piše **Osvojeno N od 11**. Dodir na osvojeno otvara stol na kojem je prvi put osvojeno.
+- Ispravljeno „1 zlata” u **1 zlato** (i srebra, bronce prema broju).
+
+## 20.12.2026 · Statistika lige i turnira: plavi brojač
+
+On development, not live yet. (DECISIONS 209).
+
+### Promijenjeno
+- Statistika lige i turnira počinje istim **plavim brojačem** kao Kuća slavnih: partije velikim brojem, pa dijeljenja, štiglje, bodovi, zvanja i sati kartanja.
+
+## 20.12.2026 · Nadolazeći turniri kao na Natjecanjima
+
+On development, not live yet. (Korisnik, 20.12.)
+
+### Promijenjeno
+- Na stranici turnira koji je u tijeku, završio ili je otkazan, sekcija **Nadolazeći turniri** izgleda kao popis na **Natjecanjima**: jedna kartica s mjesecima, a u svakom retku datumska pločica, ime, vrijeme, broj ekipa i mjesto, te znak stanja (prijavi se, igraš, lista čekanja, zatvoreno). Dodir otvara turnir.
+
+## 20.12.2026 · Plavi brojač: jedna glavna brojka
+
+On development, not live yet. (DECISIONS 208).
+
+### Promijenjeno
+- Plavi brojač u Kući slavnih i u statistici ekipe sad ima **partije velikim brojem**, ispod koliko liga i turnira, a ostalih pet brojki u pločicama s ikonom.
+- Sve sekcije statistike su **zatvorene** kad se uđe na stranicu.
+
+## 20.12.2026 · Igrači: gumb Dodaj igrača
+
+On development, not live yet. (DECISIONS 207).
+
+### Igrači
+- Na **Igračima** svoje ekipe umjesto polja za pretragu je plavi gumb **Dodaj igrača**. Dodir otvara pretragu, a **Odustani** je zatvara.
+
+## 20.12.2026 · Statistika ekipe: plavi brojač
+
+On development, not live yet. (DECISIONS 206).
+
+### Igrači
+- Statistika ekipe počinje **plavim brojačem** kao u Kući slavnih, za tu ekipu: koliko liga i turnira, partije, dijeljenja, štiglje, bodovi, zvanja i sati kartanja.
+
+### Promijenjeno
+- U statistici više nema natpisa poput „u 26 partija”.
+- Iz sekcije **Rezultati** maknuti su retci **Partije** i **Ukupno bodova**: to je sad u plavom brojaču.
+- Sažetak sekcije **Adut** je uvijek u jednom retku; na užem ekranu font se malo smanji.
+
+## 20.12.2026 · Statistika ekipe bez zvanja protivnika
+
+On development, not live yet. (DECISIONS 204).
+
+### Promijenjeno
+- U statistici ekipe, u sekciji **Zvanja**, više nema retka **Zvanja protivnika po partiji**.
+
+## 20.12.2026 · Kuća slavnih bez Rekorda svih vremena
+
+On development, not live yet. (DECISIONS 203).
+
+### Promijenjeno
+- Iz **Kuće slavnih** je maknuta sekcija **Rekordi svih vremena**. Rekordi ekipe i rekordi lige i turnira ostaju.
+
+## 20.12.2026 · Kuća slavnih: novi brojač
+
+On development, not live yet. (DECISIONS 202).
+
+### Promijenjeno
+- Brojač na vrhu **Kuće slavnih** je preuređen: gore koliko liga i turnira, pa dva reda po tri brojke (partije, dijeljenja, štiglje; bodovi, zvanja, sati kartanja). Bodovi su skraćeni (npr. **2,3 mil.**), bodovi zvanja su maknuti, a nema ni datuma "od listopada 2025.".
+
+## 20.12.2026 · Kuća slavnih bez Najviše zvanja
+
+On development, not live yet. (DECISIONS 201).
+
+### Promijenjeno
+- Iz **Kuće slavnih** je maknuta lista **Najviše zvanja**: kroz sva natjecanja to je uvijek ekipa s najviše odigranih partija. Na ligi i turniru ostaje.
+
+## 20.12.2026 · Tko miješa: kraći tekst i isti odabir smjera
+
+On development, not live yet. (DECISIONS 200).
+
+### Promijenjeno
+- Ispod **Smjera miješanja** u postavkama nove serije piše samo **Prvi miješa nasumično**, bez redoslijeda igrača.
+- Na ekranu **Tko miješa?** smjer se bira istim poljima **Udesno · Ulijevo** kao u postavkama (umjesto malog klizača), a redoslijed se više ne ispisuje ispod stola.
+
+## 20.12.2026 · Nedolazak za stol: 5, 10 i 15 minuta
+
+On development, not live yet. (DECISIONS 199).
+
+### Promijenjeno
+- Na turniru stol na kojem igra nije počela čeka dulje: pitanje **"Jesu li … za stolom?"** dolazi **5 minuta** nakon objave kola (bilo 4), **Ne, nisu došli** radi od **10.** minute (bilo 6), a meč bez igre i bez odgovora **preskače se u 15.** minuti (bilo 10).
+
+## 20.12.2026 · Statistika: zvanja u brojaču, trofeji za sve
+
+On development, not live yet. (DECISIONS 197).
+
+### Promijenjeno
+- Brojač lige, turnira i Kuće slavnih pokazuje **broj pokazanih zvanja** i posebno **bodove zvanja**.
+- Kartica **Trofeji kroz ekipe** je na stranici svakog igrača, i kad su sve nule.
+- Igraču se trofej ekipe računa tek od kad je u ekipi: novi igrač ne dobiva trofeje osvojene prije njegova ulaska.
+
+## 20.12.2026 · Ispravak rezultata u playoffu
+
+On development, not live yet. (DECISIONS 205).
+
+### Admin
+- Kad ispraviš igru pa stol u playoffu dobije druga ekipa, ispravak sada prolazi dok je sljedeća runda još skica, a skica se sama složi s pravom ekipom. Dosad je bio odbijen s porukom da obrišeš sljedeću rundu, a obrisana skica se odmah vraćala. Kad je sljedeća runda objavljena, nju i dalje prvo obrišeš.
+
+## 20.12.2026 · Playoff s repasažom
+
+On development, not live yet. (DECISIONS 186, 189, 192, 194, 196, 198).
+
+### Admin
+- U **Novi turnir** i **Podaci** Playoff sada može imati **repasaž**: Repasaž Da, cijena, **Repasaž do** (1/8, 1/4, 1/2 ili finale), **Ekstra život** (samo uz Repasaž do finala) i broj partija za svako kolo, s Revanšom. Vremenska simulacija i Pogledaj kostur pokazuju i Repasaž.
+- U **Prijavama** je stupac **Repasaž**: ekipi koja ispadne u glavnom kosturu uključiš repasaž kad plati, do objave kola u kojem bi igrala. Crta pokazuje rok, a obavijest javlja da kolo čeka objavu.
+- Svako kolo je runda glavnog kostura i runda Repasaža zajedno. Kolo samo od slobodnih prolaza objavi se samo. Kad pobjednik Repasaža dobije **Veliko finale**, turnir je gotov; ako pobjednik glavnog kostura plati ekstra život, turnir se otvara i igra se **Revanš**.
+- Ako Revanš isključiš prije objave, turnir je opet gotov i Revanša nema.
+
+### Igrači
+- Ekipa koja ispadne vidi koliko repasaž košta i do kada ga može kupiti; na kartici kola piše igra li u glavnom kosturu ili u Repasažu.
+- **Kostur** ima Repasaž ispod glavnog kostura, Veliko finale i Revanš; na TV-u je cijeli kostur preko cijelog ekrana.
+- Na stranici turnira piše **Playoff s repasažom** i do koje runde se repasaž kupuje. **Konačni poredak**: Veliko finale (ili Revanš), pa po rundi u kojoj je ekipa ispala iz Repasaža, a ekipe bez repasaža na kraju.
+
+## 20.12.2026 · Postignuća ekipe
+
+On development, not live yet. (DECISIONS 195).
+
+### Igrači
+- Na **Bedževima** ekipe, ispod trofeja, su **Postignuća**: Kontra!, Bez riječi, Pregazili, Zid, Dvostruka štiglja, Dvjesto, Pet i Deset zaredom te Sto, Petsto i Tisuću partija. Uz svako piše koliko puta (×N) i kada prvi put. Računaju se sve odigrane partije od listopada 2025.
+
+## 20.12.2026 · Trofeji igrača
+
+On development, not live yet. (DECISIONS 193).
+
+### Igrači
+- Na stranici igrača je kartica **Trofeji kroz ekipe**: koliko zlata, srebra i bronce ima u **ligama** i na **turnirima** s ekipama za koje je igrao. Trofej ekipe računa se igraču koji je za nju odigrao barem jedno kolo tog natjecanja. Igrač bez trofeja nema karticu.
+
+## 20.12.2026 · Bez najbrže partije
+
+On development, not live yet. (DECISIONS 191).
+
+### Promijenjeno
+- Iz statistike je maknuta **najbrža partija**: nema je u rekordima ekipe, natjecanja ni svih vremena, a nema ni liste **Najbrži**. Partija se može odigrati pa naknadno upisati za par minuta, pa njeno vrijeme ništa ne govori. Tempo (minute po partiji) ostaje.
+
+## 20.12.2026 · Upiši igru i tipka Nazad na mobitelu
+
+On development, not live yet. (issue #154).
+
+### Admin
+- Na semaforu stola na mobitelu: ako se u **Upiši igru** vratiš korak unatrag tipkom Nazad mobitela (ili strelicom preglednika), **Spremi** te sad vrati na ploču tog stola s novom igrom, a ne na Dnevni poredak ili dalje.
+
+## 20.12.2026 · Kuća slavnih
+
+On development, not live yet. (DECISIONS 190).
+
+### Igrači
+- Na **Zajednici** je novi redak **Kuća slavnih** (na računalu stavka u izborniku ispod Burze igrača), samo za prijavljene: najbolje ekipe i rekordi svih natjecanja.
+- Gore je brojač (partije, dijeljenja, štiglje, bodovi, zvanja, sati kartanja), pa liste **Najviše pobjeda**, **Najbolji % pobjeda** (ekipe sa 100+ partija), **Najviše partija** i **Najviše trofeja** (zlato, pa srebro, pa bronca), **Top 3 svih vremena** s gumbom **Cijeli poredak** i **Rekordi svih vremena**. Na mobitelu se svaka lista otvara dodirom, a u sažetku piše tko je prvi.
+
+### Promijenjeno
+- Partija kraća od 5 minuta (upisana naknadno) više ne ulazi u tempo ni u najbržu partiju.
+
+## 20.12.2026 · Statistika lige i turnira za sve
+
+On development, not live yet. (DECISIONS 188).
+
+### Igrači
+- Na završenom turniru i odigranoj večeri lige redak **Statistika** sad otvara **statistiku cijelog natjecanja**, za svakoga: brojač (partije, dijeljenja, štiglje, bodovi, zvanja, sati kartanja), **Postoci** (koliko često ima zvanja, pada, štiglje), **Top 3** liste (najbolji prolaz aduta, najhrabriji, najviše ruše, najviše zvanja i štiglji, najbrži, u ligi i najdulji niz pobjeda) s gumbom **Cijeli poredak** i **rekordi** natjecanja.
+- Ako je vaša ekipa igrala, gore su pilule **Moja ekipa · Svi**: Moja ekipa je statistika vaše ekipe na tom natjecanju.
+
+## 19.12.2026 · Playoff se igra (paket 5)
+
+On development, not live yet. (DECISIONS 184).
+
+### Admin
+- **Playoff se sada može odigrati**: u Kolima Složi ždrijeb izvuče kostur, Novi ždrijeb ga izvuče ponovo, a Objavi kolo pokreće turnir. Svaka iduća runda čeka kao skica dok je ne objaviš (ili ide sama uz Iduća kola Automatski).
+- Playoff s repasažom još nije dostupan.
+
+## 20.12.2026 · Statistika ekipe na ligi i turniru
+
+On development, not live yet. (DECISIONS 187).
+
+### Igrači
+- Na završenom turniru i odigranoj večeri lige redak **Statistika** više nije „Uskoro”: otvara statistiku vaše ekipe **samo na tom natjecanju**.
+- U ligi je to ista statistika kao ukupna, s prosjekom ekipa te lige. Na turniru je kraća: rezultati s mjestom, tablica **Igra** kao u Bela bloku (vi lijevo, prosjek turnira desno), zvanja po vrsti, tempo i rekordi ekipe na turniru.
+
+## 19.12.2026 · Statistika ekipe
+
+On development, not live yet. (DECISIONS 185).
+
+### Igrači
+- Na stranici ekipe prvi je redak **Statistika**: sve što je ekipa odigrala kroz lige i turnire. Šest sekcija se otvara dodirom: **Rezultati** (partije, pobjede – porazi, bodovi, gol razlika, niz i zadnjih 10 partija), **Adut** (koliko zovete, prođete i srušite, bodovi kad zovete i ne zovete, graf hrabrosti), **Zvanja**, **Štiglje**, **Tempo** i **Rekordi ekipe**. Uz svaku brojku je prosjek svih ekipa.
+- Adut, zvanja, štiglje, tempo i rekordi vide se kad ekipa ima **20 partija s upisanim igrama**; do tada piše koliko još treba.
+- Statistika se računa kad završi turnir ili večer lige, pa partije večeri koja još traje ulaze kad večer završi.
+
+### Računalo
+- Ispod kartice ekipe je traka **Statistika** s gumbom Otvori statistiku; na stranici su sve sekcije otvorene u tri stupca.
+
+## 19.12.2026 · Stranica ekipe, redizajn
+
+On development, not live yet. Prvi korak statistike: stranica ekipe izgleda kao početni ekran završenog natjecanja. (DECISIONS 183).
+
+### Igrači
+- Na vrhu ekipe je **plava kartica**: Moja ekipa ili Ekipa, od kada igra, ime i igrači, pa **natjecanja · % pobjeda · trofeji**.
+- **Trofeji su bedževi**: prva tri mjesta završenih liga (pehar) i turnira (medalja), u zlatu, srebru i bronci. Do četiri stoje jedan do drugog s imenom, a od pet nadalje složeni su jedan preko drugog. Dodir otvara **Bedževe** sa svim trofejima.
+- Ispod kartice su **Igrači**, **Moja natjecanja** i **Moje partije**. Moja natjecanja su sva natjecanja ekipe po godinama s mjestom, pretragom i Lige / Turniri. Moje partije su jedna lista kroz sva natjecanja: po dva stola svake večeri ili turnira, a **Još N partija** otvara ostale.
+- Na tuđoj ekipi je **Vi protiv njih**: koliko je partija vaša ekipa dobila i izgubila protiv njih. Dodir otvara samo te partije.
+- **Dodaj suigrača** i **Izađi iz ekipe** sada su na **Igračima**.
+
+### Računalo
+- Kartica je preko cijele širine, a ispod su Igrači, Moja natjecanja i Moje partije jedno do drugog. Bedževi su stranica s karticama.
+
+## 19.12.2026 · Playoff: nacrtani kostur (paket 4)
+
+On development, not live yet. (DECISIONS 182).
+
+### Igrači
+- Playoff ima pilulu **Kostur**: na Početnoj se vidi cijeli kostur u malom, a **Otvori kostur** ga otvara preko cijelog zaslona.
+- Kostur se **povlači prstom i zumira širenjem prstiju** (ili + i −). Gore desno je cijeli kostur s okvirom na dijelu koji gledaš, a **Moja ekipa** vraća na vaš meč. Kostur se i otvara na vašem meču.
+- Odigrani mečevi imaju rezultat, meč koji se igra je crven, a mečevi koji dolaze su iscrtkani, s ekipom koja je već prošla ili s „Pobjednik stola 2”.
+
+### Admin
+- **Preko cijelog ekrana** (TV) runda playoffa je kostur s tipkama **− i +**: cijeli kostur, runda koja se igra sa susjednima, i samo ta runda u dva stupca (uz svaki meč piše u koji stol iduće runde ide pobjednik). Prikaz prati rundu koja se igra. Vrijedi i za Švicarac + playoff.
+- **Poredak** Playoffa dok traje je kostur (povlačenje i zum), a nakon finala konačni poredak.
+
+## 19.12.2026 · Playoff: obrazac i ekrani (paket 3)
+
+On development, not live yet. Kola Playoffa još se ne mogu složiti (paket 5), pa se Playoff zasad samo napravi. (DECISIONS 181).
+
+### Admin
+- U **Novom turniru** format **Playoff** više nije „Uskoro”. Nema Broja kola ni Ekipa u playoffu: u kosturu su sve ekipe koje dođu, najmanje 4. Biraš **Meč za 3. mjesto** (Da/Ne) i partije po rundi (Ranije runde, 1/8, 1/4, 1/2 finala, Finale, Za 3. mjesto). Repasaž za Playoff dolazi kasnije.
+- **Vremenska simulacija** pokazuje kostur, kola, stolove, slobodne prolaze i procjenu trajanja za broj ekipa koji upišeš (kreće od broja prijava). **Pogledaj kostur** otvara kostur za taj broj ekipa prije ždrijeba.
+- U **Kolima** Playoffa prije ždrijeba vidiš kostur prema ekipama koje su tu i gumb **Složi ždrijeb**. Skica Kola 1 kaže što je ždrijeb dao, a uz Objavi kolo je **Novi ždrijeb**. Slobodan prolaz piše **Slobodan prolaz**.
+- **Poredak** Playoffa: dok traje, ekipe koje su još u igri i one koje su ispale po rundi; na kraju konačni poredak u kojem poraženi iz iste runde dijele mjesto. Stol koji je ekipa predala piše **Predaja**.
+
+### Igrači
+- **Slobodan prolaz** ima svoju karticu: s kim igrate iduću rundu (pobjednik susjednog stola) i **Čekate 1/2 finala**.
+- **Odlazimo** u playoffu (i kod Švicarca + playoff) za stolom znači **predaju meča**: potvrda to kaže, protivnik ide dalje, a vaša ekipa vidi **Predali ste meč**. Između rundi Odlazimo znači da protivnik iduću rundu prolazi bez igre. Ekipa koja je otišla iz playoffa više ne vidi gumb Tu smo · Želimo uskočiti, nego „U playoff se više ne ulazi.”
+- Konačni poredak Playoffa: ekipe ispale u istoj rundi **dijele mjesto** (5., 5.), i tako piše i u Natjecanjima.
+
+### Promijenjeno
+- Spremi promjene u Podacima za vrijeme playoffa (Švicarac + playoff) više ne javlja da je objavljeno previše kola.
+
+## 19.12.2026 · Bela blok: Tko miješa
+
+On development, not live yet. (DECISIONS 180).
+
+### Igrači
+- Na bodovniku Bela bloka je mali **okrugli stol** između bodova i igara: točka pokazuje **tko miješa**, a strelica tko je **sljedeći**. Uz njega su karte u boji ekipe koja miješa.
+- Prvu partiju serije miješa **nasumično** odabrani igrač, a nakon svake igre miješa sljedeći u krugu. Novu partiju počinje igrač **pobjedničke ekipe** koji je sljedeći u krugu.
+- Dodir na stol otvara **Tko miješa?**: odabereš mjesto za stolom, a klizačem pri dnu **Udesno** ili **Ulijevo**. U Ekipama to vide oba mobitela.
+- U postavkama nove serije (Mi · Vi i Ekipe) biraš **Smjer miješanja**: Udesno (Ja → Desni → Partner → Lijevi) ili Ulijevo.
+
+## 19.12.2026 · Kraj kola s dugim imenom ekipe
+
+On development, not live yet. (fixes #47)
+
+### Igrači i admin
+- Na **Kraju kola** dugo ime ekipe više ne gura broj dobivenih mečeva ispod ruba kartice: kartice narastu koliko treba, obje jednako, pa su oba broja cijela i u istoj visini.
+
 ## 17.12.2026 · Kolo turnira se objavljuje tek na dan turnira
 
-Not live yet (local, branch faza2). (DECISIONS 175)
+Live since 18.12. (fc945feb). (DECISIONS 175)
 
 ### Admin
 - Kolo 1 turnira koji je tek za nekoliko dana možeš **složiti** da vidiš kako izgleda: skica je od svih prijavljenih ekipa. **Objavi kolo** je zaključan do dana turnira, a na skici piše kojeg dana se objavljuje. Na dan turnira složi ponovo, od ekipa koje potvrde dolazak.
 
 ## 17.12.2026 · Turnir s playoffom: kola, poredak i repasaž za organizatora i igrače
 
-Not live yet (local, branch faza2). (DECISIONS 168, 169, 170, 171, 172, 174).
+Live since 18.12. (fc945feb). (DECISIONS 168, 169, 170, 171, 172, 174).
 
 ### Igrači
 - Na **Početnoj** turnir s playoffom ima **Glavnu** i **Repasaž** (ili Poredak bez repasaža) i sva kola po imenu (Kolo 1, 1/2 finala, Finale). Otvara se poredak u kojem je tvoja ekipa.
@@ -32,6 +351,8 @@ Not live yet (local, branch faza2). (DECISIONS 168, 169, 170, 171, 172, 174).
 - Runda playoffa preko cijelog ekrana je **stablo**: 1/2 finala, Finale i za 3. mjesto, sa stolom koji se igra, partijama i ekipama koje su već prošle.
 
 ## 18.12.2026 · Obriši ekipu
+
+Live since 18.12. (fc945feb).
 
 ### Admin
 - **Obriši ekipu** za ekipu koja samo ima stol u skici ili u kolu koje još nije počelo više ne kaže "Ekipa je već igrala", nego "Ekipa je za stolom u skici ili u kolu koje još nije odigrano. Makni je sa stola ili obriši to kolo, pa obriši ekipu." (#42)

@@ -158,8 +158,8 @@ samo podatak: test zbog vremena ne pada.
    meč. Test prijeđe na sljedeći meč i provjeri Kraj kola, poredak i rejting. Ovdje su bili 1bb39ea i #74.
 2. **Dva telefona za istim stolom** (dva browser contexta) šalju istu igru. Drugi dobije upozorenje, a igra
    se ne upiše dvaput.
-3. **Turnirski dan.** Prijave, lista čekanja, odjava, Tu smo i objava Kola 1. Zatim Nedolazak (pomak 4, 6 i
-   10 minuta), Vrati stol, Uredi ishod, Kolo 2 (švicarski sustav), poredak i kraj turnira.
+3. **Turnirski dan.** Prijave, lista čekanja, odjava, Tu smo i objava Kola 1. Zatim Nedolazak (pomak 5, 10 i
+   15 minuta), Vrati stol, Uredi ishod, Kolo 2 (švicarski sustav), poredak i kraj turnira.
 4. **Vrijeme partije.** Pomaknut `ends_at` zatvara meč s upisanim rezultatom.
 5. **Adminov ispravak završenog meča** vraća meč u igru, ili upozorenje kaže zašto ne može.
 6. **Prijava i registracija.** Pogrešna lozinka, zaključavanje nakon 5 pokušaja, odjava. Google se samo vidi,

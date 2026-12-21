@@ -3,33 +3,38 @@ import {prisma} from "@/app/_lib/prisma";
 import {Viewer} from "@/app/_lib/players/privacy";
 import {InvalidResultError} from "@/app/_lib/validation/validateResult";
 import {NotFoundError} from "@/app/_lib/service/admin/tables";
-import {admittedFromWaiting, arrivalPhase, arrivalWindow, DayEntry, hasRoom, startSwitch} from "@/app/_lib/tournamentDay";
+import {admittedFromWaiting, arrivalPhase, arrivalWindow, DayEntry, hasRoom, NO_SHOW_SCORE, startSwitch} from "@/app/_lib/tournamentDay";
+import {DEFAULT_MATCH_THRESHOLD} from "@/app/_lib/bela/scoring";
+import {majority} from "@/app/_lib/tournamentStages";
 import {lockTournament} from "./lock";
 import {TOURNAMENT_NOT_FOUND} from "./tournaments";
 
 // A tournament's day (Potvrda dolaska): Tu smo from Okupljanje to Početak, the switch at the start time, joining from
-// the next Kolo (Tu smo · Želimo uskočiti) and leaving (Odlazimo), and the admin's one button beside a team's Dolazak
-// (Potvrdi dolazak → Otišli → Vrati ekipu, DECISIONS 148), Ubaci (Aktivna) and Isključi ekipu. Every change holds the
-// tournament's lock.
+// the next Kolo (Tu smo · Želimo uskočiti) and leaving (Odlazimo; in a playoff it gives up the match being played,
+// DECISIONS 179), and the admin's one button beside a team's Dolazak (Potvrdi dolazak → Otišli → Vrati ekipu, DECISIONS
+// 148), Ubaci (Aktivna) and Isključi ekipu. Every change holds the tournament's lock.
 
 type Tx = Prisma.TransactionClient;
 
 export const DAY_NOT_STARTED = "Potvrda dolaska još nije otvorena.";
 export const LAST_KOLO_MADE = "Zadnje kolo je već složeno: više se ne može uskočiti.";
 
-// The tournament's last Kolo exists (a draft counts): there is no next Kolo to come into
-export async function lastKoloIsMade(tx: Tx, t: {tournament_id: number; rounds: number}): Promise<boolean> {
+// The tournament's last Kolo exists (a draft counts): there is no next Kolo to come into. A Playoff's Kolo 1 is drawn
+// again until it is out, and once it is out nobody comes in at all (refuseStagedJoin).
+export async function lastKoloIsMade(tx: Tx, t: {tournament_id: number; rounds: number; format: string}): Promise<boolean> {
+  if (t.format === "PLAYOFF") return false;
   return (await tx.round.count({where: {tournamentRounds: {some: {tournament_id: t.tournament_id}}, round_number: {gte: t.rounds}}})) > 0;
 }
 
 // Švicarac + playoff (DECISIONS 168): a team that leaves, comes back or is excluded changes Glavna and Repasaž, so a
-// waiting draft that seats other teams is made again (kola.ts; imported when needed, as kola.ts reads this file)
-async function afterTeamChange(tournamentId: number): Promise<void> {
-  const {remakeStaleStagedDraft} = await import("./kola");
+// waiting draft that seats other teams is made again (kola.ts; imported when needed, as kola.ts reads this file). A
+// playoff table given up by Odlazimo (forfeited) is closed: the next round comes as after any table.
+async function afterTeamChange(tournamentId: number, forfeited: number | null = null): Promise<void> {
+  const {afterTableClosed, remakeStaleStagedDraft} = await import("./kola");
+  if (forfeited != null) await afterTableClosed(forfeited);
   await remakeStaleStagedDraft(tournamentId);
 }
 
-export const STAGED_NO_LEAVING = "U playoffu nema odlaska: ako ne možete igrati, javite se organizatoru.";
 export const STAGED_NO_JOINING = "Švicarac + playoff: nakon početka u turnir ulaze samo ekipe koje su igrale Kolo 1.";
 export const STAGED_PLAYOFF_STARTED = "Playoff je počeo: u turnir se više ne ulazi.";
 
@@ -41,12 +46,68 @@ async function stagedProgress(tx: Tx, t: {tournament_id: number}, teamId: number
 }
 
 // Tu smo · Želimo uskočiti in a started Švicarac + playoff: only a team of Kolo 1 that left comes back (Glavna is drawn
-// from Kolo 1's teams), and only while the Swiss is played
+// from Kolo 1's teams), and only while the Swiss is played. A started Playoff takes nobody: its bracket is drawn
+// (DECISIONS 179).
 async function refuseStagedJoin(tx: Tx, t: {tournament_id: number; format: string; rounds: number; started_at: Date | null}, teamId: number) {
-  if (t.format !== "SWISS_PLAYOFF" || !t.started_at) return;
+  if (!t.started_at) return;
+  if (t.format === "PLAYOFF") throw new InvalidResultError(STAGED_PLAYOFF_STARTED);
+  if (t.format !== "SWISS_PLAYOFF") return;
   const {last, played} = await stagedProgress(tx, t, teamId);
   if (last > t.rounds) throw new InvalidResultError(STAGED_PLAYOFF_STARTED);
   if (!played) throw new InvalidResultError(STAGED_NO_JOINING);
+}
+
+// A bracket being played: a started Playoff, or Švicarac + playoff once its playoff is out. Nobody comes into it, so a
+// team that leaves lets no waiting team in.
+async function bracketPlayed(tx: Tx, t: {tournament_id: number; format: string; rounds: number; started_at: Date | null}, teamId: number): Promise<boolean> {
+  if (!t.started_at) return false;
+  if (t.format === "PLAYOFF") return true;
+  return t.format === "SWISS_PLAYOFF" && (await stagedProgress(tx, t, teamId)).last > t.rounds;
+}
+
+// Odlazimo at a playoff table being played (the user, 18.12.: "U playoffu znači predaju meča"; in both formats, 19.12.;
+// DECISIONS 179): the team gives the match up. Its games played stay, a game under way goes, and the other team gets
+// the games it lacks to the majority as a Nedolazak writes them (1001:700). The table closes as a Nedolazak the other
+// team reported (not rated; the team that left counts as not having played its table), and the team is out as Otišla,
+// excluded after that Kolo as by the admin's Otišli. Answers with the table, null when the team has no playoff table
+// being played.
+async function forfeitPlayoffTable(tx: Tx, tournamentId: number, teamId: number, by: number, now: Date): Promise<number | null> {
+  const table = await tx.round.findFirst({
+    where: {tournamentRounds: {some: {tournament_id: tournamentId}}, status: "PUBLISHED", open: true, majority: true, OR: [{team1_id: teamId}, {team2_id: teamId}]},
+    select: {id: true, round_number: true, round_date: true, team1_id: true, team2_id: true, team1_wins: true, team2_wins: true, matches_per_round: true},
+  });
+  if (!table) return null;
+  const leaverFirst = table.team1_id === teamId;
+  const need = majority(table.matches_per_round);
+  const [won, lost] = NO_SHOW_SCORE;
+  await tx.ongoingMatch.deleteMany({where: {round_id: table.id}});
+  for (let i = leaverFirst ? table.team2_wins : table.team1_wins; i < need; i++) {
+    await tx.match.create({
+      data: {
+        round_id: table.id,
+        player_pair1_score: leaverFirst ? lost : won,
+        player_pair2_score: leaverFirst ? won : lost,
+        score_threshold: DEFAULT_MATCH_THRESHOLD,
+        start_time: now,
+        end_time: now,
+        match_date: table.round_date,
+      },
+    });
+  }
+  await tx.round.update({
+    where: {id: table.id},
+    data: {
+      ...(leaverFirst ? {team2_wins: need} : {team1_wins: need}),
+      open: false,
+      active: false,
+      attendance: "NO_SHOW",
+      attendance_team_id: leaverFirst ? table.team2_id : table.team1_id,
+      attendance_by: by,
+      attendance_at: now,
+    },
+  });
+  await tx.tournamentTeam.update({where: entryKey(tournamentId, teamId), data: {excluded_at: now, excluded_kolo: table.round_number ?? 0, excluded_reason: "LEFT"}});
+  return table.id;
 }
 
 const isoDay = (d: Date) => d.toISOString().slice(0, 10);
@@ -142,8 +203,10 @@ export type ArrivalAction = "confirm" | "cancel" | "join" | "leave";
 // A team's own buttons on the tournament day: Tu smo (confirm, from Okupljanje to Početak; after the start it is
 // join), Ipak otkazujemo (cancel, until Početak), Tu smo · Želimo uskočiti (join: an inactive team plays from the next
 // Kolo, or waits when the tournament is full), Odlazimo (leave: inactive from the next Kolo, a confirmed waiting team
-// takes its place). Any of its players presses them for the whole team.
+// takes its place; in a playoff it gives up the match being played, and nobody comes in for it). Any of its players
+// presses them for the whole team.
 export async function arrivalAction(tournamentId: number, viewer: Viewer, action: ArrivalAction): Promise<void> {
+  let forfeited: number | null = null;
   await prisma.$transaction(async (tx) => {
     const t = await lockedTournament(tx, tournamentId);
     const now = new Date();
@@ -172,19 +235,19 @@ export async function arrivalAction(tournamentId: number, viewer: Viewer, action
     }
     // leave: the admin sees Otišla with the time (left_at)
     if (!closed) throw new InvalidResultError("Prije početka turnira ekipu odjavljuješ s turnira.");
-    // Švicarac + playoff: no Odlazimo in the playoff (the user, 15.12., DECISIONS 168)
-    if (fresh.format === "SWISS_PLAYOFF" && fresh.started_at && (await stagedProgress(tx, fresh, entry.team_id)).last > fresh.rounds) {
-      throw new InvalidResultError(STAGED_NO_LEAVING);
-    }
     if (entry.status === "WAITING") {
       await tx.tournamentTeam.update({where: entryKey(tournamentId, entry.team_id), data: {arrived_at: null, arrived_by: null, arrived_by_admin: false, left_at: now}});
       return;
     }
+    // at a playoff match being played: the match is given up (DECISIONS 179; it replaces phase 2's refusal, DECISIONS 168)
+    forfeited = fresh.started_at ? await forfeitPlayoffTable(tx, tournamentId, entry.team_id, viewer.id, now) : null;
+    if (forfeited != null) return;
     if (!entry.active) return;
+    // not seated in the next round: the team it would meet goes on alone (DECISIONS 174)
     await tx.tournamentTeam.update({where: entryKey(tournamentId, entry.team_id), data: {active: false, left_at: now}});
-    await fillPlaces(tx, tournamentId, fresh.max_teams);
+    if (!(await bracketPlayed(tx, fresh, entry.team_id))) await fillPlaces(tx, tournamentId, fresh.max_teams);
   });
-  await afterTeamChange(tournamentId);
+  await afterTeamChange(tournamentId, forfeited);
 }
 
 // After the start, a team that has come: an inactive team in plays from the next Kolo when there is room, else it waits

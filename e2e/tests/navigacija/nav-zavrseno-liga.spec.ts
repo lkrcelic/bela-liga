@@ -1,7 +1,8 @@
 // Završeno natjecanje · liga (canvas NZ L1–L4 and MP1; DECISIONS 176): a played league night in Natjecanja · Završeno
 // opens its start screen. The navy card is that night's: Vaša večer with the team's place of the night's table when it
 // played, otherwise the night's winner. Under it the rows: Ukupni poredak, Okupljanja (that night's Dnevni poredak),
-// Statistika (off: Uskoro dolazi), Moje partije while the league is the team's, Ekipe, Raspored. Moje partije has the
+// Statistika (the team's statistics in the league since STATISTIKA_PLAN.md package 2, DECISIONS 187), Moje partije while
+// the league is the team's, Ekipe, Raspored. Moje partije has the
 // team's tables by night, newest first, each night under "N. okupljanje".
 import {expect, test} from "../../helpers/fixtures";
 import {loadWorld} from "../../helpers/world";
@@ -12,7 +13,7 @@ const day = (d: Date | null) => d!.toISOString().slice(0, 10);
 const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "0");
 type Line = {team_id: number; team: {team_name: string}; rounds_played: number; wins: number; draws: number; losses: number; point_difference: number};
 
-test("Završena večer lige: Vaša večer s mjestom iz Dnevnog poretka, kartice ispod, Statistika uskoro i Moje partije po okupljanjima", async ({as, app, db, world, healthy}) => {
+test("Završena večer lige: Vaša večer s mjestom iz Dnevnog poretka, kartice ispod, Statistika ekipe u ligi i Moje partije po okupljanjima", async ({as, app, db, world, healthy}) => {
   const page = await as("player");
   const {tonight} = loadWorld(app);
   const team = world.accounts.player.teams[0];
@@ -58,11 +59,10 @@ test("Završena večer lige: Vaša večer s mjestom iz Dnevnog poretka, kartice 
   await expect(hero.getByRole("img", {name: `Promjena rejtinga ${signed(change!)}`})).toBeVisible();
 
   const rows = page.getByRole("navigation", {name: "Liga"});
-  await expect(rows.getByRole("link")).toHaveText([/^Ukupni poredak/, /^Okupljanja/, /^Moje partije/, /^Ekipe/, /^Raspored/]);
+  await expect(rows.getByRole("link")).toHaveText([/^Ukupni poredak/, /^Okupljanja/, /^Statistika/, /^Moje partije/, /^Ekipe/, /^Raspored/]);
   await expect(rows.getByRole("link", {name: /^Okupljanja/})).toHaveAttribute("href", `/league/${league.id}/daily-standings?date=${night}`);
-  // Statistika is there, off (the user, 17.12.: "uskoro dolazi i disabled")
-  await expect(rows.getByText("Statistika")).toBeVisible();
-  await expect(rows.getByText("Uskoro dolazi")).toBeVisible();
+  // Statistika opens the league's statistics, Moja ekipa i svi (off until package 2; DECISIONS 187, 188)
+  await expect(rows.getByRole("link", {name: /^Statistika Moja ekipa i svi/})).toHaveAttribute("href", `/league/${league.id}/statistika`);
   await healthy(page);
 
   // Podijeli copies the night's address (no share sheet in the test browser)

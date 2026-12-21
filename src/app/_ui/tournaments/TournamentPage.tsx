@@ -7,9 +7,10 @@ import useOpenTable from "@/app/_hooks/useOpenTable";
 import useStartGame from "@/app/_hooks/useStartGame";
 import {useTournament, useTournamentResults, useTournaments} from "@/app/_hooks/useTournaments";
 import {nextKoloName} from "@/app/_lib/tournamentStages";
-import {waitingWords} from "@/app/_lib/ui/tournamentStageUi";
-import {leagueDateString} from "@/app/_lib/dates";
+import {finishedOfferCard, mayOfferAfterEnd, waitingWords} from "@/app/_lib/ui/tournamentStageUi";
+import {leagueDateString, leagueNightString} from "@/app/_lib/dates";
 import {isComingUp} from "@/app/_lib/tournaments";
+import {natjecanjaGroups, natjecanjaRows} from "@/app/_lib/ui/natjecanja";
 import {tableToPlay} from "@/app/_lib/ui/openTable";
 import useAuthStore from "@/app/_store/authStore";
 import {useTableChanged} from "@/app/_store/tableSignal";
@@ -21,7 +22,8 @@ import {Box} from "@mui/material";
 import {useSearchParams} from "next/navigation";
 import React, {useEffect, useState} from "react";
 import PlayerFrame from "./PlayerFrame";
-import {EntriesPreview, InfoCard, PrizesCard, ResultsButton, SignUpCard, TournamentHead, UpcomingCard} from "./PlayerParts";
+import {EntriesPreview, InfoCard, PrizesCard, ResultsButton, SignUpCard, TournamentHead} from "./PlayerParts";
+import {NatGroupsCard} from "@/app/_ui/natjecanja/NatjecanjaList";
 import TournamentOverview from "@/app/_ui/zavrseno/TournamentOverview";
 import {useShare} from "@/app/_ui/zavrseno/ZavrsenoParts";
 import SignUpSheet from "./SignUpSheet";
@@ -59,9 +61,13 @@ export default function TournamentPage({id}: {id: number}) {
   // a tournament being played (or on its day, the arrival window) comes in again every 20 s, and the player's table with
   // it on the same tick, so a Kolo published or a table closed meanwhile shows without a reload (#85)
   const live = t?.phase === "active" || (t?.day != null && t.day.phase !== "before" && t.phase === "upcoming");
-  // Švicarac + playoff being played: the stages, for what the team's card says between its tables (DECISIONS 174)
-  const staged = t?.format === "SWISS_PLAYOFF" && t.phase === "active";
-  const stages = useTournamentResults(staged ? id : null);
+  // Švicarac + playoff or a Playoff being played: the stages, for what the team's card says between its tables
+  // (DECISIONS 174, 181)
+  const staged = (t?.format === "SWISS_PLAYOFF" || t?.format === "PLAYOFF") && t.phase === "active";
+  // Playoff s repasažom over after Veliko finale: its main winner who lost it may still buy Revanš (PR7, DECISIONS 192)
+  const afterGrand = t != null && mayOfferAfterEnd(t);
+  const stages = useTournamentResults(staged || afterGrand ? id : null);
+  const extraLife = t ? finishedOfferCard(t, stages.results) : null;
   useEvery(live ? 20_000 : undefined, () => {
     refresh();
     reloadTable();
@@ -101,7 +107,8 @@ export default function TournamentPage({id}: {id: number}) {
     setBusy(false);
   };
 
-  const others = (tournaments ?? []).filter((x) => isComingUp(x, leagueDateString()) && x.id !== id).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
+  const night = leagueNightString();
+  const others = natjecanjaRows({tab: "sljedece", today: leagueDateString(), night, tournaments: (tournaments ?? []).filter((x) => isComingUp(x, leagueDateString()) && x.id !== id), leagues: []}).slice(0, 3);
   const myTable = tableToPlay(openTable, id, t?.my_last_table);
   // the day has started (the start time or Kolo 1): no more signing off
   const dayClosed = t?.day?.phase === "closed";
@@ -175,6 +182,9 @@ export default function TournamentPage({id}: {id: number}) {
             </>
           )}
           {/* over: the start screen of a finished competition (canvas NZ T1, T2; DECISIONS 176) */}
+          {t.phase === "finished" && extraLife && t.me && (
+            <WaitingCard team={t.me.team_name} text={`${extraLife.title}. ${extraLife.line} ${extraLife.note} ${extraLife.big}`} leave={false} onLeave={() => undefined} leaving={false} />
+          )}
           {t.phase === "finished" && <TournamentOverview t={t} />}
           {t.phase === "cancelled" && (
             <>
@@ -182,16 +192,13 @@ export default function TournamentPage({id}: {id: number}) {
               <InfoCard t={t} />
             </>
           )}
+          {/* as Natjecanja's list (NatGroupsCard): the date tile, the name, the line under it and the state, by month */}
           {t.phase !== "upcoming" && others.length > 0 && (
-            <Box component="section" aria-label="Nadolazeći turniri" sx={{display: "flex", flexDirection: "column", gap: "8px", pt: "6px"}}>
-              <Box component="h2" sx={{m: 0, px: "4px", fontSize: 12.5, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: color.muted}}>
+            <Box component="section" aria-labelledby="turnir-nadolazeci" sx={{display: "flex", flexDirection: "column", gap: "8px", pt: "6px"}}>
+              <Box component="h2" id="turnir-nadolazeci" sx={{m: 0, px: "4px", fontSize: 12.5, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: color.muted}}>
                 Nadolazeći turniri
               </Box>
-              <Box component="ul" sx={{listStyle: "none", m: 0, p: 0, display: "flex", flexDirection: "column", gap: "10px"}}>
-                {others.map((o) => (
-                  <UpcomingCard key={o.id} t={o} />
-                ))}
-              </Box>
+              <NatGroupsCard groups={natjecanjaGroups(others, "sljedece", night)} loading={false} empty={null} heading="h3" />
             </Box>
           )}
           {signedIn && t.phase === "upcoming" && (
@@ -240,7 +247,8 @@ export default function TournamentPage({id}: {id: number}) {
 }
 
 // On the day, between the player's tables: their team, what comes next (waitingWords), and Odlazimo (asked first)
-function WaitingCard({team, text, leave, onLeave, leaving}: {team: string; text: string; leave: boolean; onLeave: () => void; leaving: boolean}) {
+// leaveText: what Odlazimo does there (in the playoff the other team goes on alone, DECISIONS 179)
+function WaitingCard({team, text, leave, leaveText, onLeave, leaving}: {team: string; text: string; leave: boolean; leaveText?: string; onLeave: () => void; leaving: boolean}) {
   const [asking, setAsking] = useState(false);
   return (
     <Box component="section" aria-label="Tvoja ekipa" sx={{flex: "none", borderRadius: "24px", background: color.navy, color: color.white, p: "18px", display: "flex", flexDirection: "column", gap: "8px", boxShadow: shadow.hero}}>
@@ -267,7 +275,7 @@ function WaitingCard({team, text, leave, onLeave, leaving}: {team: string; text:
           setAsking(false);
         }}
         title="Odlazite s turnira?"
-        text="Ekipa postaje Neaktivna i ne igra sljedeća kola. Odigrana kola ostaju u poretku."
+        text={leaveText ?? "Ekipa postaje Neaktivna i ne igra sljedeća kola. Odigrana kola ostaju u poretku."}
         action="Odlazimo"
         icon={<LogoutRoundedIcon />}
         busy={leaving}

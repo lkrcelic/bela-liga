@@ -5,7 +5,7 @@
 // with a repasaž each Kolo that drops teams shows the estimated chance for the playoff of a team that drops then and
 // buys (DECISIONS 161); the tournament is stored with its format, and Podaci shows it and saves a change of the games. Once Kolo 1 is out
 // the format, the playoff's size and the repasaž are locked and the games still change.
-import {day, expect, makeReady, pickTeams, publishNextKolo, removeTournament, test} from "../../helpers/c3";
+import {day, expect, fillOrganizerPhone, makeReady, pickTeams, publishNextKolo, removeTournament, test} from "../../helpers/c3";
 
 // the lock in DECISIONS 157's and 158's words; the limit's text for 157's rule (Najveći broj ekipa at least the playoff's size)
 const LOCKED = "Turnir je počeo: format, playoff i repasaž se više ne mijenjaju.";
@@ -23,7 +23,7 @@ test("Novi turnir sa Švicarac + playoff: playoff 8 s repasažom, partije po run
   await page.goto("/turniri/novi");
   await page.getByRole("textbox", {name: "Naziv turnira"}).fill(name);
   await page.getByRole("textbox", {name: "Datum"}).fill(day(20));
-  await page.getByRole("textbox", {name: "Telefon organizatora *"}).fill("+385 91 000 0001");
+  await fillOrganizerPhone(page, "+385 91 000 0001");
   await page.getByRole("spinbutton", {name: "Broj kola"}).fill("6");
   await page.getByRole("spinbutton", {name: "Najveći broj ekipa"}).fill("24");
 
@@ -33,10 +33,11 @@ test("Novi turnir sa Švicarac + playoff: playoff 8 s repasažom, partije po run
   const signups = page.getByRole("radiogroup", {name: "Prijave"});
   const kola = page.getByRole("radiogroup", {name: "Iduća kola"});
   const preview = page.getByRole("region", {name: "Kako će teći"});
-  // a plain Švicarac: everything allowed, no playoff and no preview; the other two formats come later
+  // a plain Švicarac: everything allowed, no playoff and no preview; Grupe + playoff comes later, Playoff can be picked
+  // since package 3 (DECISIONS 181, c3-playoff-cisti.racunalo.spec.ts)
   await expect(swiss).toBeChecked();
   await expect(formats.getByRole("radio", {name: /^Grupe \+ playoff .* Uskoro$/})).toBeDisabled();
-  await expect(formats.getByRole("radio", {name: /^Playoff .* Uskoro$/})).toBeDisabled();
+  await expect(formats.getByRole("radio", {name: /^Playoff Samo eliminacija/})).toBeEnabled();
   await expect(page.getByRole("radiogroup", {name: "Ekipa u playoffu"})).toHaveCount(0);
   await expect(preview).toHaveCount(0);
   await signups.getByRole("radio", {name: "Cijeli turnir"}).click();

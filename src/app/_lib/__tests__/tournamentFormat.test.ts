@@ -153,9 +153,13 @@ test("a Švicarac + playoff tournament as Novi turnir's design makes it has noth
   assert.deepEqual(formatErrors(SWISS_SETTINGS, {rounds: 1, maxTeams: 2}), {});
 });
 
-test("Grupe + playoff and Playoff are not available yet", () => {
+// Playoff can be chosen since package 3 (DECISIONS 181): its own rules apply (playoffFormatErrors), not "Uskoro"
+test("Grupe + playoff is not available yet; Playoff is, by its own rules", () => {
   assert.deepEqual(formatErrors({...swissPlayoff(), format: "GROUPS_PLAYOFF"}, {rounds: 9, maxTeams: null}), {format: FORMAT_SOON_ERROR});
-  assert.deepEqual(formatErrors({...swissPlayoff(), format: "PLAYOFF"}, {rounds: 9, maxTeams: null}), {format: FORMAT_SOON_ERROR});
+  // Švicarac + playoff's settings as a Playoff: its 5 rows are missing; a repasaž is no longer refused (DECISIONS 198)
+  assert.deepEqual(Object.keys(formatErrors(normalizeFormat({...swissPlayoff(), format: "PLAYOFF"}), {rounds: 9, maxTeams: null})), ["playoff_best_of"]);
+  const playoff = {format: "PLAYOFF" as const, playoff_size: null, repechage: false, repechage_fee: 0, playoff_best_of: [1, 1, 3, 3, 5], third_place_best_of: null};
+  assert.deepEqual(formatErrors(playoff, {rounds: 0, maxTeams: null}), {});
 });
 
 test("the playoff has 4, 8, 16 or 32 teams and a number of games for each of its rounds", () => {
@@ -186,11 +190,12 @@ test("once Kolo 1 is out the format, the playoff's size and the repasaž stay; t
   assert.equal(lockedFormatChanged(swissPlayoff(), swissPlayoff({repechage_fee: 15})), true);
 });
 
-test("the organizer starts Švicarac and Švicarac + playoff; the formats not built yet stay closed (DECISIONS 172)", () => {
+test("the organizer starts Švicarac, Švicarac + playoff and Playoff; Grupe + playoff stays closed (DECISIONS 172, 184)", () => {
   assert.equal(playable("SWISS"), true);
   assert.equal(playable("SWISS_PLAYOFF"), true);
   assert.equal(playable("GROUPS_PLAYOFF"), false);
-  assert.equal(playable("PLAYOFF"), false);
+  // Playoff is played since package 5 (DECISIONS 184)
+  assert.equal(playable("PLAYOFF"), true);
   assert.equal(notPlayableError("GROUPS_PLAYOFF"), "Grupe + playoff se još ne igra u aplikaciji.");
 });
 

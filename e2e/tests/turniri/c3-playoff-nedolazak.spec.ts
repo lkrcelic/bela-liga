@@ -3,7 +3,7 @@
 // - 1/2 finala: at table 2 one team never shows up; the other answers Jesu li … za stolom? on its phone, Ne, nisu
 //   došli, and goes to the final. The team that didn't come is out of the tournament: it isn't seated at the match for
 //   3rd place, so the loser of the other 1/2 finala is 3rd without playing (a free pass), instead of waiting at a table
-//   for a team that went home and being skipped with it at 10 minutes. The final standings: the final, the free pass
+//   for a team that went home and being skipped with it at 15 minutes. The final standings: the final, the free pass
 //   3rd, the team that didn't come 4th (it went out in the 1/2 finala), then the Swiss standings.
 // - Finale: one finalist never shows up; the other wins it by Ne, nisu došli. The finalist that didn't come stays 2nd,
 //   above the match for 3rd place (the user, 17.12.: "ako ode finalist ostaje drugi"; DECISIONS 174).
@@ -69,14 +69,14 @@ test("ekipa ne dođe za stol 1/2 finala: protivnik ide u finale, ona ne igra za 
   const here = team(semi2.team1_id);
   const absent = team(semi2.team2_id);
 
-  // 4 minutes: the question names the 1/2 finala and its table
+  // 5 minutes: the question names the 1/2 finala and its table
   const page = await as(here.phone!);
-  await koloOutFor(db, t.id, 3, 4);
+  await koloOutFor(db, t.id, 3, 5);
   expect((await openAndAsk(page, `/turniri/${t.id}`)).prompt).toMatchObject({round_id: semi2.id, kolo_name: "1/2 finala", next_kolo: "Finale"});
   const question = page.getByRole("alertdialog", {name: `Jesu li ${absent.name} za stolom?`});
   await expect(question).toContainText(`1/2 finala · Stol ${semi2.table_number}`);
-  // 6 minutes: Ne, nisu došli; what it means: they win, the others are out without a ban, the final next
-  await koloOutFor(db, t.id, 3, 6);
+  // 10 minutes: Ne, nisu došli; what it means: they win, the others are out without a ban, the final next
+  await koloOutFor(db, t.id, 3, 10);
   await openAndAsk(page, `/turniri/${t.id}`);
   await question.getByRole("button", {name: "Ne, nisu došli"}).click();
   const confirm = page.getByRole("alertdialog", {name: `${absent.name} nisu došli?`});
@@ -154,11 +154,11 @@ test("finalist ne dođe na finale: protivnik je prvi bez igre, a finalist koji n
   // the better seed first at both tables
   const bySeed = (x: number, y: number) => (swiss.indexOf(x) < swiss.indexOf(y) ? [x, y] : [y, x]);
   expect([final.team1_id, final.team2_id, third.team1_id, third.team2_id]).toEqual([...bySeed(winner1, winner2), ...bySeed(loser1, loser2)]);
-  // the final's first team doesn't come; the other answers on its phone at 6 minutes
+  // the final's first team doesn't come; the other answers on its phone at 10 minutes
   const absent = team(final.team1_id);
   const here = team(final.team2_id);
   const page = await as(here.phone!);
-  await koloOutFor(db, t.id, 4, 6);
+  await koloOutFor(db, t.id, 4, 10);
   expect((await openAndAsk(page, `/turniri/${t.id}`)).prompt).toMatchObject({round_id: final.id, kolo_name: "Finale", next_kolo: null});
   const question = page.getByRole("alertdialog", {name: `Jesu li ${absent.name} za stolom?`});
   await expect(question).toContainText(`Finale · Stol ${final.table_number}`);

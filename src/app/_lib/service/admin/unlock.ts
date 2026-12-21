@@ -82,8 +82,9 @@ function excludedBy(t: Table, kind: UnlockKind): number[] {
   return [];
 }
 
-// Vrati u turnir, as the admin's Vrati does (tournament/day.ts), but only for a team this table's lock excluded: a team
-// an admin excluded by hand, or that a later Kolo threw out, is left alone.
+// Vrati u turnir, as the admin's Vrati does (tournament/day.ts), but only for a team this table's lock excluded (a
+// playoff match given up by Odlazimo excluded its team as Otišla, DECISIONS 179): a team an admin excluded by hand, or
+// that a later Kolo threw out, is left alone.
 async function restoreTeams(tx: Tx, tournamentId: number, teamIds: number[], kolo: number | null): Promise<number[]> {
   const back: number[] = [];
   for (const teamId of teamIds) {
@@ -91,7 +92,7 @@ async function restoreTeams(tx: Tx, tournamentId: number, teamIds: number[], kol
       where: {
         tournament_id: tournamentId,
         team_id: teamId,
-        excluded_reason: {in: ["NO_SHOW", "SKIPPED"]},
+        excluded_reason: {in: ["NO_SHOW", "SKIPPED", "LEFT"]},
         ...(kolo != null && {excluded_kolo: kolo}),
       },
       data: {excluded_at: null, excluded_kolo: null, excluded_reason: null, active: true, status: "REGISTERED"},
@@ -149,7 +150,7 @@ async function resumeMatch(tx: Tx, m: TableMatch, roundId: number, now: Date, mi
 
 // The table's score from the matches that are left (a match without a winner counts for neither team, as the scorepad's
 // changes already count it)
-async function recountWins(tx: Tx, roundId: number) {
+export async function recountWins(tx: Tx, roundId: number) {
   const matches = await tx.match.findMany({
     where: {round_id: roundId},
     select: {player_pair1_score: true, player_pair2_score: true, score_threshold: true, time_expired: true},

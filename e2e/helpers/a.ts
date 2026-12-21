@@ -421,6 +421,8 @@ export const PAGES: Row[] = [
   {route: "/zajednica", path: () => "/zajednica", public: true, all: per(h("Zajednica"), at("Burza igrača", () => /^\/burza$/, h("Burza igrača")))},
   // Karta (package 4): public, a map with the places; its title is for screen readers only (the canvas draws none)
   {route: "/zajednica/karta", path: () => "/zajednica/karta", public: true, all: per(shows({role: "heading", name: "Karta", hidden: true}), at("Burza igrača", () => /^\/burza$/, h("Burza igrača")))},
+  {route: "/zajednica/kuca-slavnih", path: () => "/zajednica/kuca-slavnih", all: per(h("Kuća slavnih"), shows({role: "region", name: "Brojač zajednice"}))},
+  {route: "/zajednica/postoci", path: () => "/zajednica/postoci", all: per(h("Postoci"), shows({role: "region", name: "Zvanja"}))},
 
   // Burza igrača: the list and an ad are public, Moji oglasi and the forms need a login
   {route: "/burza", path: () => "/burza", public: true, all: per(h("Burza"), h("Burza igrača"))},
@@ -437,6 +439,14 @@ export const PAGES: Row[] = [
   // Završeno natjecanje (DECISIONS 176): a night's start screen (its rows under "Liga") and the team's Moje partije
   {route: "/league/[leagueId]/okupljanje/[date]", path: (ids) => `/league/${ids.league}/okupljanje/${ids.night.split(".").reverse().join("-")}`, all: shows({role: "navigation", name: "Liga"})},
   {route: "/league/[leagueId]/moje-partije", path: (ids) => `/league/${ids.league}/moje-partije`, all: h("Moje partije")},
+  {
+    route: "/league/[leagueId]/statistika",
+    path: (ids) => `/league/${ids.league}/statistika`,
+    // whoever's team played in the league lands on Moja ekipa with the team's blue counter (O77, DECISIONS 206); anyone
+    // else on Svi with the competition's (DECISIONS 209)
+    all: per(h("Statistika lige"), shows({role: "region", name: "Brojač natjecanja"})),
+    player: per(h("Statistika lige"), shows({role: "region", name: "Brojač ekipe"})),
+  },
   // a table (DECISIONS #60): its own player goes into the game, the admin to Tko igra (every time), anyone else gets
   // Pregled stola
   {
@@ -491,6 +501,12 @@ export const PAGES: Row[] = [
   {route: "/players/[playerId]", path: (ids) => `/players/${ids.player.id}`, all: h((ids) => ids.player.name)},
   {route: "/teams", path: () => "/teams", player: per(h("Ekipe"), "home"), all: per(h("Ekipe"), at("prva ekipa", () => /^\/teams\/\d+$/, h("Ekipe")))},
   {route: "/teams/[teamId]", path: (ids) => `/teams/${ids.team.id}`, all: h((ids) => ids.team.name)},
+  // the team page's own pages (STATISTIKA_PLAN.md package 0); on the computer the team page holds the first three
+  {route: "/teams/[teamId]/igraci", path: (ids) => `/teams/${ids.team.id}/igraci`, all: per(h("Igrači"), h((ids) => ids.team.name))},
+  {route: "/teams/[teamId]/natjecanja", path: (ids) => `/teams/${ids.team.id}/natjecanja`, all: per(h(/^(Moja n|N)atjecanja$/), h((ids) => ids.team.name))},
+  {route: "/teams/[teamId]/partije", path: (ids) => `/teams/${ids.team.id}/partije`, all: per(h(/^(Moje p|P)artije$/), h((ids) => ids.team.name))},
+  {route: "/teams/[teamId]/bedzevi", path: (ids) => `/teams/${ids.team.id}/bedzevi`, all: h("Bedževi")},
+  {route: "/teams/[teamId]/statistika", path: (ids) => `/teams/${ids.team.id}/statistika`, all: per(h("Statistika"), h((ids) => ids.team.name))},
   {route: "/profile", path: () => "/profile", player: h("player"), organizer: h("organizer"), admin: h("admin")},
   {route: "/raspored", path: () => "/raspored", all: h("Raspored")},
   {route: "/ratings", path: () => "/ratings", all: per(h("Rejting"), h("Rejting igrača"))},
@@ -528,6 +544,7 @@ export const PAGES: Row[] = [
   // own tournaments, so the server answers "Ovo nije tvoj turnir." (DECISIONS #86)
   // Moje partije of a finished tournament (DECISIONS 176): needs a login
   {route: "/turniri/[id]/moje-partije", path: (ids) => `/turniri/${ids.tournaments.finished.id}/moje-partije`, all: h("Moje partije")},
+  {route: "/turniri/[id]/statistika", path: (ids) => `/turniri/${ids.tournaments.finished.id}/statistika`, all: per(h("Statistika turnira"), shows({role: "region", name: "Brojač natjecanja"}))},
   {
     route: "/turniri/[id]/stol/[roundId]",
     path: (ids) => `/turniri/${ids.tournaments.live.id}/stol/${ids.tournamentTable.roundId}`,

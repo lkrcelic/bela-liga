@@ -4,6 +4,7 @@ import {DEFAULT_MATCH_THRESHOLD} from "@/app/_lib/bela/scoring";
 import {getTableOverviewAPI, TableNotFoundError} from "@/app/_fetchers/round/overview";
 import {TableOverview} from "@/app/_interfaces/adminHand";
 import useMyTeams from "@/app/_hooks/useMyTeams";
+import useEvery from "@/app/_hooks/useEvery";
 import useNavStack from "@/app/_hooks/useNavStack";
 import useOpenTable from "@/app/_hooks/useOpenTable";
 import useStartGame from "@/app/_hooks/useStartGame";
@@ -63,17 +64,8 @@ export default function TablePreview() {
   }, [load]);
 
   const state = table ? tableState(table) : null;
-  // a live table comes in again every 15 s and when the app is back in front
-  useEffect(() => {
-    if (state !== "live") return;
-    const t = window.setInterval(load, REFRESH_MS);
-    const onShow = () => document.visibilityState === "visible" && load();
-    document.addEventListener("visibilitychange", onShow);
-    return () => {
-      window.clearInterval(t);
-      document.removeEventListener("visibilitychange", onShow);
-    };
-  }, [state, load]);
+  // a live table comes in again every 15 s while the app is in front, and when it is back (#52)
+  useEvery(state === "live" ? REFRESH_MS : undefined, load);
 
   // the viewer's own table still to be played (a shared link): the game, as from Početna
   const own = openTable != null && openTable.roundId === roundId && state !== "done";

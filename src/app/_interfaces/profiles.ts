@@ -1,9 +1,11 @@
 // The Team and Player pages (handoff §6): what GET /api/teams/[id]/overview and GET /api/players/[id]/overview send.
 // Rating, teams, leagues and results are public to every logged-in player; personal data is filtered on the server
 // (_lib/players/privacy.ts).
+import type {PlayerTrophies} from "@/app/_lib/stats/playerTrophies";
 import type {PlayerView} from "@/app/_interfaces/player";
 import type {RatingNight} from "@/app/_interfaces/ratings";
 import type {OwnPhoto, TeamPhotoInfo} from "@/app/_interfaces/photo";
+import type {TeamCardFacts} from "@/app/_interfaces/teamPage";
 
 // ---------- Team page ----------
 
@@ -70,6 +72,8 @@ export type TeamOverview = {
   leagues: TeamOverviewLeague[];
   // at most 4, newest first
   nights: TeamNight[];
+  // the redesigned card and boxes (STATISTIKA_PLAN.md package 0): since, tiles, trophies as badges, Vi protiv njih
+  card: TeamCardFacts;
   // delete_blocked (admins): why Obriši ekipu can't delete the team (it has played, or is in a tournament); null = it can
   viewer: {admin: boolean; delete_blocked?: string | null};
 };
@@ -114,5 +118,8 @@ export type PlayerOverview = {
   teams: PlayerOverviewTeam[];
   // at most 5, newest first
   nights: RatingNight[];
+  // trophies through the teams (STATISTIKA_PLAN.md package 5, O5, O7): a team's top three place counts for a player
+  // who played a Kolo of that league or tournament for it
+  trophies: PlayerTrophies;
   viewer: {admin: boolean; self: boolean};
 };

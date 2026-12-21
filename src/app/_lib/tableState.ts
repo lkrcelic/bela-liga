@@ -7,7 +7,7 @@ export type TableStateKind = "draft" | "new" | "asking" | "live" | "done" | "no_
 
 export type TableState = {
   kind: TableStateKind;
-  // the chip: "Novo", "Upit · 1:52", "Uživo", "Gotovo", "Nedolazak", "Vrijeme isteklo", "Preskočen"
+  // the chip: "Novo", "Upit · 1:52", "Uživo", "Gotovo", "Nedolazak", "Predaja", "Vrijeme isteklo", "Preskočen"
   label: string;
   // the line under the table; null for an ordinary one
   note: string | null;
@@ -25,6 +25,8 @@ export type StateTable = {
   attendance_at: Date | null;
   // the admin picked the result (Uredi ishod)
   attendance_by_admin?: boolean;
+  // a playoff match the other team gave up with Odlazimo (DECISIONS 179)
+  forfeit?: boolean;
   // the team that answered and the other one, by name
   answered_by: string | null;
   other: string | null;
@@ -43,6 +45,9 @@ export function tableState(t: StateTable, now: Date, gameMinutes: number, clock:
   if (t.bye) return {kind: "bye", label: "Slobodna runda", note: null};
   if (t.attendance === "SKIPPED") {
     return {kind: "skipped", label: "Preskočen", note: `${t.attendance_by_admin ? "Odluka admina: m" : "M"}eč se ne boduje, obje ekipe su isključene.`};
+  }
+  if (t.attendance === "NO_SHOW" && t.forfeit) {
+    return {kind: "no_show", label: "Predaja", note: `${t.other} predali meč (Odlazimo) · ${t.answered_by} idu dalje · partije do pobjede 1001 : 700`};
   }
   if (t.attendance === "NO_SHOW" && t.attendance_by_admin) {
     return {kind: "no_show", label: "Dodijeljena pobjeda", note: `Odluka admina: pobjeđuju ${t.answered_by} · 1001 : 700 po partiji · ${t.other} isključeni`};

@@ -10,14 +10,20 @@ import {BYE_TEAM_ID, isByeTeam} from "@/app/_lib/bye";
 // team1, team2; the bye (BYE_TEAM_ID) is always the second
 export type KoloPair = [number, number];
 
-// Kolo 1: the teams in a random order, the first with the second, the third with the fourth…; with an odd number the
-// last one drawn gets the bye. random: a number in [0, 1), Math.random unless a test fixes it
-export function firstKoloPairs(teamIds: number[], random: () => number = Math.random): KoloPair[] {
-  const order = [...teamIds];
+// The ids in a random order (Fisher–Yates). random: a number in [0, 1), Math.random unless a test fixes it
+export function shuffled<T>(ids: readonly T[], random: () => number = Math.random): T[] {
+  const order = [...ids];
   for (let i = order.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
     [order[i], order[j]] = [order[j], order[i]];
   }
+  return order;
+}
+
+// Kolo 1: the teams in a random order, the first with the second, the third with the fourth…; with an odd number the
+// last one drawn gets the bye. random: a number in [0, 1), Math.random unless a test fixes it
+export function firstKoloPairs(teamIds: number[], random: () => number = Math.random): KoloPair[] {
+  const order = shuffled(teamIds, random);
   const pairs: KoloPair[] = [];
   for (let i = 0; i + 1 < order.length; i += 2) pairs.push([order[i], order[i + 1]]);
   if (order.length % 2 === 1) pairs.push([order[order.length - 1], BYE_TEAM_ID]);

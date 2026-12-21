@@ -201,11 +201,11 @@ test("kad je njegov turnir počeo, organizator s Otišli vadi ekipu iz ostalih k
   await healthy(page);
 });
 
-test("stol preskočen u 10. minuti dobiva organizatorov Uredi ishod: pobjeda jedne ekipe, druga ispada", async ({as, own, organizer, db, world, healthy}) => {
+test("stol preskočen u 15. minuti dobiva organizatorov Uredi ishod: pobjeda jedne ekipe, druga ispada", async ({as, own, organizer, db, world, healthy}) => {
   const t = await own({teams: 4, kolo1: true});
   const [table] = await koloTables(db, t.id, 1);
-  // nobody started a game and nobody answered: at 10 minutes the table is skipped, both teams out and banned
-  await tableOutFor(db, organizer, table.id, 11);
+  // nobody started a game and nobody answered: at 15 minutes the table is skipped, both teams out and banned
+  await tableOutFor(db, organizer, table.id, 16);
   expect((await db.round.findUniqueOrThrow({where: {id: table.id}})).attendance).toBe("SKIPPED");
 
   const page = await as("organizer");
@@ -245,7 +245,7 @@ test("stol preskočen u 10. minuti dobiva organizatorov Uredi ishod: pobjeda jed
 test("Vrati stol vraća organizatorov preskočeni stol u igru, s obje ekipe unutra i skinutim zabranama", async ({as, own, organizer, db, world, healthy}) => {
   const t = await own({teams: 4, kolo1: true});
   const [table] = await koloTables(db, t.id, 1);
-  await tableOutFor(db, organizer, table.id, 11);
+  await tableOutFor(db, organizer, table.id, 16);
   expect(await db.signupBan.count({where: {tournament_id: t.id, team_id: {in: [table.team1.id, table.team2.id]}, lifted_at: null}})).toBe(2);
 
   const page = await as("organizer");

@@ -83,6 +83,13 @@ export const NOUN = {
   sponzor: ["sponzor", "sponzora", "sponzora"],
   prikaz: ["prikaz", "prikaza", "prikaza"],
   otvaranje: ["otvaranje", "otvaranja", "otvaranja"],
+  slobodanProlaz: ["slobodan prolaz", "slobodna prolaza", "slobodnih prolaza"],
+  prolaz: ["prolaz", "prolaza", "prolaza"],
+  trofej: ["trofej", "trofeja", "trofeja"],
+  postignuce: ["postignuće", "postignuća", "postignuća"],
+  natjecanje: ["natjecanje", "natjecanja", "natjecanja"],
+  turnir: ["turnir", "turnira", "turnira"],
+  zvanje: ["zvanje", "zvanja", "zvanja"],
 } as const satisfies Record<string, NounForms>;
 
 // A number with its noun in the right form: count(2, NOUN.ekipa) -> "2 ekipe", count(5, NOUN.igrač) -> "5 igrača"

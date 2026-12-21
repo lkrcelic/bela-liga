@@ -4,13 +4,18 @@
 // down can, and standingsAfter (helpers/repasaz.ts) breaks them by head-to-head as the rule does.
 import {addHands, startMatch} from "./scorepad";
 import {addTeams, day, expect, markArrived, setSignUps, type Admin, type Entry, type Spec} from "./c3";
+import type {Db} from "./db";
 
 type Table = {id: number; team1_id: number; team2_id: number};
 
+// The winner's margin over 1007 tells the losers apart: 2^(rank − 1) up to the 8th team (each sum of a Swiss's
+// differences is its own), then the rank itself, since seven hands hold 1134 points at most (a margin past 127 gave the
+// loser negative points; a Playoff of 31 teams)
 export function playByStrength(a: Admin, strength: number[]) {
   const rank = (teamId: number) => strength.indexOf(teamId);
+  const margin = (loser: number) => (rank(loser) <= 7 ? 2 ** (rank(loser) - 1) : Math.min(rank(loser), 127));
   const game = async (roundId: number, winnerIsTeam1: boolean, loser: number) => {
-    const total = 1007 + 2 ** (rank(loser) - 1);
+    const total = 1007 + margin(loser);
     const hands = Array.from({length: 7}, (_, i) => Math.floor(total / 7) + (i < total % 7 ? 1 : 0));
     const matchId = await startMatch(a, roundId);
     await addHands(a, matchId, hands.map((g) => ({caller: winnerIsTeam1 ? 1 : 2, game1: winnerIsTeam1 ? g : 162 - g})));
@@ -60,4 +65,39 @@ export async function slozi(a: Admin, id: number): Promise<number> {
 export async function correctHand(a: Admin, resultId: number, points1: number, points2: number) {
   const res = await a.put(`/api/admin/hands/finished/${resultId}`, {data: {manual: true, points1, points2}});
   expect(res.ok(), `Ispravi igru: ${await res.text()}`).toBeTruthy();
+}
+
+// ---------- a Playoff s repasažom of the test's own (DECISIONS 192, 194) ----------
+
+// Today, the teams signed up and here, sign-ups closed, every game 1, a repasaž of 10 €: until is Repasaž do counted
+// from the final (0 Finale, 1 1/2), made through Novi turnir's route with its repasaž (DECISIONS 198).
+export async function knockoutCup(
+  make: (spec: Spec) => Promise<{id: number; name: string}>,
+  a: Admin,
+  db: Db,
+  teams: Entry[],
+  name: string,
+  {until, extraLife = false}: {until: number; extraLife?: boolean}
+) {
+  const t = await make({
+    name,
+    date: day(),
+    rounds: 0,
+    max_teams: Math.max(8, teams.length),
+    format: "PLAYOFF",
+    playoff_size: null,
+    playoff_best_of: [1, 1, 1, 1, 1],
+    third_place_best_of: null,
+    repechage: true,
+    repechage_fee: 10,
+    repechage_until: until,
+    extra_life: extraLife,
+    repechage_best_of: extraLife ? [1, 1, 1, 1] : [1, 1, 1],
+  });
+  const stored = await db.tournament.findUniqueOrThrow({where: {tournament_id: t.id}});
+  expect([stored.repechage, stored.repechage_until, stored.extra_life], "Novi turnir stores the repasaž").toEqual([true, until, extraLife]);
+  await addTeams(a, t.id, teams);
+  await markArrived(a, t.id, teams);
+  await setSignUps(a, t.id, false);
+  return t;
 }

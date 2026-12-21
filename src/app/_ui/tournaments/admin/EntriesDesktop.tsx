@@ -3,6 +3,7 @@
 import {teamTag} from "@/app/_lib/ui/teamTag";
 import {registeredTeamsLabel} from "@/app/_lib/tournaments";
 import TeamChipBadge from "@/app/_ui/teams/TeamChipBadge";
+import {TeamNameLink} from "@/app/_ui/teams/TeamNameLink";
 import useCan from "@/app/_hooks/useCan";
 import {addTournamentTeamAPI, admitTournamentTeamAPI, candidateTeamsAPI, removeTournamentTeamAPI} from "@/app/_fetchers/tournament";
 import {AdminTournament, CandidateTeam, EntryPlayer} from "@/app/_interfaces/tournament";
@@ -35,6 +36,7 @@ import DeleteRoundedIcon from "@mui/icons-material/DeleteRounded";
 import GroupAddRoundedIcon from "@mui/icons-material/GroupAddRounded";
 import HourglassTopRoundedIcon from "@mui/icons-material/HourglassTopRounded";
 import InfoRoundedIcon from "@mui/icons-material/InfoRounded";
+import PaymentsRoundedIcon from "@mui/icons-material/PaymentsRounded";
 import RadioButtonUncheckedRoundedIcon from "@mui/icons-material/RadioButtonUncheckedRounded";
 import ScheduleRoundedIcon from "@mui/icons-material/ScheduleRounded";
 import UndoRoundedIcon from "@mui/icons-material/UndoRounded";
@@ -44,7 +46,7 @@ import React, {useEffect, useState} from "react";
 import {FillBar} from "../TournamentParts";
 import {AtStartCard, clockOf, dayOn, useMinutesLeft, useTeamDay} from "./DayAdmin";
 import {RepechageSwitch, repechageColumn, StageLine, stageTeamsOf, unpaidIdsOf} from "./StageParts";
-import {repechageNote, repechageSummary} from "@/app/_lib/ui/tournamentStageUi";
+import {repechageBanner, repechageNote, repechageSummary} from "@/app/_lib/ui/tournamentStageUi";
 import type {TournamentStageTeam} from "@/app/_interfaces/tournament";
 
 // Upravljanje turnirom · Prijave on the computer (Claude Design "Ekipe večeri" K3, DECISIONS 148): one table of the
@@ -214,6 +216,7 @@ export default function EntriesDesktop({t, onChanged, initialFilter = "all"}: Pr
           {dayOn(t) && <AtStartCard t={t} />}
           {summary && <RepechageSummaryCard s={summary} />}
           {repCol && stage && !stage.playoff_started && published > 0 && <InfoNote icon={<InfoRoundedIcon />}>{repechageNote(stage, published + 1)}</InfoNote>}
+          {stage && repechageBanner(stage) && <InfoNote icon={<PaymentsRoundedIcon />}>{repechageBanner(stage)}</InfoNote>}
           <InfoNote icon={<InfoRoundedIcon />}>
             {t.phase === "cancelled" ? (
               mayRestore ? (
@@ -325,6 +328,7 @@ function EntryRow({
 }) {
   const removed = row.kind === "removed";
   const name = row.kind === "entry" ? row.e.team_name : row.r.team_name;
+  const teamId = row.kind === "entry" ? row.e.team_id : row.r.team_id;
   const ban = row.kind === "entry" ? row.e.ban : row.r.ban;
   const prijava = prijavaLabel(row);
   const status = row.kind === "entry" && showArrival ? entryArrival(row.e) : null;
@@ -346,13 +350,13 @@ function EntryRow({
     >
       <Box component="span" sx={{display: "flex", flexDirection: "column", gap: "2px", minWidth: 0, py: "6px"}}>
         <Box component="span" sx={{display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 8px", minWidth: 0}}>
-          <Box component="span" sx={{fontSize: 15, fontWeight: 700, color: removed ? color.faint : undefined, ...ellipsis}}>
+          <TeamNameLink teamId={teamId} sx={{fontSize: 15, fontWeight: 700, color: removed ? color.faint : undefined, ...ellipsis}}>
             {name}
-          </Box>
+          </TeamNameLink>
           {/* Zabrana beside the name, as on every admin list of teams (DECISIONS 145) */}
           {ban && <TeamChipBadge chip={teamTag({ban})!} />}
         </Box>
-        {!removed && <StageLine x={stage} />}
+        {!removed && <StageLine x={stage} stage={t.results.stage} />}
       </Box>
       <Players players={row.kind === "entry" ? row.e.players : row.r.players} dim={removed} />
       <Box component="span" title={prijava.title} sx={{fontSize: 13.5, fontWeight: 700, color: removed ? color.faint : row.waiting ? color.ink2 : color.ink, ...ellipsis}}>

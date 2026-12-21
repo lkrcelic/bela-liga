@@ -22,6 +22,7 @@ import type {People} from "./people";
 import {disjointTeams, enter, tournamentRequest, type TeamPool} from "./tournaments";
 import {atPitanik, placeId} from "./places";
 import {seedPlayoffTournament, seedStagedTournament} from "./tournamentStages";
+import {seedKnockoutTournaments} from "./knockout";
 
 type FinishedSpec = {
   key: string;
@@ -300,10 +301,10 @@ export async function seedTodayTournaments(ctx: Ctx, people: People, pool: TeamP
   });
   await makeKoloDraft(live);
   await publishKolo(live, 2);
-  // Kolo 2 went out 12 minutes ago, so its no-show question has been answerable and the skip is due
+  // Kolo 2 went out 16 minutes ago, so its no-show question has been answerable and the skip is due
   await prisma.round.updateMany({
     where: {tournamentRounds: {some: {tournament_id: live}}, round_number: 2},
-    data: {published_at: new Date(ctx.now.getTime() - 12 * 60_000)},
+    data: {published_at: new Date(ctx.now.getTime() - 16 * 60_000)},
   });
   const second = (await kolo(2)).filter((r) => r.team2_id !== BYE_TEAM_ID);
   const [noShow, skipped, finished, ...playingTables] = second;
@@ -377,6 +378,27 @@ export async function seedTodayTournaments(ctx: Ctx, people: People, pool: TeamP
   };
   await seedStagedTournament(ctx, people, pool, pickInLeague(12, "staged"), night, gatheredAt, startedAt);
   await seedPlayoffTournament(ctx, people, pool, pickInLeague(8, "playoff"), night, gatheredAt, startedAt);
+  // --- Playoff (knockout.ts): its 1/4 finala being played today, its draw as a draft tomorrow, one played to the end
+  // three days ago. The other days' teams: league teams in no tournament of that day, none sharing a player
+  const tomorrow = isoDay(addDays(ctx.today, 1));
+  const past = isoDay(addDays(ctx.today, -3));
+  const freeOn = async (date: string, n: number, label: string) => {
+    const entries = await prisma.tournamentTeam.findMany({where: {tournament: {date: new Date(`${date}T00:00:00.000Z`)}}, select: {team_id: true}});
+    const taken = new Set<number>(noLeague);
+    for (const e of entries) {
+      const mine = pool.rosters.get(e.team_id) ?? [];
+      for (const [id, ids] of Array.from(pool.rosters)) if (ids.some((p) => mine.includes(p))) taken.add(id);
+    }
+    return disjointTeams(ctx, pool, n, label, taken);
+  };
+  await seedKnockoutTournaments(
+    ctx,
+    people,
+    pool,
+    {live: pickInLeague(6, "knockout-live"), draw: await freeOn(tomorrow, 6, "knockout-draw"), done: await freeOn(past, 6, "knockout-done")},
+    {night, gatheredAt, startedAt},
+    {tomorrow, past},
+  );
 
-  ctx.log("tournaments (today): live, arrival, ready, staged, playoff");
+  ctx.log("tournaments (today): live, arrival, ready, staged, playoff, knockoutDraw, knockoutLive, knockoutDone");
 }

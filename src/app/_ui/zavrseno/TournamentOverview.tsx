@@ -29,6 +29,7 @@ export default function TournamentOverview({t}: {t: Pick<TournamentCard, "id" | 
   const url = t.location.url && isSafeUrl(t.location.url) ? t.location.url : null;
   const rows = tournamentRows({
     id: t.id,
+    myTeamId: r.my_team_id,
     teams: t.teams,
     winner,
     myPlace: hero?.kind === "mine" ? hero.place : null,
@@ -58,7 +59,9 @@ export default function TournamentOverview({t}: {t: Pick<TournamentCard, "id" | 
           footer={
             hero.kind === "mine" ? (
               (() => {
+                // a Playoff has no Broj kola: its winner won the final (DECISIONS 181)
                 const line = tournamentWinnerLine(hero.place, r.standings, r.rounds);
+                if (line && r.stage?.knockout) line.text = "pobjednici finala";
                 return line ? (
                   <>
                     Pobjednik: <strong>{line.team}</strong> · {line.text}
@@ -68,7 +71,7 @@ export default function TournamentOverview({t}: {t: Pick<TournamentCard, "id" | 
                 );
               })()
             ) : (
-              [count(hero.of, NOUN.ekipa), count(r.rounds, NOUN.kolo)].join(" · ")
+              [count(hero.of, NOUN.ekipa), count(r.stage?.knockout ? r.kolo_count : r.rounds, NOUN.kolo)].join(" · ")
             )
           }
         />

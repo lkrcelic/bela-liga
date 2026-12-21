@@ -83,3 +83,24 @@ export function ownLeagueId(schedule: MySchedule | null, scheduleError: string |
   if (!schedule) return scheduleError ? null : undefined;
   return nextNight(schedule)?.league.league_id ?? null;
 }
+
+// Raspored's league (asked 20.12.: no league tabs, the league the player is on). own: the player's league for the league
+// picker fallback, the one of their next night as on Početna, else (the season over) their first league, so a player in
+// a league never lands on another one just because nothing is ahead; undefined while the schedule loads.
+export function rasporedOwnLeagueId(schedule: MySchedule | null, scheduleError: string | null): number | null | undefined {
+  if (!schedule) return ownLeagueId(null, scheduleError);
+  return ownLeagueId(schedule, null) ?? schedule.leagues[0]?.league_id ?? null;
+}
+
+// The league Raspored shows: the one asked for (?league=, from a league's card or Završeno page), else picked (the
+// league picker's choice, else rasporedOwnLeagueId through homeLeagueId); mine: the player's team there, null when they
+// have none (Raspored then shows the league's own nights)
+export function rasporedLeague(
+  schedule: MySchedule | null,
+  wanted: number | null,
+  picked: number | null | undefined,
+): {leagueId: number | null; mine: MyLeague | null} {
+  const leagues = schedule?.leagues ?? [];
+  const leagueId = wanted ?? picked ?? leagues[0]?.league_id ?? null;
+  return {leagueId, mine: leagues.find((l) => l.league_id === leagueId) ?? null};
+}

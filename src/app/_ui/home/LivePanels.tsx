@@ -8,7 +8,7 @@ import type {MyLeague} from "@/app/_interfaces/burza";
 import {standingsTeamHref, toStandingsRows, type StandingsRow} from "@/app/_lib/ui/standings";
 import {toTableRows, type TableRow} from "@/app/_lib/ui/tables";
 import {kolaLabel, mineFirst, openPill, placeKola, placeMark, swipeTo, tableCue} from "@/app/_lib/ui/livePanel";
-import {glavnaLine, homeOpenPill, homePills, koloTitle, repasazLine, REPASAZ_PILL, type StageLineMark} from "@/app/_lib/ui/tournamentStageUi";
+import {glavnaLine, homeOpenPill, homePills, koloSections, koloTitle, KOSTUR_PILL, repasazLine, REPASAZ_PILL, type StageLineMark} from "@/app/_lib/ui/tournamentStageUi";
 import {TransitionLink} from "@/app/_lib/viewTransitions";
 import {color, font, shadow, tint} from "@/app/_styles/tokens";
 import {Card, EmptyState, ErrorNote, FitText, InitialsAvatar, LoadingRows, PillTabs, tabPanelProps} from "@/app/_ui/sp";
@@ -16,6 +16,8 @@ import ArrowDownwardRoundedIcon from "@mui/icons-material/ArrowDownwardRounded";
 import ArrowUpwardRoundedIcon from "@mui/icons-material/ArrowUpwardRounded";
 import EmojiEventsRoundedIcon from "@mui/icons-material/EmojiEventsRounded";
 import {PhoneRoundTables, type TableTarget} from "@/app/league/[leagueId]/daily-standings/ui/RoundTables";
+import {KnockoutStandings, knockoutNames} from "@/app/_ui/tournaments/KnockoutStandings";
+import {BracketPreview} from "@/app/_ui/tournaments/BracketPreview";
 import {Box} from "@mui/material";
 import React, {useRef, useState} from "react";
 
@@ -92,12 +94,24 @@ export function TournamentLivePanel({results, openTable}: {results: ReturnType<t
   const items = stage ? homePills(stage, numbers, r?.live_kolo ?? null) : [{key: 0, label: "Poredak"}, ...kolos.map((k) => ({key: k.number, label: `Kolo ${k.number}`, live: k.number === r?.live_kolo}))];
   const swipeProps = useSwipe(items, tab, setPicked);
   const kolo = kolos.find((k) => k.number === tab);
-  const rows: TableRow[] = kolo ? mineFirst(toTableRows(kolo.tables).map((t) => ({...t, mine: myTeam != null && (t.teamAId === myTeam || t.teamBId === myTeam)}))) : [];
+  const rowsOf = (tables: NonNullable<typeof kolo>["tables"]): TableRow[] => mineFirst(toTableRows(tables).map((t) => ({...t, mine: myTeam != null && (t.teamAId === myTeam || t.teamBId === myTeam)})));
+  // a Kolo of Playoff s repasažom in sections by bracket (PR4)
+  const sections = kolo
+    ? koloSections(stage, kolo.number).map((sec) => ({...sec, rows: rowsOf(sec.repechage == null ? kolo.tables : kolo.tables.filter((t) => !!t.playoff?.repechage === sec.repechage))}))
+    : [];
   const target = (t: TableRow): TableTarget => {
     const cue = tableCue(openTable, t);
     return cue ? {cue, onClick: game.start, quiet: true} : {href: `/turniri/${r?.id}/stol/${t.id}`};
   };
   const standings = () => {
+    // a Playoff: who is still in and where the others went out (PO7, DECISIONS 181)
+    if (stage?.knockout && r) {
+      return (
+        <Box component="section" aria-label="Poredak turnira" sx={{borderRadius: "22px", background: color.white, boxShadow: shadow.card, overflow: "hidden"}}>
+          <KnockoutStandings stage={stage} kolos={kolos} names={knockoutNames(kolos)} myTeamId={myTeam} teamHref={(tid) => `/teams/${tid}`} />
+        </Box>
+      );
+    }
     if (stage && tab === REPASAZ_PILL) {
       const line = repasazLine(stage);
       return <Standings label="Repasaž" rows={toStandingsRows(stage.repasaz, {highlightTeamId: myTeam})} error={error} onRetry={reload} lines={line ? [line] : []} empty="U Repasažu još nema ekipa." />;
@@ -113,12 +127,33 @@ export function TournamentLivePanel({results, openTable}: {results: ReturnType<t
     <Box component="section" aria-label="Turnir" sx={{flex: "none", display: "flex", flexDirection: "column", gap: "12px", mt: "4px"}}>
       <PillTabs<number> items={items} value={tab} onChange={setPicked} label="Poredak i kola" idPrefix="pocetna-turnir" size="small" />
       <Box {...tabPanelProps("pocetna-turnir", tab)} {...swipeProps} sx={{display: "flex", flexDirection: "column", gap: "10px"}}>
-        {!kolo ? (
+        {tab === KOSTUR_PILL && stage?.knockout && r ? (
+          // a Playoff's bracket, whole and small; it opens on its own page to be moved and pinched (PO3, PO5)
+          <BracketPreview stage={stage} kolos={kolos} myTeamId={myTeam} href={`/turniri/${r.id}/poredak?kostur=1`} />
+        ) : !kolo ? (
           standings()
         ) : (
           <>
             {game.error && <ErrorNote>{game.error}</ErrorNote>}
-            <PhoneRoundTables title={koloTitle(stage, tab)} heading={false} still rows={rows} tableTarget={target} teamHref={(tid) => `/teams/${tid}`} />
+            {sections.map((sec) => {
+              const tables = (
+                <PhoneRoundTables
+                  key={String(sec.repechage)}
+                  title={sec.repechage == null ? koloTitle(stage, tab) : sec.title}
+                  heading={sec.repechage != null}
+                  still
+                  rows={sec.rows}
+                  tableTarget={target}
+                  teamHref={(tid) => `/teams/${tid}`}
+                />
+              );
+              // a bracket's section is a region of its own (PR4)
+              return sec.repechage == null ? tables : (
+                <Box key={String(sec.repechage)} component="section" aria-label={sec.title} sx={{display: "flex", flexDirection: "column", gap: "10px"}}>
+                  {tables}
+                </Box>
+              );
+            })}
           </>
         )}
       </Box>

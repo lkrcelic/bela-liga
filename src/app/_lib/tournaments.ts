@@ -4,6 +4,7 @@ import {DEFAULT_MATCH_THRESHOLD} from "@/app/_lib/bela/scoring";
 import {BYE_TEAM_ID, isByeTeam} from "@/app/_lib/bye";
 import {leagueNightString} from "@/app/_lib/dates";
 import {count, NOUN, plural} from "@/app/_lib/ui/text";
+import {bracketSize} from "@/app/_lib/tournamentFormat";
 
 // upcoming: before Kolo 1 is published (sign-ups); active: from then until the last Kolo is played, or until 08:00 the
 // morning after its day (DECISIONS 104); cancelled: Otkaži
@@ -57,7 +58,9 @@ export function lastPublishedAt(kolos: KoloSummary[]): Date | null {
 // Kolo of six counts) and every table closed. At the latest it is finished at 08:00 the morning after its last day
 // (tournamentLastDay: its date, or the night its latest Kolo was published on), with the Kolos played so far; a table
 // still open then stays unplayed. Nothing is stored: until that 08:00 a match reopened makes it active again, and a
-// Kolo published, even later, always does (it moves the last day). date: YYYY-MM-DD.
+// Kolo published, even later, always does (it moves the last day). A started tournament with no Kolo out is not over
+// (a Playoff's Kolo 1 deleted: its Kolos are counted from the bracket, which goes with it; DECISIONS 179). date:
+// YYYY-MM-DD.
 export function tournamentPhase(
   t: {startedAt: Date | string | null; cancelledAt: Date | string | null; rounds: number; date: string},
   kolos: KoloSummary[],
@@ -68,7 +71,7 @@ export function tournamentPhase(
   if (leagueNightString(now) > tournamentLastDay(t.date, lastPublishedAt(kolos))) return "finished";
   const published = kolos.filter((k) => k.published);
   const last = Math.max(0, ...published.map((k) => k.number));
-  return last >= t.rounds && published.every(kolosDone) ? "finished" : "active";
+  return published.length > 0 && last >= t.rounds && published.every(kolosDone) ? "finished" : "active";
 }
 
 const kolosDone = (k: KoloSummary) => k.tables > 0 && k.done === k.tables;
@@ -387,7 +390,7 @@ export type TableResult = {
   started: boolean;
   // team1's points minus team2's, over the matches played
   diff: number;
-  // false for a skipped table (Nedolazak za stol: nobody started or answered in 10 minutes): it isn't counted
+  // false for a skipped table (Nedolazak za stol: nobody started or answered in 15 minutes): it isn't counted
   scored: boolean;
   // the matches the table plays (Partija po kolu, 2 or 1): a match to 1001 is worth a point, so a table won is worth that many
   matches: number;
@@ -517,8 +520,30 @@ export function formatLabel(rounds: number, matchesPerRound: number): string {
 }
 
 // The format's row on the tournament's page (DECISIONS 159): a Švicarac as before; Švicarac + playoff "9 kola švicarca +
-// playoff 16", and how the Swiss leads to the playoff
-export function formatRow(t: {rounds: number; matches_per_round: number; format: string; playoff_size: number | null; repechage: boolean}): {title: string; sub: string} {
+// playoff 16", and how the Swiss leads to the playoff. A Playoff (DECISIONS 181): its bracket by the teams that come,
+// planned from the sign-ups before the draw (teams: how many signed up, 0 while the count is hidden), then drawn
+// A Playoff s repasažom (DECISIONS 198): "Playoff s repasažom", and up to which round the repasaž is bought, with Ekstra
+// život ("repasaž do 1/2 finala", "repasaž do finala · ekstra život u velikom finalu")
+export function formatRow(t: {
+  rounds: number;
+  matches_per_round: number;
+  format: string;
+  playoff_size: number | null;
+  repechage: boolean;
+  repechage_until?: number | null;
+  extra_life?: boolean;
+  teams?: number;
+}): {title: string; sub: string} {
+  if (t.format === "PLAYOFF") {
+    const until = t.repechage && t.repechage_until != null ? ["finala", "1/2 finala", "1/4 finala", "1/8 finala"][t.repechage_until] : null;
+    const repasaz = until ? `repasaž do ${until}${t.repechage_until === 0 && t.extra_life ? " · ekstra život u velikom finalu" : ""}` : null;
+    const name = repasaz ? "Playoff s repasažom" : "Playoff";
+    if (t.playoff_size) return {title: `${name} · kostur ${t.playoff_size}`, sub: repasaz ? repasaz[0].toUpperCase() + repasaz.slice(1) : "Tko izgubi, ispao je"};
+    const size = bracketSize(t.teams ?? 0);
+    const byes = size == null ? 0 : size - (t.teams ?? 0);
+    const bracket = size == null ? "U kosturu su sve ekipe koje dođu, najmanje 4" : `Za ${count(t.teams ?? 0, NOUN.ekipa)} kostur ${size}${byes > 0 ? `, ${count(byes, NOUN.slobodanProlaz)}` : ""}`;
+    return {title: `${name} · kostur prema broju ekipa`, sub: repasaz ? `${bracket} · ${repasaz}` : bracket};
+  }
   if (t.format !== "SWISS_PLAYOFF" || !t.playoff_size) return {title: formatLabel(t.rounds, t.matches_per_round), sub: "Igra se u parovima · jedan poredak"};
   const swiss = `${count(t.rounds, NOUN.kolo)} švicarca + playoff ${t.playoff_size}`;
   return {
@@ -529,7 +554,7 @@ export function formatRow(t: {rounds: number; matches_per_round: number; format:
 
 // The repasaž's row (DECISIONS 159): its price, bought from the organizer on the day; none without a repasaž
 export function repechageRow(t: {format: string; repechage: boolean; repechage_fee: number}): {title: string; sub: string} | null {
-  if (t.format !== "SWISS_PLAYOFF" || !t.repechage) return null;
+  if ((t.format !== "SWISS_PLAYOFF" && t.format !== "PLAYOFF") || !t.repechage) return null;
   return t.repechage_fee > 0
     ? {title: `Repasaž ${t.repechage_fee} € po ekipi`, sub: "Kupuje se na turniru, kod organizatora"}
     : {title: "Repasaž bez plaćanja", sub: "Ekipa koja ispadne nastavlja u Repasažu"};

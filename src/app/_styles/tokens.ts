@@ -94,6 +94,14 @@ export const color = {
   ochreLine: "#D9A441", // and its outline
   medal: ["#B8901C", "#8A9099", "#A0643A"],
   medalBg: ["rgba(212,168,44,.26)", "rgba(160,166,176,.26)", "rgba(176,112,64,.24)"],
+  // a trophy badge's fill, gold, silver, bronze (the team page's Bedževi, STATISTIKA_PLAN.md O92)
+  badge: ["#E3BE4F", "#C9CDD4", "#B07040"],
+  // an achievement's tile by how rare it is: gold, silver, bronze (Bedževi, canvas B7 option C, DECISIONS 210)
+  achievement: {
+    gold: {bg: "#F3E3B0", fg: "#8A6A10"},
+    silver: {bg: "#E6E8EC", fg: "#4A5263"},
+    bronze: {bg: "#F1DCCB", fg: "#8A5228"},
+  },
   // lines and borders (navy alphas)
   divider: tint.navy[7], // between table rows
   line: tint.navy[8], // card hairlines, hover

@@ -25,6 +25,7 @@ import {
 } from "@/app/_lib/ui/adminEntry";
 import {navigateWithTransition, useTransitionRouter} from "@/app/_lib/viewTransitions";
 import {leaveRoundPages, lineupPassed} from "@/app/_lib/ui/lineupPass";
+import {stepsBackToBoard} from "@/app/_lib/ui/entrySteps";
 import {color, font, shadow, teamColor, tint} from "@/app/_styles/tokens";
 import {
   ActionPair,
@@ -60,13 +61,15 @@ import InfoRoundedIcon from "@mui/icons-material/InfoRounded";
 import {Box} from "@mui/material";
 import {useParams, useSearchParams} from "next/navigation";
 import {UnlockBox} from "@/app/_ui/admin/UnlockTable";
+import useEvery from "@/app/_hooks/useEvery";
 import React, {useCallback, useEffect, useRef, useState} from "react";
 
 type Step = "1" | "2" | "3";
 
-// How many entry steps were opened from the board in this tab, so saving goes back to the board in the browser's
-// history too (a reload in the middle doesn't know, and replaces the address instead)
-let stepsFromBoard = 0;
+// Whether the entry steps were opened from the board in this tab, so saving goes back to the board in the browser's
+// history too, by as many entries as the step's number (a reload in the middle doesn't know, and replaces the address
+// instead). The step's number, not a count of Dalje taps: the phone's Back between the steps doesn't count (issue 154).
+let entryFromBoard = false;
 
 // the path this document was loaded at (a reload or a link from outside), null when unknown
 function documentPath(): string | null {
@@ -126,19 +129,10 @@ export default function TablePhone() {
     window.addEventListener("popstate", load);
     return () => window.removeEventListener("popstate", load);
   }, [load]);
-  // while the table is played, its matches come in every 15 s and when the app is back in front (not while a hand
-  // is being entered, which keeps what it opened)
+  // while the table is played, its matches come in every 15 s while the app is in front, and when it is back (#52)
+  // (not while a hand is being entered, which keeps what it opened)
   const live = pad != null && !pad.done && !korak;
-  useEffect(() => {
-    if (!live) return;
-    const t = window.setInterval(load, 15000);
-    const onShow = () => document.visibilityState === "visible" && load();
-    document.addEventListener("visibilitychange", onShow);
-    return () => {
-      window.clearInterval(t);
-      document.removeEventListener("visibilitychange", onShow);
-    };
-  }, [live, load]);
+  useEvery(live ? 15000 : undefined, load);
 
   // every time the table is opened, who plays (or played) it first, as players do on Započni igru (the ratings need it)
   const needsLineup = pad != null && !pad.bye && !lineupPassed(roundId);
@@ -298,7 +292,7 @@ function MatchPhone({
     const fresh = igra === "new" ? blankEntry() : editing ? (editing.manual ? blankEntry() : fromPadHand(editing)) : null;
     if (!fresh) return;
     if (korak && korak !== "1" && fresh.caller == null && !leaving.current) {
-      stepsFromBoard = 0;
+      entryFromBoard = false;
       router.replace(board, "back");
       return;
     }
@@ -312,7 +306,7 @@ function MatchPhone({
   }, [korak]);
 
   // A second tap on Dalje or Nema zvanja before the next step has loaded (slow venue Wi-Fi) goes to the same address:
-  // it adds no entry to the browser's history, so it isn't counted, or Spremi would go back past the board (issue 131)
+  // it is pushed once (issue 131)
   const pushed = useRef<string | null>(null);
   useEffect(() => {
     pushed.current = null;
@@ -321,16 +315,13 @@ function MatchPhone({
     const to = `${board}&igra=${hand}&korak=${k}`;
     if (pushed.current === to) return;
     pushed.current = to;
-    stepsFromBoard += 1;
+    if (!korak) entryFromBoard = true;
     router.push(to);
   };
-  const stepBack = () => {
-    stepsFromBoard = Math.max(0, stepsFromBoard - 1);
-    router.back();
-  };
+  const stepBack = () => router.back();
   const toBoard = () => {
-    const n = stepsFromBoard;
-    stepsFromBoard = 0;
+    const n = stepsBackToBoard(korak, entryFromBoard);
+    entryFromBoard = false;
     leaving.current = true;
     setEntryFor(null);
     if (n > 0) navigateWithTransition(() => window.history.go(-n), "back");

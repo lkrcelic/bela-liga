@@ -15,6 +15,18 @@ const PREFIX = "C3 · ";
 
 const zagrebDay = new Intl.DateTimeFormat("en-CA", {timeZone: "Europe/Zagreb", year: "numeric", month: "2-digit", day: "2-digit"});
 
+// Novi turnir's Telefon organizatora. The form fills in the admin's own phone from their profile once it loads, if the
+// field is still empty; arriving while Playwright's fill is under way it ran into the value typed ("+385 91 000
+// 0001+385 91 000 00"), so the fill is repeated until the field holds the phone. Once it does, the profile's phone
+// no longer changes it.
+export async function fillOrganizerPhone(page: Page, phone: string) {
+  const field = page.getByRole("textbox", {name: "Telefon organizatora *"});
+  await expect(async () => {
+    await field.fill(phone);
+    await expect(field).toHaveValue(phone, {timeout: 1_000});
+  }).toPass();
+}
+
 // The calendar day in Zagreb (YYYY-MM-DD), the day a tournament is played on; plus days after it
 export function day(plus = 0, from = new Date()): string {
   const today = zagrebDay.format(from);
@@ -180,7 +192,7 @@ export async function koloTables(db: Db, id: number, kolo: number) {
   });
 }
 
-// The admin's read of the tournament runs its clock at once (the start time's switch, the skip at 10 minutes, the next
+// The admin's read of the tournament runs its clock at once (the start time's switch, the skip at 15 minutes, the next
 // Kolo's draft); the players' pages and /api/cron/tick run it at most every 4 s per tournament
 export async function runClock(a: Admin, id: number) {
   await ok(await a.get(admin(id)), "Upravljanje turnirom");
@@ -254,8 +266,9 @@ export async function removeTournament(a: Admin, db: Db, id: number) {
     // a no-show's 1001 : 700 and a bye's 301 : 0 are not play
     where: {round: {tournamentRounds: {some: {tournament_id: id}}, OR: [{attendance: null}, {attendance: "PRESENT"}], team1_id: {not: 0}, team2_id: {not: 0}}},
   });
-  if (played > 0 && t.format === "SWISS_PLAYOFF") {
-    // Švicarac + playoff deletes only its last Kolo (STAGED_DELETE_LAST): from the last made down to Kolo 1
+  if (played > 0 && (t.format === "SWISS_PLAYOFF" || t.format === "PLAYOFF")) {
+    // a bracket's tournament deletes only its last Kolo (STAGED_DELETE_LAST; a Playoff has no Dodaj kolo either): from
+    // the last made down to Kolo 1
     for (let left = 20; left > 0; left--) {
       const last = await db.round.aggregate({where: {tournamentRounds: {some: {tournament_id: id}}}, _max: {round_number: true}});
       const n = last._max.round_number;

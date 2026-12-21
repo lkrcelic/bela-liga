@@ -15,7 +15,9 @@ import {
 } from "@/app/_lib/tournamentFormat";
 import {changeFormatDraft, FormatDraft, formatDraftErrors, formatDraftOf, formatOfDraft, PLAYOFF_START, previewTeams} from "@/app/_lib/ui/formatDraft";
 
-const PLAYOFF_8: FormatSettings = {format: "SWISS_PLAYOFF", playoff_size: 8, repechage: true, repechage_fee: 15, playoff_best_of: [3, 3, 7], third_place_best_of: 3};
+// (every format carries a Playoff s repasažom's own settings, empty for the rest: DECISIONS 196)
+const NO_OWN = {repechage_until: null, extra_life: false, repechage_best_of: []};
+const PLAYOFF_8: FormatSettings = {format: "SWISS_PLAYOFF", playoff_size: 8, repechage: true, repechage_fee: 15, playoff_best_of: [3, 3, 7], third_place_best_of: 3, ...NO_OWN};
 const flags = {openSignups: false, autoPublish: false};
 const draft = (t: FormatSettings): FormatDraft => ({...formatDraftOf(t), ...flags});
 
@@ -30,7 +32,20 @@ test("a stored format comes back from the form as it was, so Podaci of a started
 
 test("a Švicarac holds the playoff a new one starts with, and a playoff without a repasaž 10 € for when it gets one", () => {
   assert.deepEqual(formatDraftOf(SWISS_SETTINGS), {format: "SWISS", ...PLAYOFF_START});
-  assert.deepEqual(PLAYOFF_START, {playoffSize: 16, repechage: true, repechageFee: "10", playoffBestOf: [1, 3, 3, 5], thirdPlaceBestOf: 3});
+  // a Playoff's 5 rows (PO1) and its match for 3rd place come with it (DECISIONS 181)
+  // and a Playoff s repasažom's own (DECISIONS 196): Repasaž do 1/2, no Ekstra život, 3, 3, 5 and 5 for Revanš
+  assert.deepEqual(PLAYOFF_START, {
+    playoffSize: 16,
+    repechage: true,
+    repechageFee: "10",
+    playoffBestOf: [1, 3, 3, 5],
+    thirdPlaceBestOf: 3,
+    bracketBestOf: [1, 1, 3, 3, 5],
+    thirdPlace: true,
+    repechageUntil: 1,
+    extraLife: false,
+    repechageBestOf: [3, 3, 5, 5],
+  });
   assert.equal(formatDraftOf({...PLAYOFF_8, repechage: false, repechage_fee: 0}).repechageFee, "10");
 });
 

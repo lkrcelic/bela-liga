@@ -190,6 +190,8 @@ test("Moje ekipe: igračeve ekipe s igračima, svaka otvara stranicu ekipe; igra
   await moje.getByRole("link", {name: `Stranica ekipe ${me.team.name}`}).click();
   await expect(page).toHaveURL(new RegExp(`/teams/${me.team.id}$`));
   await expect(page.getByRole("heading", {name: me.team.name, level: 1})).toBeVisible();
+  // the team's players are on its Igrači (since the redesign, STATISTIKA_PLAN.md package 0)
+  await page.getByRole("navigation", {name: "Ekipa"}).getByRole("link", {name: /^Igrači/}).click();
   await expect(page.getByRole("region", {name: "Igrači"}).getByRole("link", {name: new RegExp(`^${me.name} @${me.username}`)})).toBeVisible();
 
   const loner = await as("bez.ekipe");

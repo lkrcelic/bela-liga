@@ -1,8 +1,8 @@
-// C3 · Kolo 1 and Nedolazak za stol (DECISIONS #69, #97: 4, 6 and 10 minutes). The admin makes Kolo 1 of a ready
+// C3 · Kolo 1 and Nedolazak za stol (DECISIONS #69, #97, 199: 5, 10 and 15 minutes). The admin makes Kolo 1 of a ready
 // tournament (as tournaments.ready) and publishes it; then at a table where no game starts the Kolo's published_at is
-// moved back: the question "Jesu li … za stolom?" comes at 4 minutes with Da, tu su working at once, Ne, nisu došli
-// works from 6 (1001 : 700 for the answering team, the other team out and banned from sign-ups for a month, since it is
-// Kolo 1), and a table with neither a game nor an answer is skipped at 10 minutes (both teams out and banned).
+// moved back: the question "Jesu li … za stolom?" comes at 5 minutes with Da, tu su working at once, Ne, nisu došli
+// works from 10 (1001 : 700 for the answering team, the other team out and banned from sign-ups for a month, since it is
+// Kolo 1), and a table with neither a game nor an answer is skipped at 15 minutes (both teams out and banned).
 // Each test makes its own tournament of six teams through the admin's routes and removes it afterwards.
 import {clock, day, escape, expect, koloOutFor, koloTables, makeReady, monthLater, openAndAsk, openTable, pickTeams, publishNextKolo, runClock, test, tick, type Entry} from "../../helpers/c3";
 
@@ -56,7 +56,7 @@ test("admin sa Složi Kolo 1 slaže Kolo 1 spremnog turnira, objavljuje ga i sva
   await healthy(player);
 });
 
-test("Nedolazak za stol: bez pitanja prije 4 minute, pitanje u 4. minuti s Ne, nisu došli zaključanim do 6., onda 1001 : 700, druga ekipa ispada sa zabranom na mjesec dana", async ({
+test("Nedolazak za stol: bez pitanja prije 5 minuta, pitanje u 5. minuti s Ne, nisu došli zaključanim do 10., onda 1001 : 700, druga ekipa ispada sa zabranom na mjesec dana", async ({
   as,
   api,
   db,
@@ -75,34 +75,34 @@ test("Nedolazak za stol: bez pitanja prije 4 minute, pitanje u 4. minuti s Ne, n
   const answer = (a: "PRESENT" | "NO_SHOW") => phone.post(`/api/rounds/${table.id}/attendance`, {data: {answer: a}});
   const publishedAt = async () => (await db.round.findUniqueOrThrow({where: {id: table.id}})).published_at!;
 
-  // 3:30 after the Kolo went out: nothing is asked yet, and the server takes no answer
-  await koloOutFor(db, t.id, 1, 3.5);
+  // 4:30 after the Kolo went out: nothing is asked yet, and the server takes no answer
+  await koloOutFor(db, t.id, 1, 4.5);
   expect((await openAndAsk(page, `/turniri/${t.id}`)).prompt).toBeNull();
   await expect(page.getByRole("button", {name: `STOL ${table.table_number} ${here.name} ${absent.name} Započni igru`})).toBeVisible();
   await expect(page.getByRole("alertdialog")).toHaveCount(0);
   const early = await answer("PRESENT");
-  expect([early.status(), await early.json()]).toEqual([400, {error: `Odgovor je moguć od ${clock(new Date((await publishedAt()).getTime() + 4 * 60_000))}.`}]);
+  expect([early.status(), await early.json()]).toEqual([400, {error: `Odgovor je moguć od ${clock(new Date((await publishedAt()).getTime() + 5 * 60_000))}.`}]);
 
-  // 4 minutes: the question covers the page; Da, tu su works, Ne, nisu došli is locked until 6 minutes
-  await koloOutFor(db, t.id, 1, 4);
-  const unlockAt = clock(new Date((await publishedAt()).getTime() + 6 * 60_000));
+  // 5 minutes: the question covers the page; Da, tu su works, Ne, nisu došli is locked until 10 minutes
+  await koloOutFor(db, t.id, 1, 5);
+  const unlockAt = clock(new Date((await publishedAt()).getTime() + 10 * 60_000));
   expect((await openAndAsk(page, `/turniri/${t.id}`)).prompt).toMatchObject({round_id: table.id});
   const question = page.getByRole("alertdialog", {name: `Jesu li ${absent.name} za stolom?`});
   await expect(question).toContainText(`Kolo 1 · Stol ${table.table_number}`);
-  await expect(question).toContainText("Kolo je počelo prije 4 minute, a igra za vašim stolom još nije započela.");
+  await expect(question).toContainText("Kolo je počelo prije 5 minuta, a igra za vašim stolom još nije započela.");
   await expect(question.getByRole("button", {name: "Da, tu su · započni igru"})).toBeEnabled();
   await expect(question.getByRole("button", {name: "Ne, nisu došli"})).toBeDisabled();
   await expect(question).toContainText(`„Ne, nisu došli” je moguće od ${unlockAt}. Pričekajte protivnika.`);
   await healthy(page);
 
-  // 5:30: the server still refuses Ne, nisu došli
-  await koloOutFor(db, t.id, 1, 5.5);
+  // 9:30: the server still refuses Ne, nisu došli
+  await koloOutFor(db, t.id, 1, 9.5);
   const tooSoon = await answer("NO_SHOW");
-  expect([tooSoon.status(), await tooSoon.json()]).toEqual([400, {error: `„Ne, nisu došli” je moguće od ${clock(new Date((await publishedAt()).getTime() + 6 * 60_000))}.`}]);
+  expect([tooSoon.status(), await tooSoon.json()]).toEqual([400, {error: `„Ne, nisu došli” je moguće od ${clock(new Date((await publishedAt()).getTime() + 10 * 60_000))}.`}]);
   expect((await db.round.findUniqueOrThrow({where: {id: table.id}})).attendance).toBeNull();
 
-  // 6 minutes: Ne, nisu došli, and once more what it means (Kolo 1: a ban for them)
-  await koloOutFor(db, t.id, 1, 6);
+  // 10 minutes: Ne, nisu došli, and once more what it means (Kolo 1: a ban for them)
+  await koloOutFor(db, t.id, 1, 10);
   await openAndAsk(page, `/turniri/${t.id}`);
   await question.getByRole("button", {name: "Ne, nisu došli"}).click();
   const confirm = page.getByRole("alertdialog", {name: `${absent.name} nisu došli?`});
@@ -152,7 +152,7 @@ test("Nedolazak za stol: bez pitanja prije 4 minute, pitanje u 4. minuti s Ne, n
   await healthy(theirs);
 });
 
-test("stol bez igre i bez odgovora preskače se u 10. minuti, ne prije: obje ekipe ispadaju sa zabranom, a njihovi igrači to saznaju jednom", async ({
+test("stol bez igre i bez odgovora preskače se u 15. minuti, ne prije: obje ekipe ispadaju sa zabranom, a njihovi igrači to saznaju jednom", async ({
   as,
   api,
   db,
@@ -164,21 +164,21 @@ test("stol bez igre i bez odgovora preskače se u 10. minuti, ne prije: obje eki
   const t = await makeReady(tournaments.make, admin, teams);
   const {tables} = await publishNextKolo(admin, db, t.id);
   const [first, skipped, third] = tables;
-  // the other two tables said Da, tu su at 4 minutes, so only the middle one waits
-  await koloOutFor(db, t.id, 1, 4);
+  // the other two tables said Da, tu su at 5 minutes, so only the middle one waits
+  await koloOutFor(db, t.id, 1, 5);
   for (const r of [first, third]) {
     const res = await (await api(byId(teams, r.team1_id).players[0].username)).post(`/api/rounds/${r.id}/attendance`, {data: {answer: "PRESENT"}});
     expect(await res.json()).toEqual({outcome: "PRESENT"});
   }
 
-  // 9:30: the clock leaves it alone
-  await koloOutFor(db, t.id, 1, 9.5);
+  // 14:30: the clock leaves it alone
+  await koloOutFor(db, t.id, 1, 14.5);
   await runClock(admin, t.id);
   expect((await db.round.findUniqueOrThrow({where: {id: skipped.id}})).attendance).toBeNull();
 
-  // 10 minutes: the scheduler's tick skips it (the clock runs once per tournament every few seconds, so it is asked
+  // 15 minutes: the scheduler's tick skips it (the clock runs once per tournament every few seconds, so it is asked
   // again until it has run)
-  await koloOutFor(db, t.id, 1, 10);
+  await koloOutFor(db, t.id, 1, 15);
   await expect
     .poll(async () => {
       await tick(admin);
@@ -207,11 +207,12 @@ test("stol bez igre i bez odgovora preskače se u 10. minuti, ne prije: obje eki
   expect((await openAndAsk(page, `/turniri/${t.id}`)).notices.map((n) => n.round_id)).toContain(skipped.id);
   const told = page.getByRole("alertdialog", {name: "Meč je preskočen"});
   await expect(told).toContainText(`Kolo 1 · Stol ${skipped.table_number}`);
+  await expect(told).toContainText("Prošlo je 15 minuta od početka kola, a igra nije započela i nitko nije odgovorio na upit.");
   await expect(told).toContainText(`${one.name} i ${two.name} ispadaju iz turnira`);
   await told.getByRole("button", {name: "Razumijem"}).click();
   await expect(told).toBeHidden();
   const excluded = page.getByRole("region", {name: "Isključeni ste iz turnira"});
-  await expect(excluded).toContainText(`Meč za Stolom ${skipped.table_number} u Kolu 1 nije započeo ni 10 minuta nakon početka kola i nitko nije prijavio nedolazak.`);
+  await expect(excluded).toContainText(`Meč za Stolom ${skipped.table_number} u Kolu 1 nije započeo ni 15 minuta nakon početka kola i nitko nije prijavio nedolazak.`);
   await expect(excluded).toContainText("Dobili ste i zabranu prijava na turnire na mjesec dana.");
   // once: the phone remembers it was told, so the notice the server still sends isn't shown again
   await expect.poll(() => page.evaluate(() => JSON.parse(window.localStorage.getItem("bela.skippedSeen") ?? "[]") as number[])).toContain(skipped.id);
@@ -233,7 +234,7 @@ test("nakon Ne, nisu došli na stranici turnira stranica pokazuje Pobjeda bez ig
   const t = await makeReady(tournaments.make, admin, teams);
   const {tables} = await publishNextKolo(admin, db, t.id);
   const [here, absent] = [byId(teams, tables[0].team1_id), byId(teams, tables[0].team2_id)];
-  await koloOutFor(db, t.id, 1, 6);
+  await koloOutFor(db, t.id, 1, 10);
   const page = await as(here.phone!);
   await page.goto(`/turniri/${t.id}`);
   await expect(page.getByRole("button", {name: new RegExp(`^STOL ${tables[0].table_number} .*Započni igru$`)})).toBeVisible();
@@ -254,7 +255,7 @@ test("turnir bez organizatorova mobitela ne pokazuje Javi organizatoru nakon Ne,
   await db.tournament.update({where: {tournament_id: t.id}, data: {organizer_phone: null}});
   const {tables} = await publishNextKolo(admin, db, t.id);
   const [here, absent] = [byId(teams, tables[0].team1_id), byId(teams, tables[0].team2_id)];
-  await koloOutFor(db, t.id, 1, 6);
+  await koloOutFor(db, t.id, 1, 10);
   const page = await as(here.phone!);
   await page.goto(`/turniri/${t.id}`);
   await page.getByRole("alertdialog", {name: `Jesu li ${absent.name} za stolom?`}).getByRole("button", {name: "Ne, nisu došli"}).click();
@@ -271,7 +272,7 @@ test("ekipa koja je prva proglašena odsutnom pa i sama dodirne Ne, nisu došli 
   const t = await makeReady(tournaments.make, admin, teams, {name: "Turnir dvaju nedolazaka"});
   const {tables} = await publishNextKolo(admin, db, t.id);
   const [late, first] = [byId(teams, tables[0].team1_id), byId(teams, tables[0].team2_id)];
-  await koloOutFor(db, t.id, 1, 6);
+  await koloOutFor(db, t.id, 1, 10);
   const page = await as(late.phone!);
   await page.goto(`/turniri/${t.id}`);
   await page.getByRole("alertdialog", {name: `Jesu li ${first.name} za stolom?`}).getByRole("button", {name: "Ne, nisu došli"}).click();

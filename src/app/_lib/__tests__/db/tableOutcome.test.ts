@@ -39,7 +39,7 @@ before(async () => {
       round_number: 1,
       round_date: leagueNight(),
       status: "PUBLISHED",
-      published_at: new Date(Date.now() - 11 * 60_000),
+      published_at: new Date(Date.now() - 16 * 60_000),
       matches_per_round: 2,
       tournamentRounds: {create: {tournament_id: tournamentId}},
     },

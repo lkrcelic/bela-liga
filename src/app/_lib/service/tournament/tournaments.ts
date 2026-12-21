@@ -16,11 +16,11 @@ import {lastKoloMade, publishedKolaError, signUpsCloseWithSwitch, signUpsOpenNow
 import {playersInOtherEntries, rebalance} from "@/app/_lib/tournamentEntries";
 import {normalizePhone} from "@/app/_lib/phone";
 import {formatOfRequest, ORGANIZER_PHONE_REQUIRED} from "@/app/_interfaces/tournament";
-import {FORMAT_LOCKED, formatErrors, FormatSettings, formatSettingsOf, lockedFormatChanged, SWISS_SETTINGS} from "@/app/_lib/tournamentFormat";
+import {FORMAT_LOCKED, formatErrors, FormatSettings, formatSettingsOf, lockedFormatChanged, roundsOf, SWISS_SETTINGS} from "@/app/_lib/tournamentFormat";
 import {lockTournament} from "./lock";
 import {fillPlaces, reopenArrival, windowOf} from "./day";
 import {loadSnapshot, loadSnapshots, Snapshot} from "./load";
-import {tableKoloNames} from "@/app/_lib/tournamentStages";
+import {koloCount, tableKoloNames} from "@/app/_lib/tournamentStages";
 import {adminView, cardView, entriesList, myEntryOf, myMatches, resultsView} from "./views";
 import {ratingChangeOn} from "@/app/_lib/service/ratings/dayChange";
 
@@ -82,8 +82,9 @@ export async function createTournament(request: TournamentRequest, createdBy: nu
   const format = formatOfRequest(request) ?? SWISS_SETTINGS;
   assertFormat(format, request);
   return prisma.$transaction(async (tx) => {
-    // whose tournament it is, written once and never changed (ownership.ts)
-    const t = await tx.tournament.create({data: {...fields(request), ...format, created_by: createdBy}, select: {tournament_id: true}});
+    // whose tournament it is, written once and never changed (ownership.ts); a Playoff has no Broj kola
+    const data = {...fields(request), ...format, rounds: roundsOf(format.format, request.rounds), created_by: createdBy};
+    const t = await tx.tournament.create({data, select: {tournament_id: true}});
     await savePrizes(tx, t.tournament_id, request.prizes);
     return t.tournament_id;
   }).catch(locationRefused);
@@ -120,29 +121,43 @@ export async function updateTournament(id: number, request: TournamentRequest): 
     const next = fields(request);
     if (t.organizer_phone && !next.organizer_phone) throw new InvalidResultError(ORGANIZER_PHONE_REQUIRED);
     const before = formatSettingsOf(t);
-    const format = formatOfRequest(request) ?? before;
+    const sent = formatOfRequest(request) ?? before;
+    // a Playoff's bracket is the draw's (null until Kolo 1 is made), never the form's; one made a Playoff now has none
+    const format = sent.format === "PLAYOFF" ? {...sent, playoff_size: t.format === "PLAYOFF" ? t.playoff_size : null} : sent;
     assertFormat(format, next);
     if (t.started_at && lockedFormatChanged(before, format)) throw new InvalidResultError(FORMAT_LOCKED);
+    // a Playoff has no Broj kola (its Kolos are the bracket's rounds)
+    next.rounds = roundsOf(format.format, next.rounds);
+    const gamesChanged =
+      format.playoff_best_of.join() !== before.playoff_best_of.join() ||
+      format.third_place_best_of !== before.third_place_best_of ||
+      (format.repechage_best_of ?? []).join() !== (before.repechage_best_of ?? []).join();
 
     if (t.started_at) {
       if (next.date.getTime() !== t.date.getTime()) throw new InvalidResultError(STARTED_LOCKED);
       // the next Kolo's draft is made again with the new format
       if (next.matches_per_round !== t.matches_per_round || next.declarations !== t.declarations) await dropDrafts(tx, id);
       // Švicarac + playoff keeps its Broj kola once started (its drops and playoff are planned from it), and a waiting
-      // playoff round is made again with the games its matches have now (DECISIONS 168)
-      if (format.format === "SWISS_PLAYOFF") {
-        if (next.rounds !== t.rounds) throw new InvalidResultError(STAGED_ROUNDS_LOCKED);
-        if (format.playoff_best_of.join() !== before.playoff_best_of.join() || format.third_place_best_of !== before.third_place_best_of) await dropDrafts(tx, id);
-      }
+      // playoff round is made again with the games its matches have now (DECISIONS 168); so is a Playoff's (DECISIONS 181)
+      if (format.format === "SWISS_PLAYOFF" && next.rounds !== t.rounds) throw new InvalidResultError(STAGED_ROUNDS_LOCKED);
+      if ((format.format === "SWISS_PLAYOFF" || format.format === "PLAYOFF") && gamesChanged) await dropDrafts(tx, id);
       const published = await tx.round.aggregate({
         _max: {round_number: true},
         where: {tournamentRounds: {some: {tournament_id: id}}, status: "PUBLISHED"},
       });
       const played = published._max.round_number ?? 0;
-      if (next.rounds < played) throw new InvalidResultError(publishedKolaError(played));
+      // every Kolo of it: Broj kola, and a playoff's rounds after them (a Playoff has only those)
+      if (koloCount({...format, rounds: next.rounds}) < played) throw new InvalidResultError(publishedKolaError(played));
       // a draft of a Kolo the tournament no longer has goes (it would be published as a Kolo past the last)
       if (next.rounds < t.rounds) await dropDrafts(tx, id, next.rounds);
     } else {
+      // a Playoff's Kolo 1 draft is the draw, its tables play the games of the first round: another format or other
+      // games drop it, and with it the bracket's size (written again by the next draw)
+      const drawAgain = (t.format === "PLAYOFF" || format.format === "PLAYOFF") && (t.format !== format.format || gamesChanged);
+      if (drawAgain) {
+        await dropDrafts(tx, id);
+        if (format.format === "PLAYOFF") format.playoff_size = null;
+      }
       if (next.matches_per_round !== t.matches_per_round) await dropDrafts(tx, id);
       const drafts = {tournamentRounds: {some: {tournament_id: id}}, status: {not: "PUBLISHED" as const}};
       if (next.date.getTime() !== t.date.getTime()) await tx.round.updateMany({where: drafts, data: {round_date: next.date}});
@@ -180,12 +195,13 @@ export async function applyLimit(tx: Tx, tournamentId: number, maxTeams: number 
 export async function cancelTournament(id: number, by: number | null = null): Promise<void> {
   await prisma.$transaction(async (tx) => {
     await lockTournament(tx, id);
-    const t = await tx.tournament.findUnique({where: {tournament_id: id}, select: {started_at: true, cancelled_at: true}});
+    const t = await tx.tournament.findUnique({where: {tournament_id: id}, select: {started_at: true, cancelled_at: true, format: true}});
     if (!t) throw new NotFoundError(TOURNAMENT_NOT_FOUND);
     if (t.started_at) throw new InvalidResultError("Turnir je već počeo i ne može se otkazati.");
     if (t.cancelled_at) return;
     await dropDrafts(tx, id);
-    await tx.tournament.update({where: {tournament_id: id}, data: {cancelled_at: new Date(), cancelled_by: by, registrations_open: false}});
+    // a Playoff's draw goes with its draft (DECISIONS 179)
+    await tx.tournament.update({where: {tournament_id: id}, data: {cancelled_at: new Date(), cancelled_by: by, registrations_open: false, ...(t.format === "PLAYOFF" && {playoff_size: null})}});
   });
 }
 
@@ -309,6 +325,7 @@ function myLastTable(s: Snapshot, viewer: Viewer | null): MyLastTable | null {
     opponent: teamLabel(opponentId, s.teams.get(opponentId)?.name ?? ""),
     at: table.attendance_at.toISOString(),
     matches: table.matches.map((m) => (first ? [m.score1, m.score2] : [m.score2, m.score1]) as [number, number]),
+    ...(table.attendance_forfeit && {forfeit: true}),
   };
 }
 

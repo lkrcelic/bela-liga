@@ -6,7 +6,7 @@ import {tournamentTimesErrors} from "@/app/_lib/tournamentDay";
 import {GAME_MINUTES_ERROR, GAME_MINUTES_MAX, GAME_MINUTES_MIN} from "@/app/_lib/gameTime";
 import {isValidPhone, phoneInput, PHONE_ERROR} from "@/app/_lib/phone";
 import {PRIZE_FIRST_LINE_MAX, PRIZE_REST_MAX, prizeOfText, prizeText, prizeTextError} from "@/app/_lib/tournaments";
-import {autoPublishAllowed, FORMAT_LOCKED, openSignupsAllowed} from "@/app/_lib/tournamentFormat";
+import {autoPublishAllowed, FORMAT_LOCKED, openSignupsAllowed, roundsOf} from "@/app/_lib/tournamentFormat";
 import {changeFormatDraft, FormatDraft, formatDraftErrors, formatDraftOf, formatOfDraft, PLAYOFF_START} from "@/app/_lib/ui/formatDraft";
 import useAuthStore from "@/app/_store/authStore";
 import {color, font, tint} from "@/app/_styles/tokens";
@@ -18,6 +18,7 @@ import DeleteRoundedIcon from "@mui/icons-material/DeleteRounded";
 import {Box, SxProps, Theme} from "@mui/material";
 import React, {useEffect, useMemo, useState} from "react";
 import {Choice, DurationBlock, FormatCards, Hint, PlayoffFields} from "./FormatFields";
+import {KnockoutFields, PlayoffSimulation} from "./PlayoffFormParts";
 
 // Novi turnir and Upravljanje turnirom · Podaci (desktop and phone): one form for the whole tournament. Every field
 // as it is typed, the checks before anything is sent, and the request the server takes.
@@ -101,6 +102,9 @@ type Source = Pick<
   | "repechage_fee"
   | "playoff_best_of"
   | "third_place_best_of"
+  | "repechage_until"
+  | "extra_life"
+  | "repechage_best_of"
 >;
 
 export function draftOf(t: Source): TournamentDraft {
@@ -110,7 +114,8 @@ export function draftOf(t: Source): TournamentDraft {
     gathering: t.gathering_time ?? "",
     start: t.start_time ?? "",
     place: t.location.id != null && t.location.name ? {id: t.location.id, name: t.location.name, address: t.location.address, url: t.location.url} : null,
-    rounds: String(t.rounds),
+    // a Playoff stores no Broj kola: the form keeps the default for when the admin picks another format
+    rounds: t.format === "PLAYOFF" ? EMPTY_TOURNAMENT.rounds : String(t.rounds),
     matches: t.matches_per_round === 1 ? 1 : 2,
     declarations: t.declarations,
     maxTeams: t.max_teams == null ? "" : String(t.max_teams),
@@ -151,6 +156,9 @@ export type FormErrors = Partial<
     | "repechageFee"
     | "playoffBestOf"
     | "thirdPlaceBestOf"
+    | "repechageUntil"
+    | "extraLife"
+    | "repechageBestOf"
     | "openSignups"
     | "autoPublish",
     string
@@ -168,7 +176,7 @@ export function draftErrors(d: TournamentDraft): FormErrors {
   const times = tournamentTimesErrors(d.gathering, d.start);
   if (times.gathering) e.gathering = times.gathering;
   if (times.start) e.start = times.start;
-  if (!wholeNumber(d.rounds) || Number(d.rounds) < 1 || Number(d.rounds) > 20) e.rounds = "Turnir ima od 1 do 20 kola.";
+  if (d.format !== "PLAYOFF" && (!wholeNumber(d.rounds) || Number(d.rounds) < 1 || Number(d.rounds) > 20)) e.rounds = "Turnir ima od 1 do 20 kola.";
   if (d.maxTeams.trim() && (!wholeNumber(d.maxTeams) || Number(d.maxTeams) < 2)) e.maxTeams = "Najmanje dvije ekipe, ili ostavi prazno.";
   if (!wholeNumber(d.fee || "0") || Number(d.fee || "0") > 999) e.fee = "Kotizacija je od 0 do 999 €.";
   if (d.rulesUrl.trim() && !isSafeUrl(d.rulesUrl)) e.rulesUrl = "Link mora počinjati s https://.";
@@ -190,7 +198,7 @@ export function draftPayload(d: TournamentDraft): TournamentRequest {
     gathering_time: text(d.gathering),
     start_time: text(d.start),
     location_id: d.place?.id ?? null,
-    rounds: Number(d.rounds),
+    rounds: roundsOf(d.format, Number(d.rounds)),
     matches_per_round: d.matches,
     declarations: d.declarations,
     max_teams: d.maxTeams.trim() ? Number(d.maxTeams) : null,
@@ -341,6 +349,7 @@ export function TournamentFields({form, locks, compact = false, sx}: {form: Tour
   const lowered = !started && locks && d.maxTeams.trim() && Number(d.maxTeams) < locks.registered ? locks.registered - Number(d.maxTeams) : 0;
   const dateLocked = locks?.finished ? "Datum se ne mijenja nakon završetka turnira." : "Turnir je počeo: datum se ne mijenja.";
   const columns = (n: number) => ({display: "grid", gridTemplateColumns: compact ? "minmax(0,1fr)" : `repeat(${n}, minmax(0,1fr))`, gap: "14px"});
+  const knockout = d.format === "PLAYOFF";
   return (
     <Box sx={mergeSx({display: "flex", flexDirection: "column", gap: "16px"}, sx)}>
       <SectionTitle>Osnovno</SectionTitle>
@@ -380,11 +389,21 @@ export function TournamentFields({form, locks, compact = false, sx}: {form: Tour
       <SectionTitle>Format i prijave</SectionTitle>
       <FormatCards value={d.format} onChange={(f) => set("format", f)} locked={started} compact={compact} />
       {started && <Hint>{FORMAT_LOCKED}</Hint>}
-      <Box sx={columns(3)}>
-        <TextField label="Broj kola" type="number" inputMode="numeric" min={1} max={20} value={d.rounds} onChange={(e) => set("rounds", e.target.value)} soft inputSx={input} error={errors.rounds} />
-        <Choice<1 | 2> label="Partija po kolu" value={d.matches} items={[{key: 1, label: "1"}, {key: 2, label: "2"}]} onChange={(v) => set("matches", v)} />
-        <Choice<"da" | "ne"> label="Zvanja" value={d.declarations ? "da" : "ne"} items={[{key: "da", label: "Da"}, {key: "ne", label: "Ne"}]} onChange={(v) => set("declarations", v === "da")} />
-      </Box>
+      {knockout ? (
+        // a Playoff has no Broj kola and no Partija po kolu: its rounds are the bracket's, its games by round (PO1)
+        <>
+          <KnockoutFields d={d} set={set} errors={errors} locked={started} compact={compact} />
+          <Box sx={columns(3)}>
+            <Choice<"da" | "ne"> label="Zvanja" value={d.declarations ? "da" : "ne"} items={[{key: "da", label: "Da"}, {key: "ne", label: "Ne"}]} onChange={(v) => set("declarations", v === "da")} />
+          </Box>
+        </>
+      ) : (
+        <Box sx={columns(3)}>
+          <TextField label="Broj kola" type="number" inputMode="numeric" min={1} max={20} value={d.rounds} onChange={(e) => set("rounds", e.target.value)} soft inputSx={input} error={errors.rounds} />
+          <Choice<1 | 2> label="Partija po kolu" value={d.matches} items={[{key: 1, label: "1"}, {key: 2, label: "2"}]} onChange={(v) => set("matches", v)} />
+          <Choice<"da" | "ne"> label="Zvanja" value={d.declarations ? "da" : "ne"} items={[{key: "da", label: "Da"}, {key: "ne", label: "Ne"}]} onChange={(v) => set("declarations", v === "da")} />
+        </Box>
+      )}
       {d.format === "SWISS_PLAYOFF" && <PlayoffFields d={d} set={set} errors={errors} locked={started} compact={compact} />}
       <Box sx={columns(3)}>
         <Field label="Vrijeme partije · min" error={errors.gameMinutes}>
@@ -405,7 +424,7 @@ export function TournamentFields({form, locks, compact = false, sx}: {form: Tour
         Vrijeme partije teče od početka partije; kad istekne, vrijedi upisani rezultat. Prazan broj ekipa = bez ograničenja; kad je turnir pun, ekipe idu na listu čekanja.
         Kotizacija 0 € = igrači vide „Bez stresa, bez obveza”.
       </Box>
-      <DurationBlock d={d} compact={compact} />
+      {knockout ? <PlayoffSimulation d={d} compact={compact} registered={locks?.registered ?? 0} /> : <DurationBlock d={d} compact={compact} />}
       <Choice<"auto" | "rucno">
         label="Iduća kola"
         value={d.autoPublish ? "auto" : "rucno"}
@@ -418,6 +437,10 @@ export function TournamentFields({form, locks, compact = false, sx}: {form: Tour
       <Box sx={{mt: "-6px", pl: "4px", fontSize: 13, lineHeight: 1.45, color: color.muted}}>
         {!autoPublishAllowed(d)
           ? "S repasažom kola objavljuješ ti, da stigneš naplatiti repasaž. Playoff ide sam."
+          : knockout
+          ? d.autoPublish
+            ? "Prvu rundu objavljuješ ti (skica pa Objavi, na dan turnira). Kad svi stolovi runde završe, iduća se složi i odmah objavi."
+            : "Prvu rundu objavljuješ ti (skica pa Objavi, na dan turnira). Kad svi stolovi runde završe, iduća se složi kao skica koju pregledaš i objaviš."
           : d.autoPublish
           ? "Kad svi stolovi kola završe, iduće kolo se složi po poretku i odmah objavi, bez skice. Kolo 1 objavljuješ ti."
           : "Kad svi stolovi kola završe, iduće kolo se složi kao skica koju pregledaš i objaviš."}

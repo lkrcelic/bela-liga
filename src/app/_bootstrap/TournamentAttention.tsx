@@ -5,6 +5,7 @@ import useStartGame from "@/app/_hooks/useStartGame";
 import {clockLabel} from "@/app/_lib/gameTime";
 import {telHref} from "@/app/_lib/phone";
 import type {Attention, AttentionNotice, AttentionPrompt} from "@/app/_lib/service/tournament/attention";
+import {NO_SHOW_SKIP_MS} from "@/app/_lib/tournamentDay";
 import {useTransitionRouter} from "@/app/_lib/viewTransitions";
 import useAuthStore from "@/app/_store/authStore";
 import {useTableSignal} from "@/app/_store/tableSignal";
@@ -26,11 +27,11 @@ import {usePathname} from "next/navigation";
 import React, {useCallback, useEffect, useRef, useState} from "react";
 
 // Nedolazak za stol on the players' phones (Claude Design "Nedolazak za stol" N2–N4, N7). On a tournament day the app
-// asks the server, on every screen, whether the player's table is waiting for an answer: 4 minutes after the Kolo went
+// asks the server, on every screen, whether the player's table is waiting for an answer: 5 minutes after the Kolo went
 // out with no game started, "Jesu li … za stolom?" covers the app and can't be closed (no X, no Back; it is there again
-// after a reload) until someone of the table answers; Da, tu su works at once, Ne, nisu došli from 6 minutes (a team
+// after a reload) until someone of the table answers; Da, tu su works at once, Ne, nisu došli from 10 minutes (a team
 // walking to its table is still in time). Da, tu su opens the game; Ne, nisu došli asks once more what happens, then
-// the table is won 1001:700. A skipped match (10 minutes, no answer) is
+// the table is won 1001:700. A skipped match (15 minutes, no answer) is
 // told once (Razumijem). The server decides every time; the phone only counts down. Never on the login pages.
 
 const SEEN_KEY = "bela.skippedSeen";
@@ -380,7 +381,7 @@ function Skipped({n, onClose}: {n: AttentionNotice; onClose: () => void}) {
         <TimerOffRoundedIcon />
       </Box>
       <Title>Meč je preskočen</Title>
-      <Box sx={{fontSize: 16, lineHeight: 1.45, color: color.ink2}}>Prošlo je 10 minuta od početka kola, a igra nije započela i nitko nije odgovorio na upit.</Box>
+      <Box sx={{fontSize: 16, lineHeight: 1.45, color: color.ink2}}>Prošlo je {NO_SHOW_SKIP_MS / 60_000} minuta od početka kola, a igra nije započela i nitko nije odgovorio na upit.</Box>
       <Rows
         rows={[
           {icon: <BlockRoundedIcon />, title: "Meč se ne boduje", text: "Nijedna ekipa ne dobiva bodove za ovo kolo."},

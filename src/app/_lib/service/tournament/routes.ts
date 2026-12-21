@@ -46,7 +46,11 @@ export async function refuseUnplayable(id: number): Promise<void> {
 }
 
 // A finished tournament's sign-ups and waiting list stay as they were (its Kolos, results and details can still change):
-// Dodaj ekipu, Makni, Ubaci, Označi dolazak, Aktivna, Isključi and Vrati are refused
-export async function refuseIfFinished(id: number, viewer: Viewer): Promise<void> {
-  if ((await getAdminTournament(id, viewer)).phase === "finished") throw new InvalidResultError("Turnir je završen: prijave i lista čekanja se više ne mijenjaju.");
+// Dodaj ekipu, Makni, Ubaci, Označi dolazak, Aktivna, Isključi and Vrati are refused. A Playoff's Repasaž switch is not
+// (repechageSwitch): Veliko finale ends a Playoff s repasažom, and its main winner buys Revanš after that (DECISIONS
+// 198); the service takes only a repasaž still offered and not yet locked, so nothing else changes after the end.
+export async function refuseIfFinished(id: number, viewer: Viewer, {repechageSwitch = false}: {repechageSwitch?: boolean} = {}): Promise<void> {
+  const t = await getAdminTournament(id, viewer);
+  if (t.phase !== "finished" || (repechageSwitch && t.format === "PLAYOFF")) return;
+  throw new InvalidResultError("Turnir je završen: prijave i lista čekanja se više ne mijenjaju.");
 }

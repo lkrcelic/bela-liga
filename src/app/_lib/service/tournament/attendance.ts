@@ -13,11 +13,12 @@ import {dayEntries, fillPlaces} from "./day";
 import {lockTournament} from "./lock";
 import {afterTableClosed, dropTables} from "./kola";
 import {tableWinGames} from "@/app/_lib/tournamentStages";
+import {recountWins} from "@/app/_lib/service/admin/unlock";
 
 // Nedolazak za stol: a published table of today's tournament where no game has started is asked "Jesu li … za
-// stolom?" 4 minutes after its Kolo went out; Da, tu su works at once, Ne, nisu došli from 6 minutes. Da, tu su: the
+// stolom?" 5 minutes after its Kolo went out; Da, tu su works at once, Ne, nisu došli from 10 minutes. Da, tu su: the
 // question is gone and they play. Ne, nisu došli: the answering team wins every match of the table 1001:700 and the
-// other team is out of the rest of the tournament. With no game and no answer at 10 minutes the match is skipped (not
+// other team is out of the rest of the tournament. With no game and no answer at 15 minutes the match is skipped (not
 // scored) and both teams are
 // out. In Kolo 1 the team that didn't come (both, for a skipped match) also gets a ban on sign-ups: it had confirmed
 // arrival. The first answer counts for the whole table. Neither kind of table is rated.
@@ -32,6 +33,8 @@ const tableSelect = {
   round_date: true,
   team1_id: true,
   team2_id: true,
+  team1_wins: true,
+  team2_wins: true,
   open: true,
   status: true,
   published_at: true,
@@ -72,13 +75,14 @@ async function exclude(tx: Tx, tournamentId: number, teamId: number, kolo: numbe
 }
 
 // Ne, nisu došli: every match of the table 1001:700 for the answering team (of a playoff table, as many as win it:
-// 3:0 of 5), the table closed, the other team out
+// 3:0 of 5), the table closed, the other team out. A table with games played (Uredi ishod on a playoff match given up
+// by Odlazimo, DECISIONS 179) keeps them: the answering team gets the games it lacks.
 async function applyNoShow(tx: Tx, table: Table, answeringTeam: number, by: number | null, now: Date) {
   const t = table.tournamentRounds[0].tournament;
   const first = answeringTeam === table.team1_id;
   const [winner, loser] = NO_SHOW_SCORE;
   const games = tableWinGames({matches: table.matches_per_round, majority: table.majority});
-  for (let i = 0; i < games; i++) {
+  for (let i = first ? table.team1_wins : table.team2_wins; i < games; i++) {
     await tx.match.create({
       data: {
         round_id: table.id,
@@ -98,8 +102,8 @@ async function applyNoShow(tx: Tx, table: Table, answeringTeam: number, by: numb
       attendance_team_id: answeringTeam,
       attendance_by: by,
       attendance_at: now,
-      team1_wins: first ? games : 0,
-      team2_wins: first ? 0 : games,
+      team1_wins: first ? games : table.team1_wins,
+      team2_wins: first ? table.team2_wins : games,
       open: false,
       active: false,
     },
@@ -110,7 +114,7 @@ async function applyNoShow(tx: Tx, table: Table, answeringTeam: number, by: numb
   await fillPlaces(tx, t.tournament_id, t.max_teams);
 }
 
-// The skip at 10 minutes: closed without a result, both teams out (and banned after Kolo 1). by: the admin whose
+// The skip at 15 minutes: closed without a result, both teams out (and banned after Kolo 1). by: the admin whose
 // result it is (Uredi ishod); null for the clock's skip
 async function applySkip(tx: Tx, table: Table, now: Date, by: number | null = null) {
   const t = table.tournamentRounds[0].tournament;
@@ -122,7 +126,7 @@ async function applySkip(tx: Tx, table: Table, now: Date, by: number | null = nu
   await fillPlaces(tx, t.tournament_id, t.max_teams);
 }
 
-// Skips the tournament's tables whose 10 minutes are over (the clock). Answers with the tables it closed.
+// Skips the tournament's tables whose 15 minutes are over (the clock). Answers with the tables it closed.
 export async function skipDueTables(tournamentId: number, now = new Date()): Promise<number[]> {
   const today = tournamentDays(now);
   const candidates = await prisma.round.findMany({
@@ -210,16 +214,19 @@ async function liftAutoBans(tx: Tx, tournamentId: number, teams: number[], admin
   }
 }
 
-// What a skipped table or a no-show did, undone: its no-show matches gone (written by the app, never played), the table
-// open and live as if "Da, tu su" had been answered by the admin, the teams it put out back in the tournament
+// What a skipped table or a no-show did, undone: its no-show matches gone (written by the app, never played; the games
+// of a playoff match given up by Odlazimo that were played, with their hands, stay, DECISIONS 179), the table open and
+// live as if "Da, tu su" had been answered by the admin, the teams it put out back in the tournament (Otišla too, for a
+// match given up)
 async function undoAttendance(tx: Tx, tournamentId: number, table: {id: number; round_number: number | null; team1_id: number; team2_id: number}, adminId: number, now: Date) {
-  await tx.match.deleteMany({where: {round_id: table.id}});
+  await tx.match.deleteMany({where: {round_id: table.id, belaResults: {none: {}}}});
   await tx.round.update({
     where: {id: table.id},
-    data: {open: true, active: true, team1_wins: 0, team2_wins: 0, attendance: "PRESENT", attendance_team_id: table.team1_id, attendance_by: adminId, attendance_at: now},
+    data: {open: true, active: true, attendance: "PRESENT", attendance_team_id: table.team1_id, attendance_by: adminId, attendance_at: now},
   });
+  await recountWins(tx, table.id);
   await tx.tournamentTeam.updateMany({
-    where: {tournament_id: tournamentId, team_id: {in: [table.team1_id, table.team2_id]}, excluded_reason: {in: ["SKIPPED", "NO_SHOW"]}, excluded_kolo: table.round_number ?? 0},
+    where: {tournament_id: tournamentId, team_id: {in: [table.team1_id, table.team2_id]}, excluded_reason: {in: ["SKIPPED", "NO_SHOW", "LEFT"]}, excluded_kolo: table.round_number ?? 0},
     data: {excluded_at: null, excluded_kolo: null, excluded_reason: null, active: true, status: "REGISTERED"},
   });
 }

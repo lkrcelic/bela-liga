@@ -5,7 +5,7 @@ import {color, font, shadow, tint} from "@/app/_styles/tokens";
 import {buttonBase, Card, Eyebrow, FitText, InitialsAvatar, LiveDot, LiveLabel, LivePill, rowFocus, tabular} from "@/app/_ui/sp";
 import {teamInitial} from "@/app/_lib/ui/profiles";
 import {formatChange} from "@/app/_lib/ui/ratings";
-import {isByeTeam} from "@/app/_lib/bye";
+import {BYE_LABEL, isByeTeam, PLAYOFF_BYE_LABEL} from "@/app/_lib/bye";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import DeleteRoundedIcon from "@mui/icons-material/DeleteRounded";
@@ -108,7 +108,8 @@ export function PhoneRoundTables({
           const figures = tableFigures(t);
           const notStarted = !t.started && !t.done && !t.bye;
           // a table skipped or not come to says so (Preskočen, Nedolazak), not Završeno 0 : 0
-          const status = t.bye ? "Slobodna runda" : t.mark ? t.mark : t.done ? "Završeno" : notStarted && !draft ? "Nije počelo" : null;
+          // a playoff table's bye is a free pass (DECISIONS 181)
+          const status = t.bye ? (t.games ? PLAYOFF_BYE_LABEL : BYE_LABEL) : t.mark ? t.mark : t.done ? "Završeno" : notStarted && !draft ? "Nije počelo" : null;
           const label = `${tableHeading(t)}${t.smoking ? ", pušački" : ""}: ${t.teamA} ${t.winsA}, ${t.teamB} ${t.winsB}${t.live ? `, uživo${t.pointsA != null ? ` ${t.pointsA} : ${t.pointsB}` : ""}` : status ? `, ${status.toLowerCase()}` : ""}${t.done && !t.mark && !t.games && t.diffA != null ? `, razlika ${formatChange(t.diffA)} : ${formatChange(t.diffB)}` : ""}`;
           const layer = {
             position: "absolute",

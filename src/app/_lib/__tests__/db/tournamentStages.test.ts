@@ -6,12 +6,12 @@ import {BYE_TEAM_ID, isByeTeam} from "@/app/_lib/bye";
 import {createTournament, getAdminTournament, getTournamentDetail, getTournamentResults, STAGED_ROUNDS_LOCKED, updateTournament} from "@/app/_lib/service/tournament/tournaments";
 import {addKolo, afterTableClosed, deleteKolo, ensureNextKoloDraft, makeKoloDraft, publishKolo, setRepechage, STAGED_DELETE_LAST, STAGED_ROUNDS_FIXED, StaleDraftError} from "@/app/_lib/service/tournament/kola";
 import {adminAddTeam} from "@/app/_lib/service/tournament/entries";
-import {adminSetActive, arrivalAction, excludeTeam, restoreTeam, STAGED_NO_JOINING, STAGED_NO_LEAVING, STAGED_PLAYOFF_STARTED} from "@/app/_lib/service/tournament/day";
+import {adminSetActive, adminSetArrival, arrivalAction, excludeTeam, restoreTeam, STAGED_NO_JOINING, STAGED_PLAYOFF_STARTED} from "@/app/_lib/service/tournament/day";
 import {REPECHAGE_NOT_DROPPED} from "@/app/_lib/service/tournament/stages";
 import {loadSnapshot} from "@/app/_lib/service/tournament/load";
 import {answerAttendance, setTableOutcome, skipDueTables} from "@/app/_lib/service/tournament/attendance";
 import {addCompetitionTable, editTablePair, PLAYOFF_PAIRS_FIXED} from "@/app/_lib/service/admin/tables";
-import {deleteHand, updateHand} from "@/app/_lib/service/admin/hands";
+import {deleteHand, PLAYOFF_NEXT_PUBLISHED, updateHand} from "@/app/_lib/service/admin/hands";
 import {createOngoingMatch} from "@/app/_lib/service/ongoingMatch/create";
 import {finishOngoingMatch} from "@/app/_lib/service/match/finishOngoingMatch";
 import {TournamentRequest, TournamentResults} from "@/app/_interfaces/tournament";
@@ -22,8 +22,9 @@ import {TournamentRequest, TournamentResults} from "@/app/_interfaces/tournament
 // - A: 12 teams, 4 Kolos, playoff 4 with a repasaž (4, 4 and 3 drop after Kolos 2, 3 and 4: 12 → 8 → 4 → 1), from
 //   Kolo 1 to the final: drops, Platili repasaž and its lock, a correction before Objavi, Obriši kolo, a team going
 //   home, the playoff to the majority of its games and the corrections it refuses.
-// - B: 3 teams (and one that never plays), 2 Kolos, playoff 4 without a repasaž, Automatska kola: the Swiss Kolos go
-//   out by themselves, the playoff's first round waits, free passes, the final's Nedolazak.
+// - B: 3 teams (and one that never plays, and one waiting), 2 Kolos, playoff 4 without a repasaž, Automatska kola: the
+//   Swiss Kolos go out by themselves, the playoff's first round waits, free passes, a team without a table going home
+//   in the playoff, the final's Nedolazak.
 // - C: 7 teams, 3 Kolos, playoff 4 with a repasaž: Glavna and Repasaž both odd share a mixed table.
 // - D: 8 teams, 2 Kolos, playoff 8 without a repasaž: seed 1 doesn't come to its 1/4 finala (Nedolazak), and the final
 //   standings read from the tables put it below the three that lost theirs at the table (DECISIONS 174).
@@ -387,7 +388,11 @@ describe("A: 12 teams, 4 Kolos, playoff 4 with a repasaž", () => {
     const at = (slot: number) => k5.find((r) => r.bracket_slot === slot)!;
     assert.deepEqual([at(1).team1_id, at(1).team2_id], [first, r3]);
     assert.deepEqual([at(2).team1_id, at(2).team2_id], [r1, r2]);
+    // the Swiss still on: a team that left could come back; once the playoff is out nobody comes in, and the screens
+    // offer no Tu smo · Želimo uskočiti (DECISIONS 181)
+    assert.equal((await getTournamentDetail(c.id, viewer(c, first))).bracket_closed, false);
     await publishKolo(c.id, 5);
+    assert.equal((await getTournamentDetail(c.id, viewer(c, first))).bracket_closed, true);
     for (const x of outAfter4) assert.equal((await entry(c, x)).eliminated_kolo, 4);
     await assert.rejects(setRepechage(c.id, outAfter4[1], true, organizer), /Playoff je počeo/);
   });
@@ -452,13 +457,17 @@ describe("A: 12 teams, 4 Kolos, playoff 4 with a repasaž", () => {
     ]);
     assert.ok(a.results.kolos.find((k) => k.number === 4)!.tables.every((x) => x.playoff == null));
     assert.equal(a.next_kolo, null);
+    // Podaci · Spremi promjene while the playoff is played: its Kolos count with Broj kola, so 6 published is no Kolo
+    // too many (it was refused as "Objavljeno je već 6 kola", DECISIONS 181)
+    await updateTournament(c.id, request());
+    assert.deepEqual((await tablesOf(c, 6)).map((r) => [r.id, r.status]), k6.map((r) => [r.id, r.status]));
   });
 
   test("once the final round is out a semi-final's winner can't change, nor can its match be left without one", async () => {
     const t2 = (await tablesOf(c, 5)).find((r) => r.bracket_slot === 2)!;
     const [first, , third] = await gamesOf(t2.id);
     // 2:1: turning the first game around makes it 1:2, the other team goes on
-    await assert.rejects(turnGame(first.id), /sljedeća runda je već složena/);
+    await assert.rejects(turnGame(first.id), {message: PLAYOFF_NEXT_PUBLISHED});
     // the last game's last hand gone: that game has no winner and the match is 1:1
     const hands = await prisma.belaResult.findMany({where: {match_id: third.id}, orderBy: {result_id: "asc"}});
     await assert.rejects(deleteHand("finished", hands[1].result_id, {allowNoWinner: true}), /bez pobjednika/);
@@ -466,9 +475,18 @@ describe("A: 12 teams, 4 Kolos, playoff 4 with a repasaž", () => {
     assert.deepEqual([Math.max(after.team1_wins, after.team2_wins), Math.min(after.team1_wins, after.team2_wins)], [2, 1]);
   });
 
-  test("in the playoff: no Odlazimo, and a team that went home doesn't come back, by Tu smo nor by Vrati ekipu", async () => {
-    const [t1] = await tablesOf(c, 6);
-    await assert.rejects(arrivalAction(c.id, viewer(c, t1.team1_id), "leave"), {message: STAGED_NO_LEAVING});
+  test("in the playoff Odlazimo gives up the match being played (DECISIONS 179), and a team that went home doesn't come back, by Tu smo nor by Vrati ekipu", async () => {
+    // a team at the match for 3rd place (1 game) goes home: the other team has it 1:0, a Nedolazak it reported (not
+    // rated), and the team is out as Otišla after Kolo 6; the final is still to be played
+    const third = (await tablesOf(c, 6)).find((r) => r.bracket_slot === 2)!;
+    await arrivalAction(c.id, viewer(c, third.team1_id), "leave");
+    const given = await prisma.round.findUniqueOrThrow({where: {id: third.id}});
+    assert.deepEqual([given.team1_wins, given.team2_wins, given.open, given.attendance, given.attendance_team_id], [0, 1, false, "NO_SHOW", third.team2_id]);
+    assert.equal(given.attendance_by, viewer(c, third.team1_id).id);
+    assert.deepEqual((await gamesOf(third.id)).map((g) => [g.player_pair1_score, g.player_pair2_score]), [[700, 1001]]);
+    const gone = await entry(c, third.team1_id);
+    assert.deepEqual([gone.excluded_reason, gone.excluded_kolo], ["LEFT", 6]);
+    assert.equal((await loadSnapshot(c.id, null))!.phase, "active");
     await assert.rejects(arrivalAction(c.id, viewer(c, leaver), "join"), {message: STAGED_PLAYOFF_STARTED});
     // Odlazimo left it inactive: the organizer can't switch it back on
     assert.equal((await entry(c, leaver)).excluded_at, null);
@@ -549,13 +567,21 @@ describe("A: 12 teams, 4 Kolos, playoff 4 with a repasaž", () => {
 describe("B: 3 teams, 2 Kolos, playoff 4 without a repasaž, Automatska kola", () => {
   let c: Ctx;
   let idle: Ctx;
+  let waiting = 0;
 
   before(async () => {
-    const all = await tournamentOf("B", 4, {rounds: 2, repechage: false, repechage_fee: 0, auto_publish: true, playoff_best_of: [3, 5], third_place_best_of: 1});
+    const all = await tournamentOf("B", 4, {rounds: 2, max_teams: 4, repechage: false, repechage_fee: 0, auto_publish: true, playoff_best_of: [3, 5], third_place_best_of: 1});
     // the 4th team never plays: it isn't in the Kolos (Aktivna off)
     idle = all;
     c = {id: all.id, teams: all.teams.slice(0, 3), players: all.players.slice(0, 3)};
     await adminSetActive(all.id, all.teams[3], false);
+    // a 5th waits, here: it would come in for a team that goes home during the Swiss
+    const t = await prisma.team.create({data: {team_name: `${tag} B05`}});
+    allTeams.push(t.team_id);
+    for (const p of [await player("B4a"), await player("B4b")]) await prisma.teamPlayer.create({data: {team_id: t.team_id, player_id: p}});
+    assert.equal(await adminAddTeam(all.id, t.team_id), "WAITING");
+    await adminSetArrival(all.id, t.team_id, true);
+    waiting = t.team_id;
   });
 
   test("Kolo 1 is published by the organizer; once it is played Kolo 2 goes out by itself", async () => {
@@ -598,6 +624,16 @@ describe("B: 3 teams, 2 Kolos, playoff 4 without a repasaž, Automatska kola", (
     assert.deepEqual([third.team1_id, third.team2_id, third.team1_wins, third.open], [lost, BYE_TEAM_ID, 1, false]);
   });
 
+  test("in the playoff a team without a table being played goes home by Odlazimo: inactive, and the waiting team doesn't come in (DECISIONS 179)", async () => {
+    const semi = (await tablesOf(c, 3)).find((r) => r.bracket_slot === 2)!;
+    const lost = semi.team1_wins > semi.team2_wins ? semi.team2_id : semi.team1_id;
+    // its match for 3rd place is a free pass, already won: nothing to give up
+    await arrivalAction(c.id, viewer(c, lost), "leave");
+    const gone = await entry(c, lost);
+    assert.deepEqual([gone.active, gone.left_at != null, gone.excluded_at], [false, true, null]);
+    assert.equal((await entry(c, waiting)).status, "WAITING");
+  });
+
   test("nobody sits at the final: skipped by the clock, then Uredi ishod gives the match to a team with 3 of 5", async () => {
     const final = (await tablesOf(c, 4)).find((r) => r.bracket_slot === 1)!;
     const skipped = await skipDueTables(c.id, new Date(Date.now() + 20 * 60_000));
@@ -624,10 +660,10 @@ describe("D: 8 teams, 2 Kolos, playoff 8 without a repasaž: a team doesn't come
     const seeds = await standingsOf(c, c.teams, 2);
     await publishKolo(c.id, 3);
     const quarter = await tablesOf(c, 3);
-    // seed 1's opponent says Ne, nisu došli at 7 minutes: seed 1 is out, its opponent goes on
+    // seed 1's opponent says Ne, nisu došli at 12 minutes: seed 1 is out, its opponent goes on
     const away = quarter.find((r) => r.team1_id === seeds[0] || r.team2_id === seeds[0])!;
     const here = away.team1_id === seeds[0] ? away.team2_id : away.team1_id;
-    await prisma.round.update({where: {id: away.id}, data: {published_at: new Date(Date.now() - 7 * 60_000)}});
+    await prisma.round.update({where: {id: away.id}, data: {published_at: new Date(Date.now() - 12 * 60_000)}});
     assert.equal(await answerAttendance(away.id, viewer(c, here), "NO_SHOW"), "NO_SHOW");
     for (const r of quarter) if (r.id !== away.id) await playTable(c, r.id);
     // the 1/2 finala, then the final and the match for 3rd place, go out by themselves

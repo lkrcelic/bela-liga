@@ -31,6 +31,16 @@ export const TWO_LINE_STEPS: readonly Fit[] = [
   {scale: 0.85, lines: 2, ownLineHeight: true},
 ];
 
+// Option E, SUMMARY_STEPS ("sivi tekst … mora biti u jednom retku … font se smanji po potrebi ekrana"; the user, 20.12.,
+// DECISIONS 206): a section's grey summary that must stay on one line, as Adut's in Statistika ("Zovete 35 % · prođete
+// 76 % · srušite 28 %"): full size, then smaller in three steps, then "…" at the smallest. Never two lines.
+export const SUMMARY_STEPS: readonly Fit[] = [
+  {scale: 1, lines: 1},
+  {scale: 0.9, lines: 1},
+  {scale: 0.8, lines: 1},
+  {scale: 0.72, lines: 1},
+];
+
 // Option D, ROW_NAME_STEPS ("ime natjecanja koje ide u dva reda" bigger; the user, 17.12., canvas Natjecanja · datumska
 // kartica i imena, C; DECISIONS 166): a competition's name in a Natjecanja row: one line at full size, then two lines at full size,
 // then "…" on the second line. Never smaller, never three lines; the row grows by the second line.

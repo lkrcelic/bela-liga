@@ -28,7 +28,7 @@ before(async () => {
     teams.push(team.team_id);
     await prisma.tournamentTeam.create({data: {tournament_id: tournamentId, team_id: team.team_id, arrived_at: new Date()}});
   }
-  // the Kolo went out seven minutes ago, so both answers are open (asked at 4, Ne, nisu došli from 6, skipped at 10)
+  // the Kolo went out twelve minutes ago, so both answers are open (asked at 5, Ne, nisu došli from 10, skipped at 15)
   const round = await prisma.round.create({
     data: {
       team1_id: teams[0],
@@ -36,7 +36,7 @@ before(async () => {
       round_number: 1,
       round_date: leagueNight(),
       status: "PUBLISHED",
-      published_at: new Date(Date.now() - 7 * 60_000),
+      published_at: new Date(Date.now() - 12 * 60_000),
       matches_per_round: 2,
       tournamentRounds: {create: {tournament_id: tournamentId}},
     },
@@ -117,7 +117,7 @@ test("Vrati stol after a skip: both teams are back and the table is live again",
       round_number: 2,
       round_date: leagueNight(),
       status: "PUBLISHED",
-      published_at: new Date(Date.now() - 11 * 60_000),
+      published_at: new Date(Date.now() - 16 * 60_000),
       matches_per_round: 2,
       tournamentRounds: {create: {tournament_id: tournamentId}},
     },
@@ -133,7 +133,7 @@ test("Vrati stol after a skip: both teams are back and the table is live again",
   assert.deepEqual(await skipDueTables(tournamentId), []);
 });
 
-test("between 4 and 6 minutes only Da, tu su works", async () => {
+test("between 5 and 10 minutes only Da, tu su works", async () => {
   const early = await prisma.round.create({
     data: {
       team1_id: teams[0],
@@ -141,7 +141,7 @@ test("between 4 and 6 minutes only Da, tu su works", async () => {
       round_number: 3,
       round_date: leagueNight(),
       status: "PUBLISHED",
-      published_at: new Date(Date.now() - 5 * 60_000),
+      published_at: new Date(Date.now() - 7 * 60_000),
       matches_per_round: 2,
       tournamentRounds: {create: {tournament_id: tournamentId}},
     },

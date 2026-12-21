@@ -14,6 +14,7 @@ import AccountCircleRoundedIcon from "@mui/icons-material/AccountCircleRounded";
 import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import CalendarMonthRoundedIcon from "@mui/icons-material/CalendarMonthRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import PercentRoundedIcon from "@mui/icons-material/PercentRounded";
 import EmojiEventsRoundedIcon from "@mui/icons-material/EmojiEventsRounded";
 import EventRoundedIcon from "@mui/icons-material/EventRounded";
 import GroupsRoundedIcon from "@mui/icons-material/GroupsRounded";
@@ -68,6 +69,8 @@ export type NavKey =
   | "locations"
   | "sayings"
   | "complaints"
+  | "hall"
+  | "percents"
   | "complaintsAdmin"
   | "profile";
 
@@ -204,6 +207,10 @@ const NAV: NavItem[] = [
   {key: "raspored", label: "Raspored", icon: <EventRoundedIcon />, href: "/raspored"},
   {key: "tournaments", label: "Turniri", icon: <MilitaryTechRoundedIcon />, href: "/turniri"},
   {key: "burza", label: "Burza igrača", icon: <PersonSearchRoundedIcon />, href: "/burza"},
+  // Kuća slavnih: the best teams and records of all time, for a signed-in player (STATISTIKA_PLAN.md O90)
+  {key: "hall", label: "Kuća slavnih", icon: <EmojiEventsRoundedIcon />, href: "/zajednica/kuca-slavnih"},
+  // Postoci: how often each zvanje, a prolaz, a pad and a štiglja come, over every competition (DECISIONS 211)
+  {key: "percents", label: "Postoci", icon: <PercentRoundedIcon />, href: "/zajednica/postoci"},
   // Knjiga žalbi: a signed-in player's own complaints, with the count of the admin's new answers (DECISIONS 167)
   {key: "complaints", label: "Žalbe / prijedlozi", icon: <MenuBookRoundedIcon />, href: "/zalbe", notCap: "complaint.manage"},
   {key: "manageTournaments", label: "Turniri", icon: <MilitaryTechRoundedIcon />, href: "/turniri/upravljanje", head: "Admin", cap: "tournament.manage.own"},

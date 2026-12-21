@@ -49,7 +49,8 @@ async function expectSeen(page: Page, me: Me, url: string, tournament: number, s
   // nor anywhere else on the page (the player's chip in the Ekipe card)
   if (!sees) await expect(photoOf(page, me.id)).toHaveCount(0);
 
-  await page.goto(`/teams/${me.team.id}`);
+  // the team's players are on its Igrači (since the redesign, STATISTIKA_PLAN.md package 0)
+  await page.goto(`/teams/${me.team.id}/igraci`);
   const row = page.getByRole("region", {name: "Igrači"}).getByRole("link", {name: new RegExp(`^${me.name} @${me.username}`)});
   await expect(row).toBeVisible();
   await expect(photoOf(row, me.id)).toHaveCount(sees ? 1 : 0);

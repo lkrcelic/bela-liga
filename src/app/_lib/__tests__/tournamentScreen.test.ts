@@ -19,6 +19,7 @@ const swiss = (number: number, over: Partial<TournamentStageKolo> = {}): Tournam
   dropped: false,
   keep: null,
   tables: null,
+  byes: 0,
   best_of: null,
   third_best_of: null,
   ...over,
@@ -43,6 +44,8 @@ const STAGE: TournamentStage = {
   teams: [],
   unpaid: [],
   final_places: null,
+  knockout: null,
+  places: null,
 };
 
 type Seat = Pick<KoloTable, "id" | "team1_id" | "team2_id" | "playoff">;

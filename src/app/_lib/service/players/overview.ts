@@ -7,6 +7,7 @@ import {lastNights, ratingsOf} from "@/app/_lib/service/ratings/ratings";
 import {ratingSummary} from "@/app/_lib/ui/ratings";
 import {inRatingOrder} from "@/app/_lib/ui/profiles";
 import {PlayerOverview, PlayerOverviewTeam} from "@/app/_interfaces/profiles";
+import {playerTrophiesOf} from "@/app/_lib/service/stats/player";
 import {ownPhoto, PLAYER_PHOTO, photoContext, TEAM_PHOTO} from "@/app/_lib/service/players/photos";
 
 // Zadnje večeri shows this many nights (as Rejting's detail)
@@ -86,6 +87,7 @@ export async function getPlayerOverview(playerId: number, viewer: Viewer): Promi
     rating: {...ratingSummary(list, player), total},
     teams: teamRows,
     nights: await lastNights(playerId, history),
+    trophies: await playerTrophiesOf(playerId),
     viewer: {admin: isAdminRole(viewer), self: viewer.id === playerId},
   };
 }

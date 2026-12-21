@@ -18,17 +18,19 @@ import CallRoundedIcon from "@mui/icons-material/CallRounded";
 import ChatRoundedIcon from "@mui/icons-material/ChatRounded";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
+import EmojiEventsOutlinedIcon from "@mui/icons-material/EmojiEventsOutlined";
 import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
 import HelpOutlineRoundedIcon from "@mui/icons-material/HelpOutlineRounded";
 import LeaderboardOutlinedIcon from "@mui/icons-material/LeaderboardOutlined";
 import PersonOutlineRoundedIcon from "@mui/icons-material/PersonOutlineRounded";
+import PercentRoundedIcon from "@mui/icons-material/PercentRounded";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
 import {Box} from "@mui/material";
 import React, {useId, useState} from "react";
 
 // Zajednica, the player's fourth tab on the phone ("Belatronika — navigacija" ZajE, REDESIGN_PLAN.md package 4): only a
 // way to the community's pages, nothing counted (answer 12). Burza igrača as the main card, then the rows: Igrači and
-// Ekipe (to read, for a signed-in player: DECISIONS 114), Rejting (a signed-in player's) and Karta (everyone). Last the
+// Ekipe (to read, for a signed-in player: DECISIONS 114), Kuća slavnih (a signed-in player's, DECISIONS 190), Postoci (a signed-in player's, DECISIONS 211), Rejting (a signed-in player's) and Karta (everyone). Last the
 // section "Javi se adminu" (DECISIONS 177): first Žalbe / prijedlozi (a signed-in player's, DECISIONS 167: the one row
 // with a count, of the admin's new answers), then Pitanja (everyone), a row that opens to the admin's name and number,
 // to call or write on WhatsApp. Public.
@@ -61,6 +63,8 @@ export default function ZajednicaPage() {
       <Card component="nav" aria-label="Zajednica" sx={{p: 0, overflow: "hidden"}}>
         {signedIn && <Row href="/players" icon={<PersonOutlineRoundedIcon />} title="Igrači" sub="Imenik igrača" />}
         {signedIn && <Row href="/teams" icon={<GroupsOutlinedIcon />} title="Ekipe" sub="Sve ekipe i njihovi igrači" />}
+        {signedIn && <Row href="/zajednica/kuca-slavnih" icon={<EmojiEventsOutlinedIcon />} title="Kuća slavnih" sub="Najbolje ekipe svih vremena" />}
+        {signedIn && <Row href="/zajednica/postoci" icon={<PercentRoundedIcon />} title="Postoci" sub="Zvanja, prolaz, pad i štiglje" />}
         {signedIn && <RatingRow />}
         <Row href="/zajednica/karta" icon={<PlaceOutlinedIcon />} title="Karta" sub="Gdje se igraju lige i turniri" />
       </Card>

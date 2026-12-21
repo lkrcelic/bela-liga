@@ -80,7 +80,7 @@ export function Choice<K extends string | number>({
   );
 }
 
-function SubTitle({icon, children}: {icon: React.ReactNode; children: React.ReactNode}) {
+export function SubTitle({icon, children}: {icon: React.ReactNode; children: React.ReactNode}) {
   return (
     <Box component="h3" sx={{m: "4px 0 0", display: "flex", alignItems: "center", gap: "8px", fontSize: 15.5, fontWeight: 700, color: color.ink, "& svg": {fontSize: 20, color: color.navy}}}>
       {icon}

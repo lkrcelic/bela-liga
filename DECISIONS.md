@@ -4293,3 +4293,881 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     - Tests: unit zalbeRules (the empty row's line); Playwright navigacija/nav-zajednica (the section with its heading
       and line, the Žalbe / prijedlozi row and then Pitanja for a player, only Pitanja for a guest), zalbe/knjiga-zalbi and
       its računalo spec (the new names, the player's menu has exactly one Žalbe / prijedlozi), page crawl headings.
+
+178. **Playoff, package 1: its logic** (the user, 19.12.: "Da, kreni", to the plan FORMAT_PLAYOFF_PROGRAMIRANJE_PLAN.md
+    with its questions answered the same day in chat; the rules are FORMAT_PLAYOFF_PLAN.md's 32 answers of 17. and
+    18.12.). Pure functions with unit tests (`playoff.test.ts`); nothing reads them yet, so no screen or service
+    changes and the format stays "Uskoro".
+    - **The bracket is every team that comes**, the next power of 2 from 4 (`bracketSize`: 13 → 16, 40 → 64; fewer
+      than 4: "Za playoff trebaju barem 4 ekipe."), with no upper limit, so the rounds are named past 1/16 finala
+      (64 starts with 1/32 finala). Its size isn't set in the form but at the draw (package 2 writes `playoff_size`).
+    - **A Playoff has no Swiss:** its Broj kola is 0, so Kolo 1 is the bracket's first round and every playoff helper
+      of phase 2 (`koloStage`, `koloName`, `koloPill`, `koloCount`, `nextPlayoffTables`) reads it as Švicarac +
+      playoff's playoff. Before the draw it has no Kolos.
+    - **The draw** (`drawBracket`): the teams in a random order are the seeds (no seeds by rating until it is worked
+      out, the user 17.12.), so the free passes go to random teams and sit where the top seeds sit (`bracketOrder`).
+      With no more free passes than a quarter of the bracket (13 teams: 3 of 16) no two meet in the second round;
+      with more (9 teams: 7 of 16) some must. `shuffled` is now the one shuffle, also Kolo 1's of a Švicarac.
+    - **Games by the form's 5 rows** (PO1: Ranije runde, 1/8, 1/4, 1/2 finala, Finale; `PLAYOFF_BEST_OF_ROWS`,
+      defaults 1, 1, 3, 3, 5 and 3 for 3rd place): `bestOfForSize` lays them on the bracket from the final back, and
+      every round before the 1/8 finala takes Ranije runde's.
+    - **Meč za 3. mjesto is optional** (`third_place_best_of` null: none): the last round then has the final only
+      (`nextPlayoffPairs`' `thirdPlace`). Švicarac + playoff always has one, unchanged.
+    - **Final standings with shared places** (`playoffPlaces`, PO7): 1st and 2nd from the final, 3rd and 4th from
+      the match for 3rd place, without it both losers of the 1/2 finala 3rd; then each earlier round's losers share
+      a place (5., 9., 17.). A team that didn't play its table comes after its round's losers who did (5., 5., 5.,
+      8.), and a finalist is 2nd also when it didn't come to the final or left before it (DECISIONS 174's rules,
+      confirmed 19.12.). Švicarac + playoff keeps its order by seed (`finalPlaces`).
+    - **Before the draw** (`bracketPlan`): the bracket, the free passes and each Kolo's tables for a number of teams
+      (13: bracket 16, 1/8 finala 5 tables and 3 free passes …), for the form's Vremenska simulacija and the screens.
+    - **Duration** (`durationEstimate`'s `teams`): a Playoff counts no Swiss whatever Broj kola the form holds, its
+      first round's free passes play no match (6 teams: two 1/4 finala, not four), and the simulation counts 16 teams
+      until it is given a number (the user, 19.12.; a drawn bracket's size is not taken as the number of teams). 13 teams: 8 to 12 games, 10.8 expected, about 6 h 35 min with 35-minute games (the board PO1 sketched
+      6 h 30 min; the rule is Švicarac + playoff's).
+    - **The form's rules** (`playoffFormatErrors`, which `formatErrors` calls once the card is available): the 5
+      rows of odd games 1–9, 3rd place optional, Najveći broj ekipa at least 4; Repasaž refused ("Playoff s
+      repasažom još nije dostupan.") until packages 6–9. Automatska kola as for Švicarac + playoff: not with a
+      repasaž.
+
+179. **Playoff, package 2: the database and the services** (the user, 19.12.: "Da, kreni", after package 1; the plan
+    FORMAT_PLAYOFF_PROGRAMIRANJE_PLAN.md §2 and §4 with its answers of 19.12.). Db tests `db/playoff.test.ts` (10) and
+    the changed one in `db/tournamentStages.test.ts`. Složi kolo's route still refuses to start a Playoff
+    (`refuseUnplayable`) and the form can't make one, so nothing changes for anyone until packages 3 and 5.
+    - **One migration for both Playoff formats** (`20261219120000_playoff_format`), only new columns and checks every
+      row meets (no Playoff exists on production or development, checked 19.12.): Broj kola 0 for a Playoff only;
+      its bracket empty until the draw, then a power of 2 from 4 with no upper limit; its 5 rows of games; no match
+      for 3rd place with a repasaž; Repasaž do (`repechage_until`, 0 Finale … 3 1/8), Ekstra život (`extra_life`,
+      only with Repasaž do finala) and the repasaž's own games (`repechage_best_of`, 3 or 4) exactly with a
+      Playoff's repasaž; `Round.repechage` only on a playoff table. A repasaž is allowed for a Playoff in the
+      database; the service refuses Složi with it ("Playoff s repasažom još nije dostupan.") until packages 6–9.
+    - **Kolo 1 is the draw** (`makeKoloDraft`): every team that plays (at least 4) drawn into the bracket, whose size
+      is written then; Složi ponovo is Novi ždrijeb and writes it again for the teams there are then (6 → 8, 4 → 4).
+      A changed list of teams makes the draft stale at Objavi, as for any Kolo 1. Two taps keep one draft.
+    - **The later Kolos are the bracket's rounds**, made from the round before as Švicarac + playoff's playoff
+      (`hasBracket` in kola.ts; the screens still read only Švicarac + playoff as staged until package 3). Kolo 1 is
+      always a draft and Objavi; a later round goes out by itself after its last table only with Automatska kola,
+      else it waits for Objavi (PO1, unlike Švicarac + playoff, whose playoff always goes out by itself).
+    - **Obriši kolo** only the last one made, as phase 2; Kolo 1 takes the bracket's size with it. No Dodaj kolo ("Playoff
+      ne dobiva nova kola: kola su runde kostura."). A started tournament with no Kolo out is not over
+      (`tournamentPhase`), since a Playoff whose Kolo 1 was deleted has no Kolos to count. It ends with the final and
+      the match for 3rd place, if it has one.
+    - **Nobody comes into a started Playoff** (Tu smo · Želimo uskočiti, Aktivna, Vrati ekipu: "Playoff je počeo: u
+      turnir se više ne ulazi."). Before Kolo 1 is out a team still comes in: a Playoff's Kolo 1 draft is not "the
+      last Kolo made".
+    - **Odlazimo in a playoff gives up the match** (answer 9 of 18.12. and "u oba formata" of 19.12.; it replaces
+      DECISIONS 168's refusal in Švicarac + playoff's playoff): at a playoff table being played, the games played
+      stay, a game under way goes, the other team gets the games it lacks to the majority as 1001:700, and the table
+      closes as a Nedolazak that team reported (not rated; the team that left counts as not having played it, so it
+      is below its round's other losers). The team is out as Otišla, excluded after that Kolo as by the admin's
+      Otišli. A team not at a table being played (it won and waits) is inactive as by any Odlazimo, so the team it
+      would meet goes on alone (DECISIONS 174). In a bracket being played nobody comes in from the waiting list for
+      either. The screens still hide Odlazimo in the playoff until package 3 (its confirmation says it is a
+      forfeit); the table's chip there reads such a Nedolazak by its `attendance_by`, a player of the team that left.
+    - **Vrati stol and Otključaj partiju** on a match given up bring it back with the games played (the written ones
+      without hands go, the score is counted again) and the team that left; Uredi ishod on it gives the winner only
+      the games it lacks. On a Nedolazak or a skipped table nothing changes: they have no games played.
+    - Still to come with the form (package 3): saving a Playoff (Broj kola 0, the bracket's size never taken from the
+      form) and the admin's Složi Kolo 1 before the draw, which the screens offer from `koloCount`.
+
+180. **Bela blok: Tko miješa (dizajn B)** (the user, 14.–19.12., from the prototype "Bela blok · Tko miješa · dizajn B";
+    answers of 19.12.: the first partija random, then the winners; "sljedeći po redu" goes on round the table;
+    the dealer can be changed by a tap; in Ekipe the seats are Ja · Lijevi · Partner · Desni as in Mi · Vi; the
+    scorepad's table is option 1 · luk).
+    - **Seats and direction** (`_lib/blok/dealer.ts`): seats 0 Ja, 1 Lijevi protivnik, 2 Partner, 3 Desni protivnik,
+      kept as side 1's phone sees the table; a viewer of side 2 sees them turned by one seat, so their own team is Ja and
+      Partner. "Udesno" (the default) deals Ja → Desni → Partner → Lijevi, "ulijevo" the other way.
+    - **Who deals**: a new serija's first partija starts with a random dealer (no picking screen). Each hand keeps who
+      dealt it (`BlokHand.dealer`) and passes the deal to the next in the round (`BlokGame.dealer`). A next partija
+      starts with the first player of the winning side the round comes to after the last hand's dealer. Restart
+      gives the deal back to the first hand's dealer. A partija being played when this came gets a random dealer
+      (the migration); older hands have none.
+    - **Screens**: Smjer miješanja (Udesno · Ulijevo, with the round under it) in Mi · Vi's settings and in Ekipe's
+      Postavke; Nova serija on the win screen keeps it (`smjer=-1`). On the scorepad a small round table between the
+      boards and the hands: a dot on the dealer, an arc to the next one, and the cards in the dealer's team colour
+      beside it. A tap opens Tko miješa? (`/blok/mi-vi/mijesa`, public as Mi · Vi; `/blok/partija/<id>/mijesa`): a
+      round table with the four seats (the cards slide to the one picked), the round under it and a slider Udesno ·
+      Ulijevo at the bottom; Spremi saves both (`PUT /api/blok/games/<id>/dealer`), for both teams' phones. A guest's
+      Mi · Vi keeps all of it on the phone and brings it to the account with the rest.
+    - Tests: unit blokDealer (the round, the winners' rule, the turned seats, a guest's phone, an old phone copy),
+      blokRequests (the direction in the settings and a new team serija, the seat), blokView (Nova serija keeps
+      ulijevo), pageGate (the new pages); db blokDealer (hands' dealers, Tko miješa, Restart, the next partija of
+      Mi · Vi and of a team serija, the CHECKs, a guest's Mi · Vi imported) and blokDealerMigration (the migration's
+      random dealer for open partije only); Playwright blok-mijesa (guest: direction in the settings, the table on the
+      scorepad, a hand, Tko miješa with the slider, the winners' next partija, Nova serija keeps the direction; Ekipe:
+      the direction from Postavke, the other team's phone sees the table turned, its Tko miješa shows on the first
+      phone and the deal goes on from it). The seed has 24 Blok players (was 20) for the Ekipe test's own four.
+
+181. **Playoff, package 3: the screens** (the user, 19.12.: "Da, kreni", after package 2; the plan
+    FORMAT_PLAYOFF_PROGRAMIRANJE_PLAN.md §5, canvas Format turnira PO1, PO1b, PO2, PO5–PO7). Složi kolo's route still
+    refuses a Playoff until package 5, so the form makes one but nobody can play it yet; the seed draws its brackets
+    through the services.
+    - **Novi turnir and Podaci:** the Playoff card is no longer "Uskoro" (its line "Samo eliminacija. Može s
+      repasažom.", PO1). Without Broj kola, Partija po kolu and Ekipa u playoffu; Repasaž Da/Ne with Da locked until
+      package 9 (picking Playoff turns a repasaž off); Meč za 3. mjesto Da/Ne (Ne stores none, the 1/2 finala's losers
+      share 3rd); the games of Ranije runde, 1/8, 1/4, 1/2 finala, Finale and Za 3. mjesto; the note on the bracket.
+      A Playoff is stored with Broj kola 0 and without a bracket size whatever the form sends (`roundsOf`,
+      `normalizeFormat`); the service keeps the drawn size once the draw is made. Before the start other games or
+      another format drop Kolo 1's draft and the size (the draw is made again); Otkaži drops the size with the draft.
+    - **Vremenska simulacija** (PO1) replaces Trajanje turnira for a Playoff: Broj ekipa from the sign-ups (at least 4,
+      16 without any; the user, 19.12.: never stored), the bracket and its free passes, each Kolo's tables, free passes
+      and games, the estimate, when it ends and that it ends by 08:00 at the latest. **Pogledaj kostur** (PO1b) opens
+      the bracket for that number before the draw, a column per Kolo, the first round's tables numbered and its free
+      passes not, the later ones naming where their teams come from; the number changes there too
+      (`_lib/ui/playoffSimulation.ts`).
+    - **The organizer's Kola** (PO2): before the draw the Kolos are the bracket planned from the teams that play now
+      (before the tournament's day all signed up), Složi ždrijeb, and below 4 teams why not ("Za playoff trebaju
+      barem 4 ekipe."). Kolo 1's draft says what the draw gave ("6 ekipa je potvrdilo dolazak: kostur 8, 2 stola i 2
+      slobodna prolaza iz ždrijeba.") and has Novi ždrijeb and Objavi kolo. A playoff table's free pass reads
+      "Slobodan prolaz", not Slobodna runda, in both formats (the side's name and the table's chip). What comes after a round says whether it goes out by
+      itself (Automatska kola) or waits as a draft.
+    - **Poredak** (PO7) of a Playoff is no standings by points: while it is played the teams still in (U igri), then
+      the teams out by the round they went out in; once the final and the match for 3rd place are played the final
+      standings, the teams out in the same round sharing a place (5., 5.; a team that didn't play its table after the
+      others of its round), each with its last match ("Finale 3:1", "1/4 finala"). The same on the players' Poredak,
+      Početna's Poredak pill and the organizer's phone and computer; Prijave's line under a team says U igri, Ispali u
+      1/4 finala or its place. A shared place is the standings' place everywhere (`TournamentStandingsItem.place`):
+      Natjecanja's "Vaše mjesto", Kraj turnira, Završeno natjecanje. A team that never played isn't in a Playoff's
+      final standings.
+    - **The players:** a free pass (PO5) is its own card: Slobodan prolaz u 1/4 finala, whom the team meets next (the
+      winner of the table beside it while that one plays, then that team) and Čekate 1/2 finala. **Odlazimo** in the
+      playoff, in both formats: at a table it asks first and says it gives the match up (PO6: the final's loser stays
+      2nd, the match for 3rd place gives 4th, an earlier round ends the tournament behind the round's other losers);
+      between the rounds it says the other team goes on alone. A match given up reads **Predaja** on the organizer's
+      Kola (a no-show its own team's player wrote), and the team that left reads Predali ste meč, not "Organizator je
+      označio da je ekipa otišla". A team that left a bracket being played (a started Playoff, Švicarac + playoff's
+      playoff) isn't offered Tu smo · Želimo uskočiti, which the server refuses: "U playoff se više ne ulazi."
+      (`bracket_closed`). The tournament's page before the draw: "Playoff · kostur prema broju ekipa" and the
+      bracket for the teams signed up; after it "Playoff · kostur 8".
+    - **Podaci · Spremi promjene while a playoff is played** (both formats) is no longer refused as "Objavljeno je već
+      6 kola: broj kola ne može biti manji.": the playoff's rounds count with Broj kola (`koloCount`). This was a bug
+      of Švicarac + playoff on production since 18.12.; the db test in `db/tournamentStages.test.ts` is red without
+      the fix.
+    - Tests: unit `playoffScreens.test.ts` (16), `zavrseno.test.ts` (the shared place) and three changed for the intended change (the form's start, Playoff no
+      longer "Uskoro", Odlazimo between playoff rounds); db `playoff.test.ts` (the screens' reads, R: the form's
+      Playoff) and `tournamentStages.test.ts` (Spremi in the playoff); Playwright `c3-playoff-cisti.racunalo.spec.ts`
+      (Novi turnir, Kola before and after the draw, Poredak) and `c3-playoff-cisti.spec.ts` (free pass, Odlazimo as
+      Predaja put back by Vrati stol, Odlazimo between the rounds, the final standings), on three seeded Playoffs (`e2e/seed/scenarios/knockout.ts`).
+
+182. **Playoff, package 4: the drawn bracket** (the user, 19.12.: "Paket 4", after package 3; the plan
+    FORMAT_PLAYOFF_PROGRAMIRANJE_PLAN.md §6, canvas Format turnira PO3, PO4–PO4c, PO5). No migration; Složi kolo's route
+    still refuses a Playoff until package 5.
+    - **The layout** is a pure function (`_lib/ui/bracketLayout.ts`): every match level with the two it comes from, the
+      lines across the gaps, the match for 3rd place under the final, for brackets of 4 to 128; the TV's zoom levels
+      and the phone's pan and pinch too. The cards and lines are drawn by one component (`BracketBoard`) for both.
+    - **TV and computer** (Kolo preko cijelog ekrana, a playoff round; both formats, replacing FD9's tree): − and +
+      with three levels: Cijeli kostur fitted to the screen (the more teams, the smaller the cards), the round being
+      played with one round on each side ("1/16 – 1/4 finala"; at an end the first or last three), and that round alone
+      in two columns, each match with the next round's table its winner goes to (a circle "1 · 1/2"). Played rounds
+      show their games, the one being played is red, the ones to come dashed. The zoom follows the round being played.
+    - **The phone** (PO3): Kostur is moved with a finger and pinched (a mouse drags, its wheel zooms), + and − zoom
+      around the middle, fit_screen shows it all, the whole bracket small at the top right with a frame on the part
+      shown, and Moja ekipa brings the team's latest match (marked) to the middle; it opens there, else on the whole
+      bracket. As a map, the board moves until its edge reaches the middle of the screen. Karta's gestures are
+      maplibre's, so this has its own (pointer events).
+    - **Where it is:** a Playoff's pills are Kostur and its rounds out (PO5), and once it is over Poredak (the final
+      standings) first. Početna's Kostur shows the whole bracket small and still (the page scrolls over it) with
+      Otvori kostur, which opens Poredak i rezultati on Kostur (`?kostur=1`), the map to move. The organizer's Poredak
+      while it is played is the map too (phone and computer), the final standings once it is over. Package 3's
+      Poredak while played (U igri / Ispali u …) gave way to it; Prijave's line under a team keeps that wording.
+    - Tests: unit `bracketLayout.test.ts` (8: 8 with the match for 3rd place, 128, 4, the active round, the levels and
+      their labels, two columns, the next round's table, fit, pan, the pinch and the wheel, Moja ekipa, the frame) and
+      the pills in `playoffScreens.test.ts`; Playwright `c3-playoff-cisti.spec.ts` (Početna's Kostur opens the map; it
+      opens on the team's match, fit shows every match, + and − zoom by a step, a drag moves it by as much, Moja ekipa
+      brings the match back; the organizer's Poredak on the phone) and `c3-playoff-cisti.racunalo.spec.ts` (the
+      organizer's Poredak as the bracket; the TV's three levels and the circles per column), on the seeded "Playoff u
+      tijeku" and "Playoff završen". Two assertions of package 3 changed with it: Početna's pills (Kostur, not
+      Poredak) and the organizer's Poredak while played (the bracket, not U igri / Ispali u). The tree's names for a
+      screen reader are kept, so `c3-ekran-playoff.racunalo.spec.ts` passes unchanged.
+183. **The team page, redesigned (statistics package 0)** (the user, 18.–19.12., STATISTIKA_PLAN.md O8, O55, O68, O69,
+    O71, O79, O89, O91, O92; the plan STATISTIKA_PROGRAMIRANJE_PLAN.md §0; canvas Ekipa · redizajn E1–E5, T1–T2,
+    B1–B4). Before any statistics the team page looks like a finished competition's start screen.
+    - **Data (0.1, 25100c43):** `teamHistory` (`service/team/competitions.ts`) reads every closed table of the team
+      through its leagues and tournaments (no bye, no Preskočen; a Nedolazak table is listed with its mark) and the
+      competitions it took part in: a league with its final place in Ukupni poredak and "od N" once it is over, a
+      tournament with its final place (`finalPlace`, now exported from `tournament/views.ts`, so a Playoff's shared
+      place counts) once finished; a league the team is in but hasn't played yet is listed while it runs; a cancelled
+      tournament never. One route, `GET /api/teams/[id]/history` (any signed-in player), serves Moja natjecanja, Moje
+      partije and Bedževi; the overview gains `card` (since, natjecanja · % pobjeda · trofeji, the boxes' sublines,
+      Vi protiv njih). % pobjeda counts partije (a table's wins), and a Nedolazak table counts none (O20).
+    - **Trophies are the badges** (O92): the top three of a finished league or tournament, a cup for a league and a
+      medal for a tournament, gold / silver / bronze; a league's first place is "Prvaci lige". On the card up to four
+      stand side by side with their names; from five on they stack (the four newest and "+N", with the count by
+      colour). A tap opens **Bedževi** (`/teams/[id]/bedzevi`): the count by colour, then Lige and Turniri, newest
+      first, each opening its competition; achievement badges come later (round 7).
+    - **Phone (E1–E5):** the navy card (Moja ekipa / Ekipa, "Od listopada 2025.", photo, name, players, badges,
+      natjecanja · % pobjeda · trofeji), then the boxes **Igrači** (`/teams/[id]/igraci`: the roster, Dodaj suigrača,
+      Izađi iz ekipe), **Moja natjecanja / Natjecanja** (`…/natjecanja`: by year, the date tile, place or U tijeku,
+      "od N", the search and Sve · Lige · Turniri) and **Moje partije / Partije** (`…/partije`: one list by month and
+      tournament or league night, the first two tables and "Još N partija", Sve · Lige · Turniri, no search, O79).
+      Another team's page adds **Vi protiv njih**: a row per team of the viewer that played them, opening Partije with
+      `?protiv=` (only those tables, "Sve partije" takes it off). The old Lige and Zadnje večeri sections are gone for
+      the players (their content is in Moja natjecanja and Moje partije); the admin keeps Lige (Dodaj u ligu) under the
+      boxes, with the photo, the ban and Obriši ekipu. **No "Uredi ekipu" row** (E1 had one): the photo is changed
+      from the card's avatar as before, and Dodaj suigrača and Izađi iz ekipe sit on Igrači, so the row would have
+      opened nothing of its own. The Statistika row comes with package 1.
+    - **Computer (T1–T2, B4):** the card across the page (identity · badges · tiles, Obriši ekipu for the admin), then
+      three columns: Igrači (and Vi protiv njih, and the admin's Lige) · Moja natjecanja · Moje partije, each scrolling
+      on its own; `/teams/[id]/igraci|natjecanja|partije` show the same page (with `?protiv=` on Partije), Bedževi is a
+      page of cards. The admin's Ekipe directory keeps the page embedded.
+    - Tests: unit `teamPage.test.ts` (9), db `teamHistory.test.ts` (4), Playwright `profil/c9-ekipa-redizajn.spec.ts`
+      (4) and `.racunalo.spec.ts` (2), `--repeat-each=5` 30/30; six specs changed for the intended move of Igrači to its
+      own page (`c9-slika`, `c9-privatnost`, `c9-podaci`, `c9-izadi-iz-ekipe`, `c9-dodaj-tipkovnica`,
+      `blok/blok-ekipe`); the page crawl lists the four new pages.
+
+184. **Playoff, package 5: it is played** (the user, 19.12.: "Da, kreni", after package 4; the plan
+    FORMAT_PLAYOFF_PROGRAMIRANJE_PLAN.md §7). No migration (it came with package 2).
+    - **Složi kolo's route starts a Playoff** (`playable` takes it): Kolo 1 is the draw (Složi ždrijeb, Novi ždrijeb,
+      Objavi kolo), the later rounds as packages 2–4 made them. A Playoff with a repasaž is still refused when its Kolo
+      1 is made ("Playoff s repasažom još nije dostupan.", until package 9), and Grupe + playoff by the route.
+    - From here the plain Playoff (packages 1–5) can go to production, on an explicit request and never on a
+      tournament's day; its migration `20261219120000_playoff_format` goes with it.
+    - The tests' tournaments of a bracket (both formats) are removed Kolo by Kolo from the last (`removeTournament`),
+      since a Playoff has no Dodaj kolo.
+    - Tests: Playwright `c3-playoff-do-finala.racunalo.spec.ts`: 6 teams of the test's own from Složi ždrijeb (bracket
+      8, 2 free passes) and Novi ždrijeb (a new draft, every team once) through Objavi kolo for each round, the 1/4
+      finala of 1 game, the 1/2 finala and the final to 2 wins, the match for 3rd place of 1, to the final standings
+      (1–4 by the final and the match for 3rd place, the 1/4 finala's losers 5th both) and Završeni turniri saying 5th;
+      unit `playable("PLAYOFF")` and db `playoff.test.ts` (the route starts it, still refuses Grupe + playoff) changed
+      or added with it.
+
+185. **Statistika ekipe, ukupno (statistics package 1)** (the user, 19.12.: "Da, kreni", after package 0; STATISTIKA_PLAN.md
+    O9–O43, O58, O60, O61, O63, O72–O84, O87, O89, O90; STATISTIKA_PROGRAMIRANJE_PLAN.md §1; canvas Ekipa · redizajn S1,
+    S2, D1, T1).
+    - **What counts** (`service/stats/load.ts`, O20, O61): every finished partija (Match) of a closed, published league or
+      tournament table; not the bye's, not a Nedolazak or Preskočen table; tonight's league night only once every place
+      has played its rounds (`nightsPlayedOut`), a tournament of tonight (or later) only once finished. A partija with no
+      hands counts in Rezultati only. So a night still being played is in Moje partije (package 0) but not yet in
+      Statistika.
+    - **Computed when opened, kept until the counted partije change** (O63): one query for the partije (their ids and
+      scores make the key), the hands only when the key changes; no table, no nightly job. Every team's figures in the
+      same scope are pooled for the averages (O17).
+    - **Figures** (`_lib/stats/teamStats.ts`, pure): Rezultati (partije, P – I and %, points for and against and per
+      partija, gol razlika per partija and in all, the current streak, the longest of each with its month, the last 10
+      partije opening their table); from **20 partije with hands** (O16, O60) Adut (zovete, prođete, srušite; **a kontra
+      štiglja is a fall for the caller although the app saves every štiglja as passed** (252 : 0 for the side that took
+      it, `computeHandTotals`), so a fall is "not passed, or a štiglja the other side took" (`callerFell`), points when calling and not, and the same as game points only: **when the caller falls, the
+      hand's game points go to the other side**, so the caller has 0 and the other side all of them), Graf hrabrosti
+      (every team with 20+), Zvanja (total, per partija, by kind, the other side's), Štiglje (total and per partija,
+      received, kontra), Tempo (from October 2026, a partija ended by the clock left out), Rekordi ekipe (O43, O58; a tie
+      keeps the first). The difference tag (O75) is green only where more is clearly better (srušite, points, zvanja,
+      štiglje).
+    - **Numbers stay whole** ("192445", "+1840"): the canvas drew groups of three, but the app's rule
+      (`wholeNumbers.test.ts`) keeps every number in one piece, so the screen follows the app.
+    - **Screens:** the box **Statistika** first on the team page ("Ukupno, kroz sva natjecanja", or "Statistika nakon 20
+      partija · još N"); on the computer the strip under the card (partije, P – I, gol razlika per partija, the streak,
+      Otvori statistiku). `/teams/[id]/statistika`: on the phone six sections that open and close, closed on entry, under
+      20 partije Rezultati open and the lock card with the bar; on the computer every section open in three columns. One
+      route, `GET /api/teams/[id]/stats` (any signed-in player).
+    - Tests: unit `teamStats.test.ts` (14; the hands are built with `computeHandTotals`, so the kontra štiglja is the one
+      the app saves), db `teamStatsLoad.test.ts` (4: what counts and what doesn't by O20/O61, the cache recomputing after
+      a new or corrected partija, the hands' zvanja, under the threshold), Playwright `profil/c9-statistika.spec.ts` (2:
+      Rezultati and "još N" from the database) and `.racunalo.spec.ts` (1: the strip's partije and P – I from the
+      database), `--repeat-each=5` 15/15; the crawl lists the page. `c9-ekipa-redizajn.spec.ts` (package 0) got the
+      right `Db` type for `tsc -p e2e`.
+
+186. **Playoff, package 6: the repasaž's logic** (the user, 19.12.: "Da, kreni", after package 5; the plan
+    FORMAT_PLAYOFF_PROGRAMIRANJE_PLAN.md §8, the rules FORMAT_PLAYOFF_PLAN.md B–D and the answers of 19.12., §13). Pure
+    functions in `_lib/tournamentRepechage.ts` with unit tests (`tournamentRepechage.test.ts`); nothing reads them
+    yet, so no screen or service changes and a Playoff with a repasaž is still refused (until package 9).
+    - **The Kolos** (`repechageKolos`): the main bracket's round w in Kolo w + 1, Repasaž's round j in Kolo j + 1, one
+      Kolo with both ("1/4 finala · Repasaž 1"), then Veliko finale and, with Ekstra život, Revanš. Repasaž do is cut,
+      the last main round whose losers may buy one; Repasaž has cut + R − 1 rounds (bracket 16 with Repasaž do 1/2: 7
+      Kolos, do finala 8 and Revanš 9, as the plan's table). A bracket without the round of Repasaž do has no repasaž
+      (`repechageOn` false). With a repasaž the main final is called **Finale glavnog** (PR1–PR3).
+    - **Games:** a Kolo with a main round plays its games, both brackets (Finale repasaža in that Kolo too); the
+      Kolos of Repasaž alone, Finale repasaža, Veliko finale and Revanš play `repechage_best_of`'s.
+    - **Crossing, different from the board:** a team coming into Repasaž meets the team in the place next to its own
+      (1↔2, 3↔4), at every round. The board PR1b sketched the 1/4 finala's losers in reverse (4, 3, 2, 1); in a
+      bracket of 16 or more that lets a 1/2 finala's loser meet in Repasaž a team it beat in the 1/8 finala, which the
+      rule "doesn't meet a team it has played" (answer 18) forbids; the pair flip keeps it for every bracket from 4 to
+      256 (bracket 8: the same as reverse). Finale repasaža with the main final's loser is one table, so there it can
+      happen. Package 8 draws the board's labels this way.
+    - **Fewer teams pay** (`repechagePairs`): every team in Repasaž that can play plays, the teams coming in against
+      the teams already in, in order, then the rest among themselves; with an odd number the team out of the main
+      bracket latest has the free pass, the top one of them (answer 17). So 6 payers of 8 play Repasaž 1 at 3 tables
+      and Repasaž 2 is 3 + 4: 3 tables and a free pass for a 1/4 finala's loser, as the board PR3. A team coming in
+      that would meet a team it has played swaps with the nearest team coming in that hasn't. When every loser pays
+      this is the bracket itself. One payer goes to Veliko finale by free passes; with none there is no Repasaž and
+      no Veliko finale (the user, 19.12.). The Kolos keep their numbers, so a Kolo can be only a free pass; package 7
+      decides how it is published.
+    - **The next Kolo** (`nextBracketTables`): the main round as before (`nextPlayoffTables`), the round of Repasaž
+      from its round before and the losers who paid, Veliko finale (the main winner first) from the main final and
+      Finale repasaža, Revanš when the main winner lost Veliko finale and paid. A team that didn't come to its main
+      table, or left, is out without a repasaž. A team out of the tournament since its last table isn't seated, so
+      the other has a free pass, also in Veliko finale and Revanš: a Repasaž's winner who won Veliko finale and left
+      loses Revanš if the main winner paid for it (Odlazimo is a forfeit, answer 6; DECISIONS 174), else keeps 1st.
+      Revanš is the main winner's own: one that paid for it and left has none, and Veliko finale stands.
+    - **Who may buy** (`repechageOffer`, `repechageSwitchOf`): a main loser up to Repasaž do who played its table,
+      until its Kolo in Repasaž is published (the 1/8 finala's losers until Kolo 2, round w's until Kolo 2w + 1); with
+      Ekstra život the main winner who lost Veliko finale, until Revanš is published. The switch in Prijave is open
+      until then, then locked on if paid, off if not (PR5).
+    - **Final standings** (`repechagePlaces`, PR8, PR8b): 1st and 2nd from Veliko finale or Revanš, without them
+      from the main final; then the main losers after Repasaž do, the later round first (do 1/2: the main final's
+      loser 3rd; do 1/4: 3rd, then the 1/2 finala's losers 4th both); then by the round out of Repasaž; last the teams
+      out without a repasaž. Shared within a group, a team that didn't play its table after those who did. **The main
+      final's loser is 3rd also when it could buy a repasaž and didn't** (Repasaž do finala; the user, 20.12., to my
+      reading of answer 20 that put it after every team of Repasaž: "Pa on je treći a ne iza svih"); the other teams
+      without a repasaž stay after every team of Repasaž (answer 20, PR8). The tournament is over at Veliko finale (and Revanš, once made), or at the main final when nobody is
+      in Repasaž or paid to come into it; a later payment and a published Kolo reopen it, as for Revanš.
+    - **Before the draw** (`repechagePlan`): each Kolo's tables of both brackets for a number of teams, every loser
+      paying (the simulation's longest tournament); 13 teams: Repasaž 1 has 5 losers, 2 tables and a free pass.
+    - Tests: unit `tournamentRepechage.test.ts` (26): the Kolos of brackets 4, 8, 16 and 32, the games, no repasaž
+      without the round (the main final gives 1st and 2nd), the simulation, the crossing over 100 random tournaments
+      of 8–64 teams with the bracket checked table by table, the swap, free passes, one payer and none, who may buy
+      and until when, a no-show and a payer who left, Ekstra život and Revanš (a main winner who didn't come or left,
+      a Repasaž's winner who left before Revanš, a main winner who paid for it and left),
+      standings PR8, PR8b, Repasaž do 1/4 and the main final's loser who didn't pay (or paid and lost Finale
+      repasaža), a finalist who left, a team that
+      left Repasaž, a no-show in Repasaž; each rule checked red by breaking it.
+187. **Statistika ekipe na natjecanju (statistics package 2)** (the user, 20.12.: "nastavi"; STATISTIKA_PLAN.md O14, O16,
+    O25, O27, O44, O45, O77; canvas Ekipa · redizajn S3, S4, D2).
+    - **One page, a scope**: `/teams/[id]/statistika?liga=<id>` or `?turnir=<id>` (and `GET /api/teams/[id]/stats` with
+      the same query). A league is the full catalogue of package 1 over that league's counted partije, its averages
+      and Graf hrabrosti over that league's teams, and the threshold of 20 partije with hands (O16); a league still on
+      counts its nights that are over (O61). A tournament is reduced (O27, O45): Rezultati with the final place, the
+      **Igra** table as Bela blok's (Zvanja · Padovi · Rušenja · Zvao adut · Štiglje, ours on the left, the tournament's
+      average per team-partija times our partije on the right, O44), Zvanja po vrsti, Tempo against the tournament's,
+      Rekordi ekipe na turniru; no streak, no form, no threshold; it shows once the tournament is finished (O61).
+    - **The way in** (O77): on Završeno natjecanje the Statistika row, off until now ("Uskoro dolazi"), opens the
+      player's team's statistics on that competition when the team played there (a tournament with its tables, a league
+      with partije); for anyone else it stays off until "Svi" (package 3). So the competition page needs no pills yet;
+      package 3 adds Moja ekipa · Svi there.
+    - Tests: unit `teamStats.test.ts` (17: a league's scope and averages, the tournament table with its scaled average, its tempo and records of the tournament only, the summaries),
+      `zavrseno.test.ts` (the row on, and still off for someone who didn't play), db `teamStatsLoad.test.ts` (5: a
+      league's partije and name, a finished tournament's place, one still on without, no such competition), Playwright
+      `profil/c9-statistika-natjecanje.spec.ts` (2: from a finished tournament and from a league night, partije from
+      the database, the place, the Igra table with our partije with hands), `--repeat-each=5` 10/10; `nav-zavrseno-liga.spec.ts` and `turniri/c3-kolo2.spec.ts`
+      changed for the intended change (the row was "Uskoro dolazi", it is now a link).
+
+188. **"Svi" na natjecanju (statistics package 3)** (the user, 20.12.: "nastavi"; STATISTIKA_PLAN.md O21, O45–O51, O77,
+    O85; canvas Ekipa · redizajn S5, S6, D3).
+    - **Its own page**: `/league/[id]/statistika` and `/turniri/[id]/statistika` (with `GET /api/leagues/[id]/stats`
+      and `GET /api/tournaments/[id]/stats`, any signed-in player, 404 for no such competition). The competition's
+      counted partije (O61), the same as the team statistics.
+    - **Svi** is the competition's small hall of fame: the counter (partije · dijeljenja · štiglje · bodova · the sum
+      of zvanja in points · hours of play, O46), **Postoci** on top (a dijeljenje with a zvanje, a 50, a 100, a 150 or 200, the caller's
+      fall with a kontra štiglja as one, a štiglja; O51, O85), the **Top 3** lists (Najbolji prolaz aduta, Najhrabriji,
+      Najviše ruše, Najviše zvanja, Najviše štiglji, Najbrži, and in a league Najdulji niz pobjeda; a tournament has no
+      streak, O45) with "Cijeli poredak" opening every team, no threshold (O47, O50), and the competition's records
+      with whose they were (O48), each opening its table.
+    - **Pills Moja ekipa · Svi** (O77): only for a viewer whose team has counted partije there, Moja ekipa chosen; it is
+      package 2's view of that team on that competition. Anyone else sees Svi alone.
+    - **The way in**: Završeno natjecanje's Statistika row now opens this page for everyone ("Moja ekipa i svi" for a
+      team that played, "Brojke i najbolji turnira/lige" for anyone else). `/teams/[id]/statistika?liga=|turnir=`
+      stays as package 2 left it.
+    - Tests: unit `competitionStats.test.ts` (5: the counter with the sum of zvanja, Postoci with a kontra štiglja as a
+      fall, every list in order without a threshold and the streak only in a league, every record with whose it was and
+      a tie keeping the first time, the percentage and counter labels), `zavrseno.test.ts` (the
+      row for everyone), db `teamStatsLoad.test.ts` (+1: the counted partije, the viewer's team that played, none for
+      anyone else, no such competition), Playwright `profil/c9-statistika-svi(.racunalo).spec.ts` (the counter from the
+      database, Postoci before the lists, Cijeli poredak, no streak on a tournament, records open tables, no pills for a
+      player whose team didn't play; pills in a league; 404 for no such competition; on the computer the counter in
+      one row and the lists side by side), `c9-statistika-natjecanje.spec.ts`, `nav-zavrseno-liga.spec.ts` and
+      `turniri/c3-kolo2.spec.ts` changed for the intended change (the row opens the competition's page); crawl rows
+      for both pages; permission rows for both routes.
+
+189. **Playoff, package 7: the repasaž in the database and the services** (the user, 20.12.: "Da, kreni", after package
+    6; the plan FORMAT_PLAYOFF_PROGRAMIRANJE_PLAN.md §9). No migration (`repechage_until`, `extra_life`,
+    `repechage_best_of` and `Round.repechage` came with package 2). The services play a Playoff s repasažom, but the form
+    and the save still refuse to make one ("Playoff s repasažom još nije dostupan.", until package 9), and the screens
+    are package 8: nobody can meet it in the app yet.
+    - **Složi kolo** (`makeKoloDraft`, `planStageKolo`): from Kolo 2 the main round and the round of Repasaž in one Kolo
+      (`nextBracketTables`), Repasaž's tables with `repechage` and their own places, then Veliko finale and Revanš. The
+      Kolos are counted with Repasaž (`bracketKoloCount`: 8 teams do finala with Ekstra život, 7). A Kolo where nobody
+      plays (nobody in Repasaž, no Veliko finale) isn't made: "U Kolu N nitko ne igra: turnir je gotov." The service no
+      longer refuses a Playoff with a repasaž.
+    - **Every Kolo is a draft and Objavi**, so the organizer collects the repasaži first. **One that is only free
+      passes goes out by itself** after the last table of the Kolo before closes, once nobody can still pay to play in
+      it (the user, 20.12., to my proposal: a team alone in Repasaž passes through Kolos with nobody to meet); then the
+      next one is made. One that a team may still pay into waits (Finale repasaža for the main final's loser; in a
+      bracket of 16, Repasaž 4 for the 1/2 finala's losers), unless that team went home.
+    - **Prijave's Repasaž switch** (`setRepechage` → `setBracketRepechageIn`, by `repechageOffer`): on for a loser of
+      the main bracket up to Repasaž do who played its table, or with Ekstra život the main winner who lost Veliko
+      finale, until the Kolo it would play in is published; it plays from that Kolo (`repechage_from`). The waiting
+      draft is made again with it in or out, and a Kolo it makes possible is made (Revanš). Refused with a reason: not
+      started, still in the main bracket, out after Repasaž do, didn't play its table, left, no Ekstra život, the Kolo
+      already published, or a bracket without the round of Repasaž do.
+    - **Objavi** locks the repasaži of its Kolo (the switch reads it) and takes away one paid for a round the team no
+      longer lost in (a result corrected or deleted since: `clearStaleRepechage`).
+    - **The end** (`load.ts`' phase, `phaseKolos`): over once the final standings are settled (`repechagePlaces`):
+      Veliko finale (and Revanš, if published) played, or the main final with nobody left in Repasaž. Before, the main
+      final being played doesn't end it. Revanš paid for after the end is made as a draft; publishing it reopens the
+      tournament, as any published Kolo. The final standings (`stageView`'s places, a team's place) are
+      `repechagePlaces`'; while it is played there are none yet (package 8 draws the bracket).
+    - Odlazimo, a no-show and Isključi need nothing new: a team out of the tournament isn't seated and can't pay, so in
+      the main bracket it is out without a repasaž and in Repasaž its opponent goes on (DECISIONS 186).
+    - Tests: db `playoffRepechage.test.ts` (15): 8 teams do finala with Ekstra život (the switch and its draft, its
+      deadline and lock, a stale repasaž taken away, the free pass to the latest out, Finale repasaža with the main
+      final's loser, Veliko finale won from Repasaž, over without Revanš, Revanš paid for and published reopening it);
+      8 teams do 1/2 (a no-show without a repasaž, the main final's loser without one and 3rd, no Ekstra život); one
+      payer (its free-pass Kolo out by itself; Finale repasaža waiting for the main final's loser); a bracket without
+      the round (no repasaž, the final ends it); a payer who went home not seated, a Nedolazak in Repasaž letting the
+      other go on; nobody paying (the main final ends it, no Kolo after it); the one team in Repasaž going home (the
+      main final ends it); bracket 16 with one payer and the 1/2 finala's losers gone home (Repasaž 4 and Finale
+      repasaža out by themselves). Each service rule checked red by breaking it. db `playoff.test.ts`
+      changed for the intended change: Složi of a Playoff with a repasaž is made, not refused.
+
+190. **Kuća slavnih (statistics package 4)** (the user, 20.12.: "Kreni"; STATISTIKA_PLAN.md O1, O2, O52–O55, O59, O62,
+    O86, O88, O90; canvas Ekipa · redizajn S7, S8, D4, D5).
+    - **The page** `/zajednica/kuca-slavnih` (and `GET /api/stats/hall`), only for a signed-in player (O2; a guest is
+      sent to log in). The way in: the row **Kuća slavnih** on Zajednica under Ekipe (O88, signed-in only) and on the
+      computer the menu item under Burza igrača (O90).
+    - **What it shows**, over every counted partija (O61, the same as the team statistics): "Sva natjecanja od <month>",
+      the counter (N lige · M turnira, then the six tiles of O46, no title, O86); **Najviše pobjeda** (top 10, no
+      threshold), **Najbolji % pobjeda** (top 10, 100+ partije, O53, O54), **Najviše partija** (top 10, O52, O59),
+      **Najviše trofeja** (top 10, gold then silver then bronze as at the Olympics, O62; a trophy is a top three place
+      of a league that is over, among the teams that played, or of a finished tournament, O55, the same rule as a
+      team's badges); **Top 3 svih vremena**, the seven lists of package 3 with Cijeli poredak, the three percentage
+      lists only for teams with **100 partije with hands** (O53; the hands, like the team statistics' threshold of 20
+      partije with hands, O60, since a percentage of calls needs hands); **Rekordi svih vremena** with whose they were.
+    - **Phone**: every list a section that opens and closes with its first place as the summary (O86), Najviše pobjeda
+      open on entry. **Computer**: all open, the four top 10 lists side by side, the Top 3 lists in a grid that wraps
+      on a narrower window, the records beside them.
+    - **Tempo from 5 minutes**: a partija shorter than 5 minutes was written in afterwards, not played (no partija to
+      1001 is that quick), so it counts for no tempo, no Najbrži and no fastest record (it showed "0 min" on the test
+      data). Applies to the team statistics too (package 1).
+    - Trophies are worked out when the page is opened (every league that is over and every finished tournament); the
+      partije come from the same kept list as the other statistics (O63).
+    - Tests: unit `competitionStats.test.ts` (+8: since, leagues and tournaments, the counter over all, wins without a
+      threshold, % pobjeda from 100 partije counting every partija (99 out, 100 in), the percentage lists from 100
+      partije with hands, every top 10 list stopping at 10, trophies gold then silver then bronze against the alphabet,
+      the summaries and labels; each rule checked red by breaking it), `teamStats.test.ts` (tempo under 5 minutes), db `hallLoad.test.ts`
+      (2: trophies of a league that is over among the teams that played and of a finished tournament, none from a
+      league or tournament still on, the partije counted; red without the check that a league is over and without
+      "among the teams that played"), Playwright `profil/c9-kuca-slavnih(.racunalo).spec.ts`
+      (from Zajednica, the counter, Najviše pobjeda open with 10 in order and its summary, a section that opens and
+      closes, trophies in the Olympic order, a Top 3 list with Cijeli poredak, records open tables, a guest to log in;
+      on the computer the menu item under Burza igrača, nothing to open, four lists side by side), `nav-zajednica.spec.ts`
+      changed for the intended change (the new row for a player, none for a guest); crawl row; permission row.
+
+191. **Bez najbrže partije** (the user, 20.12.: "maknuti najbržu partiju skroz jer je glupa metrika", a partija can be
+    played and written in afterwards in a few minutes, so its time isn't real; changes O43 and O47).
+    - Gone everywhere: the team record "Najbrža partija" (and so from a competition's records and Rekordi svih
+      vremena, which are built from the teams'), the Top 3 list "Najbrži" (on a competition and in Kuća slavnih), and
+      "najbrža N min" in Rekordi's summary, which now reads "Najveća pobjeda +N · M rekorda" (on the team page, a
+      competition and Kuća slavnih alike; a team with no record reads "Još nema rekorda", where it showed nothing).
+    - Tempo (minutes per partija against everyone's) stays, still without partije under 5 minutes (DECISIONS 190).
+    - Tests: unit `teamStats.test.ts` (the records are biggest, thinnest, zvanja, štiglje, hand; the summaries on the
+      team page, with none, and on a tournament) and
+      `competitionStats.test.ts` (no Najbrži list, no fastest record), Playwright `c9-kuca-slavnih.spec.ts` (no
+      Najbrža partija among the records, no Najbrži list).
+
+192. **Playoff, package 8 (part 1): the repasaž on the screens while it is played** (the user, 20.12.: "Da", after
+    package 7; the plan FORMAT_PLAYOFF_PROGRAMIRANJE_PLAN.md §10; canvas Format turnira PR2, PR4–PR8). The form still
+    refuses a Playoff with a repasaž (package 9), so nobody meets these screens yet. Package 8 comes in three commits:
+    this one (playing it), the drawn bracket with Repasaž (TV, Kostur), and the form.
+    - **The stage** (`stageView` → `repechageView`): every Kolo with its main round and its round of Repasaž (their
+      tables made, else as when every loser pays), Veliko finale and Revanš; each team where it is (Glavni kostur, out
+      with its switch open until the Kolo it would play in, in Repasaž from a Kolo, out of Repasaž, gone, `round` the
+      round it went out in); the final standings' groups with a title and a note once settled, none while it is
+      played. For the API a Playoff's `stage.repechage` stays false, so Švicarac + playoff's Glavna and Repasaž screens
+      never take it; its repasaž is `knockout.repechage` (price, Repasaž do, Ekstra život, whether the bracket has the
+      round; left out for a plain Playoff, whose `knockout` stays as it was). A table's name is its bracket's ("Repasaž
+      2", "Veliko finale").
+    - **Kola** (PR2): the note on top says a Kolo is both rounds with one number of games, every Kolo a draft; a Kolo's
+      line "2 stola · 1 stol · 1 prolaz u Repasažu · do 2 pobjede", "glavni kostur čeka", "Repasaža još nema"; the side
+      card says what makes the next Kolo (Veliko finale: the two winners; Revanš: the extra life paid).
+    - **Prijave** (PR5): each team's line ("Ispali u 1/2 finala · plaća do objave Kola 5", "Repasaž od Kola 3", "Ispali
+      u Repasažu 2", "Glavni kostur") and the Repasaž switch with its deadline in its title; the note "Kolo 5 (Repasaž 4)
+      čeka objavu: uključi Repasaž ekipama koje su platile, 10 € po ekipi. Tko nije platio do objave, ispao je." for
+      the soonest deadline. The filter Ispali bez repasaža works as for Švicarac + playoff.
+    - **At the club Repasaž's tables come after the main round's** (table 5 for its place 1 when the main round has
+      4, PR3): `bracket_slot` stays the place in Repasaž, `table_number` goes on from the main round. Found on the
+      screenshots: two tables "Stol 1" in one Kolo.
+    - **The players:** pills Kostur, Kolo 1, Kolo 2 … (the user, 19.12.); a Kolo of both rounds in two sections, each
+      a region with its games ("1/2 finala · do 2 pobjede", "Repasaž 2 · do 2 pobjede", PR4); the next round by the
+      team's bracket; the card of a team that may buy a repasaž (PR6: "Ispali ste u 1/2 finala", the price and until
+      when, whom it meets, "Kupite repasaž?") and of the main winner who lost Veliko finale with Ekstra život (PR7: the
+      score, the opponent, Revanš's games, "Kupite revanš?"). **Different from the board:** the tournament is over
+      after Veliko finale (the user, 19.12.), so Početna no longer shows it and PR7's card is on the tournament's page
+      (Tvoja ekipa above the finished tournament's start screen, `finishedOfferCard`), while Revanš can still be bought.
+    - **The final standings** (PR8, PR8b): a title per group (Veliko finale or Revanš, Finale glavnog, Finale
+      repasaža, Repasaž 3 …, one Bez repasaža over its groups), each row's note its round. The board's combined titles
+      ("Finale glavnog i Repasaža") are left out: one title a group.
+    - Kostur keeps to the main bracket (its Kolos with a main round, their main tables) until the next commit draws
+      Repasaž.
+    - Words after "u": "u Repasažu 2", "u finalu repasaža", "u finalu glavnog", "u velikom finalu", "u revanšu".
+    - Tests: unit `repechageScreens.test.ts` (10: the view's Kolos, teams and standings from a tournament played
+      through the logic; Kola's lines and side card, Prijave's lines, switch and note, pills, sections, the next
+      round, done, the cards PR6 and PR7, the standings' titles, Kostur's main bracket, the words after "u"), the run
+      of package 6's test moved to `helpers/repechageRun.ts`; db `playoffRepechage.test.ts` asserts Repasaž's table
+      numbers (red before the fix) and the results' stage (`repechage` false, `knockout.repechage`); Playwright `c3-playoff-repasaz.spec.ts` (phone: the card with price and deadline, Prijave's line, note
+      and switch, the draft remade, Kolo 2 in two sections).
+
+193. **Trofeji igrača kroz ekipe (statistics package 5)** (the user, 20.12.: "start phase 5"; STATISTIKA_PLAN.md O5, O7).
+    - On a player's page (phone and computer) the card **Trofeji kroz ekipe**: **Lige** and **Turniri**, each with its
+      gold, silver and bronze. A team's top three place (the same places as Kuća slavnih and a team's badges: a league
+      that is over among the teams that played, a finished tournament, O55) counts for a player who played at least
+      one Kolo of that competition for that team: the Kolo's lineup (RoundPlayer) says who played, and a Kolo without
+      one was played by the team's roster of today (O5; right because freezeRosterLineups writes the roster into every
+      Kolo without a lineup before the roster changes). A Nedolazak or Preskočen Kolo and a bye are not played.
+    - The card shows **only for a player with at least one trophy** (no row of zeros on most pages); no design frame
+      was drawn for it, it uses the page's card and the badge colours (my call).
+    - The top three places are kept until the counted partije or the leagues that are over change (O63), as every
+      player page asks for them; only the Kolos of the player's teams (today's or a saved lineup's) are read.
+    - Tests: unit `playerTrophies.test.ts` (4: by the lineup, by the roster without one, not off every lineup, not
+      another team's place, one Kolo is enough and more are still one trophy, not another competition's, what a row
+      reads), db `hallLoad.test.ts` (+2: a player on the roster gets the league's gold, the one in the tournament's
+      lineup its silver, one in lineups only on a Nedolazak, a Preskočen and a bye nothing; the kept places are read
+      again when a league ends; each red by breaking the lineup rule, the lineup teams, the attendance or bye filter,
+      or the key), Playwright `profil/c9-trofeji-igraca(.racunalo).spec.ts` (the
+      finished tournament's winner's player has a gold among Turniri, a player in no team has no card; on the computer
+      Lige and Turniri side by side).
+
+194. **Playoff, package 8 (part 2): the drawn bracket with Repasaž** (the user, 20.12.: "Da", the second of package 8's
+    three commits; canvas Format turnira PR3). Still behind the form's refusal (package 9).
+    - **The board's columns are the Kolos** (`repechageLayout`): the main bracket on top as before (`bracketLayout`),
+      each round of Repasaž below in its Kolo's column under a band for the titles, its tables stacked and centred on
+      the tallest round of Repasaž; Veliko finale and Revanš in their columns to the right, level with the middle of the
+      main final and Finale repasaža, with a line from each of the two finals. No lines between Repasaž's rounds: its
+      tables are paired again whenever fewer teams pay (DECISIONS 186), so a fixed tree would draw what didn't happen.
+    - **Its rounds** (`repechageBracket`): Repasaž's tables in their places' order, each numbered by its table at the
+      club (Stol 3 after the 1/2 finala's two, DECISIONS 192), a free pass with "Slobodan prolaz"; a round not made
+      yet as many waiting places as when every loser pays, "—" on both sides (who comes in depends on who pays);
+      Veliko finale and Revanš "Pobjednik glavnog" and "Pobjednik Repasaža" until made. A plain Playoff's board is the
+      same as before.
+    - **The TV** (PR3): − and + by Kolos: the whole board, the Kolo being played with one Kolo on each side, that Kolo
+      alone (both its rounds, scaled up), the label "Cijeli kostur", "Kolo 1 – Kolo 3", "Kolo 2". A plain Playoff
+      keeps its levels by rounds (round alone in two columns).
+    - **The phone's Kostur and Početna's small bracket** draw the same board; Moja ekipa goes to the team's latest
+      match of either bracket (`latestBox`: the rightmost of its boxes; a plain Playoff's as before). The map's smallest zoom is 0.12 (was 0.25), so Cijeli kostur fits a phone's width also
+      for 16 teams with Repasaž do finala and Ekstra život (9 Kolos side by side).
+    - Tests: unit `repechageScreens.test.ts` (+2: the layout's columns, Repasaž under the main bracket, the centring,
+      Veliko finale between the two finals with its lines, the whole board fitting a phone; the rounds by table
+      number, waiting places, Veliko finale's placeholders, the TV's columns, Moja ekipa's box); Playwright
+      `c3-playoff-repasaz.spec.ts` (+ Kostur: Repasaž 1 with the late team at Stol 3, Finale repasaža, Veliko finale
+      waiting, Moja ekipa centring its Repasaž 1 table, Cijeli kostur inside the map) and `c3-playoff-repasaz.racunalo.spec.ts` (the TV: every round of both brackets, Repasaž 1 under the 1/2
+      finala in Kolo 2's column, Veliko finale right of Finale repasaža, + by Kolos), `--repeat-each=5` 10/10; the
+      tournament of those tests made by `knockoutCup` (helpers/turnir.ts).
+
+195. **Bedževi: postignuća ekipe (statistics package 6)** (the user, 20.12.: "Odradi sve pakete i na kraju mi dostavi
+    pitanja i nedoumice"; krug 7 P83–P92 was never answered, so these are **my calls, to be confirmed** — they are in
+    the list of questions handed to the user the same day).
+    - **Whose** (P83): the team's; the player page keeps only its trophies (DECISIONS 193), no achievements there.
+    - **Kinds** (P84): trophies (since package 0) and **achievements**; **no rank badges** for now (P85, P86: ~200 of
+      them for the top 3 of seven lists would bury the rest; waiting for the user).
+    - **Which** (P87), in this order, rarest first: Kontra! (a kontra štiglja), Bez riječi (a win with none of our
+      zvanja), Tisuću partija, Deset zaredom (a run of wins reaching 10), Petsto partija, Pregazili (a win with the
+      other side under 300, counted without hands too), Zid (a win with none of theirs), Dvostruka štiglja (a win with
+      two or more štiglje of our own), Dvjesto (our 200 in a partija), Pet zaredom (a run reaching 5), Sto partija. A
+      partija with no winner leaves a run as it is and reaches nothing; what needs zvanja or štiglje comes only from a
+      partija with hands written in. "Prvi trofej" and "Tri trofeja" left out: the
+      trophies show themselves.
+    - **Repeats** (P88): what is done in a partija counts every time (×N); a run counts each time it reaches 5 or 10; a
+      milestone once. The first time is shown.
+    - **Where** (P89): on **Bedževi** (/teams/[id]/bedzevi), under the trophies, the section **Postignuća** (it replaces
+      the note "Ostali bedževi dolaze kasnije."); not on the blue card and not beside the name in standings yet.
+    - **History** (P90): every counted partija (O61), so from October 2025; the ones needing hands only where hands
+      were written in. **Notice** (P91): none. **Design** (P92): no canvas frame; one star icon in the cream tile of
+      the page's sections (my call).
+    - `GET /api/teams/[id]/achievements` for any signed-in player (O2), 404 for no such team or the bye; computed from
+      the kept counted partije (O63).
+    - Tests: unit `achievements.test.ts` (6: each one in a partija and ×N; what is not one: our štiglja on our call,
+      the other side's štiglje, two štiglje in a lost partija or one each, exactly 300; Pregazili without hands and
+      nothing hand-based without hands; streaks reaching 5 and 10 with a draw right after the 5th and the 10th;
+      milestones once at 100; the full order; the first time and the labels — each rule checked red by breaking it),
+      db `teamStatsLoad.test.ts` (+1: exactly Zid once from the counted partije, none for no such team or the bye),
+      Playwright `profil/c9-postignuca.spec.ts` (each achievement of the team in order with ×N and the date of the
+      first time, the total in the heading; a team that never played has none), `c9-ekipa-redizajn.spec.ts` changed for the intended change (the note is gone, Postignuća is there);
+      permission row.
+
+196. **Playoff, package 8 (part 3): the form and the Vremenska simulacija with a repasaž** (the user, 20.12.: "Da", the
+    last of package 8's commits; canvas Format turnira PR1, PR1b). Repasaž Da of a Playoff stays locked
+    (`PLAYOFF_REPECHAGE_OPEN` false) and the server still refuses it (`PLAYOFF_REPECHAGE_SOON`): package 9 opens both.
+    - **What is stored** (`normalizeFormat`): a Playoff s repasažom keeps Repasaž do (1/2 when not given), Ekstra život
+      only with Repasaž do finala, its own games 3 rows or 4 with Revanš (a missing one 5), and no match for 3rd place;
+      every other tournament stores null, false and [] (`SWISS_SETTINGS` carries them too), so switching a format away
+      clears them. **This fixes a save:** Podaci of a Playoff with a repasaž (made in the database, as the tests do)
+      switched to Švicarac or to Repasaž Ne failed on the database's `Tournament_repechage_until_check`. The request takes `repechage_until`, `extra_life`, `repechage_best_of`; the cards give them back
+      to the form.
+    - **The rules** (`playoffFormatErrors`, for when package 9 unlocks it): Repasaž do one of its 4 rounds, Ekstra život
+      only with Repasaž do finala, its games odd 1–9; each error on its own field. Once it started Repasaž do and Ekstra
+      život are locked (`lockedFormatChanged`); its own games still change and remake the next draft, as the playoff's.
+    - **The form** (PR1): with Repasaž Da its price, Repasaž do (1/8 · 1/4 · 1/2 · Finale), Ekstra život (greyed but
+      with Repasaž do finala, default Ne; another Repasaž do switches it off), Meč za 3. mjesto greyed at Ne ("S
+      repasažom ga nema: treće mjesto daje kostur Repasaža."); "Broj partija po kolu": the 5 rows named by Kolo
+      ("Kolo 1/2 finala", "Kolo finala glavnog"), then Kola samo Repasaža, Finale repasaža, Veliko finale and with
+      Ekstra život Revanš (`formGameRows`). Iduća kola stays on Objavljujem ja as before with a repasaž. **Simpler than the board:** the
+      games are a grid of steppers named by Kolo with one line saying both rounds play them, not PR1's table with a
+      column per bracket.
+    - **The simulation** (`formSimulation`): every loser buys a repasaž (the longest tournament, the user 19.12.): each
+      Kolo with both rounds' tables ("4 + 4 stola"), its games, Veliko finale and with Ekstra život Revanš, the estimate
+      (each Kolo as long as its longest match, a break after each but the last), the note "Simulacija računa da svi
+      poraženi kupe repasaž". When the bracket of those teams has no round of Repasaž do: the plain Playoff and "Uz 6
+      ekipa kostur je 8 i nema 1/8 finala: repasaža neće biti, a 1. i 2. mjesto daje finale." (the user, 19.12.).
+      Pogledaj kostur draws the whole board (package 8 part 2) for those teams, every loser paying.
+    - Tests: unit `repechageForm.test.ts` (8: what is stored, the rules, the lock, the draft, the simulation for 16 and
+      13 teams as PR1's table with its estimate pinned, the note and Pogledaj kostur's Kolos, the form's choice of
+      simulation, the rows of games); db `playoffRepechage.test.ts` F (switching to Švicarac or Repasaž Ne clears the
+      three fields; red before: the CHECK); `formatDraft`,
+      `playoffScreens` tests changed for the intended change (formats carry the three fields, PLAYOFF_START their
+      defaults). The fields behind the locked Da get their Playwright test with package 9; the form's specs for the
+      plain Playoff and Švicarac + playoff pass unchanged.
+
+197. **Odgovori na krug 8 statistike** (the user, 20.12.; STATISTIKA_PLAN.md O94–O100).
+    - **Brojač zvanja is two figures**: how many zvanja were shown (bela, terca, četiri, pedeset…: every zvanje,
+      "N zvanja") and the points they brought ("N bodova zvanja"), on a competition's Svi and in Kuća slavnih; the
+      counter has seven tiles (on the phone the last, kartanja, across the row).
+    - **Trofeji igrača for every player**: the card shows zeros too (it showed only with a trophy, DECISIONS 193).
+    - **A player counts only from when they joined the team**: a Kolo with a saved lineup says who played, as before;
+      a Kolo without one counts the roster of today only from the day the player joined. The team keeps no joining
+      date: since 12.10.2026 every roster change writes the old roster into the Kolos without a lineup
+      (freezeRosterLineups), so a newcomer is never in them; for the changes before, the day the player's account was
+      made stands for it (a player can't have played before they had an account), as a night (an account made at 01:00
+      belongs to the night before, until 08:00); a Kolo with no date (the oldest) counts by the roster, as before.
+      Told to the user.
+    - Unchanged on the user's word: badges later (P97–P102), Tempo stays (P103), the thresholds of Kuća slavnih stay
+      (P105), the Karta test is not for now (P109), production only when the user says so (P108).
+    - Tests: unit `competitionStats.test.ts` (the counter's count of zvanja and its tile), `playerTrophies.test.ts`
+      (+2: by the roster only from the joining night, a lineup before it still counts, none known or no date counts
+      all; the joining night of an account made at 01:30 is the night before), db
+      `hallLoad.test.ts` (a newcomer on the roster gets none of the league's older Kolos; red without the date),
+      Playwright `c9-kuca-slavnih.spec.ts` (seven tiles, the count and the points of zvanja), `c9-statistika-svi.racunalo.spec.ts`
+      (seven tiles in a row) and `c9-trofeji-igraca.spec.ts` (a player in no team has the card with zeros) changed for
+      the intended change.
+
+
+198. **Playoff, package 9: Playoff s repasažom is open** (the user, 20.12.: "odradi sve pakete za playoff repasaž";
+    FORMAT_PLAYOFF_PROGRAMIRANJE_PLAN.md §11).
+    - **Repasaž Da can be picked** for a Playoff in Novi turnir and Podaci: `PLAYOFF_REPECHAGE_OPEN` and the server's
+      refusal "Playoff s repasažom još nije dostupan." (`PLAYOFF_REPECHAGE_SOON`) are gone; the checks of its own
+      settings (DECISIONS 196) stay. Picking Playoff still starts it without a repasaž (Ne), Da is the organizer's.
+    - **The tournament's page names it**: "Playoff s repasažom · kostur …" and, below, up to which round it is bought
+      ("repasaž do 1/2 finala", "repasaž do finala · ekstra život u velikom finalu"); the price row as for Švicarac +
+      playoff (`formatRow`).
+    - **A paid Revanš reopens the tournament at once** (my proposal; the user, 20.12.: "Da, varijanta 1", rather than keeping it over until Revanš is published with Objavi kolo on the finished card): Veliko finale won from Repasaž ends
+      it, and switching the main winner's repasaž on makes Revanš's draft and the tournament goes on, as with a team
+      paid into Repasaž (`repechagePlaces` is null while a paid Revanš isn't out). Until now it stayed over until
+      Revanš was published (DECISIONS 189), but Kola and the phone show a finished tournament's card instead of Objavi
+      kolo, so Revanš could not be published from any screen. Switching it off again ends the tournament and its draft
+      goes (`remakeStaleStagedDraft` drops a draft nobody plays in), so a Revanš nobody paid for can't be published.
+    - **Bug: Revanš could not be switched on**: the team's route refused every change to a finished tournament
+      ("Turnir je završen: prijave i lista čekanja se više ne mijenjaju."), Revanš's switch too, though the main
+      winner's page offers it (PR7). A Playoff's Repasaž switch alone now goes to the service, which takes only a
+      repasaž still offered and not locked (after Veliko finale only Revanš's); Švicarac + playoff and every other
+      change stay refused. Whose the tournament is and whether it is finished are still checked before the body.
+    - Kola's card of a finished tournament counts the Kolos played ("Odigrano je svih 6 kola"), not the 7 a Playoff s
+      repasažom may have with Revanš.
+    - **Tests**: Playwright `c3-playoff-repasaz-turnir.racunalo.spec.ts` (new: 8 teams from the form with Repasaž do
+      finala and Ekstra život, the draw and every Kolo published in Kola or through the route, three of four 1/4
+      finala losers pay, one switched on in Prijave, Veliko finale won from Repasaž ends it with the main winner 2nd
+      and its page offering Revanš, Kola's card "svih 6 kola", Revanš switched on in Prijave and published in Kola, the
+      final standings by group; red before both fixes: the switch stayed off, then Kola had no Objavi kolo),
+      `c3-playoff-repasaz.spec.ts` (new, on the phone: the main winner who lost Veliko finale sees Revanš offered on its
+      page, switched on through the route after the end, the draft is made and the offer is gone), unit
+      `tournamentRepechage.test.ts` (a paid Revanš not out keeps the standings open; off or gone, Veliko finale
+      stands), `repechageForm.test.ts` (the page's rows), db `playoffRepechage.test.ts` E (paying reopens, off ends it
+      again and drops the draft; changed for the intended change). Changed for the unlock: `playoff.test.ts`,
+      `tournamentFormat.test.ts`, `repechageForm.test.ts` (no PLAYOFF_REPECHAGE_SOON), `c3-playoff-cisti.racunalo`
+      (Da enabled); `knockoutCup` (e2e helper) now makes the repasaž through Novi turnir's route instead of the
+      database. `fillOrganizerPhone` (e2e helper): the form fills in the admin's phone from the profile when it loads,
+      which ran into Playwright's fill ("+385 91 000 0001+385 91 000 00"); the three form specs of c3 use it.
+
+
+199. **Nedolazak za stol sporije: 5 / 10 / 15** (the user, 20.12.: "stavi na 5 10 15", after asking how long a table
+    waits before the match is ended without a game).
+    - **The three steps stay, the times grow**: the question "Jesu li … za stolom?" is up 5 minutes after the Kolo goes
+      out (was 4), Ne, nisu došli works from 10 (was 6), and a table with neither a game nor an answer is skipped at 15
+      (was 10) (`NO_SHOW_ASK_MS`, `NO_SHOW_UNLOCK_MS`, `NO_SHOW_SKIP_MS` in `tournamentDay.ts`). The guard between the
+      question and Ne, nisu došli grows from 2 to 5 minutes. Still one setting for every tournament, not a field of the
+      tournament (as in #89); leagues have no Nedolazak za stol.
+    - The times count from the Kolo's publishing, so a Kolo published before the deploy runs on the new times as well.
+    - The skipped notice on the phone ("Prošlo je N minuta od početka kola…") now reads the constant instead of a
+      written 10, like Početna's Isključeni line already did; c3-nedolazak checks it says 15.
+    - **Tests changed for the intended change**: unit `tournamentDay.test.ts` (steps and the admin's "Upit · 8:52",
+      "U 11:15"), db `attendance`, `tournamentAttention`, `tableOutcome`, `restoreOverflow`, `playoff`,
+      `tournamentStages`, `playoffRepechage` (tables moved to the new minutes), Playwright `c3-nedolazak`,
+      `c3-popravci`, `c3-playoff-nedolazak`, `c7-dan-turnira`, and the seed's live tournament (Kolo 2 out 16 minutes
+      ago, so its skip is still due).
+
+200. **Tko miješa: no round written out, and one Udesno · Ulijevo for before and during a serija** (the user, 20.12.:
+    "ne želim da piše … zatim Ja → Desni → Partner → Lijevi, neka samo piše Prvi miješa nasumično"; "gumb smjer
+    miješanja kada uđem u igru želim da bude isti kao na izborniku prije pokreta igre"). Changes DECISIONS 180.
+    - Under Smjer miješanja in a new serija's settings (Mi · Vi, and Postavke in Ekipe) only "Prvi miješa nasumično".
+    - Tko miješa? no longer writes "Miješa se redom: …" under the table; the round shows by the arrow on the table.
+    - Tko miješa? picks the direction with the same two fields as the settings (`DealDirTrack`, Smjer miješanja over
+      them) instead of the small slider, and the screen scrolls, so the fields are reached on a short phone (375 × 667)
+      too; on 390 × 844 all of it fits without scrolling.
+    - Tests: Playwright blok-mijesa (the settings' caption; on Tko miješa? the Udesno · Ulijevo fields turn the table's
+      arrow both ways).
+
+201. **Kuća slavnih bez liste Najviše zvanja** (the user, 20.12.: "glupo podatak, to će biti ista ekipa koja ima
+    najviše partija"; STATISTIKA_PLAN.md O101). Over all time the most zvanja points only follow the partije played,
+    so Kuća slavnih's Top 3 lists are Najbolji prolaz aduta, Najhrabriji, Najviše ruše, Najviše štiglji and Najdulji
+    niz pobjeda. A league's or tournament's Svi keeps Najviše zvanja (there the teams play about as many partije).
+    - Tests: unit `competitionStats.test.ts` (Kuća slavnih's lists without zvanja, a competition's with it),
+      Playwright `c9-kuca-slavnih.spec.ts` (Cijeli poredak on Najviše štiglji instead, no Najviše zvanja), changed for
+      the intended change.
+
+202. **Brojač Kuće slavnih po opciji A** (the user, 20.12.: "idemo s ovim dizajnom … A · Dva reda bez kutija"; canvas
+    Ekipa · redizajn K1; STATISTIKA_PLAN.md O102). A navy card with the competitions on top ("1 liga · 10 turnira",
+    cream, no date since), then six figures in two rows of three without boxes, thin lines between: partije ·
+    dijeljenja · štiglje larger, then bodova · zvanja · kartanja smaller. Points are shortened from a million ("2,3
+    mil.", one decimal, "2 mil." when whole; under a million the whole number); the points of zvanja are not there
+    (DECISIONS 197's counter stays on a competition's Svi). The line "Sva natjecanja od …" under the title is gone too
+    (comment on K1). On the computer the six in one row.
+    - Tests: unit `competitionStats.test.ts` (shortPoints at and around a million, the six tiles), Playwright
+      `c9-kuca-slavnih.spec.ts` (the heading, six tiles with partije, bodova, zvanja and kartanja in their places, two rows, no points of zvanja, no date line) and
+      `c9-kuca-slavnih.racunalo.spec.ts` (six in one row), changed for the intended change.
+
+203. **Kuća slavnih bez Rekorda svih vremena** (the user, 20.12.: "makni sekciju rekordi svih vremena iz kuće slavnih,
+    drugdje pusti"; STATISTIKA_PLAN.md O103). Kuća slavnih ends with the Top 3 lists of all time (on the computer they
+    take the whole width); the records stay where they were: a team's Rekordi ekipe and a competition's records on Svi.
+    - Tests: unit `competitionStats.test.ts` (Kuća slavnih has no records; a competition's records unchanged),
+      Playwright `c9-kuca-slavnih.spec.ts` and `.racunalo.spec.ts` (no Rekordi svih vremena), changed for the intended
+      change.
+
+204. **Statistika ekipe bez "Zvanja protivnika po partiji"** (the user, 20.12.: "makni zvanja protivnika po partiji";
+    STATISTIKA_PLAN.md O104, changes O82). The Zvanja section is Ukupno zvanja, Zvanja po partiji and Po vrsti; the
+    other side's zvanja are no longer counted (overall and on a league).
+    - Tests: unit `teamStats.test.ts` (Zvanja has no other side's figure), Playwright `c9-statistika.racunalo.spec.ts`
+      (Zvanja po partiji there, Zvanja protivnika po partiji not), changed for the intended change.
+
+205. **Playoff with 31 teams, and a correction while the next round is a draft** (the user, 20.12.: "Složi kompleksnije
+    playwright testove za playoff format … stavi sa 31 ekipom … stavi realne situacije").
+    - **Bug: a result corrected after the next round's draft could never change who goes on.** A playoff correction
+      that turns a table around was refused while any later round existed ("sljedeća runda je već složena: obriši je
+      pa ispravi rezultat", DECISIONS 168 F). The next round's draft is made by the clock (`ensureNextKoloDraft`) on
+      every read of the tournament once the round before is played, so Obriši kolo brought it straight back: the
+      organizer's Kola page made it again before the correction could be typed. Now only a **published** next round
+      refuses it ("… sljedeća runda je već objavljena: obriši je pa ispravi rezultat.", `PLAYOFF_NEXT_PUBLISHED`); a
+      draft is made again with the new winner (`afterStagedCorrection`). Švicarac + playoff the same, through the same
+      check. Nothing published changes, which was the rule's point.
+    - With it, in a Playoff s repasažom a correction that gives a table to the team that lost it and paid for a
+      repasaž now takes that repasaž away at once (`afterStagedCorrection` runs `clearStaleRepechage`, as publishing
+      does): the team plays the main bracket's next round, and Prijave no longer shows it in Repasaž with a locked
+      switch until the next Kolo is published (found by the review; the same state was there before while the round
+      was still played).
+    - Everything else held with 31 teams: the bracket of 32 with one free pass ("kostur 32, 15 stolova i 1 slobodan
+      prolaz"), a team that signed up and never came left out of the draw, Nedolazak in the 1/16 finala and in Repasaž
+      2, a team that won its 1/8 finala and went home (its 1/4 finala opponent's free pass, itself placed with the 1/8
+      finala's losers), a team that paid for Repasaž and went home before it, paying and switching off before the
+      Kolo, paying too late (refused), a 1/2 finala's loser past Repasaž do 1/4 (refused), Repasaž's six rounds with
+      free passes where the number is odd, Veliko finale and the final standings of both formats by the rules (DECISIONS
+      174; PR8, PR8b, DECISIONS 186), and Kostur of 32 with Repasaž inside the phone.
+    - The e2e helper `playByStrength` gave a loser below the 8th team negative points (a margin of 2^(rank − 1) past
+      the 1134 points of seven hands); past the 8th team the margin is the rank.
+    - **Tests**: Playwright `c3-playoff-31.racunalo.spec.ts` (new: the plain Playoff and Playoff s repasažom do 1/4 of
+      31 teams played to the final standings, expected values worked out in the test from the tables and the rules;
+      the plain one was red before the fix: the correction refused), `c3-playoff-31.spec.ts` (new, on the phone: a
+      1/16 finala loser's price and deadline, its Repasaž 1 in Kolo 2, Kostur of 32 inside the phone, Moja ekipa), db
+      `playoff.test.ts` C (new: a 1/4 finala turned around while the 1/2 finala is a draft is taken and the draft seats
+      the new winner, refused once the 1/2 finala is out; red before the fix), `playoffRepechage.test.ts` K (new: the
+      team the correction gives the table to loses its repasaž at once and plays the 1/2 finala, the other team can pay;
+      red without `clearStaleRepechage` at the correction), `tournamentStages.test.ts` (the refusal's new words, changed
+      for the intended change).
+
+206. **Plavi brojač na vrhu statistike ekipe; bez "u N partija"** (the user, 20.12.: "na vrhu statistike ekipa mora
+    biti isti plavi box kao kod kuće slavnih samo za tu ekipu … makni sve natpise u statistici koji spominju broj
+    partija"; STATISTIKA_PLAN.md O105).
+    - A team's Statistika (overall, on a league, and Moja ekipa on a competition) opens with Kuća slavnih's blue counter
+      (DECISIONS 202, now one shared component): partije · dijeljenja · its štiglje, then its points (shortened from a
+      million) · its zvanja shown · its hours of play (the tempo's partije). The heading is the leagues and tournaments
+      it played, overall only (on one league the page already names it). A tournament's reduced view has none.
+    - Rezultati no longer repeats what the counter shows (the user, 20.12.: "automatski sve stvari koje su u plavom
+      boxu miču iz sekcije rezultati"): no Partije and no Ukupno bodova rows (overall and on a league); a tournament's
+      Rezultati, with no counter, keeps them.
+    - Adut's grey summary ("Zovete 35 % · prođete 76 % · srušite 28 %") stays on one line: its font goes smaller in
+      steps as the screen needs (FitText with the new SUMMARY_STEPS: 1, 0.9, 0.8, 0.72, then "…").
+    - Gone: "N zvanja u N partija" (now "N zvanja"), "u N partija" under Štiglje po partiji and Primljene štiglje po
+      partiji, and "preračunat na vaših N partija" under a tournament's table ("na vaše partije"). The threshold card
+      (20 partije with hands) keeps its count: that is what it is for.
+    - Tests: unit `teamStats.test.ts` (the counter's figures from a league and two tournaments, the heading overall
+      only), Playwright `c9-statistika.spec.ts` (the counter with the heading and the team's partije from the database,
+      no "u N partija" in Štiglje and Zvanja, no Partije and Ukupno bodova in Rezultati, Adut's summary on one line and
+      whole; the counter under 20 partije too),
+      unit `fitText.test.ts` (SUMMARY_STEPS), `c9-statistika.racunalo.spec.ts`
+      (the counter in one row, its partije from the database), `c9-statistika-natjecanje.spec.ts` (a league's partije in
+      the counter, without a heading; a tournament with no counter and with Partije and Ukupno bodova; the tournament
+      table's line without the number of partije), changed for the
+      intended change.
+
+207. **Igrači: plavi gumb "Dodaj igrača" otvara pretragu** (the user, 20.12.: "mora biti plavi gumb dodaj igrača i kada
+    se klikne plavi gumb onda se otvara search izbornik"). On a team's Igrači, a player of the team sees a blue
+    "Dodaj igrača" button instead of the search field; a tap opens the search, focused, with Odustani next to it, which
+    closes it; a player added closes it too. The admin's and organizer's own field (TeamAdmin) is unchanged.
+    - Tests: Playwright `blok/blok-ekipe.spec.ts` (no search until the button; the button opens it focused; Odustani
+      closes it; adding a player adds them and closes it), changed for the intended change; --repeat-each=5 5/5.
+
+208. **Plavi brojač po opciji B; sve sekcije zatvorene na ulazu** (the user, 20.12.: "B · Jedna glavna brojka, ipak idemo s
+    ovom opcijom … neka svi boxovi budu unexpanded kada se ulazi u statistike"; canvas K1; STATISTIKA_PLAN.md O106,
+    replaces O102's option A).
+    - The blue counter (Kuća slavnih and a team's Statistika, one component) is option B: the partije as one big number,
+      under it the competitions ("u 1 ligi i 10 turnira", "u 3 lige", "u 21 turniru"; none on one league), then the
+      other five in tiles with an icon, two to a row, the fifth across (dijeljenja, štiglje, bodovi shortened from a
+      million, zvanja, kartanja). On the computer the big number on the left and the five in one row.
+    - Every section of a statistics page is closed on entry: Kuća slavnih's Najviše pobjeda (it was open), a team's
+      Rezultati under 20 partije and a tournament's Rezultati (both were open). On the computer all stay open.
+    - Tests: unit `competitionStats.test.ts` (competitionsSentence, the tiles' keys) and `teamStats.test.ts` (the line
+      overall only), Playwright `c9-kuca-slavnih.spec.ts` (the big number, the line, five tiles, the fifth across,
+      Najviše pobjeda closed until tapped), `.racunalo.spec.ts` (five tiles in one row), `c9-statistika.spec.ts` (the
+      team's partije as the big number, Rezultati closed under 20 partije), `.racunalo.spec.ts` and
+      `c9-statistika-natjecanje.spec.ts` (no line on one league; a tournament's Rezultati opened first), changed for the
+      intended change.
+
+209. **Statistika lige i turnira s plavim brojačem** (the user, 20.12.: "treba biti statistika turnira isto s plavim boxom,
+    isto vrijedi i za statistiku lige"; STATISTIKA_PLAN.md O107, replaces DECISIONS 197's counter on a competition).
+    A league's or tournament's Svi opens with the same blue counter as Kuća slavnih and a team's Statistika (option B,
+    DECISIONS 208): the partije as the big number, then dijeljenja, štiglje, bodovi (shortened from a million), zvanja
+    shown and kartanja in tiles; no line with competitions (the page names the competition) and no points of zvanja.
+    - Tests: unit `competitionStats.test.ts` (the tiles with their plurals, now the shared ones), Playwright
+      `c9-statistika-svi.spec.ts` (the tournament's partije as the big number, five tiles, no points of zvanja, no line),
+      `.racunalo.spec.ts` (five tiles in one row) and the crawl rows (the league's statistics: the competition's counter
+      for anyone, the team's for the player whose team played there, O77, DECISIONS 206), changed for the intended
+      change.
+
+210. **Bedževi po opciji C** (the user, 20.12.: "Opcija C"; canvas Ekipa · redizajn B7; STATISTIKA_PLAN.md O108). On
+    a team's Bedževi, under the trophies, Postignuća shows "Osvojeno N od 11" with a bar, then all 11 achievements in a
+    grid (three to a row on the phone, as many as fit on the computer), rarest first. An earned one has its own badge
+    (a drawn icon, or the number for 100/500/1000 and the 200) in its tier's colours (gold: Kontra!, Bez riječi,
+    Tisuću partija, Deset zaredom; silver: Petsto partija, Pregazili, Zid, Dvostruka štiglja; bronze: Dvjesto, Pet
+    zaredom, Sto partija), ×N in its corner, and opens the table where it was first earned; one not earned yet is grey
+    with a dashed edge. A team with none sees 0 od 11 and all grey (there was an empty note).
+    - The medal counts on top take the word the number needs: "1 zlato", "2 srebra", "0 bronci" (they read "1 zlata").
+    - Tests: unit `achievements.test.ts` (the tiers, the board of all 11 with the earned ones and N od 11) and
+      `teamPage.test.ts` (medalWord), Playwright `c9-postignuca.spec.ts` (N od 11 and the bar, 11 tiles, each earned one
+      a link to its first table with ×N, the rest grey, in the rarest-first order; a team that never played 0 od 11) and
+      `c9-ekipa-redizajn.spec.ts` (the medal words by the Croatian rule; the trophy's card measured, not squeezed to nothing
+      once the grid makes the page longer than the screen — the cards are flex: none now), changed for the intended
+      change.
+
+
+211. **Postoci na Zajednici** (the user, 20.12.: "to mora biti poseban box kao Kuća slavnih, rejting i ostali i onda
+    poseban ekran… daj postotke za svako zvanje, postotak za pad, postotak za prolaz, postotak za kontraštiglju"; "Može,
+    kreni"; canvas Ekipa · redizajn Z1–Z3; STATISTIKA_PLAN.md O109). Zajednica gets a row **Postoci** right under Kuća
+    slavnih (signed-in players, like the rows around it; on the computer a menu item under Kuća slavnih) that opens
+    `/zajednica/postoci`, over every counted partija of every league and tournament (the same as Kuća slavnih, O61; not
+    Bela blok):
+    - **Prolaz aduta**: prolaz and pad of the dijeljenja in which the trump was called, together 100 (prolaz is worked
+      out from the rounded pad so the two never make 100,1); a kontra štiglja is the caller's fall (O31).
+    - **Zvanja**: of every dijeljenje, one with at least one zvanje, then one with a 20, 50, 100, 150, 200 shown by
+      either side; each with a bar and "svako N. dijeljenje" (100 / the percentage, rounded).
+    - **Štiglje**: štiglja and kontra štiglja (taken by the side that didn't call), of every dijeljenje.
+    The section Postoci leaves the statistics of a league and a tournament (Svi), and the competition's API no longer
+    sends `percents`. Kuća slavnih's row says "Najbolje ekipe svih vremena" (it has no records since DECISIONS 203).
+    New: `stats/percents.ts` (globalPercents), GET `/api/stats/postoci` (any signed-in player), `PercentsPage`.
+    Tests: `competitionStats.test.ts` (Postoci on seven dijeljenja: every zvanje, prolaz and pad of the called ones only,
+    a kontra štiglja apart from a plain one, the rounded pair making 100 where rounding each would give 100,1 (1 fall
+    in 16), nothing played; the words; no `percents` on a
+    competition, changed for the intended change), db `hallLoad.test.ts` (hands added to the file's finished tournament
+    count, the running one's don't; a kontra štiglja and a 50 read back from the database), Playwright `c9-postoci.spec.ts` (from the row; the dijeljenja as Kuća slavnih's counter; prolaz + pad 100;
+    six zvanja rows in order with "svako N."; kontra štiglja above 0 and below štiglja; a guest to login) and `c9-postoci.racunalo.spec.ts`
+    (menu item under Kuća slavnih, Zvanja left, Prolaz and Štiglje right), `nav-zajednica.spec.ts` (the row under Kuća
+    slavnih, none for a guest), `c9-statistika-svi.spec.ts` (no Postoci, changed for the intended change), the crawl
+    and the permissions table.
+
+212. **Red bedževa na plavoj kartici ekipe** (the user, 21.12.: "tu sa trofejima dodaj i ove badge-eve i napravi kao
+    što je na slici… broj trofeja tu mi ne mora biti… samo stavi strelicu… prvo prioritet imaju trofeji, medalje, pehari,
+    a onda kad se oni popune stavi plus x za ove badge-eve. Ali ako nemaš trofeje, onda stavi badge-eve u tu liniju";
+    canvas Ekipa · redizajn B1 and B3, where the user took away "9 trofeja" and the count by colour). The card's badges
+    are always one row, on the phone and the computer: the badges one over another in a light box and an arrow on the
+    right, without a name, a count or the colours; a tap opens Bedževi (as before). The trophies come first (newest
+    first), then the team's earned achievements (rarest first, as Bedževi lists them, DECISIONS 195); four are shown and
+    the rest is "+N". A team without trophies fills the row with its achievements; with neither there is no row. The
+    side-by-side badges with their names (up to four trophies, O92) are gone. The achievements come with their own
+    request (`/api/teams/[id]/achievements`, the one Bedževi uses, whose cache it fills), so the trophies show first.
+    `badgeLayout` gives way to `cardBadges` (the row) and `medalCounts` (Moja natjecanja's and Bedževi's counts by colour).
+    Tests: `teamPage.test.ts` (trophies then achievements, four and +N, achievements alone, nothing; the counts by
+    colour; changed for the intended change) and Playwright `c9-ekipa-redizajn.spec.ts` (a team with a trophy and
+    achievements, more than four in all, and one with only achievements: the row's badges by role and name in that
+    order, +N for the rest, opening Bedževi). Each badge in the row is an image named as on Bedževi.

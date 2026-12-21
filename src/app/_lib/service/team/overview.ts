@@ -12,6 +12,12 @@ import {PUBLISHED_ROUND} from "@/app/_lib/roundStatus";
 import {TeamNight, TeamOverview, TeamOverviewPlayer} from "@/app/_interfaces/profiles";
 import {PLAYER_PHOTO, photoContext, TEAM_PHOTO} from "@/app/_lib/service/players/photos";
 import {teamDeleteBlocker} from "@/app/_lib/service/team/delete";
+import {teamHistory} from "@/app/_lib/service/team/competitions";
+import {teamStatsOf} from "@/app/_lib/service/stats/team";
+import {remaining, type TeamStats} from "@/app/_lib/stats/teamStats";
+import type {TeamStatsResponse} from "@/app/_lib/service/stats/team";
+import {headToHeadOf, partijeTotals, trophiesOf, winPct} from "@/app/_lib/ui/teamPage";
+import type {TeamCardFacts} from "@/app/_interfaces/teamPage";
 
 // Zadnje večeri shows this many nights
 const NIGHTS = 4;
@@ -54,12 +60,14 @@ export async function getTeamOverview(teamId: number, viewer: Viewer): Promise<T
   const roster = team.teamPlayers.map((tp) => tp.player);
   const leagues = team.leagueTeams.map((lt) => lt.league);
   const admin = isAdminRole(viewer);
-  const [ratings, standings, nights, photos, deleteBlocked] = await Promise.all([
+  const [ratings, standings, nights, photos, deleteBlocked, history, stats] = await Promise.all([
     ratingSummaries(roster),
     Promise.all(leagues.map((l) => getLeagueStandings(l.league_id))),
     lastTeamNights(teamId),
     photoContext(viewer),
     admin ? teamDeleteBlocker(teamId) : null,
+    teamHistory(teamId, viewer),
+    teamStatsOf(teamId),
   ]);
 
   const players: TeamOverviewPlayer[] = roster
@@ -95,6 +103,7 @@ export async function getTeamOverview(teamId: number, viewer: Viewer): Promise<T
   );
 
   const mine = players.some((p) => p.me);
+  const card = cardFacts(history, stats, teamId, mine ? new Set() : photos.teamIds);
   const photo_url = photos.team(team);
   return {
     team: {id: team.team_id, name: team.team_name, mine},
@@ -112,7 +121,46 @@ export async function getTeamOverview(teamId: number, viewer: Viewer): Promise<T
     players,
     leagues: leagueRows,
     nights,
+    card,
     viewer: admin ? {admin, delete_blocked: deleteBlocked} : {admin},
+  };
+}
+
+// The card's facts from the team's history: the first table's date, natjecanja · % pobjeda · trofeji, the boxes'
+// sublines, and Vi protiv njih for the viewer's teams (none on the viewer's own team)
+function cardFacts(history: Awaited<ReturnType<typeof teamHistory>>, any: TeamStatsResponse | null, teamId: number, viewerTeams: ReadonlySet<number>): TeamCardFacts {
+  // the overall scope is always a TeamStats
+  const stats = any && "unlocked" in any ? (any as TeamStats) : null;
+  const games = history?.games ?? [];
+  const competitions = history?.competitions ?? [];
+  const totals = partijeTotals(games, teamId);
+  const since = games.reduce<string | null>((d, g) => (g.date && (d == null || g.date < d) ? g.date : d), null);
+  const names = new Map<number, string>();
+  for (const g of games) {
+    names.set(g.teamAId, g.teamA);
+    names.set(g.teamBId, g.teamB);
+  }
+  const opponents = Array.from(viewerTeams).filter((id) => names.has(id)).map((id) => ({team_id: id, team_name: names.get(id)!}));
+  return {
+    since,
+    // every competition of Moja natjecanja (a running league the team hasn't played yet too)
+    competitions: competitions.length,
+    win_pct: winPct(totals.won, totals.partije),
+    trophies: trophiesOf(competitions),
+    leagues: competitions.filter((c) => c.kind === "league").length,
+    tournaments: competitions.filter((c) => c.kind === "tournament").length,
+    partije: totals.partije,
+    won: totals.won,
+    head_to_head: headToHeadOf(games, opponents, teamId),
+    stats: {
+      bela_partije: stats?.bela_partije ?? 0,
+      remaining: stats ? remaining(stats) : 20,
+      partije: stats?.results.partije ?? 0,
+      won: stats?.results.won ?? 0,
+      lost: stats?.results.lost ?? 0,
+      diff_per: stats?.results.diff_per ?? null,
+      streak: stats?.results.streak ?? null,
+    },
   };
 }
 

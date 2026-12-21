@@ -26,10 +26,12 @@ async function typeWithKeyboard(page: Page, placeholder: string, text: string) {
 test("Ekipa (admin, mobitel): s otvorenom tipkovnicom Dodaj igrača i Dodaj u ligu pokazuju prve rezultate iznad tipkovnice (#137)", async ({as, db, healthy}) => {
   const team = await db.team.findFirstOrThrow({where: {teamPlayers: {some: {}}}, orderBy: {team_id: "asc"}, select: {team_id: true}});
   const page = await as("admin");
-  await page.goto(`/teams/${team.team_id}`);
+  // since the team page's redesign (STATISTIKA_PLAN.md package 0) Dodaj igrača is on Igrači, Dodaj u ligu on the page
+  await page.goto(`/teams/${team.team_id}/igraci`);
   await expect(page.getByLabel("Dodaj igrača · ime ili korisničko ime", {exact: true})).toBeVisible();
   await typeWithKeyboard(page, "Dodaj igrača · ime ili korisničko ime", "a");
   await page.keyboard.press("Escape");
+  await page.goto(`/teams/${team.team_id}`);
   await typeWithKeyboard(page, "Dodaj u ligu · ime lige", "a");
   await healthy(page);
 });

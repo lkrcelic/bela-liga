@@ -17,6 +17,7 @@ import {count, matchesQuery, NOUN} from "@/app/_lib/ui/text";
 import {shortTeamText} from "@/app/_lib/ui/shortTeam";
 import {teamTag} from "@/app/_lib/ui/teamTag";
 import TeamChipBadge from "@/app/_ui/teams/TeamChipBadge";
+import {TeamNameLink} from "@/app/_ui/teams/TeamNameLink";
 import {inKolaRow, kolaRows} from "@/app/_lib/ui/adminTonight";
 import {bothPlacesNote, kolaRowName, placesOfNights} from "@/app/league/[leagueId]/manage/RoundsView";
 import {replaceAddress, TransitionLink, useTransitionRouter} from "@/app/_lib/viewTransitions";
@@ -283,9 +284,9 @@ function TeamsTab({leagueId, data}: {leagueId: number; data: ReturnType<typeof u
               >
                 <Box sx={{flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "2px", py: "10px", opacity: t.active ? 1 : 0.6}}>
                   <Box component="span" sx={{display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 8px", minWidth: 0}}>
-                    <Box component="span" sx={{fontSize: 16, fontWeight: 600, ...ellipsis}}>
+                    <TeamNameLink teamId={t.id} sx={{fontSize: 16, fontWeight: 600, ...ellipsis}}>
                       {t.name}
-                    </Box>
+                    </TeamNameLink>
                     {/* Zabrana beside the name; the line under it already says Neaktivna (DECISIONS 145) */}
                     {t.ban && <TeamChipBadge chip={teamTag({ban: t.ban})!} />}
                   </Box>

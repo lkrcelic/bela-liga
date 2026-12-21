@@ -14,7 +14,7 @@ import {nightLabel, nightTimeLabel} from "@/app/_lib/nights";
 import {ONE_LINE_STEPS, TWO_LINE_STEPS} from "@/app/_lib/ui/fitText";
 import {blueTitle, endCard, isTableShape, lastTournamentTable, leagueCanLeave, leagueCardState, leagueLeaveSheet, leaguePlaceRow, leaveUnder, nextKoloOf, tournamentCanLeave, tournamentCardState, tournamentPlaceRow, type BlueKind, type BlueState, type EndRecord, type PlaceRow} from "@/app/_lib/ui/blueCard";
 import {tableKolo} from "@/app/_lib/ui/livePanel";
-import {cardKolo, droppedCard, stagedEndTitle, stagedNext, stagedTeamDone, stageTableLabel} from "@/app/_lib/ui/tournamentStageUi";
+import {cardKolo, droppedCard, forfeitSheet, LEAVE_BETWEEN_PLAYOFF, playoffByeCard, repechageOfferCard, stagedEndTitle, stagedNext, stagedTeamDone, stageTableLabel} from "@/app/_lib/ui/tournamentStageUi";
 import {TransitionLink, useTransitionRouter} from "@/app/_lib/viewTransitions";
 import {color, font, shadow, tint} from "@/app/_styles/tokens";
 import {mapLinkProps} from "@/app/_ui/gathering/Gathering";
@@ -600,12 +600,15 @@ function ArrivalBox({
   pressed,
   onConfirm,
   onJoin,
+  bracket = false,
 }: {
   kind: BlueKind;
   state: BlueState;
   opens: string;
   closes: string;
   left: boolean;
+  // a tournament's bracket being played: nobody comes in (tooLate says so)
+  bracket?: boolean;
   pressed: "confirm" | "join" | null;
   onConfirm: () => void;
   onJoin: () => void;
@@ -640,7 +643,9 @@ function ArrivalBox({
       return (
         <CardBox label="Potvrda dolaska" icon={away} title={left ? leftTitle : "Niste potvrdili dolazak"} text>
           <Line>
-            {left
+            {bracket
+              ? `${left ? "Otišli ste s turnira." : "Turnir je počeo bez vas."} U playoff se više ne ulazi. Vidimo se sljedeći put!`
+              : left
               ? `Zadnje kolo je već ${kind === "league" ? "krenulo" : "složeno"}, pa se više ne može uskočiti. Vidimo se sljedeći put!`
               : `${kind === "league" ? "Večeras" : "Danas"} ste propustili potvrdu, a zadnje kolo je već ${kind === "league" ? "krenulo" : "složeno"}. Vidimo se sljedeći put!`}
           </Line>
@@ -699,6 +704,8 @@ function TournamentTeamCard({
   const stage = results?.stage ?? null;
   const glavnaRow = stage?.glavna.find((r) => r.team_id === teamId) ?? results?.standings.find((r) => r.team_id === teamId) ?? null;
   const dropped = stage ? droppedCard(stage, teamId, glavnaRow && {wins: glavnaRow.wins, point_difference: glavnaRow.point_difference}) : null;
+  // Playoff s repasažom: out of the main bracket with a repasaž to buy (PR6), or Ekstra život after Veliko finale (PR7)
+  const offer = stage && results ? repechageOfferCard(stage, results.kolos, teamId) : null;
   const beforeDay = t.date > today;
   const closed = t.phase === "active" || t.day?.phase === "closed";
   const mine = {waiting: me.status === "WAITING", arrival: me.arrival != null, active: me.active, excluded: me.excluded != null, playsFrom: me.plays_from};
@@ -708,15 +715,29 @@ function TournamentTeamCard({
     me: mine,
     dayPhase: t.day?.phase ?? "none",
     started: t.phase === "active",
-    lastKoloMade: t.last_kolo_made,
+    // a bracket being played takes nobody in, as a tournament whose last Kolo is made (DECISIONS 179)
+    lastKoloMade: t.last_kolo_made || !!t.bracket_closed,
     last: last && {kolo: last.kolo, bye: last.bye, final: stage && results ? stagedTeamDone(stage, results.kolos, teamId) : last.kolo >= t.rounds},
   });
   const {pressed, error, fade, act} = useCardAction(state, onChanged);
-  // no Odlazimo in the playoff (§11 B1), nor out of Glavna (paying is the way back in)
-  const leaveKind = stage?.playoff_started || (dropped && state !== "table") ? null : leaveUnder(state, tournamentCanLeave(mine, closed));
+  // no Odlazimo out of Glavna (paying is the way back in); in the playoff it gives the match up at a table and the next
+  // round between them (DECISIONS 179)
+  const leaveKind = (dropped || offer) && state !== "table" ? null : leaveUnder(state, tournamentCanLeave(mine, closed));
+  const openRow = openTable && results ? results.kolos.flatMap((k) => k.tables).find((x) => x.id === openTable.roundId) : null;
+  const playoffNow = !!stage?.playoff_started;
+  const leaveWords =
+    leaveKind === "atTable" && openRow?.playoff && openTable
+      ? forfeitSheet(openRow.playoff.name, openTable.opponent, openTable.roundNumber != null ? (stage?.kolos[openTable.roundNumber]?.name ?? null) : null)
+      : leaveKind === "atTable"
+        ? LEAVE_AT_TABLE
+        : closed
+          ? playoffNow
+            ? LEAVE_BETWEEN_PLAYOFF
+            : LEAVE_BETWEEN_TOURNAMENT
+          : LEAVE_BEFORE_START;
   const leave = leaveKind && (
     <LeaveRow
-      {...(leaveKind === "atTable" ? LEAVE_AT_TABLE : closed ? LEAVE_BETWEEN_TOURNAMENT : LEAVE_BEFORE_START)}
+      {...leaveWords}
       onLeave={async () => {
         // before the start the confirmation is taken back (Ipak otkazujemo), after it the team leaves; the card's read can
         // be up to 30 s behind the start, so a refused take-back is a leave
@@ -759,13 +780,16 @@ function TournamentTeamCard({
     const published = results ? results.kolos.filter((k) => k.published).length : t.live_kolo ?? t.completed_kolos;
     const kolo = (k: number) => cardKolo(stage, k, t.rounds);
     // the open table's Kolo in words: "Kolo 5/9 · Glavna", "1/4 finala · do 2 pobjede"
-    const openRow = openTable && results ? results.kolos.flatMap((k) => k.tables).find((x) => x.id === openTable.roundId) : null;
     const koloText = stage && openTable?.roundNumber ? stageTableLabel(stage, openTable.roundNumber, teamId, openRow?.playoff) : null;
     const next = stage && results ? stagedNext(stage, results.kolos, teamId, t.me?.plays_from ?? nextKoloOf(published, t.kolo_count)) : null;
+    const byeCard = state === "bye" && last && stage && results ? playoffByeCard(stage, results.kolos, teamId, last.kolo, isByeTeam) : null;
     return (
       <>
         {state === "table" && openTable ? (
           <StartCard table={{...openTable, kolo: tableKolo(openTable, t.rounds)}} koloText={koloText} starting={game.starting} onStart={game.start} />
+        ) : state === "excluded" && last?.row.forfeit && me.excluded?.reason === "LEFT" ? (
+          // a playoff match given up with Odlazimo (PO6, DECISIONS 179)
+          <TableShape label="Predali ste meč" chip={kolo(last.kolo).toUpperCase()} title="Predali ste meč" big="Kraj turnira" note="Otišli ste usred meča, pa protivnik ide dalje. Odigrane partije ostaju u rezultatu." fade={fade} />
         ) : state === "excluded" ? (
           <TableShape label="Isključeni" chip={kolo(me.excluded?.kolo ?? Math.max(1, published)).toUpperCase()} title="Isključeni ste iz turnira" big="Isključeni" note={EXCLUDED_NOTE} fade={fade} />
         ) : dropped ? (
@@ -783,10 +807,24 @@ function TournamentTeamCard({
             big="Ispali iz Glavne"
             fade={fade}
           />
+        ) : offer ? (
+          // Playoff s repasažom (PR6, PR7): the price, until when, and what paying gives
+          <TableShape
+            label={offer.label}
+            chip={offer.chip}
+            title={offer.title}
+            line={offer.line}
+            note={offer.note}
+            big={offer.big}
+            fade={fade}
+          />
         ) : state === "next" ? (
           // between a tournament's Kolos the card the user picked over 01 A's Sljedeći stol (29.11., DECISIONS 117): Turniri's
           // day card, "Turnir · čekanje stola" (STOL ?, Kolo n/ukupno, Protivnik nakon ždrijeba, Kolo n uskoro)
           <TodayCard t={t} next={next} />
+        ) : state === "bye" && last && byeCard ? (
+          // a free pass in the playoff (PO5): whom the team meets in the next round
+          <TableShape label="Slobodan prolaz" chip="PROLAZ" kolo={byeCard.round} title={byeCard.title} line={byeCard.line} big={byeCard.big} fade={fade} />
         ) : state === "bye" && last ? (
           <TableShape {...WORDS.bye} chip="STOL ?" kolo={kolo(last.kolo)} fade={fade} />
         ) : state === "joining" ? (
@@ -825,7 +863,7 @@ function TournamentTeamCard({
       fade={fade}
     >
       {state === "invite" && <InviteBox path={tournamentHref(t.id)} what="turnir" title={t.name} text={`Turnir ${t.name}, ${nightLabel(t.date)}. Prijavi ekipu!`} />}
-      <ArrivalBox kind="tournament" state={state} opens={opens} closes={closes} left={me.arrival != null && !waiting} pressed={pressed} onConfirm={() => send("confirm")} onJoin={() => send("join")} />
+      <ArrivalBox kind="tournament" state={state} opens={opens} closes={closes} left={me.arrival != null && !waiting} bracket={!!t.bracket_closed} pressed={pressed} onConfirm={() => send("confirm")} onJoin={() => send("join")} />
       {error && <ErrorNote tone="dark">{error}</ErrorNote>}
     </NightCard>
   );

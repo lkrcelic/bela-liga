@@ -6,7 +6,7 @@
 // Option D (a Natjecanja row's name, DECISIONS 166): one or two lines at full size, then "…"; never smaller.
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import {type FitBox, fitLines, fitsLines, NAME_STEPS, ONE_LINE_STEPS, refits, ROW_NAME_STEPS, stepStyle, TWO_LINE_STEPS, TWO_LINES_HEIGHT} from "@/app/_lib/ui/fitText";
+import {type FitBox, fitLines, fitsLines, NAME_STEPS, ONE_LINE_STEPS, refits, ROW_NAME_STEPS, stepStyle, SUMMARY_STEPS, TWO_LINE_STEPS, TWO_LINES_HEIGHT} from "@/app/_lib/ui/fitText";
 
 // a box 141 px wide in a cell 180 px wide, 15 px font, with a name in it; `of` changes what the test is about
 const box = (of: Partial<FitBox> = {}): FitBox => ({width: 141, room: [141, 180], fontSize: "15px", text: "Dvajst do Grge Jankesa", ...of});
@@ -105,6 +105,19 @@ test("option B: longer than that it stays on one line a bit smaller and ends in 
     assert.equal(style.textOverflow, "ellipsis");
   }
   assert.ok(ONE_LINE_STEPS.every((s) => s.lines === 1));
+});
+
+// Option E: a section's grey summary stays on one line, smaller as the screen needs (the user, 20.12., DECISIONS 206)
+test("option E: a summary shrinks in steps to 0.72 on one line, then ends in …, never on two lines", () => {
+  assert.deepEqual(fitLines(name(140, 140), SUMMARY_STEPS), {scale: 1, lines: 1});
+  // 0.9 × 150 = 135 fits 140; 0.8 × 170 = 136; 0.72 × 190 = 136.8
+  assert.deepEqual(fitLines(name(150, 140), SUMMARY_STEPS), {scale: 0.9, lines: 1});
+  assert.deepEqual(fitLines(name(170, 140), SUMMARY_STEPS), {scale: 0.8, lines: 1});
+  assert.deepEqual(fitLines(name(190, 140), SUMMARY_STEPS), {scale: 0.72, lines: 1});
+  const last = fitLines(name(400, 140), SUMMARY_STEPS);
+  assert.deepEqual(last, {scale: 0.72, lines: 1});
+  assert.equal(stepStyle(last).textOverflow, "ellipsis");
+  assert.ok(SUMMARY_STEPS.every((st) => st.lines === 1));
 });
 
 test("option C: a name on one line or on two keeps its full size and the card's line height", () => {
