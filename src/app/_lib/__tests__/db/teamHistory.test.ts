@@ -7,7 +7,7 @@ import {getTeamOverview} from "@/app/_lib/service/team/overview";
 import {trophiesOf} from "@/app/_lib/ui/teamPage";
 
 // The redesigned team page's history (STATISTIKA_PLAN.md package 0): a team's closed tables through its leagues and
-// tournaments (no bye, no Preskočen table), its competitions with the final place once they are over (a league from
+// tournaments (the bye's tables in, DECISIONS 224; no Preskočen table), its competitions with the final place once they are over (a league from
 // Ukupni poredak, a tournament from its final standings), a league it is in but hasn't played yet while it runs, and the trophies and card facts built on them (O55, O69, O92).
 // Run with `npm run test:db` on a throwaway database (it adds its own leagues, teams, tournaments and tables and
 // removes them afterwards). Never point it at production.
@@ -102,12 +102,13 @@ after(async () => {
   await prisma.$disconnect();
 });
 
-test("the team's tables: every closed table through leagues and tournaments, without the bye and Preskočen", async () => {
+test("the team's tables: every closed table through leagues and tournaments, the bye's too, without Preskočen", async () => {
   const h = (await teamHistory(A, viewer))!;
-  assert.deepEqual(h.games.map((g) => `${g.competition.kind}:${g.kolo}:${g.winsA}-${g.winsB}`).sort(), ["league:1:1-1", "league:1:2-0", "league:3:2-0", "tournament:1:2-0", "tournament:2:2-0"].sort());
+  assert.deepEqual(h.games.map((g) => `${g.competition.kind}:${g.kolo}:${g.winsA}-${g.winsB}`).sort(), ["league:1:1-1", "league:1:2-0", "league:2:2-0", "league:3:2-0", "tournament:1:2-0", "tournament:2:2-0"].sort());
   // the Nedolazak table is listed with its mark
   assert.deepEqual(h.games.filter((g) => g.mark).map((g) => [g.kolo, g.mark]), [[3, "Nedolazak"]]);
-  assert.ok(h.games.every((g) => g.teamAId !== BYE_TEAM_ID && g.teamBId !== BYE_TEAM_ID));
+  // the bye's table is listed as Slobodna runda, a won Kolo (DECISIONS 224)
+  assert.deepEqual(h.games.filter((g) => g.bye).map((g) => [g.kolo, g.teamB, g.outcome]), [[2, "Slobodna runda", "pobjeda"]]);
   assert.deepEqual(h.nights[ended].length, 2);
 });
 
@@ -130,7 +131,7 @@ test("the card: since the first table, natjecanja · % pobjeda in partije (no Ne
     const overview = (await getTeamOverview(A, {id: player.id, player_role: "PLAYER"}))!;
     const card = overview.card;
     assert.equal(card.since, daysAgo(60).toISOString().slice(0, 10));
-    // partije: 2-0, 1-1, 0-2 (lost to B), 2-0 → 5 won of 8; the Nedolazak table counts none
+    // partije: 2-0, 1-1, 0-2 (lost to B), 2-0 → 5 won of 8; neither the Nedolazak table nor the bye's counts any
     assert.deepEqual([card.partije, card.won, card.win_pct], [8, 5, 63]);
     // natjecanja: the ended league, the running one (not played yet) and the tournament
     assert.deepEqual([card.competitions, card.leagues, card.tournaments], [3, 2, 1]);

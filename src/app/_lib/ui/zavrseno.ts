@@ -239,10 +239,11 @@ export type GamesGroup = {
   tables: GameTable[];
 };
 
-// a table as Moje partije lists it: closed, the team at it, not the bye (a bye is no partija)
+// a table as Moje partije lists it: closed, the team at it; the bye (Slobodna runda, Slobodan prolaz) too, a won Kolo
+// as the standings count it, with no difference (DECISIONS 224)
 export function myGames(rows: (TableRow & {kolo: number})[], teamId: number): GameTable[] {
   return rows
-    .filter((t) => t.done && !t.bye && (t.teamAId === teamId || t.teamBId === teamId))
+    .filter((t) => (t.done || t.bye) && (t.teamAId === teamId || t.teamBId === teamId))
     // every table is the team's: none is drawn as "my table" (the cream card), as MP1 draws them
     .map((t) => ({...t, mine: false, outcome: outcomeOf(t, teamId)}))
     .sort((a, b) => a.kolo - b.kolo);

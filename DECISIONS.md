@@ -5289,3 +5289,13 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     without a place just leaves it out ("19:00", "Liga · 19:00"). A night without a time is still in none. Tests: unit
     `natjecanja.test.ts` (`tabOfNight`: a night without its place is `sljedece`) and `homeStatus.test.ts`
     (`nextCompetitions`: a night without its place is a row, one without its time isn't), red before (both in none).
+
+224. **Slobodan prolaz je u Mojim partijama** (the user, 21.12.: "u sekciji moje partije treba dodati i free prolaz
+    partije"). The bye's tables, Slobodna runda of a Swiss Kolo or a league night and Slobodan prolaz of a playoff, are
+    listed in Moje partije: a league's and a tournament's (`myGames`) and the team page's (`teamHistory`), as the
+    table card already draws them. In a group's P-N-I · razlika (`totalsOf`) a bye is a won Kolo with no difference,
+    as the standings count it. The team page's tiles (partije · P · I · gol razlika) and % pobjeda on its card
+    (`partijeTotals`) leave it out: its 2 : 0 is no partija played, like a Nedolazak table (O20). Tests: unit
+    `zavrseno.test.ts` (`myGames`, `tournamentGames`: the bye's table is a pobjeda), `teamPage.test.ts`
+    (`partijeTotals` counts none for it), red before; db `teamHistory.test.ts` (the bye's table is listed as Slobodna
+    runda, the card's partije unchanged).

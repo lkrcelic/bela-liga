@@ -172,7 +172,7 @@ test("a table's outcome for the team: won, lost, or drawn (1 : 1, 2 : 2; never 0
   assert.equal(outcomeOf(table({kolo: 1, winsA: 1, winsB: 1}), 7), "nerijeseno");
 });
 
-test("Moje partije: only closed tables of the team, no bye, by Kolo; totals with the team's own difference", () => {
+test("Moje partije: only closed tables of the team, the bye's too (a won Kolo, no difference), by Kolo; totals with the team's own difference", () => {
   const rows = [
     table({kolo: 3, teamA: "Žabe", teamAId: 1, teamB: "Ivan & Marko", teamBId: 7, winsA: 1, winsB: 0, diffA: 38, diffB: -38}),
     table({kolo: 1}),
@@ -187,11 +187,12 @@ test("Moje partije: only closed tables of the team, no bye, by Kolo; totals with
     [
       [1, "pobjeda"],
       [3, "poraz"],
+      [4, "pobjeda"],
       [6, "nerijeseno"],
     ]
   );
   assert.ok(games.every((g) => !g.mine), "no table is drawn as the cream 'my table'");
-  assert.deepEqual(totalsOf(games, 7), {wins: 1, draws: 1, losses: 1, diff: 64 - 38 + 12});
+  assert.deepEqual(totalsOf(games, 7), {wins: 2, draws: 1, losses: 1, diff: 64 - 38 + 12});
 });
 
 test("Moje partije of a league: one group a night, newest first, its ordinal among the nights played", () => {
@@ -227,7 +228,7 @@ test("the winner card's season line: the champion once the league is over, other
   assert.equal(seasonLine(false, null, "Žabe"), null);
 });
 
-test("a tournament's Moje partije: the team's closed tables of published Kolos, by Kolo, without the bye", () => {
+test("a tournament's Moje partije: the team's closed tables of published Kolos, by Kolo, the Slobodan prolaz too", () => {
   const table = (id: number, t1: number, t2: number, w1: number, w2: number, open = false) => ({
     id,
     table_number: id,
@@ -250,7 +251,7 @@ test("a tournament's Moje partije: the team's closed tables of published Kolos, 
     ],
   };
   const games = tournamentGames(results);
-  assert.deepEqual(games.map((g) => [g.kolo, g.id, g.outcome]), [[1, 11, "pobjeda"], [2, 21, "pobjeda"]]);
+  assert.deepEqual(games.map((g) => [g.kolo, g.id, g.outcome]), [[1, 11, "pobjeda"], [1, 12, "pobjeda"], [2, 21, "pobjeda"]]);
   assert.deepEqual(tournamentGames({...results, my_team_id: null}), []);
 });
 

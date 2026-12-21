@@ -26,7 +26,7 @@ export type TeamHistory = {
 const isoDate = (d: Date | null): string | null => (d ? d.toISOString().slice(0, 10) : null);
 
 // Everything the redesigned team page knows about a team's past (STATISTIKA_PLAN.md package 0): its closed tables
-// through every league and tournament (the bye and Preskočen tables left out: neither is a partija) and the
+// through every league and tournament (Preskočen tables left out; the bye's tables in, a won Kolo with no partija, DECISIONS 224) and the
 // competitions it took part in, with its final place where the competition is over. A league the team is in but hasn't
 // played yet is listed while it runs; a tournament only once the team has played in it. Null: no such team.
 export async function teamHistory(teamId: number, viewer: Viewer, now: Date = new Date(), db: Db = prisma): Promise<TeamHistory | null> {
@@ -61,7 +61,7 @@ export async function teamHistory(teamId: number, viewer: Viewer, now: Date = ne
 
   const games: TeamGame[] = [];
   for (const r of rounds) {
-    if (isByeTeam(r.team1_id) || isByeTeam(r.team2_id) || r.attendance === "SKIPPED") continue;
+    if (r.attendance === "SKIPPED") continue;
     const league = r.leagueRounds[0]?.league;
     const tournament = r.tournamentRounds[0]?.tournament;
     const competition = league

@@ -83,8 +83,8 @@ test("Moje partije: večer lige pokazuje prva dva stola, Još N partija otvara o
       FROM "Round" r
                JOIN "LeagueRound" lr ON lr.round_id = r.id
                CROSS JOIN LATERAL (VALUES (r.team1_id), (r.team2_id)) x(team)
-      WHERE r.open = false AND r.status = 'PUBLISHED' AND r.attendance IS NULL AND x.team <> ${BYE_TEAM_ID}
-        AND r.team1_id <> ${BYE_TEAM_ID} AND r.team2_id <> ${BYE_TEAM_ID}),
+      -- the bye's tables are listed too (DECISIONS 224)
+      WHERE r.open = false AND r.status = 'PUBLISHED' AND r.attendance IS NULL AND x.team <> ${BYE_TEAM_ID}),
     last AS (SELECT team, max(round_date) d FROM t GROUP BY team)
     SELECT t.team, count(*)::int tables FROM t JOIN last ON last.team = t.team AND last.d = t.round_date
     GROUP BY t.team HAVING count(*) > 2 ORDER BY t.team LIMIT 1`;
