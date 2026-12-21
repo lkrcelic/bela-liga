@@ -5214,3 +5214,15 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     module are gone. Joining a team later changes nothing: a team's statistics are its partije, whoever played them.
     Test: db `teamStatsLoad.test.ts` (an admin in the team gets the team as `my_team_id`), red before the fix.
 
+217. **Brzi drugi dodir dok se ekran još uvlači preskoči prijelaz** (the user, 21.12.: "u pregledu igrača, kada idem na
+    ekran natjecanja i onda na statistike na brzo nazad na natjecanja, negdje u tim tranzicijama se smrzne" — the screen
+    stays blank until it is scrolled, on the phone; then "Napravi opciju 1"). A navigation used to start its own view
+    transition even while the previous one was still animating, so two ran on top of each other; on the user's iPhone
+    (Safari) that left the screen blank until a scroll made it paint. Now a navigation while a transition is on screen
+    (from its start until it has finished animating) skips that transition and goes through without one of its own: the
+    new screen is there at once. A calm tap still slides as before. Not seen in Chromium or headless WebKit (they paint
+    it right), so the user checks it on the phone; if it still freezes on calm taps, the next step is no transitions on
+    an iPhone at all (option 2). Test: Playwright `c9-brzo-natrag.spec.ts` (Statistika of a finished tournament, Natrag
+    while it slides in, with the slide stretched to 3 s: one transition in all, none left on screen, the tournament's
+    page there), red before the fix (two transitions).
+

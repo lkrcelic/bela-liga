@@ -2,6 +2,11 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 21.12.2026 · Brzo Natrag bez smrzavanja
+
+### Popravljeno
+- **Mobitel:** kad brzo dodirneš Natrag (ili drugu poveznicu) dok se novi ekran još uvlači, animacija se prekine i odmah se vidi sljedeći ekran. Prije su se dvije animacije znale preklopiti i ekran je na iPhoneu ostao prazan dok se ne zascrolla.
+
 ## 21.12.2026 · Admin u ekipi vidi Moja ekipa na statistici
 
 ### Popravljeno

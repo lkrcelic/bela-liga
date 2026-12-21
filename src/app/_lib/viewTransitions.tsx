@@ -20,10 +20,12 @@ import React, {Suspense, useCallback, useEffect, useLayoutEffect, useMemo} from 
 
 export type NavDirection = "forward" | "back" | "morph";
 
-type ViewTransition = {ready: Promise<void>; finished: Promise<void>};
+type ViewTransition = {ready: Promise<void>; finished: Promise<void>; skipTransition?: () => void};
 type DocumentWithVT = Document & {startViewTransition?: (update: () => Promise<void>) => ViewTransition};
 
 let pendingCommit: (() => void) | null = null;
+// the transition on screen now, from its start until it has finished animating
+let running: ViewTransition | null = null;
 
 export function viewTransitionsSupported(): boolean {
   return typeof document !== "undefined" && typeof (document as DocumentWithVT).startViewTransition === "function";
@@ -42,10 +44,17 @@ export function navigateWithTransition(navigate: () => void, direction: NavDirec
     navigate();
     return;
   }
-  // a second navigation while one is animating just goes through
-  if (pendingCommit) {
-    pendingCommit();
+  // A navigation while a transition is still on screen (a quick Natrag right after a tap): that transition is skipped
+  // and this one goes through without its own, so two never run on top of each other. On an iPhone (Safari) they left
+  // the screen blank until it was scrolled (DECISIONS 217).
+  if (running) {
+    pendingCommit?.();
     pendingCommit = null;
+    running.skipTransition?.();
+    running = null;
+    delete document.documentElement.dataset.nav;
+    navigate();
+    return;
   }
 
   document.documentElement.dataset.nav = direction;
@@ -66,7 +75,10 @@ export function navigateWithTransition(navigate: () => void, direction: NavDirec
   // background. The page changes all the same; only ready rejects, and Chrome reports a rejection no one handles as an
   // uncaught error (the phone's Sponzori redirect, when the emulator changed the window's size as the page loaded)
   transition.ready.catch(() => undefined);
+  running = transition;
   transition.finished.finally(() => {
+    if (running !== transition) return;
+    running = null;
     if (document.documentElement.dataset.nav === direction) delete document.documentElement.dataset.nav;
   });
 }
