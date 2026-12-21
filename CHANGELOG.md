@@ -2,6 +2,11 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 21.12.2026 · Rekordi bez najviše bodova zvanja
+
+### Promijenjeno
+- **Rekordi** ekipe (ukupno, na ligi i na turniru) i **Rekordi natjecanja** (Statistika lige i turnira) više nemaju redak **Najviše bodova zvanja u partiji**. Ostaju najveća i najtanja pobjeda, najviše štiglji u partiji i najviše bodova u dijeljenju.
+
 ## 21.12.2026 · Ime ekipe u adminskim popisima otvara ekipu
 
 Live since 21.12. (75e6397a).
