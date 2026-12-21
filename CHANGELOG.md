@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 21.12.2026 · Ime ekipe na plavoj kartici otvara ekipu
+
+On development, not live yet.
+
+### Promijenjeno
+- **Početna · plava kartica** (liga i turnir): dodir na ime tvoje ekipe otvara stranicu ekipe. Ostatak kartice turnira i dalje otvara turnir.
+
 ## 21.12.2026 · Admin opet vidi Igrače ekipe na mobitelu
 
 Live since 21.12. (f21d3990).
