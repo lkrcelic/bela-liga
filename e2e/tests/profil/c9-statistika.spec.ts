@@ -49,6 +49,9 @@ test("Statistika: boks na ekipi otvara plavi brojač ekipe i šest sekcija, zatv
   // Adut: the three rates with their averages, and Graf hrabrosti with the team on it
   await adut.getByRole("button", {expanded: false}).click();
   for (const item of ["Zovete", "Prođete", "Srušite"]) await expect(adut.getByRole("group", {name: item, exact: true})).toContainText(/\d+ %.*prosjek \d+ %/);
+  // the points rows: with and without calling, not the game-only ones (DECISIONS 226)
+  for (const item of ["Bodovi kad zovete", "Bodovi kad ne zovete"]) await expect(adut.getByRole("group", {name: item, exact: true})).toContainText(/\d+.*prosjek \d+/);
+  await expect(adut.getByRole("group", {name: /^Bodovi igre/})).toHaveCount(0);
   await expect(adut.getByRole("img", {name: /^Graf hrabrosti: vi zovete/})).toBeVisible();
 
   // Štiglje and Zvanja without "u N partija" lines (DECISIONS 206)

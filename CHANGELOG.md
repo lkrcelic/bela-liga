@@ -2,9 +2,16 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
-## 21.12.2026 · Slobodan prolaz u Mojim partijama
+## 21.12.2026 · Adut bez „Bodovi igre”
 
 On development, not live yet.
+
+### Promijenjeno
+- **Statistika ekipe · Adut:** nema više redova „Bodovi igre kad zovete” i „Bodovi igre kad ne zovete”. Ostaju Zovete, Prođete, Srušite, Bodovi kad zovete i Bodovi kad ne zovete.
+
+## 21.12.2026 · Slobodan prolaz u Mojim partijama
+
+Live since 21.12. (5d3cad0c).
 
 ### Promijenjeno
 - **Moje partije** (liga, turnir i stranica ekipe): na popisu su i stolovi slobodnog prolaza (Slobodna runda, Slobodan prolaz u playoffu). U zbroju večeri ili turnira računaju se kao dobiveno kolo bez razlike, kao u poretku. Pločice „partije · P · I” na stranici ekipe ih ne broje, jer partija nije odigrana.
