@@ -2,6 +2,11 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 21.12.2026 · Admin u ekipi vidi Moja ekipa na statistici
+
+### Popravljeno
+- Na **Statistici lige i turnira** admin koji igra u ekipi sad vidi pilule **Moja ekipa · Svi**, kao i svaki igrač čija je ekipa igrala. Prije ih admin nije dobivao.
+
 ## 21.12.2026 · Najviše zvanja po partiji na ligi
 
 ### Promijenjeno

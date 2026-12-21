@@ -5205,3 +5205,12 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     one under it, the rows' text, a tournament in all; the old league assert changed for the intended change) and
     Playwright `c9-zvanja-po-partiji.spec.ts` (a finished league against the database: the first three, the line under
     the name, Cijeli poredak with the teams under the threshold without a place).
+
+216. **Admin koji igra u ekipi vidi Moja ekipa na statistici natjecanja** (the user, 21.12.: "zašto ne vidim moja ekipa a
+    dio sam neke ekipe"). The Moja ekipa · Svi pills on a league's or tournament's statistics (O77) took the viewer's
+    teams from the profile photos' lookup, which skips an admin's teams (an admin sees every photo, so it reads
+    nothing). An admin who plays in a team therefore never got the pills. The statistics now read the viewer's own
+    teams (`TeamPlayer` by player) for everyone. The unused `viewerTeamIds` and `viewerTeammates` of the photos'
+    module are gone. Joining a team later changes nothing: a team's statistics are its partije, whoever played them.
+    Test: db `teamStatsLoad.test.ts` (an admin in the team gets the team as `my_team_id`), red before the fix.
+

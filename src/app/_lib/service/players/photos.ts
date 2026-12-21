@@ -54,14 +54,6 @@ async function loadContext(viewer: Viewer): Promise<PhotoContext> {
   };
 }
 
-export async function viewerTeammates(viewer: Viewer): Promise<ReadonlySet<number>> {
-  return (await photoContext(viewer)).mates;
-}
-
-export async function viewerTeamIds(viewer: Viewer): Promise<ReadonlySet<number>> {
-  return (await photoContext(viewer)).teamIds;
-}
-
 // ---------- the bytes ----------
 
 const MESSAGES = {format: PHOTO_FORMAT_ERROR, size: PHOTO_SIZE_ERROR};
