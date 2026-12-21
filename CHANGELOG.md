@@ -2,47 +2,72 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 21.12.2026 · Ime ekipe na plavoj kartici otvara ekipu
+
+On development, not live yet.
+
+### Promijenjeno
+- **Početna · plava kartica** (liga i turnir): dodir na ime tvoje ekipe otvara stranicu ekipe. Ostatak kartice turnira i dalje otvara turnir.
+
 ## 21.12.2026 · Admin opet vidi Igrače ekipe na mobitelu
+
+Live since 21.12. (f21d3990).
 
 ### Popravljeno
 - **Ekipa (admin, mobitel):** kartica **Ekipa** (Statistika, Igrači, Natjecanja, Partije) opet se vidi. Ispod adminskih kartica bila je stisnuta na nulu, pa admin s mobitela nije mogao do popisa igrača (Dodaj igrača, Ukloni iz ekipe).
 
 ## 21.12.2026 · Naslov Top 3 otvara cijeli poredak
 
+Live since 21.12. (f21d3990).
+
 ### Promijenjeno
 - **Statistika lige i turnira · Svi:** dodir na naslov Top 3 kartice (npr. „Najbolji prolaz aduta”) otvara i zatvara cijeli poredak, isto kao gumb „Cijeli poredak” na dnu. Uz naslov je strelica.
 
 ## 21.12.2026 · iPhone: klizanje između ekrana se vraća
+
+Live since 21.12. (f21d3990).
 
 ### Promijenjeno
 - **iPhone i iPad** (Safari i aplikacija s početnog zaslona): ekrani opet klize kao prije. Popravak protiv praznog ekrana u aplikaciji s početnog zaslona ostaje; ekran se ponovno iscrta kad klizanje završi.
 
 ## 21.12.2026 · iPhone aplikacija s početnog zaslona bez praznog ekrana
 
+Live since 21.12. (f21d3990).
+
 ### Popravljeno
 - **Aplikacija s početnog zaslona iPhonea:** nakon promjene ekrana ekran je znao ostati potpuno prazan (i traka na dnu) dok se ne zascrolla. Sad se svaki novi ekran odmah ponovno iscrta. U Safariju se to nije događalo i tamo se ništa ne mijenja.
 
 ## 21.12.2026 · iPhone bez klizanja između ekrana
+
+Live since 21.12. (f21d3990).
 
 ### Popravljeno
 - **iPhone i iPad:** ekrani se mijenjaju odmah, bez animacije klizanja. Na iPhoneu se nakon nje ekran znao smrznuti (prazno dok ne zascrollaš), npr. Natjecanja → Statistika → Natrag. Na Androidu i računalu klizanje ostaje.
 
 ## 21.12.2026 · Plavi brojač na statistici turnira
 
+Live since 21.12. (f21d3990).
+
 ### Promijenjeno
 - **Statistika turnira · Moja ekipa:** na vrhu je sad isti plavi brojač kao na ligi (partije, dijeljenja, štiglje, bodovi, zvanja, sati kartanja) za tvoju ekipu na tom turniru. Rezultati zato više ne ponavljaju partije i ukupne bodove.
 
 ## 21.12.2026 · Brzo Natrag bez smrzavanja
+
+Live since 21.12. (f21d3990).
 
 ### Popravljeno
 - **Mobitel:** kad brzo dodirneš Natrag (ili drugu poveznicu) dok se novi ekran još uvlači, animacija se prekine i odmah se vidi sljedeći ekran. Prije su se dvije animacije znale preklopiti i ekran je na iPhoneu ostao prazan dok se ne zascrolla.
 
 ## 21.12.2026 · Admin u ekipi vidi Moja ekipa na statistici
 
+Live since 21.12. (f21d3990).
+
 ### Popravljeno
 - Na **Statistici lige i turnira** admin koji igra u ekipi sad vidi pilule **Moja ekipa · Svi**, kao i svaki igrač čija je ekipa igrala. Prije ih admin nije dobivao.
 
 ## 21.12.2026 · Najviše zvanja po partiji na ligi
+
+Live since 21.12. (f21d3990).
 
 ### Promijenjeno
 - **Statistika lige · Svi:** popis **Najviše zvanja** je sad **Najviše zvanja po partiji** (npr. 150,4), jer ekipe ne odigraju jednak broj partija. Ispod imena ekipe piše broj partija i ukupno bodova zvanja. Mjesto dobiju ekipe s barem pola partija lige; ostale su u Cijelom poretku ispod natpisa „Manje od pola partija lige”, sivo i bez mjesta. Duga imena ekipa prelaze u drugi red. Na turniru popis ostaje ukupno.

@@ -5282,3 +5282,10 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     `c9-statistika-svi.spec.ts` (the header opens every team and closes them, the button under the list follows, and
     the other way round), red before (no button in the header).
 
+223. **Okupljanje lige bez mjesta je ipak sljedeće natjecanje** (the user, 21.12.: "Bitno je samo vrijeme i datum,
+    mjesto nije preduvjet za prikazivanje kao sljedeće natjecanje"). A league night still to come is in Natjecanja ·
+    Sljedeće (and Tvoje) and on Početna's Sljedeća natjecanja once it has its date and its time, the night's own or the
+    league's; its place, the night's or the league's, is no longer needed (answers 22 and 33 wanted both). A row
+    without a place just leaves it out ("19:00", "Liga · 19:00"). A night without a time is still in none. Tests: unit
+    `natjecanja.test.ts` (`tabOfNight`: a night without its place is `sljedece`) and `homeStatus.test.ts`
+    (`nextCompetitions`: a night without its place is a row, one without its time isn't), red before (both in none).

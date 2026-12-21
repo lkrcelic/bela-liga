@@ -18,6 +18,7 @@ import {cardKolo, droppedCard, forfeitSheet, LEAVE_BETWEEN_PLAYOFF, playoffByeCa
 import {TransitionLink, useTransitionRouter} from "@/app/_lib/viewTransitions";
 import {color, font, shadow, tint} from "@/app/_styles/tokens";
 import {mapLinkProps} from "@/app/_ui/gathering/Gathering";
+import {TeamNameLink} from "@/app/_ui/teams/TeamNameLink";
 import {NextNightPlaceholder} from "@/app/_ui/home/HomeCards";
 import {InviteBox} from "@/app/_ui/home/InviteBox";
 import {useNow} from "@/app/_ui/home/LeagueArrival";
@@ -83,6 +84,7 @@ function NightCard({
   name,
   nameHref,
   team,
+  teamId,
   pill,
   place,
   onOpen,
@@ -95,6 +97,7 @@ function NightCard({
   name: string;
   nameHref?: string;
   team: string;
+  teamId?: number;
   pill?: React.ReactNode;
   place: PlaceRow | null;
   onOpen?: () => void;
@@ -138,7 +141,16 @@ function NightCard({
         {/* the team's name in three steps (FitText); the pill stays at the right */}
         <FitText sx={{flex: 1, fontWeight: 700}}>
           <Box component="strong" sx={{fontWeight: "inherit"}}>
-            {team}
+            {/* the team's name opens its page; the tap stays off the card (a tournament's card opens the tournament) */}
+            {teamId != null ? (
+              <Box component="span" onClick={(e: React.MouseEvent) => e.stopPropagation()}>
+                <TeamNameLink teamId={teamId} sx={{"&:focus-visible": {outline: `2px solid ${color.cream}`, outlineOffset: "2px"}}}>
+                  {team}
+                </TeamNameLink>
+              </Box>
+            ) : (
+              team
+            )}
           </Box>
         </FitText>
         {pill}
@@ -520,7 +532,7 @@ export function LeagueBlueCard({league, night, today, openTable, onChanged}: {le
   if (state === "end") {
     const end = endCard(evening?.end ?? null, evening?.end?.rating_change, evening?.kola ?? 0);
     return (
-      <NightCard title="Kraj večeri" name={league.league_name} team={league.team_name} pill={end.rating && <RatingPill {...end.rating} />} place={null} fade={fade}>
+      <NightCard title="Kraj večeri" name={league.league_name} team={league.team_name} teamId={league.team_id} pill={end.rating && <RatingPill {...end.rating} />} place={null} fade={fade}>
         <EndBox title={end.title} tiles={end.tiles} label="Dnevni poredak" href={`/league/${league.league_id}/daily-standings?date=${night}`} />
       </NightCard>
     );
@@ -530,7 +542,7 @@ export function LeagueBlueCard({league, night, today, openTable, onChanged}: {le
   // the date only before the day (Sljedeća večer), "sri 14. 10.", with the time when no place row says it
   const when = row ? nightLabel(night) : nightTimeLabel(night, time);
   return (
-    <NightCard title={title} date={tonight ? null : <DateChip text={when} href={`/raspored?league=${league.league_id}`} />} name={league.league_name} team={league.team_name} place={row} fade={fade}>
+    <NightCard title={title} date={tonight ? null : <DateChip text={when} href={`/raspored?league=${league.league_id}`} />} name={league.league_name} team={league.team_name} teamId={league.team_id} place={row} fade={fade}>
       {state === "invite" && <InviteBox path={`/league/${league.league_id}/standings`} what="ligu" title={league.league_name} text={`Liga ${league.league_name}: sljedeća večer ${nightLabel(night)}.`} />}
       {state === "ban" && arrival?.ban && (
         <CardBox label="Potvrda dolaska" icon={<BlockRoundedIcon aria-hidden />} title="Zabrana" text>
@@ -766,6 +778,7 @@ function TournamentTeamCard({
         name={t.name}
         nameHref={tournamentHref(t.id)}
         team={me.team_name}
+        teamId={me.team_id}
         pill={end.rating && <RatingPill {...end.rating} />}
         place={null}
         onOpen={() => router.push(tournamentHref(t.id))}
@@ -853,6 +866,7 @@ function TournamentTeamCard({
       name={t.name}
       nameHref={tournamentHref(t.id)}
       team={me.team_name}
+      teamId={me.team_id}
       pill={
         <Box component="span" sx={pillSx}>
           {waiting ? "Lista čekanja" : "Prijavljeni"}
