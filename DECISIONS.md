@@ -5237,3 +5237,15 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     `c9-statistika-natjecanje.spec.ts` (the counter's partije from the database, five tiles, no Partije or Ukupno bodova
     in Rezultati; its old asserts for no counter replaced for the intended change, DECISIONS 218).
 
+219. **Na iPhoneu i iPadu nema prijelaza između ekrana** (the user, 21.12., 11:38, with a screen recording, after 217 was
+    on development since 11:27: "Ponovio se bug na developmentu, išao sam na završena natjecanja na ligu na dnu te do
+    statistike i onda gumbom za nazad došao nazad na natjecanja di se sve zaledilo"). Skipping a running transition
+    (DECISIONS 217) was not enough: on the iPhone a transition still left the screen blank until it was scrolled, with
+    calm taps too. So on an iPhone or iPad pages change at once, without a view transition: `viewTransitionsSupported`
+    is false where `isAppleTouch` (Apple's vendor and a touch screen: every iOS browser is Apple's WebKit; a Mac's Safari
+    has no touch screen and keeps them). Told by the vendor, not the user agent, because the phone tests set an iPhone's
+    user agent on Chromium and keep their transitions (DECISIONS 217's test among them). Everything else (Android, the
+    computer) still slides. Tests: unit `appleTouch.test.ts` (iPhone and iPad yes; a Mac's Safari, Chrome, Android,
+    Firefox no) and Playwright `c9-brzo-natrag.spec.ts` (with Apple's vendor: Natjecanja → a finished tournament →
+    Statistika → Natrag → Natrag, no transition at all), red before the fix (four transitions).
+

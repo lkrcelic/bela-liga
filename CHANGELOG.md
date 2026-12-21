@@ -2,6 +2,11 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 21.12.2026 · iPhone bez klizanja između ekrana
+
+### Popravljeno
+- **iPhone i iPad:** ekrani se mijenjaju odmah, bez animacije klizanja. Na iPhoneu se nakon nje ekran znao smrznuti (prazno dok ne zascrollaš), npr. Natjecanja → Statistika → Natrag. Na Androidu i računalu klizanje ostaje.
+
 ## 21.12.2026 · Plavi brojač na statistici turnira
 
 ### Promijenjeno

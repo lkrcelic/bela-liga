@@ -2,6 +2,7 @@
 // Statistika and at once Natrag: on the user's iPhone two view transitions on top of each other left the screen blank
 // until it was scrolled. A navigation while a transition is running skips that one and goes through without its own,
 // so two never overlap. Reads only.
+import {escape} from "../../helpers/c3";
 import {expect, test} from "../../helpers/fixtures";
 
 test("Brzo Natrag dok se Statistika još uvlači: prijelaz se preskoči, drugi ne počinje, stranica turnira je odmah tu", async ({as, world, healthy}) => {
@@ -35,5 +36,35 @@ test("Brzo Natrag dok se Statistika još uvlači: prijelaz se preskoči, drugi n
   expect(await page.evaluate(() => (window as unknown as {vtStarted: number}).vtStarted)).toBe(1);
   expect(await page.evaluate(() => document.getAnimations().filter((a) => String((a.effect as KeyframeEffect | null)?.pseudoElement ?? "").includes("view-transition")).length)).toBe(0);
   await expect(page.getByRole("link", {name: /^Statistika Brojke i najbolji turnira/})).toBeVisible();
+  await healthy(page);
+});
+
+test("Na iPhoneu nema prijelaza: Natjecanja → Statistika → Natrag mijenjaju ekran odmah, bez ijednog prijelaza", async ({as, world, healthy}) => {
+  // DECISIONS 219: on the user's iPhone a transition still left the screen blank until it was scrolled, also with no
+  // second one on top, so an iPhone or iPad (Apple's vendor and a touch screen, as WebKit on iOS reports) has none.
+  // Chromium reports Google's vendor; here it says Apple's, as an iPhone does
+  const t = world.tournaments.finished;
+  const page = await as("player");
+  await page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, "vendor", {get: () => "Apple Computer, Inc."});
+    const w = window as unknown as {vtStarted: number};
+    w.vtStarted = 0;
+    const d = document as Document & {startViewTransition?: (update: () => Promise<void>) => unknown};
+    const start = d.startViewTransition?.bind(d);
+    if (start) d.startViewTransition = (update) => (w.vtStarted++, start(update));
+  });
+  await page.goto("/natjecanja?prikaz=zavrseno");
+  await page.getByRole("tabpanel").getByRole("link", {name: new RegExp(`^${escape(t.name)}, `)}).click();
+  await expect(page).toHaveURL(new RegExp(`/turniri/${t.id}$`));
+  await page.getByRole("link", {name: /^Statistika Brojke i najbolji turnira/}).click();
+  await expect(page).toHaveURL(new RegExp(`/turniri/${t.id}/statistika$`));
+  await page.getByRole("button", {name: "Natrag"}).click();
+  await expect(page).toHaveURL(new RegExp(`/turniri/${t.id}$`));
+  await page.getByRole("button", {name: "Natrag"}).click();
+  await expect(page).toHaveURL(/\/natjecanja/);
+  await expect(page.getByRole("tab", {name: "Završeno"})).toHaveAttribute("aria-selected", "true");
+  // four screens, no transition at all, nothing of one on <html>
+  expect(await page.evaluate(() => (window as unknown as {vtStarted: number}).vtStarted)).toBe(0);
+  await expect(page.locator("html")).not.toHaveAttribute("data-nav");
   await healthy(page);
 });

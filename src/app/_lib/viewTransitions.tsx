@@ -1,6 +1,7 @@
 "use client";
 
-// Route transitions with the View Transitions API (Chrome, Edge, Safari 18+). Browsers without it navigate normally.
+// Route transitions with the View Transitions API (Chrome, Edge, Safari 18+ on a Mac; not on an iPhone or iPad,
+// DECISIONS 219). Browsers without it navigate normally.
 //
 // document.startViewTransition takes a snapshot, runs the update and animates to the new state once the update's
 // promise resolves. A Next.js navigation is asynchronous, so the promise resolves when <RouteTransitions /> (in the
@@ -13,6 +14,7 @@
 //   back     the reverse
 //   morph    elements with the same view-transition-name morph (Start Game card -> scoreboard), the rest crossfades
 
+import {isAppleTouch} from "@/app/_lib/appleTouch";
 import {noteReplace, noteReplaceLoad, notePop, recordNavigation} from "@/app/_lib/navStack";
 import Link from "next/link";
 import {usePathname, useRouter, useSearchParams} from "next/navigation";
@@ -27,8 +29,10 @@ let pendingCommit: (() => void) | null = null;
 // the transition on screen now, from its start until it has finished animating
 let running: ViewTransition | null = null;
 
+// Not on an iPhone or iPad (DECISIONS 219): there a transition now and then left the screen blank until it was
+// scrolled, also with no second one on top (DECISIONS 217), so pages change there at once, without one
 export function viewTransitionsSupported(): boolean {
-  return typeof document !== "undefined" && typeof (document as DocumentWithVT).startViewTransition === "function";
+  return typeof document !== "undefined" && typeof (document as DocumentWithVT).startViewTransition === "function" && !isAppleTouch(navigator);
 }
 
 // The direction of the transition running right now, if any (pages use it to skip their own CSS entry animation)
