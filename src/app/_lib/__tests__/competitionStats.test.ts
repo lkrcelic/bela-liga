@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import {test} from "node:test";
 import {computeHandTotals} from "../bela/scoring";
 import {competitionHall, hallOfFame, HALL_TOP} from "../stats/competitionStats";
-import {competitionsSentence, everyNth, hallOfFameTiles, hallSummaries, hallValue, pctText, shortPoints, zvanjeTitle} from "../stats/statsView";
+import {competitionsSentence, everyNth, hallLineSub, hallOfFameTiles, hallSummaries, hallValue, pctText, shortPoints, zvanjeTitle} from "../stats/statsView";
 import {globalPercents} from "../stats/percents";
 import type {StatHand, StatMatch, ZvanjeType} from "../stats/teamStats";
 
@@ -107,7 +107,9 @@ test("the lists: every team in order without a threshold, no Najbrži list (the 
   assert.deepEqual(list("hrabri"), [["C", 100], ["A", 50], ["B", 40]]);
   // the opponent's falls: A brought down both of B's calls, B one of A's and C's three; C's opponent never called
   assert.deepEqual(list("rusi"), [["A", 100], ["B", 33.3]]);
-  assert.deepEqual(list("zvanja"), [["B", 200], ["A", 100]]);
+  // a league's zvanja per partija with hands (DECISIONS 215): B 200 in 3, A 100 in 2; a tournament's in all
+  assert.deepEqual(list("zvanja"), [["B", 66.7], ["A", 50]]);
+  assert.deepEqual(competitionHall(ms, {kind: "tournament", id: 1, name: "Kup"}).lists.find((l) => l.key === "zvanja")!.lines.map((x) => [x.team_name, x.value]), [["B", 200], ["A", 100]]);
   assert.deepEqual(list("stiglje"), [["A", 2]]);
   assert.deepEqual(h.lists.map((l) => l.key), ["prolaz", "hrabri", "rusi", "zvanja", "stiglje", "niz"]);
   assert.deepEqual(list("niz"), [["A", 2], ["C", 1]]);
@@ -190,6 +192,36 @@ test("Kuća slavnih: the percentage Top 3 lists only for teams with 100 partije 
   // no Najviše zvanja over all time: it only follows the partije played (the user, 20.12.); a competition keeps it
   assert.deepEqual(h.lists.map((l) => l.key), ["prolaz", "hrabri", "rusi", "stiglje", "niz"]);
   assert.equal("records" in h, false);
+});
+
+test("a league's Najviše zvanja po partiji (option D, DECISIONS 215): a place from half the league's partije, the rest after it without one; a tournament's stays in all", () => {
+  // D shows a 100 and a 50 in its only partija against C: the best per partija, but under half of B's 3 partije
+  const D = 4;
+  const withD = [...ms, match({team1: D, team2: C, names: ["D", "C"], hands: [real({caller: 1, game: [100, 62], zvanja: [[100, 50], []]})]})];
+  const z = competitionHall(withD, {kind: "league", id: 1, name: "Jesen"}).lists.find((l) => l.key === "zvanja")!;
+  assert.deepEqual([z.title, z.unit, z.min_partije], ["Najviše zvanja po partiji", "po_partiji", 2]);
+  // A has the rounded-up half (2 of 3): it keeps its place; C showed no zvanja and isn't listed
+  assert.deepEqual(z.lines.map((x) => [x.team_name, x.value, x.partije, x.total]), [["B", 66.7, 3, 200], ["A", 50, 2, 100]]);
+  assert.deepEqual(z.unranked!.map((x) => [x.team_name, x.value, x.partije, x.total]), [["D", 150, 1, 150]]);
+  // what the rows say: one decimal, the partije and the total under the name
+  assert.deepEqual([hallValue("po_partiji", 66.7), hallValue("po_partiji", 50)], ["66,7", "50,0"]);
+  assert.deepEqual([hallLineSub(z.lines[0]), hallLineSub(z.unranked![0]), hallLineSub({})], ["3 partije · 200 ukupno", "1 partija · 150 ukupno", null]);
+  // exactly half keeps its place: B played 4 partije, A 2 (an even most, so half is 2 without rounding)
+  const E = 5;
+  const even = [
+    match({hands: [real({caller: 1, game: [100, 62], zvanja: [[20], []]})]}),
+    match({hands: [real({caller: 1, game: [100, 62]})]}),
+    match({team1: B, team2: E, names: ["B", "E"], hands: [real({caller: 1, game: [100, 62], zvanja: [[50], []]})]}),
+    match({team1: B, team2: E, names: ["B", "E"], hands: [real({caller: 1, game: [100, 62]})]}),
+  ];
+  const ze = competitionHall(even, {kind: "league", id: 1, name: "Jesen"}).lists.find((l) => l.key === "zvanja")!;
+  assert.equal(ze.min_partije, 2);
+  assert.deepEqual(ze.lines.map((x) => [x.team_name, x.partije]), [["B", 4], ["A", 2]]);
+  assert.deepEqual(ze.unranked, []);
+  // a tournament keeps the points in all, with every team ranked
+  const t = competitionHall(withD, {kind: "tournament", id: 1, name: "Kup"}).lists.find((l) => l.key === "zvanja")!;
+  assert.deepEqual([t.title, t.unit, t.unranked], ["Najviše zvanja", "", undefined]);
+  assert.deepEqual(t.lines.map((x) => [x.team_name, x.value]), [["B", 200], ["D", 150], ["A", 100]]);
 });
 
 test("Kuća slavnih on the screen: how many leagues and tournaments, a list's value, each section's first place (O86)", () => {

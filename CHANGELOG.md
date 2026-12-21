@@ -2,6 +2,11 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 21.12.2026 · Najviše zvanja po partiji na ligi
+
+### Promijenjeno
+- **Statistika lige · Svi:** popis **Najviše zvanja** je sad **Najviše zvanja po partiji** (npr. 150,4), jer ekipe ne odigraju jednak broj partija. Ispod imena ekipe piše broj partija i ukupno bodova zvanja. Mjesto dobiju ekipe s barem pola partija lige; ostale su u Cijelom poretku ispod natpisa „Manje od pola partija lige”, sivo i bez mjesta. Duga imena ekipa prelaze u drugi red. Na turniru popis ostaje ukupno.
+
 ## 21.12.2026 · Rekordi: zvanja natrag, bez dijeljenja
 
 Live since 21.12. (1d6df598).

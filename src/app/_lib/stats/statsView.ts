@@ -1,6 +1,6 @@
 // What the Statistika screen writes (canvas Ekipa · redizajn S1, S2, D1): the closed sections' summaries, the streak,
 // the records' lines, numbers in Croatian. Pure; StatsParts.tsx draws them.
-import {plural} from "@/app/_lib/ui/text";
+import {count, NOUN, plural} from "@/app/_lib/ui/text";
 import type {HallList, HallOfFame} from "./competitionStats";
 import {ZVANJA, type Figure, type StatRecord, type StatsScope, type StreakFact, type TeamStats, type TournamentTeamStats} from "./teamStats";
 
@@ -148,9 +148,14 @@ export function hallOfFameTiles(c: {partije: number; dijeljenja: number; stiglje
 }
 
 
-// a list's value: "84 %", "214"
+// a list's value: "84 %", "214", per partija "150,4"
 export function hallValue(unit: HallList["unit"], v: number): string {
-  return unit === "%" ? pctText(v) : num(v);
+  return unit === "%" ? pctText(v) : unit === "po_partiji" ? num(v, 1) : num(v);
+}
+
+// the line under a team's name in a list per partija: "24 partije · 3610 ukupno" (DECISIONS 215)
+export function hallLineSub(l: {partije?: number; total?: number}): string | null {
+  return l.partije == null ? null : [count(l.partije, NOUN.partija), l.total != null ? `${num(l.total)} ukupno` : null].filter(Boolean).join(" · ");
 }
 
 // a section's summary is its first place (O86): "1. Žabe · 214 pobjeda", "1. Kumovi · 66 % · 100+ partija", ...

@@ -9,7 +9,7 @@ import useIsDesktop from "@/app/_hooks/useIsDesktop";
 import useNavStack from "@/app/_hooks/useNavStack";
 import useTeamStats from "@/app/_hooks/useTeamStats";
 import type {CompetitionHall, HallList, HallRecord} from "@/app/_lib/stats/competitionStats";
-import {hallOfFameTiles, hallValue} from "@/app/_lib/stats/statsView";
+import {hallLineSub, hallOfFameTiles, hallValue} from "@/app/_lib/stats/statsView";
 import {BlueCounter} from "./BlueCounter";
 import {recordRow} from "@/app/_lib/stats/statsView";
 import {TransitionLink} from "@/app/_lib/viewTransitions";
@@ -38,8 +38,22 @@ function Counter({hall, desktop}: {hall: CompetitionHall; desktop: boolean}) {
   return <BlueCounter label="Brojač natjecanja" sentence={null} tiles={hallOfFameTiles(hall.counter)} desktop={desktop} />;
 }
 
-// ranked teams: the place (the first three in their medal colours), the team (opens its page) and the figure
-export function RankedLines({lines, value, empty = "Još nema podataka."}: {lines: {team_id: number; team_name: string}[]; value: (i: number) => React.ReactNode; empty?: string}) {
+// ranked teams: the place (the first three in their medal colours), the team (opens its page) and the figure. With
+// `sub` a line under the name, and the name may take two lines (a list per partija, DECISIONS 215); `unranked`: the
+// teams under a list's threshold, grey, a dash for the place
+export function RankedLines({
+  lines,
+  value,
+  sub,
+  unranked = false,
+  empty = "Još nema podataka.",
+}: {
+  lines: {team_id: number; team_name: string}[];
+  value: (i: number) => React.ReactNode;
+  sub?: (i: number) => string | null;
+  unranked?: boolean;
+  empty?: string;
+}) {
   if (lines.length === 0) {
     return (
       <Box component="p" sx={{m: 0, p: "10px 16px 14px", fontSize: 13.5, color: color.muted}}>
@@ -50,14 +64,33 @@ export function RankedLines({lines, value, empty = "Još nema podataka."}: {line
   return (
     <Box component="ol" sx={{m: 0, p: "0 16px 4px", listStyle: "none"}}>
       {lines.map((l, i) => (
-        <Box key={l.team_id} component="li" sx={{display: "flex", alignItems: "center", gap: "10px", height: 42, borderTop: i ? `1px solid ${tint.navy[8]}` : "none"}}>
-          <Box component="span" aria-label={`${i + 1}.`} sx={{width: 24, height: 24, borderRadius: "12px", flex: "none", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 800, background: i < 3 ? MEDAL_BG[i] : color.paper, color: i < 3 ? MEDAL_FG[i] : color.muted}}>
-            {i + 1}
-          </Box>
-          <Box component={TransitionLink} href={`/teams/${l.team_id}`} sx={{flex: 1, minWidth: 0, fontSize: 15, fontWeight: 600, color: color.ink, textDecoration: "none", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>
-            {l.team_name}
-          </Box>
-          <Box component="b" sx={{display: "flex", gap: "7px", flex: "none", alignItems: "center", fontFamily: font.display, fontSize: 17, fontWeight: 800, fontVariantNumeric: "tabular-nums"}}>
+        <Box key={l.team_id} component="li" sx={{display: "flex", alignItems: "center", gap: "10px", ...(sub ? {minHeight: 56, py: "7px", boxSizing: "border-box"} : {height: 42}), borderTop: i ? `1px solid ${tint.navy[8]}` : "none"}}>
+          {unranked ? (
+            <Box component="span" aria-label="bez mjesta" sx={{width: 24, height: 24, borderRadius: "12px", flex: "none", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 800, color: color.muted, boxShadow: `inset 0 0 0 1.5px ${tint.navy[18]}`}}>
+              –
+            </Box>
+          ) : (
+            <Box component="span" aria-label={`${i + 1}.`} sx={{width: 24, height: 24, borderRadius: "12px", flex: "none", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 800, background: i < 3 ? MEDAL_BG[i] : color.paper, color: i < 3 ? MEDAL_FG[i] : color.muted}}>
+              {i + 1}
+            </Box>
+          )}
+          {sub ? (
+            <Box sx={{flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "2px"}}>
+              <Box component={TransitionLink} href={`/teams/${l.team_id}`} sx={{fontSize: 15, fontWeight: 600, lineHeight: 1.25, color: unranked ? color.muted : color.ink, textDecoration: "none", overflowWrap: "anywhere"}}>
+                {l.team_name}
+              </Box>
+              {sub(i) && (
+                <Box component="span" sx={{fontSize: 12.5, lineHeight: 1.3, color: color.muted}}>
+                  {sub(i)}
+                </Box>
+              )}
+            </Box>
+          ) : (
+            <Box component={TransitionLink} href={`/teams/${l.team_id}`} sx={{flex: 1, minWidth: 0, fontSize: 15, fontWeight: 600, color: color.ink, textDecoration: "none", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>
+              {l.team_name}
+            </Box>
+          )}
+          <Box component="b" sx={{display: "flex", gap: "7px", flex: "none", alignItems: "center", fontFamily: font.display, fontSize: 17, fontWeight: 800, fontVariantNumeric: "tabular-nums", color: unranked ? color.muted : undefined}}>
             {value(i)}
           </Box>
         </Box>
@@ -66,16 +99,28 @@ export function RankedLines({lines, value, empty = "Još nema podataka."}: {line
   );
 }
 
-// the first three of a list, "Cijeli poredak" opens every team
+// the first three of a list, "Cijeli poredak" opens every team; a list per partija also names the partije and the
+// total under each team, and after the ranked teams lists those under its threshold without a place (DECISIONS 215)
 export function TopLines({list}: {list: HallList}) {
   const [all, setAll] = useState(false);
   const lines = all ? list.lines : list.lines.slice(0, 3);
+  const unranked = list.unranked ?? [];
+  const every = list.lines.length + unranked.length;
+  const perPartija = list.unit === "po_partiji";
   return (
     <>
-      <RankedLines lines={lines} value={(i) => hallValue(list.unit, lines[i].value)} />
-      {list.lines.length > 3 && (
+      <RankedLines lines={lines} value={(i) => hallValue(list.unit, lines[i].value)} sub={perPartija ? (i) => hallLineSub(lines[i]) : undefined} />
+      {all && unranked.length > 0 && (
+        <>
+          <Box component="p" sx={{m: "0 16px", p: "10px 0 4px", borderTop: `1px dashed ${tint.navy[25]}`, fontSize: 12, fontWeight: 700, color: color.muted}}>
+            Manje od pola partija lige · bez mjesta
+          </Box>
+          <RankedLines lines={unranked} unranked value={(i) => hallValue(list.unit, unranked[i].value)} sub={(i) => hallLineSub(unranked[i])} />
+        </>
+      )}
+      {every > 3 && (
         <Box component="button" type="button" aria-expanded={all} onClick={() => setAll((x) => !x)} sx={{...buttonBase, width: "100%", height: 42, borderTop: `1px solid ${tint.navy[8]}`, fontSize: 13.5, fontWeight: 700, color: color.navy}}>
-          {all ? "Samo prva tri" : `Cijeli poredak (${list.lines.length})`}
+          {all ? "Samo prva tri" : `Cijeli poredak (${every})`}
         </Box>
       )}
     </>

@@ -9,10 +9,13 @@ import {accumulate, minutesOf, ordered, streaks, teamRecords, type StatMatch, ty
 // October 2026)
 export type HallCounter = {partije: number; dijeljenja: number; stiglje: number; bodovi: number; broj_zvanja: number; zvanja: number; sati: number};
 
-// one line of a list: the team and its figure (what it is: the list's unit)
-export type HallLine = {team_id: number; team_name: string; value: number};
+// one line of a list: the team and its figure (what it is: the list's unit); a list per partija also says over how
+// many partije and the total (the line under the team's name)
+export type HallLine = {team_id: number; team_name: string; value: number; partije?: number; total?: number};
 export type HallListKey = "prolaz" | "hrabri" | "rusi" | "zvanja" | "stiglje" | "niz";
-export type HallList = {key: HallListKey; title: string; unit: "%" | ""; lines: HallLine[]};
+// "po_partiji": one decimal. `unranked`: the teams under the list's threshold (`min_partije`), after the ranked ones,
+// without a place (a league's Najviše zvanja po partiji, DECISIONS 215)
+export type HallList = {key: HallListKey; title: string; unit: "%" | "" | "po_partiji"; lines: HallLine[]; unranked?: HallLine[]; min_partije?: number};
 
 // a record of the competition: whose it was, against whom
 export type HallRecord = StatRecord & {team: string};
@@ -65,9 +68,32 @@ const namesOf = (matches: StatMatch[]) => {
 };
 const rank = (lines: HallLine[], asc = false) => lines.sort((a, b) => (asc ? a.value - b.value : b.value - a.value) || a.team_name.localeCompare(b.team_name, "hr"));
 
+// A league's Najviše zvanja (DECISIONS 215, canvas Ekipa · redizajn N4, option D): the teams don't play the same
+// number of partije, so the points of zvanja per partija with hands, on one decimal. A place only for a team with at
+// least half the league's partije (half of the most any team played with hands, rounded up); the others follow
+// without a place, in the same order.
+type TeamAcc = NonNullable<ReturnType<ReturnType<typeof accumulate>["get"]>>;
+function zvanjaPerPartija(entries: [number, TeamAcc][], line: (id: number, value: number) => HallLine): HallList {
+  const most = entries.reduce((m, [, a]) => Math.max(m, a.belaPartije), 0);
+  const min = Math.ceil(most / 2);
+  const rows = entries
+    .filter(([, a]) => a.annPoints > 0 && a.belaPartije > 0)
+    .map(([id, a]) => ({ratio: a.annPoints / a.belaPartije, enough: a.belaPartije >= min, line: {...line(id, Math.round((a.annPoints / a.belaPartije) * 10) / 10), partije: a.belaPartije, total: a.annPoints}}))
+    .sort((x, y) => y.ratio - x.ratio || x.line.team_name.localeCompare(y.line.team_name, "hr"));
+  return {
+    key: "zvanja",
+    title: "Najviše zvanja po partiji",
+    unit: "po_partiji",
+    lines: rows.filter((r) => r.enough).map((r) => r.line),
+    unranked: rows.filter((r) => !r.enough).map((r) => r.line),
+    min_partije: min,
+  };
+}
+
 // the Top 3 lists, every team in order: a percentage list only for teams with at least `minBela` partije with hands
-// (none on a competition, O50; 100 in Kuća slavnih, O53); the longest streak when asked (a tournament has none, O45)
-function listsOf(matches: StatMatch[], opts: {streak: boolean; minBela: number}): HallList[] {
+// (none on a competition, O50; 100 in Kuća slavnih, O53); the longest streak when asked (a tournament has none, O45);
+// in a league Najviše zvanja per partija (DECISIONS 215)
+function listsOf(matches: StatMatch[], opts: {streak: boolean; minBela: number; zvanjaPerPartija?: boolean}): HallList[] {
   const names = namesOf(matches);
   const byTeam = accumulate(matches);
   const line = (id: number, value: number): HallLine => ({team_id: id, team_name: names.get(id) ?? `Ekipa ${id}`, value});
@@ -77,7 +103,7 @@ function listsOf(matches: StatMatch[], opts: {streak: boolean; minBela: number})
     {key: "prolaz", title: "Najbolji prolaz aduta", unit: "%", lines: rank(pctTeams.filter(([, a]) => a.called > 0).map(([id, a]) => line(id, pct1(a.passed, a.called)!)))},
     {key: "hrabri", title: "Najhrabriji", unit: "%", lines: rank(pctTeams.filter(([, a]) => a.hands > 0).map(([id, a]) => line(id, pct1(a.called, a.hands)!)))},
     {key: "rusi", title: "Najviše ruše", unit: "%", lines: rank(pctTeams.filter(([, a]) => a.oppCalled > 0).map(([id, a]) => line(id, pct1(a.oppFell, a.oppCalled)!)))},
-    {key: "zvanja", title: "Najviše zvanja", unit: "", lines: rank(entries.filter(([, a]) => a.annPoints > 0).map(([id, a]) => line(id, a.annPoints)))},
+    opts.zvanjaPerPartija ? zvanjaPerPartija(entries, line) : {key: "zvanja", title: "Najviše zvanja", unit: "", lines: rank(entries.filter(([, a]) => a.annPoints > 0).map(([id, a]) => line(id, a.annPoints)))},
     {key: "stiglje", title: "Najviše štiglji", unit: "", lines: rank(entries.filter(([, a]) => a.stiglje > 0).map(([id, a]) => line(id, a.stiglje)))},
   ];
   // the longest run of wins: a league's (a tournament has no streak, O45)
@@ -116,7 +142,7 @@ function recordsOf(matches: StatMatch[]): HallRecord[] {
 }
 
 export function competitionHall(matches: StatMatch[], scope: {kind: CompetitionKind; id: number; name: string}, myTeamId: number | null = null): CompetitionHall {
-  return {scope, ...countsOf(matches), lists: listsOf(matches, {streak: scope.kind === "league", minBela: 0}), records: recordsOf(matches), my_team_id: myTeamId};
+  return {scope, ...countsOf(matches), lists: listsOf(matches, {streak: scope.kind === "league", minBela: 0, zvanjaPerPartija: scope.kind === "league"}), records: recordsOf(matches), my_team_id: myTeamId};
 }
 
 // ---------- Kuća slavnih (package 4) ----------

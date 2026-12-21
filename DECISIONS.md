@@ -5189,3 +5189,19 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     records, the summaries: no best hand, though the partije had a štiglja and 200 in one dijeljenje; the zvanja
     record's row: its title, how many zvanja in place of the score, the points) and
     `competitionStats.test.ts` (the competition's records), changed for the intended change (DECISIONS 214).
+
+215. **Najviše zvanja po partiji na ligi** (the user, 21.12.: "kod lige najviše zvanja sekciji, trebamo nekako prikazati
+    koliko je to zvanja po partiji za tu ekipu jer nisu sve ekipe odigrale jednak broj partija… uzmi u obzir dugačka
+    imena"; four options on canvas Ekipa · redizajn N1–N4, then "idemo s opcijom D", with the comment "manje od pola
+    partija lige stavi natpis"; STATISTIKA_PLAN.md O111). On a league's Svi the list is Najviše zvanja po partiji: the
+    points of zvanja per partija with hands, on one decimal. A place only for a team with at least half the league's
+    partije, which is half of the most partije with hands any team of the league played, rounded up (a team with
+    exactly half keeps its place). The others follow under "Manje od pola partija lige · bez mjesta", grey, with a
+    dash for the place, in the same order; Cijeli poredak counts them too. Under each name: "24 partije · 3610
+    ukupno", and a long name takes two lines instead of an ellipsis. A team that showed no zvanje isn't listed, as
+    before. A tournament keeps Najviše zvanja in all (its teams play about as many partije); Kuća slavnih has no
+    zvanja list (DECISIONS 203). The API's list gains `unit: "po_partiji"`, `unranked`, `min_partije`, and each line
+    `partije` and `total`. Tests: `competitionStats.test.ts` (per partija, the threshold with a team at exactly half (an even most) and
+    one under it, the rows' text, a tournament in all; the old league assert changed for the intended change) and
+    Playwright `c9-zvanja-po-partiji.spec.ts` (a finished league against the database: the first three, the line under
+    the name, Cijeli poredak with the teams under the threshold without a place).
