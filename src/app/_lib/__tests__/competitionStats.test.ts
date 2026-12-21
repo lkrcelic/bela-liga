@@ -120,12 +120,11 @@ test("the competition's records: the best of every team's, with whose it was", (
   assert.deepEqual([by("biggest").value, by("biggest").team, by("biggest").match.opponent], [601, "A", "B"]);
   // A and C both won by 301: the tie keeps the first time (A on 1.11.), though C's partija comes first in the list
   assert.deepEqual([by("thinnest").value, by("thinnest").team, by("thinnest").match.date], [301, "A", "2026-11-01"]);
-  // the most štiglje: A's one in a partija (the tie keeps the first); no most zvanja in a partija, though B had 200
-  // in one (DECISIONS 213)
+  // the most zvanja in a partija: B's 200; the most štiglje: A's one in a partija (the tie keeps the first)
+  assert.deepEqual([by("zvanja").value, by("zvanja").team], [200, "B"]);
   assert.deepEqual([by("stiglje").value, by("stiglje").team, by("stiglje").match.date], [1, "A", "2026-11-01"]);
-  assert.deepEqual(r.map((x) => x.kind), ["biggest", "thinnest", "stiglje", "hand"]);
-  // C fell with B's 200 on the table: B took 162 and every zvanje, the best hand
-  assert.deepEqual([by("hand").value, by("hand").team], [362, "B"]);
+  // no best hand, though B took 362 in one when C fell with B's 200 on the table (DECISIONS 214)
+  assert.deepEqual(r.map((x) => x.kind), ["biggest", "thinnest", "zvanja", "stiglje"]);
 });
 
 test("what the screen shows: a percentage with a decimal comma only when needed, a dash for none; the blue counter's tiles with their plurals (a competition's too, DECISIONS 209)", () => {
