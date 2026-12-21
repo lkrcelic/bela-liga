@@ -5299,3 +5299,13 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     `zavrseno.test.ts` (`myGames`, `tournamentGames`: the bye's table is a pobjeda), `teamPage.test.ts`
     (`partijeTotals` counts none for it), red before; db `teamHistory.test.ts` (the bye's table is listed as Slobodna
     runda, the card's partije unchanged).
+
+225. **Sljedeća natjecanja ostaju na Početnoj i kad nemaju što pokazati** (the user, 21.12.: "ako i nema natjecanja
+    treba pisati ime sekcije", then on the canvas "Početna bez natjecanja": bigger, with an icon, a short grey line).
+    With nothing to list, the section keeps its title and Sva over a QuietCard with the trophy: "Nema nadolazećih
+    natjecanja" · "Ni jednog na koje nisi prijavljen." It shows once the league list and every listed league's nights
+    are read (`nextListSettled`), so it doesn't flash before the rows; a league whose nights don't load counts as read
+    with none. What the list holds is unchanged (answer 30, the user again 21.12.: "kao dosad"): open tournaments and
+    the nights of leagues the player isn't in, not the player's own league's later nights. Status 3 still has no
+    section. Tests: unit `homeStatus.test.ts` (`nextListSettled`), Playwright `nav-pocetna.spec.ts` › kad nema
+    nijednog sljedećeg natjecanja… (red before: the section wasn't there).
