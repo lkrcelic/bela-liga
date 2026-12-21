@@ -5171,3 +5171,12 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     colour; changed for the intended change) and Playwright `c9-ekipa-redizajn.spec.ts` (a team with a trophy and
     achievements, more than four in all, and one with only achievements: the row's badges by role and name in that
     order, +N for the rest, opening Bedževi). Each badge in the row is an image named as on Bedževi.
+
+213. **Rekordi bez najviše bodova zvanja u partiji** (the user, 21.12.: "Iz rekordi makni sekciju najviše bodova u
+    partiji"; the only record of points in a partija is "Najviše bodova zvanja u partiji"). Rekordi ekipe (on the team,
+    on a league or a tournament) and Rekordi natjecanja (the league's and the tournament's Statistika) keep the biggest
+    and the thinnest win, the most štiglje in a partija and the most points in a dijeljenje. Zvanja stay in their own
+    section (Zvanja, Zvanja po vrsti), as before. The summary of the closed section counts one record fewer. Tests:
+    `teamStats.test.ts` (the team's records over all, on a tournament and the summary: no zvanja record, though the
+    partije had zvanja) and `competitionStats.test.ts` (the competition's records), both changed for the intended
+    change (DECISIONS 213).

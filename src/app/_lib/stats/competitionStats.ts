@@ -101,7 +101,6 @@ function recordsOf(matches: StatMatch[]): HallRecord[] {
   const better: Record<StatRecord["kind"], (a: number, b: number) => boolean> = {
     biggest: (a, b) => a > b,
     thinnest: (a, b) => a < b,
-    zvanja: (a, b) => a > b,
     stiglje: (a, b) => a > b,
     hand: (a, b) => a > b,
   };
@@ -112,7 +111,7 @@ function recordsOf(matches: StatMatch[]): HallRecord[] {
       if (!cur || better[r.kind](r.value, cur.value) || (r.value === cur.value && earlier)) best.set(r.kind, {...r, team: names.get(id) ?? ""});
     }
   }
-  const ORDER: StatRecord["kind"][] = ["biggest", "thinnest", "zvanja", "stiglje", "hand"];
+  const ORDER: StatRecord["kind"][] = ["biggest", "thinnest", "stiglje", "hand"];
   return ORDER.map((k) => best.get(k)).filter((r): r is HallRecord => r != null);
 }
 
