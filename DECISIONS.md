@@ -5189,3 +5189,96 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     records, the summaries: no best hand, though the partije had a štiglja and 200 in one dijeljenje; the zvanja
     record's row: its title, how many zvanja in place of the score, the points) and
     `competitionStats.test.ts` (the competition's records), changed for the intended change (DECISIONS 214).
+
+215. **Najviše zvanja po partiji na ligi** (the user, 21.12.: "kod lige najviše zvanja sekciji, trebamo nekako prikazati
+    koliko je to zvanja po partiji za tu ekipu jer nisu sve ekipe odigrale jednak broj partija… uzmi u obzir dugačka
+    imena"; four options on canvas Ekipa · redizajn N1–N4, then "idemo s opcijom D", with the comment "manje od pola
+    partija lige stavi natpis"; STATISTIKA_PLAN.md O111). On a league's Svi the list is Najviše zvanja po partiji: the
+    points of zvanja per partija with hands, on one decimal. A place only for a team with at least half the league's
+    partije, which is half of the most partije with hands any team of the league played, rounded up (a team with
+    exactly half keeps its place). The others follow under "Manje od pola partija lige · bez mjesta", grey, with a
+    dash for the place, in the same order; Cijeli poredak counts them too. Under each name: "24 partije · 3610
+    ukupno", and a long name takes two lines instead of an ellipsis. A team that showed no zvanje isn't listed, as
+    before. A tournament keeps Najviše zvanja in all (its teams play about as many partije); Kuća slavnih has no
+    zvanja list (DECISIONS 203). The API's list gains `unit: "po_partiji"`, `unranked`, `min_partije`, and each line
+    `partije` and `total`. Tests: `competitionStats.test.ts` (per partija, the threshold with a team at exactly half (an even most) and
+    one under it, the rows' text, a tournament in all; the old league assert changed for the intended change) and
+    Playwright `c9-zvanja-po-partiji.spec.ts` (a finished league against the database: the first three, the line under
+    the name, Cijeli poredak with the teams under the threshold without a place).
+
+216. **Admin koji igra u ekipi vidi Moja ekipa na statistici natjecanja** (the user, 21.12.: "zašto ne vidim moja ekipa a
+    dio sam neke ekipe"). The Moja ekipa · Svi pills on a league's or tournament's statistics (O77) took the viewer's
+    teams from the profile photos' lookup, which skips an admin's teams (an admin sees every photo, so it reads
+    nothing). An admin who plays in a team therefore never got the pills. The statistics now read the viewer's own
+    teams (`TeamPlayer` by player) for everyone. The unused `viewerTeamIds` and `viewerTeammates` of the photos'
+    module are gone. Joining a team later changes nothing: a team's statistics are its partije, whoever played them.
+    Test: db `teamStatsLoad.test.ts` (an admin in the team gets the team as `my_team_id`), red before the fix.
+
+217. **Brzi drugi dodir dok se ekran još uvlači preskoči prijelaz** (the user, 21.12.: "u pregledu igrača, kada idem na
+    ekran natjecanja i onda na statistike na brzo nazad na natjecanja, negdje u tim tranzicijama se smrzne" — the screen
+    stays blank until it is scrolled, on the phone; then "Napravi opciju 1"). A navigation used to start its own view
+    transition even while the previous one was still animating, so two ran on top of each other; on the user's iPhone
+    (Safari) that left the screen blank until a scroll made it paint. Now a navigation while a transition is on screen
+    (from its start until it has finished animating) skips that transition and goes through without one of its own: the
+    new screen is there at once. A calm tap still slides as before. Not seen in Chromium or headless WebKit (they paint
+    it right), so the user checks it on the phone; if it still freezes on calm taps, the next step is no transitions on
+    an iPhone at all (option 2). Test: Playwright `c9-brzo-natrag.spec.ts` (Statistika of a finished tournament, Natrag
+    while it slides in, with the slide stretched to 3 s: one transition in all, none left on screen, the tournament's
+    page there), red before the fix (two transitions).
+
+218. **Plavi brojač i na statistici ekipe na turniru** (the user, 21.12.: "zašto na developmentu nemam plavi box s
+    generalnom statistikom za moju ekipu?", then "Dodaj na turnir"; STATISTIKA_PLAN.md O112). Moja ekipa on a
+    tournament's statistics (the reduced view) opens with the same blue counter as on a league (DECISIONS 206, 208),
+    of the team's partije on that tournament: partije as the big number, then dijeljenja · štiglje · bodovi · zvanja
+    shown · hours of play; no line under the big number (the page names the tournament). Its Rezultati no longer
+    repeats them: the Partije and Ukupno bodova rows are gone, Pobjede – porazi (with the place) and Gol razlika stay,
+    as on a league. `TournamentTeamStats` gains `counter`. This undoes DECISIONS 206's "A tournament's reduced view has
+    none". Tests: `teamStats.test.ts` (the counter of the tournament only, not the league's partija) and Playwright
+    `c9-statistika-natjecanje.spec.ts` (the counter's partije from the database, five tiles, no Partije or Ukupno bodova
+    in Rezultati; its old asserts for no counter replaced for the intended change, DECISIONS 218).
+
+219. **Na iPhoneu i iPadu nema prijelaza između ekrana** (the user, 21.12., 11:38, with a screen recording, after 217 was
+    on development since 11:27: "Ponovio se bug na developmentu, išao sam na završena natjecanja na ligu na dnu te do
+    statistike i onda gumbom za nazad došao nazad na natjecanja di se sve zaledilo"). Skipping a running transition
+    (DECISIONS 217) was not enough: on the iPhone a transition still left the screen blank until it was scrolled, with
+    calm taps too. So on an iPhone or iPad pages change at once, without a view transition: `viewTransitionsSupported`
+    is false where `isAppleTouch` (Apple's vendor and a touch screen: every iOS browser is Apple's WebKit; a Mac's Safari
+    has no touch screen and keeps them). Told by the vendor, not the user agent, because the phone tests set an iPhone's
+    user agent on Chromium and keep their transitions (DECISIONS 217's test among them). Everything else (Android, the
+    computer) still slides. Tests: unit `appleTouch.test.ts` (iPhone and iPad yes; a Mac's Safari, Chrome, Android,
+    Firefox no) and Playwright `c9-brzo-natrag.spec.ts` (with Apple's vendor: Natjecanja → a finished tournament →
+    Statistika → Natrag → Natrag, no transition at all), red before the fix (four transitions).
+
+220. **Aplikacija s početnog zaslona iPhonea iscrta svaki novi ekran** (the user, 21.12., after 219: the screens no
+    longer slide, yet "i dalje imam problem na iphone-u", only in the app opened from the home screen, "u safariju
+    radi", and the whole screen is blank, the tab bar too, until a scroll). So the freeze is WebKit's in the
+    home-screen (standalone) app, not the transitions. Not seen in Chromium or headless WebKit, so the fix does what
+    the user's scroll did: in the app from an iPhone's or iPad's home screen (`isIosHomeScreenApp`: Apple's vendor, a
+    touch screen and navigator.standalone or display-mode standalone), every new screen (its path or its query) is
+    painted again two frames after it is there (`nudgeRepaint`: a pixel down and back, the root's opacity for one
+    frame; the place on the page stays). Safari, Android and the computer are untouched. 219 stays (no transitions on
+    an iPhone). The user checks it on the phone. Tests: unit `appleTouch.test.ts` (the home-screen app yes; Safari on
+    the iPhone, Android, a Mac no; the repaint's steps in order) and Playwright `c9-ios-pocetni-zaslon.spec.ts` (with
+    Apple's vendor and standalone: a repaint after Natjecanja, the tournament and Natrag, the root without opacity; in
+    Safari none), red before the fix (no repaint).
+
+221. **Na iPhoneu ekrani opet klize** (the user, 21.12., after 220: "Sad radi, više se ne smrzava, ali možda da vratimo
+    za Safari kako je bilo. I ono za iPhone kako je bilo za one promjene. Da bude lijepi flow."). DECISIONS 219 is
+    undone: the route transitions run on an iPhone and iPad again, in Safari and in the home-screen app. The blank
+    screen was the home-screen app's (DECISIONS 220), so its repaint stays; while a screen slides in, the repaint waits
+    until its transition has finished (two frames after it), so it neither stops the slide nor comes before the screen
+    is there. DECISIONS 217 (a tap during a slide skips it) stays. If the home-screen app freezes again with the slides
+    back, the next step is 219 for the home-screen app alone. Tests: Playwright `c9-brzo-natrag.spec.ts` (with Apple's
+    vendor four screens, four transitions, none left on screen; it replaces 219's "no transition" test for the intended
+    change, DECISIONS 221) and `c9-ios-pocetni-zaslon.spec.ts` (the screens slide and every repaint comes once the
+    slide has ended: exactly two slides, no repaint while one is on screen), red before (no transitions with Apple's
+    vendor), and red with only the wait taken out (four repaints during a slide).
+
+222. **Naslov Top 3 kartice otvara i zatvara cijeli poredak** (the user, 21.12.: "U pregledu statistika top tri želim
+    kada se klikne na heder da se isto otvori/zatvori prikaz"). On a league's or tournament's Svi, a Top 3 card's header
+    is a button (inside its h3) with a chevron that opens and closes the whole list, as Cijeli poredak does; the two
+    share one state, so each shows what the other did. A list of three teams or fewer has nothing more to open: its
+    header stays plain text. Kuća slavnih's lists, whose headers open their sections, are unchanged. Test: Playwright
+    `c9-statistika-svi.spec.ts` (the header opens every team and closes them, the button under the list follows, and
+    the other way round), red before (no button in the header).
+

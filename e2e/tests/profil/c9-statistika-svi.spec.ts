@@ -56,3 +56,32 @@ test("Pilule u ligi: igrač čija je ekipa igrala ima Moja ekipa i Svi; Svi poka
   expect((await page.request.get("/api/tournaments/2000000000/stats")).status()).toBe(404);
   await healthy(page);
 });
+
+test("Naslov Top 3 kartice otvara i zatvara cijeli poredak, kao Cijeli poredak (DECISIONS 222)", async ({as, world, healthy}) => {
+  const league = world.leagues.past1;
+  const page = await as("player");
+  await page.goto(`/league/${league.id}/statistika`);
+  const tabs = page.getByRole("tablist", {name: "Čija statistika"});
+  if (await tabs.count()) await tabs.getByRole("tab", {name: "Svi"}).click();
+  const list = page.getByRole("region", {name: "Najbolji prolaz aduta"});
+  const all = list.getByRole("button", {name: /^Cijeli poredak \(\d+\)$/});
+  const every = Number((await all.textContent())!.match(/\((\d+)\)/)![1]);
+  expect(every).toBeGreaterThan(3);
+  const header = list.getByRole("heading", {name: "Najbolji prolaz aduta"}).getByRole("button");
+  await expect(header).toHaveAttribute("aria-expanded", "false");
+  await expect(list.getByRole("listitem")).toHaveCount(3);
+  // the header opens every team, and the button under the list follows
+  await header.click();
+  await expect(list.getByRole("listitem")).toHaveCount(every);
+  await expect(header).toHaveAttribute("aria-expanded", "true");
+  await expect(list.getByRole("button", {name: "Samo prva tri"})).toHaveAttribute("aria-expanded", "true");
+  // and closes it again
+  await header.click();
+  await expect(list.getByRole("listitem")).toHaveCount(3);
+  await expect(all).toHaveAttribute("aria-expanded", "false");
+  // the button under the list opens it as before, and the header follows
+  await all.click();
+  await expect(list.getByRole("listitem")).toHaveCount(every);
+  await expect(header).toHaveAttribute("aria-expanded", "true");
+  await healthy(page);
+});

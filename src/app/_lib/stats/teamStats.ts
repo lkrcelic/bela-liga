@@ -493,6 +493,8 @@ export type TournamentTeamStats = {
   scope: {kind: "tournament"; id: number; name: string};
   // the final place (null while there is none)
   place: number | null;
+  // the blue counter on top, as on a league, of the team's partije there (the user, 21.12., DECISIONS 218)
+  counter: Omit<TeamStats["counter"], "leagues" | "tournaments">;
   results: Pick<TeamStats["results"], "partije" | "won" | "lost" | "win_pct" | "points_for" | "points_against" | "points_per" | "diff_total" | "diff_per">;
   // partije with hands: the table needs them
   bela_partije: number;
@@ -516,6 +518,7 @@ export function tournamentStats(matches: StatMatch[], teamId: number, scope: {id
     team_id: teamId,
     scope: {kind: "tournament", ...scope},
     place,
+    counter: {partije: a.partije, dijeljenja: a.hands, stiglje: a.stiglje, bodovi: a.pointsFor, broj_zvanja: a.annCount, sati: Math.round(a.tempoMinutes / 60)},
     results: {
       partije: a.partije,
       won: a.won,

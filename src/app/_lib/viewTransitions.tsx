@@ -1,6 +1,7 @@
 "use client";
 
-// Route transitions with the View Transitions API (Chrome, Edge, Safari 18+). Browsers without it navigate normally.
+// Route transitions with the View Transitions API (Chrome, Edge, Safari 18+, on an iPhone too again: DECISIONS 221).
+// Browsers without it navigate normally.
 //
 // document.startViewTransition takes a snapshot, runs the update and animates to the new state once the update's
 // promise resolves. A Next.js navigation is asynchronous, so the promise resolves when <RouteTransitions /> (in the
@@ -13,6 +14,7 @@
 //   back     the reverse
 //   morph    elements with the same view-transition-name morph (Start Game card -> scoreboard), the rest crossfades
 
+import {isIosHomeScreenApp, nudgeRepaint} from "@/app/_lib/appleTouch";
 import {noteReplace, noteReplaceLoad, notePop, recordNavigation} from "@/app/_lib/navStack";
 import Link from "next/link";
 import {usePathname, useRouter, useSearchParams} from "next/navigation";
@@ -20,11 +22,15 @@ import React, {Suspense, useCallback, useEffect, useLayoutEffect, useMemo} from 
 
 export type NavDirection = "forward" | "back" | "morph";
 
-type ViewTransition = {ready: Promise<void>; finished: Promise<void>};
+type ViewTransition = {ready: Promise<void>; finished: Promise<void>; skipTransition?: () => void};
 type DocumentWithVT = Document & {startViewTransition?: (update: () => Promise<void>) => ViewTransition};
 
 let pendingCommit: (() => void) | null = null;
+// the transition on screen now, from its start until it has finished animating
+let running: ViewTransition | null = null;
 
+// On an iPhone too (DECISIONS 221: they were off there for a while, DECISIONS 219; the blank screen was the home-screen
+// app's, which is painted again after each screen, DECISIONS 220)
 export function viewTransitionsSupported(): boolean {
   return typeof document !== "undefined" && typeof (document as DocumentWithVT).startViewTransition === "function";
 }
@@ -42,10 +48,17 @@ export function navigateWithTransition(navigate: () => void, direction: NavDirec
     navigate();
     return;
   }
-  // a second navigation while one is animating just goes through
-  if (pendingCommit) {
-    pendingCommit();
+  // A navigation while a transition is still on screen (a quick Natrag right after a tap): that transition is skipped
+  // and this one goes through without its own, so two never run on top of each other. On an iPhone (Safari) they left
+  // the screen blank until it was scrolled (DECISIONS 217).
+  if (running) {
+    pendingCommit?.();
     pendingCommit = null;
+    running.skipTransition?.();
+    running = null;
+    delete document.documentElement.dataset.nav;
+    navigate();
+    return;
   }
 
   document.documentElement.dataset.nav = direction;
@@ -66,7 +79,10 @@ export function navigateWithTransition(navigate: () => void, direction: NavDirec
   // background. The page changes all the same; only ready rejects, and Chrome reports a rejection no one handles as an
   // uncaught error (the phone's Sponzori redirect, when the emulator changed the window's size as the page loaded)
   transition.ready.catch(() => undefined);
+  running = transition;
   transition.finished.finally(() => {
+    if (running !== transition) return;
+    running = null;
     if (document.documentElement.dataset.nav === direction) delete document.documentElement.dataset.nav;
   });
 }
@@ -91,6 +107,15 @@ function loadType(): string | null {
 }
 
 let firstPage = true;
+
+// in the app opened from an iPhone's home screen, every new screen is painted again once it is there (DECISIONS 220):
+// at once, or, while it slides in, once its transition has finished (DECISIONS 221), so the repaint neither stops the
+// slide nor comes before the screen is really there
+function repaintOnIosHomeScreen() {
+  if (!isIosHomeScreenApp(navigator as Navigator & {standalone?: boolean}, window.matchMedia("(display-mode: standalone)").matches)) return;
+  if (running) running.finished.finally(() => nudgeRepaint());
+  else nudgeRepaint();
+}
 
 // Mounted once in the root layout: tells a running transition that the new route is on screen, and records every
 // page in the page stack (_lib/navStack.ts) that Back and the desktop back pill read
@@ -117,10 +142,13 @@ export function RouteTransitions() {
 
 // A navigation within the same page (only the query changes) is on screen once its query is committed
 function QueryCommits() {
+  const pathname = usePathname();
   const query = useSearchParams()?.toString();
   useLayoutEffect(() => {
     pendingCommit?.();
   }, [query]);
+  // a new screen (its path or its query) in the iPhone's home-screen app is painted again, once (DECISIONS 220)
+  useEffect(repaintOnIosHomeScreen, [pathname, query]);
   return null;
 }
 

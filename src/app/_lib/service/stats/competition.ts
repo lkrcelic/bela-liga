@@ -1,7 +1,6 @@
 import {prisma} from "@/app/_lib/prisma";
 import {isDbId} from "@/app/_lib/helpers/query/dbId";
 import {Viewer} from "@/app/_lib/players/privacy";
-import {viewerTeamIds} from "@/app/_lib/service/players/photos";
 import {countedMatches} from "@/app/_lib/service/stats/load";
 import {competitionHall, type CompetitionHall} from "@/app/_lib/stats/competitionStats";
 import {inCompetition} from "@/app/_lib/stats/teamStats";
@@ -17,7 +16,8 @@ export async function competitionHallOf(kind: CompetitionKind, id: number, viewe
       : (await db.tournament.findUnique({where: {tournament_id: id}, select: {tournament_name: true}}))?.tournament_name;
   if (name == null) return null;
   const matches = inCompetition(await countedMatches(now, db), kind, id);
-  const mine = await viewerTeamIds(viewer);
+  // the viewer's own teams, an admin's too (the photos' lookup skips an admin's teams, DECISIONS 216)
+  const mine = new Set((await db.teamPlayer.findMany({where: {player_id: viewer.id}, select: {team_id: true}})).map((r) => r.team_id));
   const played = matches.flatMap((m) => [m.team1, m.team2]).find((t) => mine.has(t)) ?? null;
   return competitionHall(matches, {kind, id, name}, played);
 }

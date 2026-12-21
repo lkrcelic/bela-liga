@@ -160,6 +160,9 @@ test("Svi on a competition: its counted partije with its name, the viewer's team
     const hall = (await competitionHallOf("league", leagueId, {id: player.id, player_role: "PLAYER"}))!;
     // last week's one counted table (not the bye, Nedolazak or Preskočen ones, not tonight's night still on)
     assert.deepEqual([hall.scope.name, hall.counter.partije, hall.my_team_id], [`${tag} liga`, 1, teams[0]]);
+    // an admin who plays in the team is its player too: Moja ekipa (the photos' lookup skips an admin's teams, which
+    // hid the pill from an admin, DECISIONS 216)
+    assert.equal((await competitionHallOf("league", leagueId, {id: player.id, player_role: "ADMIN"}))!.my_team_id, teams[0]);
     // the tournament still on: nothing counted yet, so the viewer's team hasn't played there
     const on = (await competitionHallOf("tournament", tournamentId, {id: player.id, player_role: "PLAYER"}))!;
     assert.deepEqual([on.counter.partije, on.my_team_id], [0, null]);

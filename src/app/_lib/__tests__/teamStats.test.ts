@@ -216,7 +216,7 @@ test("a league's statistics count only its partije, and its averages only its te
   assert.deepEqual(s.adut!.zovete, {value: 100, avg: 50});
 });
 
-test("a tournament: Rezultati, the Bela blok table with the tournament's average scaled to our partije, zvanja by kind, the tempo and records of the tournament only", () => {
+test("a tournament: the blue counter (DECISIONS 218), Rezultati, the Bela blok table with the tournament's average scaled to our partije, zvanja by kind, the tempo and records, of the tournament only", () => {
   const t = {kind: "tournament" as const, id: 9, name: "Petak u centru"};
   const at = (min: number) => ({start: new Date("2026-11-01T20:00:00Z"), end: new Date(new Date("2026-11-01T20:00:00Z").getTime() + min * 60_000)});
   const ms = [
@@ -231,6 +231,9 @@ test("a tournament: Rezultati, the Bela blok table with the tournament's average
   const s = tournamentStats(ms, A, {id: 9, name: "Petak u centru"}, 2);
   const by = (k: string) => s.records.find((x) => x.kind === k);
   assert.deepEqual([s.results.partije, s.results.won, s.results.lost, s.place], [2, 1, 1, 2]);
+  // the blue counter of the tournament only (DECISIONS 218): 2 partije, 4 dijeljenja, the two kontra štiglje, 1001 +
+  // 700 points, two zvanja shown, 40 minutes of play (an hour, rounded); not the league's partija
+  assert.deepEqual(s.counter, {partije: 2, dijeljenja: 4, stiglje: 2, bodovi: 1701, broj_zvanja: 2, sati: 1});
   const row = (k: string) => s.game.find((g) => g.key === k)!;
   // ours: 40 points of zvanja, 2 calls, 0 falls, 2 rušenja (the kontra štiglje), 2 štiglje
   assert.deepEqual([row("zvanja").mi, row("zvao").mi, row("padovi").mi, row("rusenja").mi, row("stiglje").mi], [40, 2, 0, 2, 2]);
