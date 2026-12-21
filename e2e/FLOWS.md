@@ -130,6 +130,7 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Zaključavanje računa (20 u 15 min) | igrač | `prijava/c6-zakljucavanje.spec.ts` › nakon 20 neuspjelih prijava u 15 minuta račun je… |
 | Registracija: provjere polja, zauzeto ime i email | gost | `prijava/c6-registracija.spec.ts` › Registracija provjerava svako polje na hrvatskom prije slanja,… |
 | Registracija: odbijen Registriraj se pokaže i fokusira prvo krivo polje (#62) | gost | `prijava/c6-registracija.spec.ts` › odbijeni Registriraj se dovodi prvo krivo polje na zaslon s porukom i fokusira… (#62) |
+| Registracija: zauzet email odgovara najviše 60 puta s jedne adrese, onda 429 (#61) | gost | `prijava/c6-registracija.spec.ts` › Registracija ne odaje zauzete emailove bez granice… (#61) |
 | Registracija: novi račun s dugim hrvatskim imenima | gost | `prijava/c6-registracija.spec.ts` › nov račun s dugim hrvatskim imenima: Registracija, pa Prijava,… |
 | Onboarding: Datum rođenja i Pušiš li? | igrač | `prijava/c6-registracija.spec.ts` › novi.igrac se prijavi na Datum rođenja pa Pušiš li?; oba odgovora se… |
 | Onboarding: Kasnije i Preskoči (DECISIONS #38) | igrač | `prijava/c6-registracija.spec.ts` › Kasnije odgađa Datum rođenja do sljedećeg otvaranja… |
