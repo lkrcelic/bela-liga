@@ -283,9 +283,7 @@ function AdutBody({s}: {s: TeamStats}) {
       <Item title="Prođete" sub="zvali ste i prošli" value={`${num(a.prodjete.value)} %`} under={avgLine(a.prodjete, " %")} tag={diffTag(a.prodjete)} />
       <Item title="Srušite" sub="kad zove protivnik" value={`${num(a.srusite.value)} %`} under={avgLine(a.srusite, " %")} tag={diffTag(a.srusite, 0, true)} />
       <Item title="Bodovi kad zovete" sub="prosjek po dijeljenju" value={num(a.bodovi_zovete.value)} under={avgLine(a.bodovi_zovete)} tag={diffTag(a.bodovi_zovete, 0, true)} />
-      <Item title="Bodovi igre kad zovete" sub="bez zvanja, samo igra" value={num(a.bodovi_igre_zovete.value)} under={avgLine(a.bodovi_igre_zovete)} tag={diffTag(a.bodovi_igre_zovete, 0, true)} />
       <Item title="Bodovi kad ne zovete" sub="prosjek po dijeljenju" value={num(a.bodovi_ne_zovete.value)} under={avgLine(a.bodovi_ne_zovete)} tag={diffTag(a.bodovi_ne_zovete, 0, true)} />
-      <Item title="Bodovi igre kad ne zovete" sub="bez zvanja, samo igra" value={num(a.bodovi_igre_ne_zovete.value)} under={avgLine(a.bodovi_igre_ne_zovete)} tag={diffTag(a.bodovi_igre_ne_zovete, 0, true)} />
       {s.graph && s.graph.points.length > 0 && (
         <>
           {subhead("Graf hrabrosti")}

@@ -92,15 +92,16 @@ function fourHands(): StatHand[] {
   ];
 }
 
-test("Adut: zovete, prođete (a kontra štiglja, saved as passed, is a fall), srušite, points when calling and not; a fall gives the game points to the other side", () => {
+test("Adut: zovete, prođete (a kontra štiglja, saved as passed, is a fall), srušite, points when calling and not, no game-only rows (DECISIONS 226)", () => {
   const ms = Array.from({length: 20}, () => match({hands: fourHands()}));
   const a = teamStats(ms, A).adut!;
   assert.deepEqual(a.zovete, {value: 50, avg: 50});
   assert.deepEqual(a.prodjete, {value: 50, avg: 50});
   assert.deepEqual(a.srusite, {value: 50, avg: 50});
-  // A calling: 120 and 0 → 60; game 100 and 0 (the kontra štiglja) → 50. Not calling: 70, and 262 when B fell (162 and
-  // A's 100) → 166; game 70, and the hand's 162 when B fell → 116
-  assert.deepEqual([a.bodovi_zovete.value, a.bodovi_igre_zovete.value, a.bodovi_ne_zovete.value, a.bodovi_igre_ne_zovete.value], [60, 50, 166, 116]);
+  // A calling: 120 and 0 → 60. Not calling: 70, and 262 when B fell (162 and A's 100) → 166
+  assert.deepEqual([a.bodovi_zovete.value, a.bodovi_ne_zovete.value], [60, 166]);
+  // the game-only rows are gone (DECISIONS 226)
+  assert.deepEqual(Object.keys(a), ["zovete", "prodjete", "srusite", "bodovi_zovete", "bodovi_ne_zovete"]);
 });
 
 test("Zvanja and štiglje: totals, per partija, by kind, no other side's zvanja (DECISIONS 204); a kontra štiglja is counted on its own", () => {

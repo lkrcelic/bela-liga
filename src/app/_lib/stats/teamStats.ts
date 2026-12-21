@@ -60,10 +60,8 @@ type Acc = {
   oppCalled: number;
   oppFell: number;
   calledTotal: number;
-  calledGame: number;
   notCalled: number;
   notCalledTotal: number;
-  notCalledGame: number;
   annPoints: number;
   annCount: number;
   byKind: Record<ZvanjeType, number>;
@@ -87,10 +85,8 @@ const emptyAcc = (): Acc => ({
   oppCalled: 0,
   oppFell: 0,
   calledTotal: 0,
-  calledGame: 0,
   notCalled: 0,
   notCalledTotal: 0,
-  notCalledGame: 0,
   annPoints: 0,
   annCount: 0,
   byKind: {20: 0, 50: 0, 100: 0, 150: 0, 200: 0},
@@ -140,18 +136,14 @@ function addSide(acc: Acc, m: StatMatch, side: Side) {
   acc.belaPartije++;
   for (const h of m.hands) {
     acc.hands++;
-    // the game points a side scored: when the caller falls, every trick's points go to the other side (O31)
     const fell = callerFell(h);
-    const game = fell ? (h.caller === side ? 0 : h.game[0] + h.game[1]) : h.game[me];
     if (h.caller === side) {
       acc.called++;
       if (!fell) acc.passed++;
       acc.calledTotal += h.total[me];
-      acc.calledGame += game;
     } else {
       acc.notCalled++;
       acc.notCalledTotal += h.total[me];
-      acc.notCalledGame += game;
       if (h.caller != null) {
         acc.oppCalled++;
         if (fell) acc.oppFell++;
@@ -263,9 +255,7 @@ export type TeamStats = {
     prodjete: Figure;
     srusite: Figure;
     bodovi_zovete: Figure;
-    bodovi_igre_zovete: Figure;
     bodovi_ne_zovete: Figure;
-    bodovi_igre_ne_zovete: Figure;
   } | null;
   graph: {points: {team_id: number; x: number; y: number; me: boolean}[]; avg_x: number | null; avg_y: number | null; teams: number} | null;
   zvanja: {
@@ -433,9 +423,7 @@ export function teamStats(matches: StatMatch[], teamId: number, scope: StatsScop
           prodjete: fig(pct(a.passed, a.called), pct(all.passed, all.called)),
           srusite: fig(pct(a.oppFell, a.oppCalled), pct(all.oppFell, all.oppCalled)),
           bodovi_zovete: fig(whole(ratio(a.calledTotal, a.called)), whole(ratio(all.calledTotal, all.called))),
-          bodovi_igre_zovete: fig(whole(ratio(a.calledGame, a.called)), whole(ratio(all.calledGame, all.called))),
           bodovi_ne_zovete: fig(whole(ratio(a.notCalledTotal, a.notCalled)), whole(ratio(all.notCalledTotal, all.notCalled))),
-          bodovi_igre_ne_zovete: fig(whole(ratio(a.notCalledGame, a.notCalled)), whole(ratio(all.notCalledGame, all.notCalled))),
         }
       : null,
     graph,

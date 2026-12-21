@@ -5309,3 +5309,9 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     the nights of leagues the player isn't in, not the player's own league's later nights. Status 3 still has no
     section. Tests: unit `homeStatus.test.ts` (`nextListSettled`), Playwright `nav-pocetna.spec.ts` › kad nema
     nijednog sljedećeg natjecanja… (red before: the section wasn't there).
+226. **Adut bez redova „Bodovi igre”** (the user, 21.12.: "samo makni Bodovi igre kad zovete i Bodovi igre kad ne
+    zovete"). The team's Adut section keeps Zovete, Prođete, Srušite, Bodovi kad zovete and Bodovi kad ne zovete; the
+    two game-only rows ("bez zvanja, samo igra") are gone from the page (phone and computer) and from `teamStats`
+    (`bodovi_igre_zovete`, `bodovi_igre_ne_zovete` and their sums). Considered and dropped the same day: rows for
+    zvanja points with and without calling in their place. Tests: unit `teamStats.test.ts` (Adut has only those five
+    figures), Playwright `c9-statistika.spec.ts` (the two Bodovi rows, no Bodovi igre row; red before).
