@@ -47,8 +47,8 @@ export function recordsSummary(records: StatRecord[]): string {
 const RECORD_TITLE: Record<StatRecord["kind"], string> = {
   biggest: "Najveća pobjeda",
   thinnest: "Najtanja pobjeda",
+  zvanja: "Najviše bodova zvanja u partiji",
   stiglje: "Najviše štiglji u partiji",
-  hand: "Najviše bodova u dijeljenju",
 };
 
 // "20.11.2026."
@@ -57,10 +57,10 @@ export function dateLine(iso: string): string {
   return m ? `${Number(m[3])}.${Number(m[2])}.${m[1]}.` : iso;
 }
 
-// A record's row: the title, the line under it (the score or what was in the hand, the opponent, the date) and the value
+// A record's row: the title, the line under it (the score or how many zvanja, the opponent, the date) and the value
 export function recordRow(r: StatRecord): {title: string; sub: string; value: string} {
   const score = `${r.match.score[0]} : ${r.match.score[1]}`;
-  const lead = r.kind === "hand" ? (r.extra ?? null) : r.kind === "stiglje" ? null : score;
+  const lead = r.kind === "zvanja" ? (r.extra ?? null) : r.kind === "stiglje" ? null : score;
   return {
     title: RECORD_TITLE[r.kind],
     sub: [lead, r.match.opponent, dateLine(r.match.date)].filter(Boolean).join(" · "),

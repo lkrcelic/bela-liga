@@ -3,6 +3,7 @@
 // (service/stats/load.ts) hands them every counted partija of a scope (O20, O61); the averages ("prosjek") are the
 // pooled figures of every team in the same scope (O17).
 import type {CompetitionKind} from "@/app/_interfaces/teamPage";
+import {count, NOUN} from "@/app/_lib/ui/text";
 
 export type Side = 1 | 2;
 export type ZvanjeType = 20 | 50 | 100 | 150 | 200;
@@ -220,7 +221,7 @@ export type FormRow = {
 export type StreakFact = {kind: "win" | "loss"; n: number};
 export type LongestStreak = {n: number; month: string} | null;
 
-export type RecordKind = "biggest" | "thinnest" | "stiglje" | "hand";
+export type RecordKind = "biggest" | "thinnest" | "zvanja" | "stiglje";
 export type StatRecord = {
   kind: RecordKind;
   value: number;
@@ -326,10 +327,10 @@ const matchRef = (m: StatMatch, teamId: number) => {
   };
 };
 
-// Rekordi ekipe (O43, O58): the biggest and the thinnest win (not one ended by the clock), the most štiglje in one
-// partija and the most points in one dijeljenje. A tie keeps the first time. No fastest partija: a partija can be
-// played and written in afterwards in a few minutes, so its time says nothing (the user, 20.12.). No most zvanja
-// points in a partija either (the user, 21.12., DECISIONS 213).
+// Rekordi ekipe (O43, O58): the biggest and the thinnest win (not one ended by the clock), the most zvanja points and
+// štiglje in one partija. A tie keeps the first time. No fastest partija: a partija can be played and written in
+// afterwards in a few minutes, so its time says nothing (the user, 20.12.). No most points in one dijeljenje either
+// (the user, 21.12., DECISIONS 214).
 export function teamRecords(own: StatMatch[], teamId: number): StatRecord[] {
   const out: StatRecord[] = [];
   const keep = (kind: RecordKind, value: number, m: StatMatch, better: (a: number, b: number) => boolean, extra?: string) => {
@@ -346,15 +347,14 @@ export function teamRecords(own: StatMatch[], teamId: number): StatRecord[] {
     if (won) keep("biggest", diff, m, more);
     if (won && !m.timeExpired) keep("thinnest", diff, m, less);
     if (m.hands.length > 0) {
+      const ann = m.hands.reduce((s, h) => s + h.ann[me], 0);
+      const n = m.hands.reduce((s, h) => s + h.zvanja[me].length, 0);
+      if (ann > 0) keep("zvanja", ann, m, more, count(n, NOUN.zvanje));
       const st = m.hands.filter((h) => h.stiglja && h.game[me] > 0).length;
       if (st > 0) keep("stiglje", st, m, more);
-      for (const h of m.hands) {
-        const parts = [h.stiglja && h.game[me] > 0 ? "štiglja" : null, ...[...h.zvanja[me]].sort((a, b) => b - a).map(String)].filter(Boolean);
-        keep("hand", h.total[me], m, more, parts.join(" + ") || undefined);
-      }
     }
   }
-  const ORDER: RecordKind[] = ["biggest", "thinnest", "stiglje", "hand"];
+  const ORDER: RecordKind[] = ["biggest", "thinnest", "zvanja", "stiglje"];
   return ORDER.map((k) => out.find((r) => r.kind === k)).filter((r): r is StatRecord => r != null);
 }
 

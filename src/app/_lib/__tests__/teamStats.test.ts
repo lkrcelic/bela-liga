@@ -138,7 +138,7 @@ test("Tempo: minutes from October 2026, a partija ended by the clock or under 5 
   assert.deepEqual(teamStats(ms, A).tempo, {minutes: 22, all: 22});
 });
 
-test("records: the biggest and thinnest win (not by the clock), most štiglje in a partija, best hand; no fastest partija (the user, 20.12.) and no most zvanja points (DECISIONS 213); a tie keeps the first", () => {
+test("records: the biggest and thinnest win (not by the clock), most zvanja and štiglje in a partija; no fastest partija (the user, 20.12.) and no best hand (DECISIONS 214); a tie keeps the first", () => {
   const at = (min: number) => ({start: new Date("2026-11-01T20:00:00Z"), end: new Date(new Date("2026-11-01T20:00:00Z").getTime() + min * 60_000)});
   const ms = [
     match({date: "2026-10-01", score: [1001, 400], hands: [real({caller: 1, game: [252, 0], stiglja: true, zvanja: [[200], []]})], ...at(15)}),
@@ -150,11 +150,11 @@ test("records: the biggest and thinnest win (not by the clock), most štiglje in
   const by = (k: string) => r.find((x) => x.kind === k)!;
   assert.deepEqual([by("biggest").value, by("biggest").match.date], [601, "2026-10-01"]);
   assert.deepEqual([by("thinnest").value, by("thinnest").match.date], [2, "2026-10-03"]);
+  assert.deepEqual([by("zvanja").value, by("zvanja").extra], [200, "1 zvanje"]);
   assert.equal(by("stiglje").value, 1);
-  // a partija's time is no record: it can be written in afterwards in a few minutes; nor are a partija's zvanja
-  // points, though this one had 200 of them (the user, 21.12., DECISIONS 213)
-  assert.deepEqual(r.map((x) => x.kind), ["biggest", "thinnest", "stiglje", "hand"]);
-  assert.deepEqual([by("hand").value, by("hand").extra], [452, "štiglja + 200"]);
+  // a partija's time is no record: it can be written in afterwards in a few minutes
+  // nor is a dijeljenje's points, though this one had a štiglja and 200 (the user, 21.12., DECISIONS 214)
+  assert.deepEqual(r.map((x) => x.kind), ["biggest", "thinnest", "zvanja", "stiglje"]);
 });
 
 test("the difference tag: green only where more is clearly better, grey otherwise; a comma for decimals", () => {
@@ -192,10 +192,13 @@ test("the closed sections' summaries and a record's row", () => {
   assert.equal(sum.stiglje, "0 štiglji · 0,00 po partiji · primljene 20");
   // Rekordi: the biggest win and how many records, no fastest partija (DECISIONS 191); a team with none says so
   assert.equal(sum.rekordi, "Najveća pobjeda +301 · 3 rekorda");
-  assert.deepEqual(teamStats(ms, A).records.map((x) => x.kind), ["biggest", "thinnest", "hand"]);
+  assert.deepEqual(teamStats(ms, A).records.map((x) => x.kind), ["biggest", "thinnest", "zvanja"]);
   assert.equal(sectionSummaries(teamStats([match({score: [700, 1001]})], A)).rekordi, "Još nema rekorda");
   const r = recordRow({kind: "biggest", value: 1012, match: {id: 1, round_id: 2, competition: {kind: "league", id: 1, name: "Jesen"}, opponent: "Kumovi", date: "2026-03-12", score: [1124, 112]}});
   assert.deepEqual(r, {title: "Najveća pobjeda", sub: "1124 : 112 · Kumovi · 12.3.2026.", value: "+1012"});
+  // the most zvanja points: how many zvanja instead of the score, the points as they are (DECISIONS 214)
+  const z = recordRow({kind: "zvanja", value: 520, extra: "14 zvanja", match: {id: 1, round_id: 2, competition: {kind: "league", id: 1, name: "Jesen"}, opponent: "Pikači", date: "2026-12-09", score: [1001, 640]}});
+  assert.deepEqual(z, {title: "Najviše bodova zvanja u partiji", sub: "14 zvanja · Pikači · 9.12.2026.", value: "520"});
 });
 
 // ---------- one competition (package 2) ----------
@@ -236,8 +239,8 @@ test("a tournament: Rezultati, the Bela blok table with the tournament's average
   assert.deepEqual([row("zvanja").prosjek, row("zvao").prosjek, row("padovi").prosjek, row("rusenja").prosjek, row("stiglje").prosjek], [7, 1, 1, 1, 0]);
   // the tempo against the tournament's (12 sides: 4 of 20 and 8 of 30 minutes), not the league's partija
   assert.deepEqual(s.tempo, {minutes: 20, all: 27});
-  // the team's records on the tournament only; its zvanja are no record (DECISIONS 213)
-  assert.deepEqual([by("biggest")?.value, by("biggest")?.match.competition.id, by("zvanja")], [301, 9, undefined]);
+  // the team's records on the tournament only
+  assert.deepEqual([by("biggest")?.value, by("biggest")?.match.competition.id, by("zvanja")?.value], [301, 9, 20]);
   assert.equal(s.po_vrsti[20], 2);
   assert.equal(s.po_vrsti[200], 0);
 });
@@ -249,7 +252,7 @@ test("a tournament's summaries: the place in Rezultati, the zvanja counted, the 
   assert.equal(sum.rezultati, "1 – 0 · 3. mjesto · gol razlika +301");
   assert.equal(sum.zvanja, "2 zvanja");
   assert.equal(sum.tempo, "22 min po partiji · turnir 22 min");
-  // the records' summary: the biggest win and how many records, no fastest partija, no most zvanja (DECISIONS 213)
+  // the records' summary: the biggest win and how many records, no fastest partija, no best hand (DECISIONS 214)
   assert.equal(sum.rekordi, "Najveća pobjeda +301 · 3 rekorda");
   assert.equal(sum.hasHands, true);
   assert.equal(tournamentSummaries(tournamentStats([match({competition: {kind: "tournament", id: 9, name: "Kup"}})], A, {id: 9, name: "Kup"}, null)).hasHands, false);
