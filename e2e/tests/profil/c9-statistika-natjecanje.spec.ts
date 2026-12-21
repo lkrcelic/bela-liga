@@ -20,7 +20,7 @@ async function partijeOn(db: Db, teamId: number, where: {league?: number; tourna
   return n;
 }
 
-test("Turnir: igrač čija je ekipa igrala otvara Statistiku turnira, s Rezultatima iz baze i tablicom Igra", async ({as, world, db, healthy}) => {
+test("Turnir: igrač čija je ekipa igrala otvara Statistiku turnira, s plavim brojačem i Rezultatima iz baze i tablicom Igra", async ({as, world, db, healthy}) => {
   const t = world.tournaments.finished;
   // a player of a team that played the finished tournament
   const [who] = await db.$queryRaw<{username: string; team_id: number}[]>`
@@ -38,14 +38,20 @@ test("Turnir: igrač čija je ekipa igrala otvara Statistiku turnira, s Rezultat
   await expect(page).toHaveURL(new RegExp(`/turniri/${t.id}/statistika$`));
   await expect(page.getByText(t.name, {exact: true})).toBeVisible();
   await expect(page.getByRole("tab", {name: "Moja ekipa"})).toHaveAttribute("aria-selected", "true");
+  // the blue counter on top, as on a league (DECISIONS 218): the team's partije on the tournament from the database as
+  // the big number, five tiles, no line with competitions (the page names the tournament)
+  const counter = page.getByRole("region", {name: "Brojač ekipe"});
+  await expect(counter.getByRole("group", {name: new RegExp(`^${partije} partij[ae]$`)})).toBeVisible();
+  await expect(counter.getByRole("listitem")).toHaveCount(5);
+  await expect(counter.getByText(/^u \d+/)).toHaveCount(0);
   const rez = page.getByRole("region", {name: "Rezultati"});
   // closed on entry, as every section (DECISIONS 208)
   await rez.getByRole("button", {expanded: false}).click();
-  await expect(rez.getByRole("group", {name: "Partije", exact: true})).toContainText(String(partije));
   await expect(rez.getByRole("group", {name: "Pobjede – porazi"})).toContainText(`${place}. mjesto`);
-  // a tournament's reduced view has no blue counter, so its Rezultati keeps Partije and Ukupno bodova (DECISIONS 206)
-  await expect(page.getByRole("region", {name: "Brojač ekipe"})).toHaveCount(0);
-  await expect(rez.getByRole("group", {name: "Ukupno bodova"})).toBeVisible();
+  // Rezultati no longer repeats the counter's partije and points (DECISIONS 218, as on a league, DECISIONS 206)
+  await expect(rez.getByRole("group", {name: "Partije", exact: true})).toHaveCount(0);
+  await expect(rez.getByRole("group", {name: "Ukupno bodova"})).toHaveCount(0);
+  await expect(rez.getByRole("group", {name: "Gol razlika"})).toBeVisible();
   // the Bela blok table: ours and the tournament's average, five rows
   const igra = page.getByRole("region", {name: "Igra"});
   await igra.getByRole("button", {expanded: false}).click();

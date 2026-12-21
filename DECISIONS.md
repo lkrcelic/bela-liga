@@ -5226,3 +5226,14 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     while it slides in, with the slide stretched to 3 s: one transition in all, none left on screen, the tournament's
     page there), red before the fix (two transitions).
 
+218. **Plavi brojač i na statistici ekipe na turniru** (the user, 21.12.: "zašto na developmentu nemam plavi box s
+    generalnom statistikom za moju ekipu?", then "Dodaj na turnir"; STATISTIKA_PLAN.md O112). Moja ekipa on a
+    tournament's statistics (the reduced view) opens with the same blue counter as on a league (DECISIONS 206, 208),
+    of the team's partije on that tournament: partije as the big number, then dijeljenja · štiglje · bodovi · zvanja
+    shown · hours of play; no line under the big number (the page names the tournament). Its Rezultati no longer
+    repeats them: the Partije and Ukupno bodova rows are gone, Pobjede – porazi (with the place) and Gol razlika stay,
+    as on a league. `TournamentTeamStats` gains `counter`. This undoes DECISIONS 206's "A tournament's reduced view has
+    none". Tests: `teamStats.test.ts` (the counter of the tournament only, not the league's partija) and Playwright
+    `c9-statistika-natjecanje.spec.ts` (the counter's partije from the database, five tiles, no Partije or Ukupno bodova
+    in Rezultati; its old asserts for no counter replaced for the intended change, DECISIONS 218).
+

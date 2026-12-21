@@ -484,17 +484,18 @@ export function StatsSections({stats, desktop = false}: {stats: Overview<TeamSta
 
 // ---------- a tournament (S4, D2) ----------
 
-// Rezultati, the Bela blok table with the tournament's average scaled to our partije, zvanja by kind, the tempo and the
-// team's records on the tournament (O27, O44, O45)
+// The blue counter, Rezultati, the Bela blok table with the tournament's average scaled to our partije, zvanja by kind,
+// the tempo and the team's records on the tournament (O27, O44, O45)
 function TournamentSections({s, desktop}: {s: TournamentTeamStats; desktop: boolean}) {
   const collapsible = !desktop;
   const r = s.results;
   const sum = tournamentSummaries(s);
+  // the blue counter on top, as on a league (DECISIONS 218); the page already names the tournament, so no line under
+  // the big number, and Rezultati no longer repeats its partije and points (as DECISIONS 206 on a league)
+  const counter = <BlueCounter label="Brojač ekipe" sentence={null} tiles={hallOfFameTiles(s.counter)} desktop={desktop} />;
   const results = (
     <StatSection icon={ICON.rezultati} title="Rezultati" summary={sum.rezultati} collapsible={collapsible}>
-      <Item title="Partije" sub="odigrano na turniru" value={num(r.partije)} />
       <Item title="Pobjede – porazi" sub={s.place != null ? `${s.place}. mjesto` : undefined} value={`${r.won} – ${r.lost}`} />
-      <Item title="Ukupno bodova" sub={`primljeno ${num(r.points_against)}`} value={num(r.points_for)} under={r.points_per == null ? null : `${num(r.points_per)} po partiji`} />
       <Item title="Gol razlika" sub={`ukupno ${num(r.diff_total, 0, true)}`} value={num(r.diff_per, 0, true)} under="po partiji" />
     </StatSection>
   );
@@ -562,6 +563,7 @@ function TournamentSections({s, desktop}: {s: TournamentTeamStats; desktop: bool
   if (!desktop) {
     return (
       <>
+        {counter}
         {results}
         {game}
         {kinds}
@@ -572,17 +574,20 @@ function TournamentSections({s, desktop}: {s: TournamentTeamStats; desktop: bool
   }
   const col = {minWidth: 0, display: "flex", flexDirection: "column", gap: "16px"} as const;
   return (
-    <Box sx={{display: "grid", gridTemplateColumns: "repeat(3, minmax(0,1fr))", gap: "20px", alignItems: "start"}}>
-      <Box sx={col}>
-        {results}
-        {game}
+    <>
+      {counter}
+      <Box sx={{display: "grid", gridTemplateColumns: "repeat(3, minmax(0,1fr))", gap: "20px", alignItems: "start"}}>
+        <Box sx={col}>
+          {results}
+          {game}
+        </Box>
+        <Box sx={col}>
+          {kinds}
+          {tempo}
+        </Box>
+        <Box sx={col}>{records}</Box>
       </Box>
-      <Box sx={col}>
-        {kinds}
-        {tempo}
-      </Box>
-      <Box sx={col}>{records}</Box>
-    </Box>
+    </>
   );
 }
 

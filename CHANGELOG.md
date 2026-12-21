@@ -2,6 +2,11 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 21.12.2026 · Plavi brojač na statistici turnira
+
+### Promijenjeno
+- **Statistika turnira · Moja ekipa:** na vrhu je sad isti plavi brojač kao na ligi (partije, dijeljenja, štiglje, bodovi, zvanja, sati kartanja) za tvoju ekipu na tom turniru. Rezultati zato više ne ponavljaju partije i ukupne bodove.
+
 ## 21.12.2026 · Brzo Natrag bez smrzavanja
 
 ### Popravljeno
