@@ -61,12 +61,13 @@ export function cardBadges<A>(trophies: TeamTrophy[], achievements: A[]): {shown
 
 // The team's partije over its tables: each table's wins are partije won (a draw never happens in one partija). A table
 // won or lost by Nedolazak (its mark) was not played and counts no partija (O20).
-export function partijeTotals(games: Pick<TeamGame, "teamAId" | "winsA" | "winsB" | "diffA" | "diffB" | "mark">[], teamId: number) {
+export function partijeTotals(games: Pick<TeamGame, "teamAId" | "winsA" | "winsB" | "diffA" | "diffB" | "mark" | "bye">[], teamId: number) {
   let won = 0,
     lost = 0,
     diff = 0;
   for (const g of games) {
-    if (g.mark) continue;
+    // a Nedolazak table was not played; the bye's 2 : 0 is no partija (DECISIONS 224)
+    if (g.mark || g.bye) continue;
     const mineA = g.teamAId === teamId;
     won += mineA ? g.winsA : g.winsB;
     lost += mineA ? g.winsB : g.winsA;

@@ -102,9 +102,10 @@ test("the trophies by colour: how many golds, silvers and bronzes", () => {
   assert.deepEqual(medalCounts([]), {gold: 0, silver: 0, bronze: 0});
 });
 
-test("% pobjeda counts partije: each table's wins are partije won, a Nedolazak table counts none", () => {
+test("% pobjeda counts partije: each table's wins are partije won, a Nedolazak table and the bye's count none", () => {
   const noShow = {...game({kind: "tournament", cid: 2, date: "2026-11-20", kolo: 1, won: 2, lost: 0}), mark: "Nedolazak"};
-  const games = [game({kind: "league", cid: 1, date: "2026-10-14", kolo: 1, won: 2, lost: 0}), game({kind: "league", cid: 1, date: "2026-10-14", kolo: 2, won: 1, lost: 1, mineA: false}), noShow];
+  const bye = {...game({kind: "tournament", cid: 2, date: "2026-11-20", kolo: 2, won: 2, lost: 0}), bye: true, diffA: null, diffB: null};
+  const games = [game({kind: "league", cid: 1, date: "2026-10-14", kolo: 1, won: 2, lost: 0}), game({kind: "league", cid: 1, date: "2026-10-14", kolo: 2, won: 1, lost: 1, mineA: false}), noShow, bye];
   const t = partijeTotals(games, TEAM);
   assert.deepEqual([t.partije, t.won, t.lost], [4, 3, 1]);
   assert.equal(winPct(t.won, t.partije), 75);
