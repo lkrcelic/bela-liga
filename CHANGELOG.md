@@ -4,6 +4,8 @@ What the commits changed for the people using the app, newest first. The reasons
 
 ## 21.12.2026 · Rekordi: zvanja natrag, bez dijeljenja
 
+Live since 21.12. (1d6df598).
+
 ### Promijenjeno
 - U **Rekordima** (ekipa ukupno, na ligi i na turniru, i Rekordi natjecanja) vraćen je redak **Najviše bodova zvanja u partiji**, a maknut **Najviše bodova u dijeljenju**. Ostaju najveća i najtanja pobjeda, najviše bodova zvanja i najviše štiglji u partiji.
 
