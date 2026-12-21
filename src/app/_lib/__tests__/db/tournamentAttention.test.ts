@@ -8,9 +8,9 @@ import {leagueDate, leagueNight} from "@/app/_lib/dates";
 import {NO_SHOW_ASK_MS, NO_SHOW_SKIP_MS, NO_SHOW_UNLOCK_MS} from "@/app/_lib/tournamentDay";
 
 // The players' check on a tournament day (#127) against a real Postgres: which table is asked "Jesu li … za stolom?",
-// when the app asks again (poll_in: 600 s on a day without a tournament, 30 s on one, 5 s while a question waits, or
-// the seconds until the next question is due), the notice of a skipped table, and the clock that runs at most once in
-// 4 seconds per tournament unless forced. The clock is frozen through the `now` parameter. Run with `npm run test:db`
+// when the app asks again (poll_in: never (0) on a day without the player's tournament (DECISIONS 227), 30 s on one,
+// 5 s while a question waits, or the seconds until the next question is due), the notice of a skipped table, and the
+// clock that runs at most once in 4 seconds per tournament unless forced. The clock is frozen through the `now` parameter. Run with `npm run test:db`
 // and DATABASE_URL on a throwaway database with the migrations applied. Never point it at production.
 
 const tag = `ta${Date.now()}`;
@@ -94,9 +94,9 @@ after(async () => {
   await prisma.$disconnect();
 });
 
-test("a player in no team gets the quiet answer: no question, no notice, ask again in 10 minutes", async () => {
+test("a player in no team gets the quiet answer: no question, no notice, not asked again (DECISIONS 227)", async () => {
   const loner = await player("loner");
-  assert.deepEqual(await attentionFor(loner, now), {now: now.toISOString(), prompt: null, notices: [], poll_in: 600});
+  assert.deepEqual(await attentionFor(loner, now), {now: now.toISOString(), prompt: null, notices: [], poll_in: 0});
 });
 
 test("a player whose only tournament today is cancelled gets the quiet answer, even with a table due", async () => {
@@ -107,7 +107,7 @@ test("a player whose only tournament today is cancelled gets the quiet answer, e
   // a cancelled tournament never started
   const tournamentId = await tournament("cancelled", [mine, theirs], {cancelled_at: now, started_at: null});
   await table(tournamentId, mine, theirs, minutesAgo(7));
-  assert.deepEqual(await attentionFor(viewer, now), {now: now.toISOString(), prompt: null, notices: [], poll_in: 600});
+  assert.deepEqual(await attentionFor(viewer, now), {now: now.toISOString(), prompt: null, notices: [], poll_in: 0});
 });
 
 test("a player whose tournament is tomorrow gets the quiet answer, even with a table published", async () => {
@@ -119,7 +119,7 @@ test("a player whose tournament is tomorrow gets the quiet answer, even with a t
   const tomorrow = new Date(leagueDate(now).getTime() + 24 * 60 * 60_000);
   const tournamentId = await tournament("tomorrow", [mine, theirs], {date: tomorrow});
   await table(tournamentId, mine, theirs, minutesAgo(7), 1, tomorrow);
-  assert.deepEqual(await attentionFor(viewer, now), {now: now.toISOString(), prompt: null, notices: [], poll_in: 600});
+  assert.deepEqual(await attentionFor(viewer, now), {now: now.toISOString(), prompt: null, notices: [], poll_in: 0});
 });
 
 test("1 minute after the Kolo: no question yet, and the question 4 minutes away doesn't beat the day's 30 s", async () => {

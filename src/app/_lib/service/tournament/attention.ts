@@ -11,7 +11,8 @@ import {syncTournament} from "./clock";
 // What a player's app checks on every screen on a tournament day: the question about their table (Jesu li … za
 // stolom?, which nothing can close until someone answers) and a skipped match's notice (Meč je preskočen, shown once).
 // Only the players of the table's two teams get them, never an admin as such. poll_in tells the app when to ask again:
-// soon while a table waits for play, rarely on a day without a tournament.
+// soon while a table waits for play, never (0) on a day without the player's tournament, where the app asks only when
+// it comes back to the front (DECISIONS 227).
 
 export type AttentionPrompt = {
   round_id: number;
@@ -48,7 +49,7 @@ export type AttentionNotice = {
 
 export type Attention = {now: string; prompt: AttentionPrompt | null; notices: AttentionNotice[]; poll_in: number};
 
-const QUIET_S = 600;
+const QUIET_S = 0;
 const DAY_S = 30;
 const FAST_S = 5;
 
