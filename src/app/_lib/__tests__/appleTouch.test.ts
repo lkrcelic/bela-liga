@@ -1,11 +1,11 @@
-// Guards where the route transitions are off (DECISIONS 219): an iPhone or iPad, whatever its browser (all are Apple's
-// WebKit there), told by the vendor and the touch screen; a Mac's Safari, Chrome and Android keep them, and so does
-// Chromium with an iPhone's user agent (the phone tests).
+// Guards how the app tells an iPhone or iPad, whatever its browser (all are Apple's WebKit there): by the vendor and
+// the touch screen, so a Mac's Safari, Chrome, Android and Chromium with an iPhone's user agent (the phone tests) are
+// none; and its home-screen app, where every new screen is painted again (DECISIONS 220).
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import {isAppleTouch, isIosHomeScreenApp, nudgeRepaint} from "../appleTouch";
 
-test("an iPhone or iPad (Apple's vendor and a touch screen) has no route transitions; a Mac, Chrome and Android have them", () => {
+test("an iPhone or iPad is Apple's vendor with a touch screen; a Mac, Chrome and Android are not", () => {
   // Safari or Chrome on an iPhone (both WebKit, vendor Apple), an iPad
   assert.equal(isAppleTouch({vendor: "Apple Computer, Inc.", maxTouchPoints: 5}), true);
   // Safari on a Mac: no touch screen

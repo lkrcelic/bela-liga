@@ -5262,3 +5262,15 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     Apple's vendor and standalone: a repaint after Natjecanja, the tournament and Natrag, the root without opacity; in
     Safari none), red before the fix (no repaint).
 
+221. **Na iPhoneu ekrani opet klize** (the user, 21.12., after 220: "Sad radi, više se ne smrzava, ali možda da vratimo
+    za Safari kako je bilo. I ono za iPhone kako je bilo za one promjene. Da bude lijepi flow."). DECISIONS 219 is
+    undone: the route transitions run on an iPhone and iPad again, in Safari and in the home-screen app. The blank
+    screen was the home-screen app's (DECISIONS 220), so its repaint stays; while a screen slides in, the repaint waits
+    until its transition has finished (two frames after it), so it neither stops the slide nor comes before the screen
+    is there. DECISIONS 217 (a tap during a slide skips it) stays. If the home-screen app freezes again with the slides
+    back, the next step is 219 for the home-screen app alone. Tests: Playwright `c9-brzo-natrag.spec.ts` (with Apple's
+    vendor four screens, four transitions, none left on screen; it replaces 219's "no transition" test for the intended
+    change, DECISIONS 221) and `c9-ios-pocetni-zaslon.spec.ts` (the screens slide and every repaint comes once the
+    slide has ended: exactly two slides, no repaint while one is on screen), red before (no transitions with Apple's
+    vendor), and red with only the wait taken out (four repaints during a slide).
+

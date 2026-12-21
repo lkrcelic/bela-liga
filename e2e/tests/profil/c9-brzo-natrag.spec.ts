@@ -39,10 +39,10 @@ test("Brzo Natrag dok se Statistika još uvlači: prijelaz se preskoči, drugi n
   await healthy(page);
 });
 
-test("Na iPhoneu nema prijelaza: Natjecanja → Statistika → Natrag mijenjaju ekran odmah, bez ijednog prijelaza", async ({as, world, healthy}) => {
-  // DECISIONS 219: on the user's iPhone a transition still left the screen blank until it was scrolled, also with no
-  // second one on top, so an iPhone or iPad (Apple's vendor and a touch screen, as WebKit on iOS reports) has none.
-  // Chromium reports Google's vendor; here it says Apple's, as an iPhone does
+test("Na iPhoneu ekrani opet klize: Natjecanja → turnir → Statistika → Natrag → Natrag, svaki s prijelazom koji se završi", async ({as, world, healthy}) => {
+  // DECISIONS 221: the transitions were off on an iPhone for a while (DECISIONS 219); the blank screen was the
+  // home-screen app's (DECISIONS 220), so they are back. Chromium reports Google's vendor; here it says Apple's, as an
+  // iPhone's Safari does
   const t = world.tournaments.finished;
   const page = await as("player");
   await page.addInitScript(() => {
@@ -58,13 +58,15 @@ test("Na iPhoneu nema prijelaza: Natjecanja → Statistika → Natrag mijenjaju 
   await expect(page).toHaveURL(new RegExp(`/turniri/${t.id}$`));
   await page.getByRole("link", {name: /^Statistika Brojke i najbolji turnira/}).click();
   await expect(page).toHaveURL(new RegExp(`/turniri/${t.id}/statistika$`));
+  await expect(page.locator("html")).not.toHaveAttribute("data-nav");
   await page.getByRole("button", {name: "Natrag"}).click();
   await expect(page).toHaveURL(new RegExp(`/turniri/${t.id}$`));
+  await expect(page.locator("html")).not.toHaveAttribute("data-nav");
   await page.getByRole("button", {name: "Natrag"}).click();
   await expect(page).toHaveURL(/\/natjecanja/);
   await expect(page.getByRole("tab", {name: "Završeno"})).toHaveAttribute("aria-selected", "true");
-  // four screens, no transition at all, nothing of one on <html>
-  expect(await page.evaluate(() => (window as unknown as {vtStarted: number}).vtStarted)).toBe(0);
+  // four screens, each with its transition, and none left on screen
   await expect(page.locator("html")).not.toHaveAttribute("data-nav");
+  expect(await page.evaluate(() => (window as unknown as {vtStarted: number}).vtStarted)).toBe(4);
   await healthy(page);
 });

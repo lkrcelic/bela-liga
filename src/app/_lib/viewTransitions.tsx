@@ -1,7 +1,7 @@
 "use client";
 
-// Route transitions with the View Transitions API (Chrome, Edge, Safari 18+ on a Mac; not on an iPhone or iPad,
-// DECISIONS 219). Browsers without it navigate normally.
+// Route transitions with the View Transitions API (Chrome, Edge, Safari 18+, on an iPhone too again: DECISIONS 221).
+// Browsers without it navigate normally.
 //
 // document.startViewTransition takes a snapshot, runs the update and animates to the new state once the update's
 // promise resolves. A Next.js navigation is asynchronous, so the promise resolves when <RouteTransitions /> (in the
@@ -14,7 +14,7 @@
 //   back     the reverse
 //   morph    elements with the same view-transition-name morph (Start Game card -> scoreboard), the rest crossfades
 
-import {isAppleTouch, isIosHomeScreenApp, nudgeRepaint} from "@/app/_lib/appleTouch";
+import {isIosHomeScreenApp, nudgeRepaint} from "@/app/_lib/appleTouch";
 import {noteReplace, noteReplaceLoad, notePop, recordNavigation} from "@/app/_lib/navStack";
 import Link from "next/link";
 import {usePathname, useRouter, useSearchParams} from "next/navigation";
@@ -29,10 +29,10 @@ let pendingCommit: (() => void) | null = null;
 // the transition on screen now, from its start until it has finished animating
 let running: ViewTransition | null = null;
 
-// Not on an iPhone or iPad (DECISIONS 219): there a transition now and then left the screen blank until it was
-// scrolled, also with no second one on top (DECISIONS 217), so pages change there at once, without one
+// On an iPhone too (DECISIONS 221: they were off there for a while, DECISIONS 219; the blank screen was the home-screen
+// app's, which is painted again after each screen, DECISIONS 220)
 export function viewTransitionsSupported(): boolean {
-  return typeof document !== "undefined" && typeof (document as DocumentWithVT).startViewTransition === "function" && !isAppleTouch(navigator);
+  return typeof document !== "undefined" && typeof (document as DocumentWithVT).startViewTransition === "function";
 }
 
 // The direction of the transition running right now, if any (pages use it to skip their own CSS entry animation)
@@ -108,9 +108,13 @@ function loadType(): string | null {
 
 let firstPage = true;
 
-// in the app opened from an iPhone's home screen, every new screen is painted again once it is there (DECISIONS 220)
+// in the app opened from an iPhone's home screen, every new screen is painted again once it is there (DECISIONS 220):
+// at once, or, while it slides in, once its transition has finished (DECISIONS 221), so the repaint neither stops the
+// slide nor comes before the screen is really there
 function repaintOnIosHomeScreen() {
-  if (isIosHomeScreenApp(navigator as Navigator & {standalone?: boolean}, window.matchMedia("(display-mode: standalone)").matches)) nudgeRepaint();
+  if (!isIosHomeScreenApp(navigator as Navigator & {standalone?: boolean}, window.matchMedia("(display-mode: standalone)").matches)) return;
+  if (running) running.finished.finally(() => nudgeRepaint());
+  else nudgeRepaint();
 }
 
 // Mounted once in the root layout: tells a running transition that the new route is on screen, and records every

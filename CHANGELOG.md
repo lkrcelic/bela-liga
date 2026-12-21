@@ -7,6 +7,11 @@ What the commits changed for the people using the app, newest first. The reasons
 ### Popravljeno
 - **Ekipa (admin, mobitel):** kartica **Ekipa** (Statistika, Igrači, Natjecanja, Partije) opet se vidi. Ispod adminskih kartica bila je stisnuta na nulu, pa admin s mobitela nije mogao do popisa igrača (Dodaj igrača, Ukloni iz ekipe).
 
+## 21.12.2026 · iPhone: klizanje između ekrana se vraća
+
+### Promijenjeno
+- **iPhone i iPad** (Safari i aplikacija s početnog zaslona): ekrani opet klize kao prije. Popravak protiv praznog ekrana u aplikaciji s početnog zaslona ostaje; ekran se ponovno iscrta kad klizanje završi.
+
 ## 21.12.2026 · iPhone aplikacija s početnog zaslona bez praznog ekrana
 
 ### Popravljeno
