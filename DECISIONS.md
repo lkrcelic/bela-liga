@@ -5249,3 +5249,16 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     Firefox no) and Playwright `c9-brzo-natrag.spec.ts` (with Apple's vendor: Natjecanja → a finished tournament →
     Statistika → Natrag → Natrag, no transition at all), red before the fix (four transitions).
 
+220. **Aplikacija s početnog zaslona iPhonea iscrta svaki novi ekran** (the user, 21.12., after 219: the screens no
+    longer slide, yet "i dalje imam problem na iphone-u", only in the app opened from the home screen, "u safariju
+    radi", and the whole screen is blank, the tab bar too, until a scroll). So the freeze is WebKit's in the
+    home-screen (standalone) app, not the transitions. Not seen in Chromium or headless WebKit, so the fix does what
+    the user's scroll did: in the app from an iPhone's or iPad's home screen (`isIosHomeScreenApp`: Apple's vendor, a
+    touch screen and navigator.standalone or display-mode standalone), every new screen (its path or its query) is
+    painted again two frames after it is there (`nudgeRepaint`: a pixel down and back, the root's opacity for one
+    frame; the place on the page stays). Safari, Android and the computer are untouched. 219 stays (no transitions on
+    an iPhone). The user checks it on the phone. Tests: unit `appleTouch.test.ts` (the home-screen app yes; Safari on
+    the iPhone, Android, a Mac no; the repaint's steps in order) and Playwright `c9-ios-pocetni-zaslon.spec.ts` (with
+    Apple's vendor and standalone: a repaint after Natjecanja, the tournament and Natrag, the root without opacity; in
+    Safari none), red before the fix (no repaint).
+

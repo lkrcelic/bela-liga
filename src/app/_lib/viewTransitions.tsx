@@ -14,7 +14,7 @@
 //   back     the reverse
 //   morph    elements with the same view-transition-name morph (Start Game card -> scoreboard), the rest crossfades
 
-import {isAppleTouch} from "@/app/_lib/appleTouch";
+import {isAppleTouch, isIosHomeScreenApp, nudgeRepaint} from "@/app/_lib/appleTouch";
 import {noteReplace, noteReplaceLoad, notePop, recordNavigation} from "@/app/_lib/navStack";
 import Link from "next/link";
 import {usePathname, useRouter, useSearchParams} from "next/navigation";
@@ -108,6 +108,11 @@ function loadType(): string | null {
 
 let firstPage = true;
 
+// in the app opened from an iPhone's home screen, every new screen is painted again once it is there (DECISIONS 220)
+function repaintOnIosHomeScreen() {
+  if (isIosHomeScreenApp(navigator as Navigator & {standalone?: boolean}, window.matchMedia("(display-mode: standalone)").matches)) nudgeRepaint();
+}
+
 // Mounted once in the root layout: tells a running transition that the new route is on screen, and records every
 // page in the page stack (_lib/navStack.ts) that Back and the desktop back pill read
 export function RouteTransitions() {
@@ -133,10 +138,13 @@ export function RouteTransitions() {
 
 // A navigation within the same page (only the query changes) is on screen once its query is committed
 function QueryCommits() {
+  const pathname = usePathname();
   const query = useSearchParams()?.toString();
   useLayoutEffect(() => {
     pendingCommit?.();
   }, [query]);
+  // a new screen (its path or its query) in the iPhone's home-screen app is painted again, once (DECISIONS 220)
+  useEffect(repaintOnIosHomeScreen, [pathname, query]);
   return null;
 }
 
