@@ -256,7 +256,9 @@ export function TeamBoxes({label, rows}: {label: string; rows: BoxRow[]}) {
       <Box component="h2" sx={{m: 0, px: "4px", pt: "4px", ...eyebrowSx, color: color.muted}}>
         {label}
       </Box>
-      <Card component="nav" aria-label={label} sx={{p: 0, overflow: "hidden"}}>
+      {/* flex none: in a phone page's scrolling column a card with overflow hidden may shrink to 0 px once the page is
+          taller than the screen (the admin's team page, issue 156) */}
+      <Card component="nav" aria-label={label} sx={{p: 0, overflow: "hidden", flex: "none"}}>
         {rows.map((r) => (
           <Box
             key={r.key}
