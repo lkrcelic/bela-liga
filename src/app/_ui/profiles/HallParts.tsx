@@ -17,6 +17,7 @@ import {color, font, tint} from "@/app/_styles/tokens";
 import {buttonBase, Card, DesktopShell, ErrorNote, eyebrowSx, LoadingRows, PlayerPageTop, Segmented} from "@/app/_ui/sp";
 import PlayerFrame from "@/app/_ui/tournaments/PlayerFrame";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
+import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 import {Box} from "@mui/material";
 import React, {useState} from "react";
 import {StatsSections} from "./StatsParts";
@@ -101,8 +102,11 @@ export function RankedLines({
 
 // the first three of a list, "Cijeli poredak" opens every team; a list per partija also names the partije and the
 // total under each team, and after the ranked teams lists those under its threshold without a place (DECISIONS 215)
-export function TopLines({list}: {list: HallList}) {
-  const [all, setAll] = useState(false);
+// `open`/`onToggle`: the state held by the card around it, when its header opens and closes the list too (TopList)
+export function TopLines({list, open, onToggle}: {list: HallList; open?: boolean; onToggle?: () => void}) {
+  const [own, setOwn] = useState(false);
+  const all = open ?? own;
+  const toggle = onToggle ?? (() => setOwn((x) => !x));
   const lines = all ? list.lines : list.lines.slice(0, 3);
   const unranked = list.unranked ?? [];
   const every = list.lines.length + unranked.length;
@@ -119,7 +123,7 @@ export function TopLines({list}: {list: HallList}) {
         </>
       )}
       {every > 3 && (
-        <Box component="button" type="button" aria-expanded={all} onClick={() => setAll((x) => !x)} sx={{...buttonBase, width: "100%", height: 42, borderTop: `1px solid ${tint.navy[8]}`, fontSize: 13.5, fontWeight: 700, color: color.navy}}>
+        <Box component="button" type="button" aria-expanded={all} onClick={toggle} sx={{...buttonBase, width: "100%", height: 42, borderTop: `1px solid ${tint.navy[8]}`, fontSize: 13.5, fontWeight: 700, color: color.navy}}>
           {all ? "Samo prva tri" : `Cijeli poredak (${every})`}
         </Box>
       )}
@@ -127,14 +131,30 @@ export function TopLines({list}: {list: HallList}) {
   );
 }
 
-// a Top 3 list of a competition (no threshold, O50)
+// a Top 3 list of a competition (no threshold, O50). Its header opens and closes the whole list as Cijeli poredak
+// does, with a chevron (the user, 21.12., DECISIONS 222); a list of three or fewer has nothing more to open
 function TopList({list}: {list: HallList}) {
+  const [all, setAll] = useState(false);
+  const toggle = () => setAll((x) => !x);
+  const more = list.lines.length + (list.unranked?.length ?? 0) > 3;
+  const head = {m: 0, p: "14px 16px 4px", fontSize: 12.5, fontWeight: 800, letterSpacing: ".06em", textTransform: "uppercase"} as const;
   return (
     <Card component="section" aria-label={list.title} sx={{p: 0, overflow: "hidden"}}>
-      <Box component="h3" sx={{m: 0, p: "14px 16px 4px", fontSize: 12.5, fontWeight: 800, letterSpacing: ".06em", textTransform: "uppercase"}}>
-        {list.title}
-      </Box>
-      <TopLines list={list} />
+      {more ? (
+        <Box component="h3" sx={{m: 0}}>
+          <Box component="button" type="button" aria-expanded={all} onClick={toggle} sx={{...buttonBase, ...head, width: "100%", display: "flex", alignItems: "center", gap: "8px", textAlign: "left", color: color.ink}}>
+            <Box component="span" sx={{flex: 1, minWidth: 0}}>
+              {list.title}
+            </Box>
+            <ExpandMoreRoundedIcon aria-hidden sx={{fontSize: 22, color: color.navy, transition: "transform .2s", transform: all ? "rotate(180deg)" : "none"}} />
+          </Box>
+        </Box>
+      ) : (
+        <Box component="h3" sx={head}>
+          {list.title}
+        </Box>
+      )}
+      <TopLines list={list} open={all} onToggle={toggle} />
     </Card>
   );
 }

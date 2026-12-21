@@ -345,6 +345,7 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | "Svi" na turniru (paket 3): igrač bez ekipe na turniru otvara Statistiku sa Završenog, plavi brojač (partije iz baze, DECISIONS 209), bez Postotaka (DECISIONS 211), Top 3 s Cijelim poretkom, bez niza, rekordi otvaraju stol, bez pilula | igrač | `profil/c9-statistika-svi.spec.ts` › Svi na turniru: brojač partija iz baze, bez Postotaka… |
 | Pilule u ligi: igrač čija je ekipa igrala ima Moja ekipa i Svi, Svi s najduljim nizom pobjeda (O77); natjecanje koje ne postoji: 404 | igrač | `profil/c9-statistika-svi.spec.ts` › Pilule u ligi… |
 | "Svi" na računalu: plavi brojač u jednom redu, Top 3 u mreži, rekordi | igrač | `profil/c9-statistika-svi.racunalo.spec.ts` › Svi na računalu: plavi brojač s pet pločica… |
+| Naslov Top 3 kartice otvara i zatvara cijeli poredak, kao Cijeli poredak (DECISIONS 222) | igrač | `profil/c9-statistika-svi.spec.ts` › Naslov Top 3 kartice… |
 | Najviše zvanja po partiji u ligi (DECISIONS 215): poredak po partiji, ispod imena partije i ukupno, ekipe s manje od pola partija lige ispod natpisa bez mjesta | igrač | `profil/c9-zvanja-po-partiji.spec.ts` › Najviše zvanja po partiji u ligi… |
 | Brzo Natrag dok se Statistika još uvlači: prijelaz se preskoči, drugi ne počinje (DECISIONS 217) | igrač | `profil/c9-brzo-natrag.spec.ts` › Brzo Natrag dok se Statistika još uvlači… |
 | Na iPhoneu ekrani opet klize: četiri ekrana, četiri prijelaza (DECISIONS 221) | igrač | `profil/c9-brzo-natrag.spec.ts` › Na iPhoneu ekrani opet klize… |

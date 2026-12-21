@@ -5274,3 +5274,11 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     slide has ended: exactly two slides, no repaint while one is on screen), red before (no transitions with Apple's
     vendor), and red with only the wait taken out (four repaints during a slide).
 
+222. **Naslov Top 3 kartice otvara i zatvara cijeli poredak** (the user, 21.12.: "U pregledu statistika top tri želim
+    kada se klikne na heder da se isto otvori/zatvori prikaz"). On a league's or tournament's Svi, a Top 3 card's header
+    is a button (inside its h3) with a chevron that opens and closes the whole list, as Cijeli poredak does; the two
+    share one state, so each shows what the other did. A list of three teams or fewer has nothing more to open: its
+    header stays plain text. Kuća slavnih's lists, whose headers open their sections, are unchanged. Test: Playwright
+    `c9-statistika-svi.spec.ts` (the header opens every team and closes them, the button under the list follows, and
+    the other way round), red before (no button in the header).
+

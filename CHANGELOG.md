@@ -7,6 +7,11 @@ What the commits changed for the people using the app, newest first. The reasons
 ### Popravljeno
 - **Ekipa (admin, mobitel):** kartica **Ekipa** (Statistika, Igrači, Natjecanja, Partije) opet se vidi. Ispod adminskih kartica bila je stisnuta na nulu, pa admin s mobitela nije mogao do popisa igrača (Dodaj igrača, Ukloni iz ekipe).
 
+## 21.12.2026 · Naslov Top 3 otvara cijeli poredak
+
+### Promijenjeno
+- **Statistika lige i turnira · Svi:** dodir na naslov Top 3 kartice (npr. „Najbolji prolaz aduta”) otvara i zatvara cijeli poredak, isto kao gumb „Cijeli poredak” na dnu. Uz naslov je strelica.
+
 ## 21.12.2026 · iPhone: klizanje između ekrana se vraća
 
 ### Promijenjeno
