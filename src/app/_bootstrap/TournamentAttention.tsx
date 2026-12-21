@@ -6,6 +6,7 @@ import {clockLabel} from "@/app/_lib/gameTime";
 import {telHref} from "@/app/_lib/phone";
 import type {Attention, AttentionNotice, AttentionPrompt} from "@/app/_lib/service/tournament/attention";
 import {NO_SHOW_SKIP_MS} from "@/app/_lib/tournamentDay";
+import {pollAsTold} from "@/app/_lib/ui/polling";
 import {useTransitionRouter} from "@/app/_lib/viewTransitions";
 import useAuthStore from "@/app/_store/authStore";
 import {useTableSignal} from "@/app/_store/tableSignal";
@@ -57,6 +58,8 @@ const clockOf = (iso: string) => new Intl.DateTimeFormat("hr-HR", {timeZone: "Eu
 
 export default function TournamentAttention() {
   const user = useAuthStore((s) => s.user);
+  // the loop follows who is signed in, not each fresh copy of their profile
+  const userId = user?.id ?? null;
   const pathname = usePathname();
   const [data, setData] = useState<Attention | null>(null);
   const [offset, setOffset] = useState(0);
@@ -67,7 +70,6 @@ export default function TournamentAttention() {
   const [dismissed, setDismissed] = useState<number | null>(null);
   // the table this phone's Ne, nisu došli just decided: Javi organizatoru is shown for it (#60)
   const [told, setTold] = useState<AttentionPrompt | null>(null);
-  const timer = useRef<number | null>(null);
   const router = useTransitionRouter();
   const game = useStartGame({scope: "tournament"});
   // an answer changes the player's table: the page already open reads it again at once (#85)
@@ -75,29 +77,23 @@ export default function TournamentAttention() {
 
   const quiet = ["/login", "/signup"].some((p) => pathname.startsWith(p));
 
-  const check = useCallback(async () => {
-    if (timer.current) window.clearTimeout(timer.current);
-    try {
-      const next = await getAttentionAPI();
-      setData(next);
-      setOffset(Date.parse(next.now) - Date.now());
-      timer.current = window.setTimeout(check, next.poll_in * 1000);
-    } catch {
-      // offline or logged out: try again in a minute
-      timer.current = window.setTimeout(check, 60_000);
-    }
-  }, []);
+  // asks again when the answer says, only while the app is in front, and not at all on a day without the player's
+  // tournament (DECISIONS 227)
+  const loop = useRef<{check: () => void; stop: () => void} | null>(null);
+  const check = useCallback(() => loop.current?.check(), []);
 
   useEffect(() => {
-    if (!user || quiet) return;
-    check();
-    const wake = () => document.visibilityState === "visible" && check();
-    document.addEventListener("visibilitychange", wake);
+    if (userId == null || quiet) return;
+    const l = pollAsTold(getAttentionAPI, (next) => {
+      setData(next);
+      setOffset(Date.parse(next.now) - Date.now());
+    });
+    loop.current = l;
     return () => {
-      document.removeEventListener("visibilitychange", wake);
-      if (timer.current) window.clearTimeout(timer.current);
+      l.stop();
+      loop.current = null;
     };
-  }, [user, quiet, check]);
+  }, [userId, quiet]);
 
   const prompt = data?.prompt && data.prompt.round_id !== dismissed ? data.prompt : null;
   const notice = !prompt ? (data?.notices ?? []).find((n) => !seenSkipped().includes(n.round_id)) ?? null : null;

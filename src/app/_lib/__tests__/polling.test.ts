@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {readdirSync, readFileSync, statSync} from "node:fs";
 import {join} from "node:path";
 import {test} from "node:test";
-import {PollEnv, pollWhileVisible} from "@/app/_lib/ui/polling";
+import {PollEnv, pollAsTold, pollWhileVisible, RETRY_MS, TimerEnv} from "@/app/_lib/ui/polling";
 
 // Pages that read data again on a timer do it only while the app is in front (#52): nothing in the background, one
 // read every time the app comes back to the front
@@ -99,4 +99,139 @@ test("no page reads data on a bare setInterval, which would keep reading in the 
       .filter((call) => !OWN_VISIBILITY_CHECK.has(call));
   });
   assert.deepEqual(offenders, []);
+});
+
+// The players' tournament check (pollAsTold): asks again when the answer says, only while the app is in front, and
+// never on a day without the player's tournament (DECISIONS 227)
+
+function fakeTimerEnv() {
+  const state = {visible: true, timer: null as null | {ms: number; fn: () => void}, listener: null as null | (() => void)};
+  const env: TimerEnv = {
+    visible: () => state.visible,
+    after: (ms, fn) => {
+      const t = {ms, fn};
+      state.timer = t;
+      return () => {
+        if (state.timer === t) state.timer = null;
+      };
+    },
+    onVisibilityChange: (fn) => {
+      state.listener = fn;
+      return () => (state.listener = null);
+    },
+  };
+  // fires the due timer: it is used up, as a setTimeout is
+  const fire = () => {
+    const t = state.timer;
+    state.timer = null;
+    t?.fn();
+  };
+  const show = (visible: boolean) => {
+    state.visible = visible;
+    state.listener?.();
+  };
+  return {env, state, fire, show};
+}
+
+// the reads answer with these poll_in values, one per read; "fail" rejects
+function reader(answers: (number | "fail")[]) {
+  let reads = 0;
+  const read = () => {
+    const a = answers[Math.min(reads++, answers.length - 1)];
+    return a === "fail" ? Promise.reject(new Error("offline")) : Promise.resolve({poll_in: a});
+  };
+  return {read, reads: () => reads};
+}
+
+const settle = () => new Promise((r) => setImmediate(r));
+
+test("a day without the player's tournament: one read when the app opens, no timer after it", async () => {
+  const f = fakeTimerEnv();
+  const r = reader([0]);
+  pollAsTold(r.read, () => {}, f.env);
+  await settle();
+  assert.equal(r.reads(), 1);
+  assert.equal(f.state.timer, null);
+});
+
+test("a tournament day reads again after poll_in seconds while the app is in front", async () => {
+  const f = fakeTimerEnv();
+  const r = reader([30, 5]);
+  const seen: number[] = [];
+  pollAsTold(r.read, (d) => seen.push(d.poll_in), f.env);
+  await settle();
+  assert.equal(f.state.timer?.ms, 30_000);
+  f.fire();
+  await settle();
+  assert.deepEqual(seen, [30, 5]);
+  assert.equal(f.state.timer?.ms, 5_000);
+});
+
+test("going to the background drops the waiting timer and reads nothing", async () => {
+  const f = fakeTimerEnv();
+  const r = reader([30]);
+  pollAsTold(r.read, () => {}, f.env);
+  await settle();
+  f.show(false);
+  await settle();
+  assert.equal(f.state.timer, null);
+  assert.equal(r.reads(), 1);
+});
+
+test("a timer due while the app is in the background reads nothing; coming back to the front reads at once", async () => {
+  const f = fakeTimerEnv();
+  const r = reader([30]);
+  pollAsTold(r.read, () => {}, f.env);
+  await settle();
+  const due = f.state.timer!.fn;
+  f.state.visible = false;
+  due();
+  await settle();
+  assert.equal(r.reads(), 1);
+  assert.equal(f.state.timer, null);
+  f.show(true);
+  await settle();
+  assert.equal(r.reads(), 2);
+});
+
+test("a day without the tournament still reads on every return to the front", async () => {
+  const f = fakeTimerEnv();
+  const r = reader([0]);
+  pollAsTold(r.read, () => {}, f.env);
+  await settle();
+  f.show(false);
+  f.show(true);
+  await settle();
+  assert.equal(r.reads(), 2);
+  assert.equal(f.state.timer, null);
+});
+
+test("a failed read tries again in a minute, and not while the app is in the background", async () => {
+  const f = fakeTimerEnv();
+  const r = reader(["fail", 0]);
+  pollAsTold(r.read, () => {}, f.env);
+  await settle();
+  assert.equal(f.state.timer?.ms, RETRY_MS);
+  f.show(false);
+  assert.equal(f.state.timer, null);
+  f.show(true);
+  await settle();
+  assert.equal(r.reads(), 2);
+  assert.equal(f.state.timer, null);
+});
+
+test("an older answer that comes back after a newer read is dropped, and stop ends the timer and the listener", async () => {
+  const f = fakeTimerEnv();
+  const resolvers: ((v: {poll_in: number}) => void)[] = [];
+  const seen: number[] = [];
+  const loop = pollAsTold(() => new Promise<{poll_in: number}>((res) => resolvers.push(res)), (d) => seen.push(d.poll_in), f.env);
+  loop.check();
+  resolvers[1]({poll_in: 5});
+  resolvers[0]({poll_in: 30});
+  await settle();
+  assert.deepEqual(seen, [5]);
+  assert.equal(f.state.timer?.ms, 5_000);
+  loop.stop();
+  assert.equal(f.state.timer, null);
+  assert.equal(f.state.listener, null);
 });

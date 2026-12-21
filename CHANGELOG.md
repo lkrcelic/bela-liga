@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 21.12.2026 · Provjera turnira samo dok je aplikacija na ekranu
+
+On development, not live yet.
+
+### Promijenjeno
+- **Pitanje „Jesu li … za stolom?” na turniru:** aplikacija provjerava stol samo dok je na ekranu, a čim se vrati na ekran provjeri odmah. Na dan bez tvog turnira provjeri samo kad je otvoriš. Vremena pitanja (5, 10 i 15 minuta) ostaju ista. Baza se tako ne budi cijelu noć zbog zaboravljene kartice ili mobitela u džepu.
+
 ## 21.12.2026 · Adut bez „Bodovi igre”
 
 On development, not live yet.

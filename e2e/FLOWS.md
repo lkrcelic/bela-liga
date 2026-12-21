@@ -247,6 +247,7 @@ komentarom `// BUG:`: test opisuje kako bi trebalo biti, a prolazi dok greška p
 | Složi i objavi Kolo 1 | admin | `turniri/c3-nedolazak.spec.ts` › admin sa Složi Kolo 1 slaže Kolo 1 spremnog turnira, objavljuje ga i svaka ekipa… |
 | Nedolazak za stol 5 / 10 (1001 : 700, zabrana) | igrač | `turniri/c3-nedolazak.spec.ts` › Nedolazak za stol: bez pitanja prije 5 minuta, pitanje u… |
 | Nedolazak za stol 15 (preskok) | sustav, igrač | `turniri/c3-nedolazak.spec.ts` › stol bez igre i bez odgovora preskače se u 15. minuti, ne prije: obje ekipe ispadaju… |
+| Provjera turnira samo na ekranu; dan bez turnira bez ponavljanja (DECISIONS 227) | igrač | `turniri/c3-provjera-turnira.spec.ts` › na dan bez turnira aplikacija provjeru turnira pita kad se otvori…; na dan turnira u pozadini nema provjere turnira… |
 | Stranica turnira nakon Ne, nisu došli (#85) | igrač | `turniri/c3-nedolazak.spec.ts` › nakon Ne, nisu došli na stranici turnira stranica pokazuje Pobjeda… |
 | Javi organizatoru nakon Ne, nisu došli (#60) | igrač | `turniri/c3-nedolazak.spec.ts` › Nedolazak za stol: bez pitanja prije 5 minuta, pitanje u… |
 | Bez Javi organizatoru: turnir bez telefona organizatora (#60) | igrač | `turniri/c3-nedolazak.spec.ts` › turnir bez organizatorova mobitela ne pokazuje Javi organizatoru… |

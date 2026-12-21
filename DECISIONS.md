@@ -5315,3 +5315,18 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     (`bodovi_igre_zovete`, `bodovi_igre_ne_zovete` and their sums). Considered and dropped the same day: rows for
     zvanja points with and without calling in their place. Tests: unit `teamStats.test.ts` (Adut has only those five
     figures), Playwright `c9-statistika.spec.ts` (the two Bodovi rows, no Bodovi igre row; red before).
+227. **Provjera turnira ne budi bazu kad nitko ne gleda** (the user, 21.12., after the production database on Neon's free
+    plan was paused for using its 100 CU-hours: "Napravi izmjenu"). Vercel's counts showed the check of the
+    player's table (/api/tournaments/attention, #127) as the most frequent request (24.5 thousand from 1.12.), and on
+    the nights of 14. and 16.12. about 20 requests every 5 minutes from 1 to 9 in the morning: the check was the only
+    read that went on with the app in the background (every 10 minutes on a day without a tournament, 30 s on one),
+    so a forgotten tab kept the database awake all night. Now: on a day without the player's tournament the answer
+    says poll_in 0 and the app asks only when it opens or comes back to the front; on the day of the player's
+    tournament it keeps 30 s / 5 s, but only while the app is in front (a timer due in the background reads
+    nothing, the return reads at once); a failed read retries in a minute, also only in front. The loop follows the
+    signed-in player's id, so a fresh copy of the profile no longer starts an extra read. The question's 5 / 10 / 15
+    minutes don't change; a tournament's clock (`syncTournament`) still runs on the players' and the organizer's
+    reads, so with nobody's app in front it waits until someone opens it. The logic is `pollAsTold` in
+    `_lib/ui/polling.ts`. Tests: unit `polling.test.ts` (pollAsTold), db `tournamentAttention.test.ts` (the quiet
+    answer is poll_in 0, the three asserts of 600 change on purpose), Playwright `c3-provjera-turnira.spec.ts` (red
+    before: poll_in 600, and a check from the background).
