@@ -46,43 +46,61 @@ export async function mapLocations(): Promise<MapLocation[]> {
   return rows.map((r) => ({location_id: r.location_id, name: r.name, address: r.address, url: r.url, lat: r.lat!, lng: r.lng!})).sort((a, b) => a.name.localeCompare(b.name, "hr"));
 }
 
-// Two places can't share a name (any case, spaces aside): pickers find a place by it
-async function checkNameFree(name: string, exceptId?: number): Promise<void> {
+// Two places can't share a name (any case, spaces aside): pickers find a place by it. The check and the write run in
+// one transaction under pg_advisory_xact_lock(NAMES_LOCK), so two saves at once (two organizers adding the same
+// place, a double tap) can't both read the name as free: the second waits, then sees the first one's place (#77)
+const NAMES_LOCK = 7314003;
+
+async function checkNameFree(tx: Prisma.TransactionClient, name: string, exceptId?: number): Promise<void> {
   const key = spaced(name).toLowerCase();
-  const all = await prisma.location.findMany({select: {location_id: true, name: true}});
+  const all = await tx.location.findMany({select: {location_id: true, name: true}});
   if (all.some((l) => l.location_id !== exceptId && spaced(l.name).toLowerCase() === key)) throw new InvalidResultError(LOCATION_NAME_TAKEN);
+}
+
+function withFreeName<T>(name: string | undefined, exceptId: number | undefined, write: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
+  return prisma.$transaction(async (tx) => {
+    if (name !== undefined) {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(${NAMES_LOCK})`;
+      await checkNameFree(tx, name, exceptId);
+    }
+    return write(tx);
+  });
 }
 
 // Dodaj lokaciju (Lokacije), and Nova lokacija in a place picker
 export async function createLocation(input: LocationCreate): Promise<LocationView> {
-  await checkNameFree(input.name);
+  await checkNameFree(prisma, input.name); // a taken name is refused before the link is followed
   const url = blankToNull(input.url);
   const coords = await coordsForLink(url);
-  const row = await prisma.location.create({
-    data: {name: spaced(input.name), address: blankToNull(input.address), url, lat: coords?.lat ?? null, lng: coords?.lng ?? null},
-    select: {...FIELDS, ...USES},
-  });
+  const row = await withFreeName(input.name, undefined, (tx) =>
+    tx.location.create({
+      data: {name: spaced(input.name), address: blankToNull(input.address), url, lat: coords?.lat ?? null, lng: coords?.lng ?? null},
+      select: {...FIELDS, ...USES},
+    }),
+  );
   return viewOf(row);
 }
 
 // Uredi lokaciju: fields left out stay as they are; an empty address or link is cleared
 export async function updateLocation(id: number, input: LocationUpdate): Promise<LocationView> {
-  if (input.name !== undefined) await checkNameFree(input.name, id);
+  if (input.name !== undefined) await checkNameFree(prisma, input.name, id);
   // a new link (or none) gives the place new coordinates (or none); a save without the link keeps them
   const url = input.url === undefined ? undefined : blankToNull(input.url);
   const coords = url === undefined ? undefined : await coordsForLink(url);
   try {
-    const row = await prisma.location.update({
-      where: {location_id: id},
-      data: {
-        name: input.name === undefined ? undefined : spaced(input.name),
-        address: input.address === undefined ? undefined : blankToNull(input.address),
-        url,
-        lat: coords === undefined ? undefined : coords?.lat ?? null,
-        lng: coords === undefined ? undefined : coords?.lng ?? null,
-      },
-      select: {...FIELDS, ...USES},
-    });
+    const row = await withFreeName(input.name, id, (tx) =>
+      tx.location.update({
+        where: {location_id: id},
+        data: {
+          name: input.name === undefined ? undefined : spaced(input.name),
+          address: input.address === undefined ? undefined : blankToNull(input.address),
+          url,
+          lat: coords === undefined ? undefined : coords?.lat ?? null,
+          lng: coords === undefined ? undefined : coords?.lng ?? null,
+        },
+        select: {...FIELDS, ...USES},
+      }),
+    );
     return viewOf(row);
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") throw new NotFoundError(LOCATION_NOT_FOUND);

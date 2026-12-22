@@ -6,7 +6,7 @@ import {createLocation, deleteLocation, updateLocation} from "@/app/_lib/service
 import {addLeagueNight, updateLeagueNight} from "@/app/_lib/service/league/nights";
 
 // Lokacije against a real Postgres (DECISIONS #98): a place's name is tidied and can't repeat in another case or
-// spacing, an emptied address goes, a place in use can't be deleted and an unused one can, and a league night pointed
+// spacing (not even when two saves come at the same moment, #77), an emptied address goes, a place in use can't be deleted and an unused one can, and a league night pointed
 // at a place that doesn't exist is a readable refusal, not a 500. Run with `npm run test:db` and DATABASE_URL on a
 // throwaway database with the migrations applied.
 
@@ -42,6 +42,16 @@ test("Uredi lokaciju changes what it is given, refuses another place's name and 
   // its own name in another case is fine
   assert.equal((await updateLocation(lanterna.location_id, {name: `${tag} lanterna`})).name, `${tag} lanterna`);
   await assert.rejects(updateLocation(2_000_000_000, {address: "x"}), {message: LOCATION_NOT_FOUND});
+});
+
+test("a name added twice and given to another place, all at the same moment, ends on one place (#77)", async () => {
+  const other = await createLocation({name: `${tag} Preimenuj`});
+  made.push(other.location_id);
+  const name = `${tag} Isto ime`;
+  const tries = await Promise.allSettled([createLocation({name}), updateLocation(other.location_id, {name}), createLocation({name}), updateLocation(other.location_id, {name})]);
+  for (const t of tries) if (t.status === "fulfilled" && !made.includes(t.value.location_id)) made.push(t.value.location_id);
+  for (const t of tries) if (t.status === "rejected") assert.equal((t.reason as Error).message, LOCATION_NAME_TAKEN);
+  assert.equal(await prisma.location.count({where: {name: {equals: name, mode: "insensitive"}}}), 1);
 });
 
 test("a place a night uses can't be deleted; an unused one can", async () => {
