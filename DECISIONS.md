@@ -5330,3 +5330,15 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     `_lib/ui/polling.ts`. Tests: unit `polling.test.ts` (pollAsTold), db `tournamentAttention.test.ts` (the quiet
     answer is poll_in 0, the three asserts of 600 change on purpose), Playwright `c3-provjera-turnira.spec.ts` (red
     before: poll_in 600, and a check from the background).
+
+228. **A match counts for the rating as it counts for the table** (the user, 22.12.: "Popravi", after "remi nemamo? ili
+    pobjeda ili poraz po partiji do 1001"). The rating used to read a match's points alone: more points was a win,
+    level a draw (0.5). Now `roundGames` (rating/season.ts) takes the winner the table's wins and the standings use,
+    `finishedMatchWinner` (moved from service/admin/hands.ts to bela/scoring.ts): the team over 1001 with more points,
+    or for a match closed by Vrijeme partije the team with more points. A match an edit leaves without a winner
+    (nobody over 1001, DECISIONS 24, or level) is no game for the rating, as it is no win in the standings; Bela has no
+    draws. The ratings page's won/lost per night follows. A hand edit now replays the ratings whenever the round's wins
+    change, not only its outcome (a 2:0 that turns into a 1:0 is still a win but one game fewer); this narrows
+    DECISIONS 25. No stored rating changes today unless such an edited match exists. Tests: unit `rating.test.ts`
+    (a match without a winner is no game, a timed one goes to more points), db `finishedMatchRecount.test.ts` › a 2:0
+    that turns into a 1:0… (red before: the ratings weren't replayed).

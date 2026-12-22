@@ -3,11 +3,11 @@ import {prisma} from "@/app/_lib/prisma";
 import {AdminHand, HandKind, PadHand, PadMatch, TablePad} from "@/app/_interfaces/adminHand";
 import {BelaResultCreateRequest} from "@/app/_interfaces/belaResult";
 import {isByeTeam, teamLabel} from "@/app/_lib/bye";
-import {DEFAULT_MATCH_THRESHOLD, matchWinner} from "@/app/_lib/bela/scoring";
+import {DEFAULT_MATCH_THRESHOLD, finishedMatchWinner, FinishedScore, matchWinner} from "@/app/_lib/bela/scoring";
 import {declarationsError, InvalidResultError, NoWinnerWarning, normalizeBelaResult} from "@/app/_lib/validation/validateResult";
 import {transformBelaResult} from "@/app/_lib/helpers/databaseHelpers";
 import {createBelaResult} from "@/app/_lib/service/ongoingBelaResult/create";
-import {matchDeadline, timeWinner} from "@/app/_lib/gameTime";
+import {matchDeadline} from "@/app/_lib/gameTime";
 import {leagueNight} from "@/app/_lib/dates";
 import {gameMinutesOf} from "@/app/_lib/service/match/timeLimit";
 import {lockKind} from "@/app/_lib/tableLock";
@@ -179,15 +179,8 @@ function assertDeclarations(declarations: boolean, result: BelaResultCreateReque
   if (error) throw new InvalidResultError(error);
 }
 
-type FinishedScore = {player_pair1_score: number; player_pair2_score: number; score_threshold: number | null; time_expired: boolean};
-
-// The winner of a finished match: the team over the threshold with more points, or for one closed by Vrijeme partije
-// the team with more points
-export function finishedMatchWinner(m: FinishedScore): 1 | 2 | null {
-  return m.time_expired
-    ? timeWinner(m.player_pair1_score, m.player_pair2_score)
-    : matchWinner(m.player_pair1_score, m.player_pair2_score, m.score_threshold ?? DEFAULT_MATCH_THRESHOLD);
-}
+// the winner of a finished match lives with the scoring rules, where the ratings read it too
+export {finishedMatchWinner};
 
 // A change of a finished match's hands that leaves a match that had a winner without one: the warning the admin
 // confirms first, since the round then counts that match for neither team (a 2:0 can turn into a draw). Moving the win
@@ -415,8 +408,8 @@ async function recountFinishedMatch(tx: Tx, matchId: number, allowNoWinner: bool
   for (const {league_id} of round.leagueRounds) {
     await recalcTeamScores(tx, league_id, [round.team1_id, round.team2_id]);
   }
-  const outcome = (a: number, b: number) => Math.sign(a - b);
-  if (isRatedRound(round) && outcome(round.team1_wins, round.team2_wins) !== outcome(wins.team1_wins, wins.team2_wins)) {
+  // every match is a game for the ratings (DECISIONS 228), so a 2:0 that turns into a 1:0 changes them too
+  if (isRatedRound(round) && (round.team1_wins !== wins.team1_wins || round.team2_wins !== wins.team2_wins)) {
     await replayRatings(tx);
   }
   return {reopened: false};

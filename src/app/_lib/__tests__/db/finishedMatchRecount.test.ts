@@ -3,10 +3,11 @@ import {after, before, test} from "node:test";
 import {prisma} from "@/app/_lib/prisma";
 import {finishOngoingMatch} from "@/app/_lib/service/match/finishOngoingMatch";
 import {updateHand} from "@/app/_lib/service/admin/hands";
+import {ratePeriod} from "@/app/_lib/rating/glicko2";
 
 // The admin correcting a hand of a finished match of a closed, rated league table (#46): the standings (TeamScore) are
-// recounted from the round's new wins on every change, and the ratings are replayed only when the round's outcome
-// changed (a win became a draw or a loss), not for a correction that keeps it. The table is of an earlier night, so a
+// recounted from the round's new wins on every change, and the ratings are replayed only when the round's wins
+// changed (a match won by the other team or left without a winner, DECISIONS 228), not for a correction that keeps them. The table is of an earlier night, so a
 // match left without a winner never goes back in play here (that part is db/finishedMatchEdit.test.ts). Run with
 // `npm run test:db` on a throwaway database (never production).
 
@@ -136,4 +137,18 @@ test("a corrected hand that moves a match's win to the other team turns 2:0 into
   assert.ok(after.every((r) => r !== UNTOUCHED), `every player of the table is rated again: ${after}`);
   const history = await prisma.playerRatingHistory.findMany({where: {player_id: {in: players.flat()}, night}});
   assert.deepEqual(history.map((h) => h.rounds), [1, 1, 1, 1]);
+});
+
+// DECISIONS 228: every match is a game for the ratings, so a 2:0 that an edit turns into a 1:0 (the second match left
+// without a team over 1001) is replayed although the round is still a win, and rates one game, not two
+test("a 2:0 that turns into a 1:0 (a match left without a winner) replays the ratings with one game", async () => {
+  await updateHand("finished", secondMatchHand, {manual: true, points1: 1100, points2: 800});
+  await markRatings();
+  assert.deepEqual(await updateHand("finished", secondMatchHand, {manual: true, points1: 900, points2: 800}, {allowNoWinner: true}), {reopened: false});
+
+  const round = await prisma.round.findUniqueOrThrow({where: {id: roundId}});
+  assert.deepEqual([round.team1_wins, round.team2_wins], [1, 0]);
+  const oneGame = ratePeriod(new Map(), [{teamA: players[0], teamB: players[1], scoreA: 1}]);
+  const expected = players.map((roster) => roster.map((id) => Math.round(oneGame.get(id)!.rating)));
+  assert.deepEqual(await ratings(), expected);
 });

@@ -1,6 +1,8 @@
 // Bela hand scoring rules, shared by the result store (what the players see) and the API (what gets saved).
 // Keep this file free of framework imports so it can be used on both sides and tested on its own.
 
+import {timeWinner} from "@/app/_lib/gameTime";
+
 export const HAND_POINTS = 162;
 export const COMPLETE_VICTORY_POINTS = 252;
 
@@ -123,4 +125,14 @@ export function matchWinner(score1: number, score2: number, threshold: number): 
   if (score1 === score2) return null;
   if (score1 < threshold && score2 < threshold) return null;
   return score1 > score2 ? 1 : 2;
+}
+
+export type FinishedScore = {player_pair1_score: number; player_pair2_score: number; score_threshold: number | null; time_expired: boolean};
+
+// The winner of a finished match: the team over the threshold with more points, or for one closed by Vrijeme partije
+// the team with more points. The table's wins, the standings and the ratings all go by it.
+export function finishedMatchWinner(m: FinishedScore): Side | null {
+  return m.time_expired
+    ? timeWinner(m.player_pair1_score, m.player_pair2_score)
+    : matchWinner(m.player_pair1_score, m.player_pair2_score, m.score_threshold ?? DEFAULT_MATCH_THRESHOLD);
 }

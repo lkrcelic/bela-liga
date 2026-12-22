@@ -56,7 +56,7 @@ export async function replayRatings(tx: Prisma.TransactionClient) {
       team1: {select: {teamPlayers: {select: {player_id: true}}}},
       team2: {select: {teamPlayers: {select: {player_id: true}}}},
       roundPlayers: {select: {player_id: true, team_id: true}},
-      matches: {select: {player_pair1_score: true, player_pair2_score: true}, orderBy: {id: "asc"}},
+      matches: {select: {player_pair1_score: true, player_pair2_score: true, score_threshold: true, time_expired: true}, orderBy: {id: "asc"}},
     },
   });
 
@@ -64,7 +64,7 @@ export async function replayRatings(tx: Prisma.TransactionClient) {
     night: r.round_date!.toISOString().slice(0, 10),
     teamA: ratedPlayerIds(r.roundPlayers, r.team1_id, r.team1.teamPlayers.map((p) => p.player_id)),
     teamB: ratedPlayerIds(r.roundPlayers, r.team2_id, r.team2.teamPlayers.map((p) => p.player_id)),
-    matches: r.matches.map((m) => [m.player_pair1_score, m.player_pair2_score]),
+    matches: r.matches,
     wins: [r.team1_wins, r.team2_wins],
   }));
   const {ratings, history} = replaySeason(players.map((p) => p.id), rated);

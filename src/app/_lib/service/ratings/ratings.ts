@@ -163,7 +163,7 @@ export async function lastNights(playerId: number, nights: {night: Date; change:
       team1: {select: {team_name: true, teamPlayers: {select: {player_id: true}}}},
       team2: {select: {team_name: true, teamPlayers: {select: {player_id: true}}}},
       roundPlayers: {select: {player_id: true, team_id: true}},
-      matches: {select: {player_pair1_score: true, player_pair2_score: true}, orderBy: {id: "asc"}},
+      matches: {select: {player_pair1_score: true, player_pair2_score: true, score_threshold: true, time_expired: true}, orderBy: {id: "asc"}},
       leagueRounds: {select: {league_id: true}, orderBy: {league_id: "asc"}, take: 1},
     },
   });
@@ -185,7 +185,7 @@ export async function lastNights(playerId: number, nights: {night: Date; change:
         night: out.night,
         teamA,
         teamB,
-        matches: r.matches.map((m) => [m.player_pair1_score, m.player_pair2_score]),
+        matches: r.matches,
         wins: [r.team1_wins, r.team2_wins],
       });
       for (const g of games) {
