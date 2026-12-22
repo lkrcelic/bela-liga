@@ -1,4 +1,5 @@
 import {LEAGUE_TIME_ZONE} from "@/app/_lib/dates";
+import type {TeamAway} from "@/app/_interfaces/leagueArrival";
 
 // Publishing rounds (Upravljanje ligom · Skica): Novo kolo creates a night's rounds as drafts, an admin approves them
 // one by one or all at once and publishes the approved ones. Until then only admins see a round: players, the
@@ -141,10 +142,29 @@ export function draftGone(
   return {names, blocks: waiting.some((r) => r.status === "APPROVED" && at(r).length > 0)};
 }
 
-// The words of it, over Objavi and in the server's refusal: "Nakon što je skica složena, Lav više nije tu. …"
-export function draftGoneNote(names: readonly string[]): string {
-  const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} i ${names[names.length - 1]}` : (names[0] ?? "");
-  return `Nakon što je skica složena, ${list} ${names.length > 1 ? "više nisu tu" : "više nije tu"}. Uredi stolove ili odbaci skicu pa složi kolo ponovo.`;
+// Of the teams at the rounds not published yet, the ones that never confirmed tonight (away's none: no Tu smo, or taken
+// back), by name in the order of the tables: a team the admin seated by hand in Uredi stolove, or whose Tu smo was
+// taken back, didn't confirm rather than leave after the Skica was made (issue 160)
+export function draftUnconfirmed(
+  rounds: {status: RoundStatus; tables: {team1: {id: number; name: string}; team2: {id: number; name: string}}[]}[],
+  away: readonly TeamAway[]
+): string[] {
+  const none = new Set(away.filter((a) => a.why === "none").map((a) => a.id));
+  const teams = rounds.filter((r) => r.status !== "PUBLISHED").flatMap((r) => r.tables.flatMap((t) => [t.team1, t.team2]));
+  return Array.from(new Set(teams.filter((t) => none.has(t.id)).map((t) => t.name)));
+}
+
+// The words of it, over Objavi and in the server's refusal: "Nakon što je skica složena, Lav više nije tu. …", and for
+// those of them that never confirmed (unconfirmed, issue 160) "Sretne Kocke nije potvrdila dolazak. …"
+export function draftGoneNote(names: readonly string[], unconfirmed: readonly string[] = []): string {
+  const listOf = (n: readonly string[]) => (n.length > 1 ? `${n.slice(0, -1).join(", ")} i ${n[n.length - 1]}` : (n[0] ?? ""));
+  const left = names.filter((n) => !unconfirmed.includes(n));
+  const never = names.filter((n) => unconfirmed.includes(n));
+  const parts = [
+    left.length > 0 && `Nakon što je skica složena, ${listOf(left)} ${left.length > 1 ? "više nisu tu" : "više nije tu"}.`,
+    never.length > 0 && `${listOf(never)} ${never.length > 1 ? "nisu potvrdile dolazak" : "nije potvrdila dolazak"}.`,
+  ].filter(Boolean);
+  return `${parts.join(" ")} Uredi stolove ili odbaci skicu pa složi kolo ponovo.`;
 }
 
 // The publish button: "Objavi odobrena kola · 1/2" (approved / not published yet)

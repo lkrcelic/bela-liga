@@ -6,6 +6,8 @@
 // and is out of the next Novo kolo; Tu smo again brings it back. Framework free so it can be unit tested.
 import {leagueClock, leagueMoment, NIGHT_ENDS_AT_HOUR} from "@/app/_lib/dates";
 import {nightLabel} from "@/app/_lib/nights";
+import {isByeTeam} from "@/app/_lib/bye";
+import type {TeamAway} from "@/app/_interfaces/leagueArrival";
 
 // without an Okupljanje, Tu smo opens this long before the night's start
 export const LEAGUE_ARRIVAL_OPENS_MS = 30 * 60_000;
@@ -89,6 +91,21 @@ export function tonightOver(
 
 // A team is here: it came (a row) and hasn't left since
 export const isHere = (a: {left_at: Moment | null} | null | undefined): boolean => a != null && a.left_at == null;
+
+// Of these teams (each once, in their order; the bye is no team that comes), the ones that aren't here tonight and why
+// (issue 160): off tonight's list (off: their ids), else no arrival row (never confirmed, or Ipak otkazujemo), else left
+export function awayOf(teamIds: readonly number[], rows: readonly {team_id: number; left_at: Date | null}[], off: readonly number[]): TeamAway[] {
+  const byTeam = new Map(rows.map((r) => [r.team_id, r]));
+  const out: TeamAway[] = [];
+  for (const id of Array.from(new Set(teamIds))) {
+    if (isByeTeam(id)) continue;
+    const row = byTeam.get(id);
+    if (off.includes(id)) out.push({id, why: "off", left_at: null});
+    else if (!row) out.push({id, why: "none", left_at: null});
+    else if (row.left_at) out.push({id, why: "left", left_at: row.left_at.toISOString()});
+  }
+  return out;
+}
 
 // A team waits for the admin (Javi se adminu) on a night played at two places until Podjela puts it at one of them
 // (slot null: not assigned); on a one-place night every team of the league can press Tu smo, as before

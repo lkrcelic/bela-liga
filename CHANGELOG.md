@@ -2,6 +2,14 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 22.12.2026 · Uredi par u Skici kaže koje ekipe nisu tu
+
+On development, not live yet.
+
+### Admin
+- **Skica kola · Uredi par / Dodaj stol:** ekipe koje večeras nisu tu imaju uz ime „Nije potvrdila”, „Otišla · 22:10” ili „Nije na popisu večeri” i nalaze se na kraju popisa, iza ekipa koje su tu. Kad odabereš takvu ekipu, prije Spremi piše da se kolo ne može objaviti dok je ona za stolom.
+- Crvena poruka iznad Objavi za ekipu koja nije potvrdila dolazak sad kaže „… nije potvrdila dolazak.” umjesto „Nakon što je skica složena, … više nije tu.”
+
 ## 21.12.2026 · Provjera turnira samo dok je aplikacija na ekranu
 
 Live since 21.12. (de60cbed).

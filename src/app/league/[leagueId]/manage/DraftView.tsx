@@ -4,8 +4,9 @@ import {Slot} from "@/app/_lib/locations";
 import useLeagueTeams from "@/app/_hooks/useLeagueTeams";
 import useNightDraft from "@/app/_hooks/useNightDraft";
 import {DraftRound} from "@/app/_interfaces/round";
+import type {TeamAway} from "@/app/_interfaces/leagueArrival";
 import {isByeTeam} from "@/app/_lib/bye";
-import {draftCounts, draftGone, draftGoneNote, publishedAtLabel, publishLabel, publishNote, roundName, RoundStatus} from "@/app/_lib/roundStatus";
+import {draftCounts, draftGone, draftGoneNote, draftUnconfirmed, publishedAtLabel, publishLabel, publishNote, roundName, RoundStatus} from "@/app/_lib/roundStatus";
 import {draftTableRows, tableCount} from "@/app/_lib/ui/tables";
 import {nightMeetings, repeatedTables} from "@/app/_lib/tableSeats";
 import {ConfirmRemove, EditToggle, NewTableButton, PairDialog, RepeatedPairsNote, RowActions, useTableEdits} from "@/app/league/[leagueId]/daily-standings/ui/RoundEditing";
@@ -98,6 +99,7 @@ export default function DraftView({
   const allOut = counts.unpublished === 0;
   const lastOut = rounds.map((r) => r.publishedAt).filter((t): t is string => t != null).sort().pop() ?? null;
   const gone = draftGone(rounds, night.gone ?? []);
+  const unconfirmed = draftUnconfirmed(rounds, night.away ?? []);
   const publishable = counts.approved > 0 && !gone.blocks;
 
   return (
@@ -107,6 +109,7 @@ export default function DraftView({
         date={date}
         place={place}
         rounds={rounds}
+        away={night.away ?? []}
         index={index}
         onPick={setCur}
         onToggle={() => toggleApproval(round)}
@@ -173,7 +176,7 @@ export default function DraftView({
                   </Box>
                 )}
               </Box>
-              {gone.names.length > 0 && <GoneAlert names={gone.names} />}
+              {gone.names.length > 0 && <GoneAlert names={gone.names} unconfirmed={unconfirmed} />}
               <Box
                 component="button"
                 type="button"
@@ -221,12 +224,13 @@ export default function DraftView({
   );
 }
 
-// A team of the Skica isn't here any more (DECISIONS 121): red, over Objavi, as a tournament's stale draft (DECISIONS 71)
-export function GoneAlert({names}: {names: string[]}) {
+// A team of the Skica isn't here any more (DECISIONS 121): red, over Objavi, as a tournament's stale draft (DECISIONS 71);
+// unconfirmed: those of them that never confirmed tonight (issue 160)
+export function GoneAlert({names, unconfirmed = []}: {names: string[]; unconfirmed?: string[]}) {
   return (
     <Box role="alert" sx={{flex: "none", display: "flex", gap: "8px", p: "10px 12px", borderRadius: "14px", background: tint.red[10], color: color.red, fontSize: 14, lineHeight: 1.4, fontWeight: 600, "& svg": {fontSize: 20, flex: "none"}}}>
       <WarningRoundedIcon aria-hidden />
-      {draftGoneNote(names)}
+      {draftGoneNote(names, unconfirmed)}
     </Box>
   );
 }
@@ -239,6 +243,7 @@ function RoundCard({
   date,
   place,
   rounds,
+  away,
   index,
   onPick,
   onToggle,
@@ -248,6 +253,8 @@ function RoundCard({
   date: string;
   place: DraftPlace | null;
   rounds: DraftRound[];
+  // the teams that aren't here tonight, for Uredi par (issue 160)
+  away: TeamAway[];
   index: number;
   onPick: (i: number) => void;
   onToggle: () => void;
@@ -426,7 +433,7 @@ function RoundCard({
         </Box>
       )}
       {editing && edits.pair && (
-        <PairDialog target={edits.pair} rows={rows} teams={teams ?? []} roundLabel={name} onClose={() => edits.setPair(null)} onSave={edits.savePair} met={met} />
+        <PairDialog target={edits.pair} rows={rows} teams={teams ?? []} roundLabel={name} onClose={() => edits.setPair(null)} onSave={edits.savePair} met={met} away={away} />
       )}
     </Card>
   );

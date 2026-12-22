@@ -11,7 +11,7 @@ import {PlaceSegment} from "@/app/_ui/league/PlacePicker";
 import {DraftPlace, GoneAlert} from "@/app/league/[leagueId]/manage/DraftView";
 import {DraftRound} from "@/app/_interfaces/round";
 import {nightLabel} from "@/app/_lib/nights";
-import {draftCounts, draftGone, publishedTimeLabel, publishLabel, publishNote, roundName, RoundStatus} from "@/app/_lib/roundStatus";
+import {draftCounts, draftGone, draftUnconfirmed, publishedTimeLabel, publishLabel, publishNote, roundName, RoundStatus} from "@/app/_lib/roundStatus";
 import {draftTableRows, tableCount, TableRow} from "@/app/_lib/ui/tables";
 import {nightMeetings, repeatedTables} from "@/app/_lib/tableSeats";
 import {isByeTeam} from "@/app/_lib/bye";
@@ -86,6 +86,7 @@ function DraftPhoneAt({leagueId, date, place, placeSwitch, onChanged}: {leagueId
   const lastOut = rounds.map((r) => r.publishedAt).filter((t): t is string => t != null).sort().pop() ?? null;
   // a team of the Skica that isn't here any more holds Objavi (DECISIONS 121)
   const gone = draftGone(rounds, night?.gone ?? []);
+  const unconfirmed = draftUnconfirmed(rounds, night?.away ?? []);
   const publishable = counts.approved > 0 && !gone.blocks;
 
   // Uredi stolove: a round not published yet; another round (or this one published) ends it
@@ -229,7 +230,7 @@ function DraftPhoneAt({leagueId, date, place, placeSwitch, onChanged}: {leagueId
                       </Box>
                     )}
                   </Box>
-                  {gone.names.length > 0 && <GoneAlert names={gone.names} />}
+                  {gone.names.length > 0 && <GoneAlert names={gone.names} unconfirmed={unconfirmed} />}
                   <PrimaryButton
                     icon={<PublishRoundedIcon />}
                     onClick={d.publish}
@@ -249,7 +250,7 @@ function DraftPhoneAt({leagueId, date, place, placeSwitch, onChanged}: {leagueId
       )}
 
       {editing && edits.pair && (
-        <PairSheet target={edits.pair} rows={rows} teams={teams ?? []} onClose={() => edits.setPair(null)} onSave={edits.savePair} met={met} />
+        <PairSheet target={edits.pair} rows={rows} teams={teams ?? []} onClose={() => edits.setPair(null)} onSave={edits.savePair} met={met} away={night?.away} />
       )}
       <ConfirmSheet
         open={editing && removeRow != null}

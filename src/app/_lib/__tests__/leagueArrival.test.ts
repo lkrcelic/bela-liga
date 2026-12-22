@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import {arrivalEffect, asksAdmin, isHere, lastRoundOut, leagueArrivalPhase, leagueArrivalWindow, nightPlayedOut, novoKoloClosed, novoKoloNight, placeKolos, tonightOver} from "@/app/_lib/leagueArrival";
+import {arrivalEffect, asksAdmin, awayOf, isHere, lastRoundOut, leagueArrivalPhase, leagueArrivalWindow, nightPlayedOut, novoKoloClosed, novoKoloNight, placeKolos, tonightOver} from "@/app/_lib/leagueArrival";
 import {playBanChip, playBanRefusal, playBanText} from "@/app/_lib/bans";
 import {nightMedalsUp} from "@/app/_lib/ui/standings";
 
@@ -211,4 +211,19 @@ test("Novo kolo before Okupljanje says when Dolazak and Kreiraj kolo open: tonig
   assert.equal(untimed.title, "Sljedeća večer sri 16. 12.");
   assert.equal(untimed.wait, "Dolazak od sri 16. 12.");
   assert.equal(untimed.refusal, "Liga večeras ne igra. Dolasci i kolo čekaju sljedeću večer, sri 16. 12.");
+});
+
+// #160: the Skica's Uredi par is told which teams aren't here tonight and why
+test("tonight's teams that aren't here, and why: never confirmed (or took it back), left, or off the night's list; the bye is no team", () => {
+  const rows = [
+    {team_id: 2, left_at: null},
+    {team_id: 3, left_at: new Date("2026-12-11T21:10:00.000Z")},
+    {team_id: 5, left_at: null},
+  ];
+  assert.deepEqual(awayOf([0, 1, 2, 3, 4, 5, 1], rows, [4, 5]), [
+    {id: 1, why: "none", left_at: null},
+    {id: 3, why: "left", left_at: "2026-12-11T21:10:00.000Z"},
+    {id: 4, why: "off", left_at: null},
+    {id: 5, why: "off", left_at: null},
+  ]);
 });

@@ -5,6 +5,8 @@ import {addTableAPI, removeTableAPI, setTablePairAPI} from "@/app/_fetchers/admi
 import {LeagueTeam} from "@/app/_hooks/useLeagueTeams";
 import {BYE_LABEL, BYE_TEAM_ID, isByeTeam} from "@/app/_lib/bye";
 import {playBanChip, playBanText} from "@/app/_lib/bans";
+import type {TeamAway} from "@/app/_interfaces/leagueArrival";
+import {awayPickNote, awayPicks, pairOrder, pairSub} from "@/app/_lib/ui/teamTag";
 import {meetingOf, NightMeeting, planSeats} from "@/app/_lib/tableSeats";
 import {TableRow} from "@/app/_lib/ui/tables";
 import {color, font, shadow, tint} from "@/app/_styles/tokens";
@@ -178,8 +180,18 @@ type PairOption = {id: number; name: string; sub?: string};
 // hands. A new table lists only the teams that don't play in the round. Slobodna runda (the bye) is always on the
 // list, first: a team seated with it wins the table 2:0 without playing (byeWins: 1:0 at a tournament's table of one
 // match). met: the pairs that already meet tonight in the night's other rounds; a pair the save makes again is warned
-// about (the admin can still save it), as Novo kolo keeps such pairs apart.
-function usePairForm(target: PairTarget, rows: TableRow[], teams: LeagueTeam[], onSave: (team1Id: number, team2Id: number) => Promise<void>, byeWins = 2, met: NightMeeting[] = []) {
+// about (the admin can still save it), as Novo kolo keeps such pairs apart. away: the Skica's teams that aren't here
+// tonight (issue 160): they come after the teams that are here, say why under their name, and picking one warns that Objavi
+// waits while it sits at the table (DECISIONS 121); the admin can still save it.
+function usePairForm(
+  target: PairTarget,
+  rows: TableRow[],
+  teams: LeagueTeam[],
+  onSave: (team1Id: number, team2Id: number) => Promise<void>,
+  byeWins = 2,
+  met: NightMeeting[] = [],
+  away: TeamAway[] = []
+) {
   const isNew = target.kind === "new";
   const row = target.kind === "edit" ? target.row : null;
   const [a, setA] = useState<number | "">(row ? row.teamAId : "");
@@ -196,17 +208,19 @@ function usePairForm(target: PairTarget, rows: TableRow[], teams: LeagueTeam[], 
   const nameOf = (id: number) => names.get(id) ?? `#${id}`;
   // a league's team that a ban keeps from the league's nights (DECISIONS #73)
   const banOf = (id: number) => teams.find((t) => t.id === id)?.ban ?? null;
+  const awayOf = (id: number) => away.find((x) => x.id === id) ?? null;
   // the bye, the league's teams, and the table's own teams when they aren't (any more) on the list
   const ids = new Set([BYE_TEAM_ID, ...teams.map((t) => t.id), ...(row ? [row.teamAId, row.teamBId] : [])]);
-  const options: PairOption[] = Array.from(ids, (id) => ({id, name: nameOf(id)}))
-    .filter((o) => !isNew || !seatOf(o.id))
-    .sort((x, y) => Number(isByeTeam(y.id)) - Number(isByeTeam(x.id)) || x.name.localeCompare(y.name, "hr"))
-    .map((o) => {
+  const options: PairOption[] = pairOrder(
+    Array.from(ids, (id) => ({id, name: nameOf(id)})).filter((o) => !isNew || !seatOf(o.id)),
+    away
+  ).map((o) => {
       if (isByeTeam(o.id)) return {...o, sub: `${byeWins} : 0 bez igre`};
       const ban = banOf(o.id);
       if (ban) return {...o, sub: playBanChip(ban)};
       const seat = seatOf(o.id);
-      return seat && seat.id !== row?.id ? {...o, sub: `stol ${seat.table}`} : o;
+      const sub = pairSub(seat && seat.id !== row?.id ? seat.table : null, awayOf(o.id));
+      return sub ? {...o, sub} : o;
     });
 
   const notes: Note[] = [];
@@ -214,6 +228,8 @@ function usePairForm(target: PairTarget, rows: TableRow[], teams: LeagueTeam[], 
   // a banned team isn't seated where it doesn't sit already (the server refuses it too)
   const bannedPicks = Array.from(new Set([a, b])).filter((id): id is number => id !== "" && id !== row?.teamAId && id !== row?.teamBId && banOf(id) != null);
   bannedPicks.forEach((id) => notes.push({kind: "error", text: `${nameOf(id)}: ${playBanText(banOf(id)!)}. Zabrana se ukida na stranici ekipe.`}));
+  // a team that isn't here tonight, picked now
+  awayPicks([a, b], row ? [row.teamAId, row.teamBId] : [], (id) => banOf(id) != null, away).forEach((x) => notes.push({kind: "warn", text: awayPickNote(nameOf(x.id), x)}));
   const picked = a !== "" && b !== "" && a !== b;
   // the pairs the save makes: the picked one, and those a swap makes at other tables
   const made: [number, number][] = [];
@@ -428,6 +444,7 @@ export function PairDialog({
   onSave,
   byeWins = 2,
   met,
+  away,
 }: {
   target: PairTarget;
   rows: TableRow[];
@@ -439,8 +456,10 @@ export function PairDialog({
   byeWins?: number;
   // the pairs that already meet tonight in the night's other rounds (Skica)
   met?: NightMeeting[];
+  // the teams that aren't here tonight (Skica, issue 160)
+  away?: TeamAway[];
 }) {
-  const f = usePairForm(target, rows, teams, onSave, byeWins, met);
+  const f = usePairForm(target, rows, teams, onSave, byeWins, met, away);
   const titleId = useId();
   return (
     <Dialog
@@ -489,6 +508,7 @@ export function PairSheet({
   onSave,
   byeWins = 2,
   met,
+  away,
 }: {
   target: PairTarget;
   rows: TableRow[];
@@ -497,8 +517,9 @@ export function PairSheet({
   onSave: (team1Id: number, team2Id: number) => Promise<void>;
   byeWins?: number;
   met?: NightMeeting[];
+  away?: TeamAway[];
 }) {
-  const f = usePairForm(target, rows, teams, onSave, byeWins, met);
+  const f = usePairForm(target, rows, teams, onSave, byeWins, met, away);
   const [picking, setPicking] = useState<0 | 1 | null>(null);
   const [query, setQuery] = useState("");
   const title = f.isNew ? "Novi stol" : `Stol ${f.row!.table} · uredi par`;

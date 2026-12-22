@@ -4,7 +4,8 @@
 
 import {PlayBan, playBanChip, playBanText} from "@/app/_lib/bans";
 import {leagueClock} from "@/app/_lib/dates";
-import type {LeagueArrivalView} from "@/app/_interfaces/leagueArrival";
+import {isByeTeam} from "@/app/_lib/bye";
+import type {LeagueArrivalView, TeamAway} from "@/app/_interfaces/leagueArrival";
 
 export type TeamTag = {label: string; tone: "red" | "muted"; title: string};
 
@@ -35,4 +36,37 @@ export function arrivalAction(state: ArrivalState): ArrivalActionView {
   if (state === "here") return {label: "Otišli", title: "Ekipa je otišla: ne igra sljedeća kola", here: false};
   if (state === "left") return {label: "Vrati ekipu", title: "Vrati ekipu među one koji su tu", here: true};
   return {label: "Potvrdi dolazak", title: "Označi da je ekipa došla", here: true};
+}
+
+// Skica · Uredi par (issue 160): under the name of a team that isn't here tonight, why, in Dolazak's words ("Nije potvrdila",
+// "Otišla · 22:10"), and the note when it is picked, since Objavi waits while it sits at an approved Kolo (DECISIONS 121)
+export function awayTag(a: TeamAway): string {
+  if (a.why === "off") return "Nije na popisu večeri";
+  if (a.why === "left" && a.left_at) return `Otišla · ${leagueClock(new Date(a.left_at))}`;
+  return "Nije potvrdila";
+}
+
+export function awayPickNote(name: string, a: TeamAway): string {
+  const why = a.why === "off" ? "nije na popisu večeri" : a.why === "left" && a.left_at ? `je otišla u ${leagueClock(new Date(a.left_at))}` : "nije potvrdila dolazak";
+  return `${name} ${why}: dok je za stolom, kolo se ne može objaviti.`;
+}
+
+// Uredi par's list (issue 160): Slobodna runda first, then the teams that are here, then those that aren't, each by name
+export function pairOrder<T extends {id: number; name: string}>(options: T[], away: readonly TeamAway[]): T[] {
+  const out = new Set(away.map((a) => a.id));
+  return [...options].sort((x, y) => Number(isByeTeam(y.id)) - Number(isByeTeam(x.id)) || Number(out.has(x.id)) - Number(out.has(y.id)) || x.name.localeCompare(y.name, "hr"));
+}
+
+// The line under a team's name in Uredi par's list: its other table ("stol 3") and why it isn't here, both when both
+// hold; undefined when neither does
+export function pairSub(otherTable: number | null, away: TeamAway | null): string | undefined {
+  const parts = [otherTable != null ? `stol ${otherTable}` : null, away ? awayTag(away) : null].filter(Boolean);
+  return parts.length ? parts.join(" · ") : undefined;
+}
+
+// The picked teams that get the note that they aren't here: picked now (not the table's own, already seated), not
+// banned (a ban has its own error), and away tonight; each once
+export function awayPicks(picks: readonly (number | "")[], own: readonly number[], banned: (id: number) => boolean, away: readonly TeamAway[]): TeamAway[] {
+  const ids = Array.from(new Set(picks)).filter((id): id is number => id !== "" && !own.includes(id) && !banned(id));
+  return ids.map((id) => away.find((a) => a.id === id)).filter((a): a is TeamAway => a != null);
 }

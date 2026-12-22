@@ -7,6 +7,7 @@ import {
   draftCounts,
   draftGone,
   draftGoneNote,
+  draftUnconfirmed,
   draftLetter,
   draftLetters,
   NOTHING_APPROVED,
@@ -231,4 +232,28 @@ test("the Skica's words for teams that aren't here: one, two or three of them", 
   assert.equal(draftGoneNote(["Lav"]), "Nakon što je skica složena, Lav više nije tu. Uredi stolove ili odbaci skicu pa složi kolo ponovo.");
   assert.equal(draftGoneNote(["Lav", "Orao"]), "Nakon što je skica složena, Lav i Orao više nisu tu. Uredi stolove ili odbaci skicu pa složi kolo ponovo.");
   assert.equal(draftGoneNote(["Lav", "Orao", "Vuk"]), "Nakon što je skica složena, Lav, Orao i Vuk više nisu tu. Uredi stolove ili odbaci skicu pa složi kolo ponovo.");
+});
+
+// #160: a team at the Skica that never confirmed tonight (seated by hand in Uredi stolove, or its Tu smo taken back) is
+// told apart from one that left after the Skica was made
+test("the Skica's words for a team that never confirmed tonight: it didn't confirm, not that it is no longer here", () => {
+  const tail = "Uredi stolove ili odbaci skicu pa složi kolo ponovo.";
+  assert.equal(draftGoneNote(["Sretne Kocke"], ["Sretne Kocke"]), `Sretne Kocke nije potvrdila dolazak. ${tail}`);
+  assert.equal(draftGoneNote(["Lav", "Orao"], ["Lav", "Orao"]), `Lav i Orao nisu potvrdile dolazak. ${tail}`);
+  assert.equal(draftGoneNote(["Lav", "Orao", "Vuk"], ["Orao"]), `Nakon što je skica složena, Lav i Vuk više nisu tu. Orao nije potvrdila dolazak. ${tail}`);
+});
+
+test("of the Skica's teams not published yet, the ones that never confirmed tonight, by name in the order of the tables", () => {
+  const rounds = [
+    {status: "APPROVED" as const, tables: [table(LAV, ORAO), table(VUK, ZEC)]},
+    {status: "PUBLISHED" as const, tables: [table(LAV, ZEC)]},
+  ];
+  const away = [
+    {id: ZEC[0], why: "none" as const, left_at: null},
+    {id: LAV[0], why: "none" as const, left_at: null},
+    {id: ORAO[0], why: "left" as const, left_at: "2026-12-11T21:10:00.000Z"},
+    {id: 9, why: "none" as const, left_at: null},
+  ];
+  assert.deepEqual(draftUnconfirmed(rounds, away), ["Lav", "Zec"]);
+  assert.deepEqual(draftUnconfirmed([{status: "PUBLISHED", tables: [table(LAV, ZEC)]}], away), []);
 });
