@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 24.12.2026 · Skica bez kola kaže isto na mobitelu i računalu
+
+On development, not live yet.
+
+### Admin
+- **Skica kola** na večeri s dvije lokacije: kad jedna lokacija još nema kola, i mobitel sad piše „Napravi ih na kartici Novo kolo.”, kao računalo.
+
 ## 22.12.2026 · Rejting broji partiju kao i poredak
 
 On development, not live yet.

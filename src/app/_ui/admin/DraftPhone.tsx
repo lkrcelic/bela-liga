@@ -11,7 +11,7 @@ import {PlaceSegment} from "@/app/_ui/league/PlacePicker";
 import {DraftPlace, GoneAlert} from "@/app/league/[leagueId]/manage/DraftView";
 import {DraftRound} from "@/app/_interfaces/round";
 import {nightLabel} from "@/app/_lib/nights";
-import {draftCounts, draftGone, draftUnconfirmed, publishedTimeLabel, publishLabel, publishNote, roundName, RoundStatus} from "@/app/_lib/roundStatus";
+import {draftCounts, draftGone, draftUnconfirmed, placeWithoutRounds, publishedTimeLabel, publishLabel, publishNote, roundName, RoundStatus} from "@/app/_lib/roundStatus";
 import {draftTableRows, tableCount, TableRow} from "@/app/_lib/ui/tables";
 import {nightMeetings, repeatedTables} from "@/app/_lib/tableSeats";
 import {isByeTeam} from "@/app/_lib/bye";
@@ -95,6 +95,7 @@ function DraftPhoneAt({leagueId, date, place, placeSwitch, onChanged}: {leagueId
   const edits = useTableEdits(editable && round ? {leagueId, date, roundNumber: round.roundNumber, slot: place?.slot ?? null, onChanged: d.reload} : null);
   const {teams} = useLeagueTeams(editing ? leagueId : null);
   const rows = round ? draftTableRows(round) : [];
+  const noRounds = placeWithoutRounds(d.error, place?.name ?? null);
   // the pairs that already meet in the night's other rounds: the pair sheet warns of them, and a round not published
   // yet shows its tables that repeat one
   const met = round ? nightMeetings(rounds, round.roundNumber) : [];
@@ -143,8 +144,8 @@ function DraftPhoneAt({leagueId, date, place, placeSwitch, onChanged}: {leagueId
 
       {placeSwitch}
       {d.error && !night ? (
-        place && d.error === "Ta večer nema kola." ? (
-          <EmptyState>{place.name} večeras još nema kola. Napravi ih na Novom kolu.</EmptyState>
+        noRounds ? (
+          <EmptyState>{noRounds}</EmptyState>
         ) : (
           <ErrorNote onRetry={d.reload}>{d.error}</ErrorNote>
         )

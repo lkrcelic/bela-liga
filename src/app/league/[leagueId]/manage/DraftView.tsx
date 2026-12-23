@@ -6,7 +6,7 @@ import useNightDraft from "@/app/_hooks/useNightDraft";
 import {DraftRound} from "@/app/_interfaces/round";
 import type {TeamAway} from "@/app/_interfaces/leagueArrival";
 import {isByeTeam} from "@/app/_lib/bye";
-import {draftCounts, draftGone, draftGoneNote, draftUnconfirmed, publishedAtLabel, publishLabel, publishNote, roundName, RoundStatus} from "@/app/_lib/roundStatus";
+import {draftCounts, draftGone, draftGoneNote, draftUnconfirmed, placeWithoutRounds, publishedAtLabel, publishLabel, publishNote, roundName, RoundStatus} from "@/app/_lib/roundStatus";
 import {draftTableRows, tableCount} from "@/app/_lib/ui/tables";
 import {nightMeetings, repeatedTables} from "@/app/_lib/tableSeats";
 import {ConfirmRemove, EditToggle, NewTableButton, PairDialog, RepeatedPairsNote, RowActions, useTableEdits} from "@/app/league/[leagueId]/daily-standings/ui/RoundEditing";
@@ -39,8 +39,6 @@ import React, {useEffect, useRef, useState} from "react";
 
 // The place of a two-place night whose Skica it is, and the other place's name
 export type DraftPlace = {slot: Slot; name: string; other: string};
-// the server's answer for a place without a round tonight
-const NO_ROUNDS = "Ta večer nema kola.";
 
 const STATUS_LOOK: Record<RoundStatus, {label: string; icon: React.ReactNode; ink: string; bg: string}> = {
   DRAFT: {label: "Skica", icon: <EditCalendarRoundedIcon />, ink: color.muted, bg: color.paper},
@@ -72,7 +70,8 @@ export default function DraftView({
 
   if (error && !night) {
     // the other place has rounds tonight, this one none yet
-    if (place && error === NO_ROUNDS) return <EmptyState>{place.name} večeras još nema kola. Napravi ih na kartici Novo kolo.</EmptyState>;
+    const noRounds = placeWithoutRounds(error, place?.name ?? null);
+    if (noRounds) return <EmptyState>{noRounds}</EmptyState>;
     return (
       <Box sx={grid}>
         <ErrorNote onRetry={reload}>{error}</ErrorNote>

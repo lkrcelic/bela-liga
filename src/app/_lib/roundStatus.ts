@@ -17,10 +17,18 @@ export const UNPUBLISHED_STATUSES: RoundStatus[] = ["DRAFT", "APPROVED"];
 export const ROUND_ALREADY_PUBLISHED = "Kolo je već objavljeno.";
 export const NOTHING_APPROVED = "Nijedno kolo te večeri nije odobreno.";
 export const NO_DRAFT = "Ta večer nema neobjavljenih kola.";
+// Skica of a night (or of one place of it) that has no rounds at all
+export const NIGHT_HAS_NO_ROUNDS = "Ta večer nema kola.";
 export const ROUND_NOT_PUBLISHED = "Ovo kolo još nije objavljeno.";
 // Novo kolo while tonight's rounds wait in Skica: they are published or discarded first
 export const DRAFT_WAITING = "DRAFT_WAITING";
 export const DRAFT_WAITING_ERROR = "Večeras već čeka skica. Objavi kola koja želiš, a ostala odbaci, pa kreiraj nova.";
+
+// Skica of one place of a two-place night: when the server says it has no rounds (the other place may have some), the
+// empty state's words; null for any other error, and on a one-place night (placeName null), which show the error itself
+export function placeWithoutRounds(error: string | null, placeName: string | null): string | null {
+  return placeName && error === NIGHT_HAS_NO_ROUNDS ? `${placeName} večeras još nema kola. Napravi ih na kartici Novo kolo.` : null;
+}
 
 // A round waiting in Skica has no number yet: it is Skica A, B, C… by its place in the batch Novo kolo created
 // (Round.draft_order, 1 = A). It gets its Kolo number when it is published (publishNumbers).

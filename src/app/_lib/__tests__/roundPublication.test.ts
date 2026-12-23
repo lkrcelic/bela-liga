@@ -10,7 +10,9 @@ import {
   draftUnconfirmed,
   draftLetter,
   draftLetters,
+  NIGHT_HAS_NO_ROUNDS,
   NOTHING_APPROVED,
+  placeWithoutRounds,
   publishedAtLabel,
   publishedTimeLabel,
   publishLabel,
@@ -256,4 +258,20 @@ test("of the Skica's teams not published yet, the ones that never confirmed toni
   ];
   assert.deepEqual(draftUnconfirmed(rounds, away), ["Lav", "Zec"]);
   assert.deepEqual(draftUnconfirmed([{status: "PUBLISHED", tables: [table(LAV, ZEC)]}], away), []);
+});
+
+test("a place without a round tonight says where to make one, any other error stays an error (#78)", () => {
+  assert.equal(placeWithoutRounds(NIGHT_HAS_NO_ROUNDS, "Pitanik"), "Pitanik večeras još nema kola. Napravi ih na kartici Novo kolo.");
+  assert.equal(placeWithoutRounds("Kola se nisu učitala.", "Pitanik"), null);
+  // a one-place night has no other place's rounds to compare with: the server's answer is shown as it is
+  assert.equal(placeWithoutRounds(NIGHT_HAS_NO_ROUNDS, null), null);
+});
+
+test("the server's answer for a night without rounds is written in one place, so the screens recognise it (#78)", () => {
+  const app = join(__dirname, "..", "..");
+  const written = readdirSync(app, {recursive: true})
+    .map(String)
+    .filter((f) => /\.tsx?$/.test(f) && !f.includes("__tests__"))
+    .filter((f) => readFileSync(join(app, f), "utf8").includes('"Ta večer nema kola."'));
+  assert.deepEqual(written, [join("_lib", "roundStatus.ts")]);
 });
