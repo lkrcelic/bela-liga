@@ -1,6 +1,8 @@
 "use client";
 
+import useCountUp from "@/app/_hooks/useCountUp";
 import type {BlokGameView} from "@/app/_interfaces/blok";
+import {boardChange, type BoardState} from "@/app/_lib/blok/boardChange";
 import {forSide, gameWinner} from "@/app/_lib/blok/rules";
 import {settingsLabel} from "@/app/_lib/blok/view";
 import {useTransitionRouter} from "@/app/_lib/viewTransitions";
@@ -11,14 +13,20 @@ import AddCircleRoundedIcon from "@mui/icons-material/AddCircleRounded";
 import DoneRoundedIcon from "@mui/icons-material/DoneRounded";
 import RestartAltRoundedIcon from "@mui/icons-material/RestartAltRounded";
 import {Box} from "@mui/material";
-import React, {useMemo} from "react";
+import React, {useEffect, useMemo, useState} from "react";
 import {viewerSeat} from "@/app/_lib/blok/dealer";
 import {DealerMap} from "./Dealer";
 
 // Bela blok's scorepad (canvas BlokSpMiVi, BlokSpEkipe, BlokSpEkipeKraj): the league's board (ScorePanel, HandList),
 // the viewer's side on the left. Mi · Vi has Restart as a round icon next to Home, the title centred (note d1); a team partija shows
 // the serija's tally on each board, both boards white (canvas E4: no cream for the viewer's board). Once a side reached the
-// target, Kraj partije and Završi partiju in the winner's colour, as Završi meč at a league table.
+// target, Kraj partije and Završi partiju in the winner's colour, as Završi meč at a league table. After Upis igre the
+// totals count up, the new hand's row slides in (a corrected one flashes) and the winner's number pulses, as in the
+// league (the user, 24.12.).
+
+// What each partija's board showed last, so the animation starts from it when the hand entry comes back to the board
+const shownBoards = new Map<string, BoardState>();
+const boardKey = (view: BlokGameView) => view.publicId ?? `guest-${view.id}`;
 
 // The board opened the hand entry: saving goes back to it instead of pushing it again (the league's wizard does the
 // same, handFlow.ts), so the phone's Back doesn't lead into a finished entry
@@ -60,13 +68,32 @@ export function BlokScorepad({
   const won = gameWinner(view.score, s.target);
   const winner = won == null ? null : ((s.viewerSide === won ? 0 : 1) as 0 | 1);
 
+  // the change since the board was last open: read once, before the board is remembered as it is now
+  const [change] = useState(() => boardChange(shownBoards.get(boardKey(view)), view, s.viewerSide));
+  useEffect(() => {
+    shownBoards.set(boardKey(view), {score: view.score, hands: view.hands});
+  }, [view]);
+  const shownLeft = useCountUp(score[0], 600, 200, change?.from[0]);
+  const shownRight = useCountUp(score[1], 600, 200, change?.from[1]);
+  const shown = [shownLeft, shownRight];
+
+  // the celebration starts once the count-up has (nearly) arrived, as at a league table
+  const [celebrate, setCelebrate] = useState<0 | 1 | null>(null);
+  useEffect(() => {
+    setCelebrate(null);
+    if (winner == null) return;
+    const t = setTimeout(() => setCelebrate(winner), 850);
+    return () => clearTimeout(t);
+  }, [winner]);
+
   const rows: HandRow[] = useMemo(
     () =>
       view.hands.map((h) => {
         const [left, right] = forSide(h.totals, s.viewerSide);
-        return {id: h.id, left, right};
+        const animate = h.id === change?.added ? "in" : h.id === change?.changed ? "flash" : undefined;
+        return {id: h.id, left, right, animate};
       }),
-    [view.hands, s.viewerSide]
+    [view.hands, s.viewerSide, change]
   );
 
   const open = (query: string) => {
@@ -107,10 +134,10 @@ export function BlokScorepad({
               name={sides[i].name}
               wins={0}
               tally={tally[i]}
-              total={score[i]}
+              total={shown[i]}
               finalTotal={score[i]}
               threshold={s.target}
-              celebrate={winner === i}
+              celebrate={celebrate === i}
               onPick={winner == null ? () => open(callerQuery(i)) : undefined}
               pickLabel={`Upiši igru, zvala je strana ${sides[i].name}`}
             />

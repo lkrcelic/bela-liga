@@ -5342,3 +5342,13 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     DECISIONS 25. No stored rating changes today unless such an edited match exists. Tests: unit `rating.test.ts`
     (a match without a winner is no game, a timed one goes to more points), db `finishedMatchRecount.test.ts` › a 2:0
     that turns into a 1:0… (red before: the ratings weren't replayed).
+229. **Blok's visits are counted with Vercel Web Analytics** (the user, 24.12.: "Lets turn on I want to see bela blok
+    visits"). Only Bela blok's pages are sent (`_lib/blok/visits.ts`, `beforeSend` in the root layout), a guest's too;
+    the ids of a partija, a serija and a shared result and the query are cut off first. Only the production deployment
+    loads it (NEXT_PUBLIC_VERCEL_ENV), so development, local runs and the tests don't count. Test: unit `blokVisits.test.ts`.
+230. **Blok's scorepad animates a saved hand as the league's board does** (the user, 24.12.: "želim tu animaciju isto i na
+    bela bloku"). The totals count up from what the board showed before Upis igre (`useCountUp`), the new hand's row
+    slides in, a corrected one flashes, and the winner's number pulses once the count has arrived (850 ms). What changed
+    comes from comparing the board with what it showed last (`_lib/blok/boardChange.ts`), so it needs nothing from the
+    save, for a guest's phone and the server alike; with nothing new nothing moves. Tests: unit `blokBoardChange.test.ts`,
+    Playwright `blok-mi-vi.spec.ts` › nakon upisa i ispravka igre bodovi se odbroje….

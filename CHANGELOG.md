@@ -2,6 +2,16 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 24.12.2026 · Bela blok: bodovi se odbroje nakon upisa
+
+On development, not live yet.
+
+### Promijenjeno
+- **Bela blok, bodovnik:** kad spremiš igru, ukupni bodovi se odbroje od starih do novih, a nova igra uklizne na vrh popisa, kao u ligi. Ispravljena igra kratko bljesne, a broj pobjednika zatitra kad se bodovi odbroje. Vrijedi za Mi · Vi i za Ekipe.
+
+### Ispod haube
+- **Posjeti Bela bloku:** Vercel Web Analytics broji posjete stranicama Bloka (i gostiju), samo na produkciji. Ostale stranice i brojevi partija i poveznica ne šalju se.
+
 ## 24.12.2026 · Skica bez kola kaže isto na mobitelu i računalu
 
 On development, not live yet.

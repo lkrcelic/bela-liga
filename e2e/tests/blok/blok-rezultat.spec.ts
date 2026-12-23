@@ -6,7 +6,7 @@
 // a file downloads it), and Poveznica. The teams are the tests' own, taken away after each.
 import type {APIRequestContext, Page} from "@playwright/test";
 import {expect, test} from "../../helpers/fixtures";
-import {blokPlayers, blokTeam, dropTeams, enterHand} from "../../helpers/blok";
+import {blokPlayers, blokTeam, dropTeams, enterHand, handRow} from "../../helpers/blok";
 import type {Db} from "../../helpers/db";
 import type {World} from "../../helpers/world";
 
@@ -93,6 +93,8 @@ test("red serije otvara ekran pobjede zadnje partije, Povijest ekran svoje parti
     // a partija being played: the row opens its scorepad
     await page.getByRole("button", {name: "Upiši igru", exact: true}).click();
     await enterHand(page, {caller: ours.name, side: ours.name, points: "162"});
+    // saved: leaving right after Spremi can cut the request off
+    await expect(handRow(page, 1)).toBeVisible();
     await page.goto("/blok");
     await page.getByRole("link", {name: `${ours.name} · ${theirs.name}, 1 : 1, partija u tijeku 162 : 0`}).click();
     await expect(page).toHaveURL(new RegExp(`/blok/partija/${third}$`));
