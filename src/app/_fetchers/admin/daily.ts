@@ -13,6 +13,10 @@ export class NoWinnerError extends Error {
   }
 }
 
+// The server's refusal of a table (403: not theirs, 404: it doesn't exist): its sentence says why, and asking again
+// changes nothing
+export class TableRefusedError extends Error {}
+
 async function send(url: string, method: string, body: unknown, fallback: string) {
   const response = await apiFetch(url, {
     method,
@@ -24,7 +28,10 @@ async function send(url: string, method: string, body: unknown, fallback: string
     const message = typeof answer?.error === "string" ? answer.error : fallback;
     throw answer?.code === "no_winner" ? new NoWinnerError(message) : new Error(message);
   }
-  if (!response.ok) throw new Error(await responseErrorMessage(response, fallback));
+  if (!response.ok) {
+    const message = await responseErrorMessage(response, fallback);
+    throw response.status === 403 || response.status === 404 ? new TableRefusedError(message) : new Error(message);
+  }
   return response.status === 204 ? null : response.json();
 }
 

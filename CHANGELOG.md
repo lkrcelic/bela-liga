@@ -2,6 +2,13 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 24.12.2026 · Stol tuđeg turnira kaže zašto se ne otvara
+
+On development, not live yet.
+
+### Admin
+- **Semafor na mobitelu:** organizator koji otvori stol tuđeg turnira sad vidi „Ovo nije tvoj turnir.”, a ne „Provjeri vezu i pokušaj ponovno.”. Isto za stol koji ne postoji: „Stol ne postoji.”
+
 ## 24.12.2026 · Bela blok: bodovi se odbroje nakon upisa
 
 On development, not live yet.

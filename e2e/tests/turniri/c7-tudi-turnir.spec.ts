@@ -68,10 +68,7 @@ test("stol adminova turnira koji se igra ne pokazuje organizatoru semafor, a Tko
   await healthy(page);
 });
 
-test("stol adminova turnira koji se igra kaže organizatoru da nije njegov, a ne da provjeri vezu", async ({as, db, world}) => {
-  // BUG #86: the phone scorepad (TablePhone) drops the server's 403 "Ovo nije tvoj turnir." and shows "Stol se nije učitao ·
-  // Provjeri vezu i pokušaj ponovno.", as if the connection had failed; Upravljanje turnirom says "Ovo nije tvoj turnir."
-  test.fail();
+test("stol adminova turnira koji se igra kaže organizatoru da nije njegov, a ne da provjeri vezu", async ({as, db, world, healthy}) => {
   const {id} = world.tournaments.live;
   const table = await liveTable(db, id);
   const page = await as("organizer");
@@ -79,6 +76,35 @@ test("stol adminova turnira koji se igra kaže organizatoru da nije njegov, a ne
   await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
   await expect(page.getByRole("main").getByRole("alert")).toContainText(NOT_YOURS);
   await expect(page.getByText("Provjeri vezu i pokušaj ponovno.")).toHaveCount(0);
+  await expect(page.getByRole("button", {name: "Pokušaj ponovno"})).toHaveCount(0);
+  await healthy(page);
+});
+
+test("stol koji ne postoji to i kaže, bez provjere veze i bez Pokušaj ponovno", async ({as, world, healthy}) => {
+  const page = await as("organizer");
+  // the largest id the database can hold: no seeded table has it
+  await page.goto(`/turniri/${world.tournaments.live.id}/stol/2147483647`);
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Stol ne postoji.");
+  await expect(page.getByText("Provjeri vezu i pokušaj ponovno.")).toHaveCount(0);
+  await expect(page.getByRole("button", {name: "Pokušaj ponovno"})).toHaveCount(0);
+  await healthy(page);
+});
+
+test("stol koji se nije učitao zbog veze i dalje kaže da provjeri vezu, a Pokušaj ponovno pita opet", async ({as, db, world}) => {
+  const {id} = world.tournaments.live;
+  const table = await liveTable(db, id);
+  const page = await as("organizer");
+  const api = `**/api/admin/tables/${table.id}`;
+  await page.route(api, (route) => route.abort());
+  await page.goto(`/turniri/${id}/stol/${table.id}`);
+  const alert = page.getByRole("main").getByRole("alert");
+  await expect(alert).toContainText("Stol se nije učitao");
+  await expect(alert).toContainText("Provjeri vezu i pokušaj ponovno.");
+  // the connection is back: the server answers, and its answer replaces the connection's text
+  await page.unroute(api);
+  await alert.getByRole("button", {name: "Pokušaj ponovno"}).click();
+  await expect(alert).toContainText(NOT_YOURS);
+  await expect(page.getByRole("button", {name: "Pokušaj ponovno"})).toHaveCount(0);
 });
 
 // ---------- the routes ----------
