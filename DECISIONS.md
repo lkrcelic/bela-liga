@@ -115,7 +115,7 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
       round's wins and the standings follow.
     - The scorepad is desktop only, as designed; on a phone it says so.
 
-25. **Ratings are replayed after a counted result changes** (your decision). Every player starts at 1500 and every
+25. **Ratings are replayed after a counted result changes** (your decision; since 231 only the current night's). Every player starts at 1500 and every
     closed round without a bye is applied again in date order, from the day ratings were introduced (7 Oct 2025),
     so a replay without edits gives the same ratings as the live updates. Today's rosters are used (the app keeps
     no roster history). A replay runs only when a round's outcome (win/draw/loss) changed; a change in points
@@ -5339,7 +5339,8 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     (nobody over 1001, DECISIONS 24, or level) is no game for the rating, as it is no win in the standings; Bela has no
     draws. The ratings page's won/lost per night follows. A hand edit now replays the ratings whenever the round's wins
     change, not only its outcome (a 2:0 that turns into a 1:0 is still a win but one game fewer); this narrows
-    DECISIONS 25. No stored rating changes today unless such an edited match exists. Tests: unit `rating.test.ts`
+    DECISIONS 25. (This said that no stored rating changes; on production's data 200 players' would have, by up to 85, since
+    old nights hold matches typed as 301:0. 231 keeps the rule to the nights from now on.) Tests: unit `rating.test.ts`
     (a match without a winner is no game, a timed one goes to more points), db `finishedMatchRecount.test.ts` › a 2:0
     that turns into a 1:0… (red before: the ratings weren't replayed).
 229. **Blok's visits are counted with Vercel Web Analytics** (the user, 24.12.: "Lets turn on I want to see bela blok
@@ -5352,3 +5353,24 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     comes from comparing the board with what it showed last (`_lib/blok/boardChange.ts`), so it needs nothing from the
     save, for a guest's phone and the server alike; with nothing new nothing moves. Tests: unit `blokBoardChange.test.ts`,
     Playwright `blok-mi-vi.spec.ts` › nakon upisa i ispravka igre bodovi se odbroje….
+231. **Ratings of nights that are over never change** (the user, 24.12.: "We can't change player ratings!!! we can only
+    change future ratings"). Every rated round that closed, and every correction, used to calculate all nights since
+    October 2025 again. An old night that no longer came out the same moved everyone after it: on production's copy of
+    24.12. the live code would have changed 21 players at the next close (team 152 got a third player, who was then rated
+    for nights before joining), and 228 would have changed 200.
+    - Now `replayRatings` (service/admin/recalc.ts) rates **only the current league night** (until 08:00), as one period,
+      from every player's rating as the night began. That start is kept in the new table `RatingNightStart` (one night at a
+      time, filled when the night's first rated round closes). The history and the ratings of earlier nights aren't read
+      into the calculation nor written.
+    - A correction, a deleted Kolo or night, or a new lineup **after 08:00** changes the result and the standings, not the
+      ratings; a table closed only after its night is over isn't rated. The admin's texts that promised new ratings say so.
+    - A past night on Rejting still shows its opponents, won and lost from the results as they are now, so a corrected old
+      result shows there next to the unchanged rating change.
+    - Release it when no night is being rated: one already under way would start again with the right ratings but with the RD
+      and volatility of its first tables.
+    - Nothing in the app rates everything from scratch any more; only the generated e2e world does (e2e/seed/rebuildRatings.ts).
+      `npm run ratings:replay` rates tonight again, too.
+    - The start is the stored rating, a whole number, so a night can differ by a point from one long calculation.
+    - Migration `20261224120000_rating_night_start`: one new empty table. Tests: db `ratingLock.test.ts` (red before),
+      unit `rating.test.ts`; `finishedMatchRecount.test.ts` (an earlier night) now expects no rating to move,
+      `ratingReplay` and `rosterFreeze` play tonight, and Playwright `c5-upozorenje.spec.ts` expects 228's one game.

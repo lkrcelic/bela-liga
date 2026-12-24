@@ -1,7 +1,7 @@
 import {finishedMatchWinner, FinishedScore} from "@/app/_lib/bela/scoring";
 import {Game, initialRating, PlayerRating, ratePeriod} from "./glicko2";
 
-// The whole rating history from the rated rounds: one Glicko-2 period per league night, every match a game.
+// Ratings and their history from rated rounds: one Glicko-2 period per league night, every match a game.
 // Framework free; the replay (service/admin/recalc.ts) loads the rounds and writes the result.
 
 export type RatedRound = {
@@ -31,11 +31,11 @@ export function roundGames(r: RatedRound): Game[] {
 }
 
 /**
- * Every player starts at the defaults; the nights are rated in date order. Returns everyone's rating after the
- * last night, and one history row per player for each night they played.
+ * Every player starts at their rating in `start` (the defaults without one); the nights are rated in date order.
+ * Returns everyone's rating after the last night, and one history row per player for each night they played.
  */
-export function replaySeason(playerIds: number[], rounds: RatedRound[]): SeasonRatings {
-  let ratings = new Map<number, PlayerRating>(playerIds.map((id) => [id, initialRating()]));
+export function replaySeason(playerIds: number[], rounds: RatedRound[], start?: ReadonlyMap<number, PlayerRating>): SeasonRatings {
+  let ratings = new Map<number, PlayerRating>(playerIds.map((id) => [id, start?.get(id) ?? initialRating()]));
   const known = new Set(playerIds);
   const history: NightRating[] = [];
 
@@ -91,8 +91,7 @@ export function changedRatings(stored: StoredRating[], ratings: ReadonlyMap<numb
 }
 
 // What turns the stored history into the replay's: the rows to remove (a night the player no longer has) and the
-// rows to write (new or different). Earlier nights come out of the replay the same, so a round close only writes
-// tonight's rows instead of deleting and inserting the whole history.
+// rows to write (new or different). Both sides are of the same nights: the app compares only tonight's rows.
 export function historyChanges(stored: NightRating[], computed: NightRating[]): {remove: NightRating[]; write: NightRating[]} {
   const key = (h: NightRating) => `${h.playerId}|${h.night}`;
   const was = new Map(stored.map((h) => [key(h), h]));

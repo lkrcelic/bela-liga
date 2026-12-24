@@ -54,7 +54,7 @@ export async function closeRound(tx: Prisma.TransactionClient, roundId: number):
     await tx.$executeRaw`CALL update_team_score(${round.team2_id}, ${league_id})`;
   }
 
-  // the whole season again (Glicko-2 rates a night as one period, so tonight's earlier rounds are rated again with
-  // this one); an admin's replay and this one must not interleave, which replayRatings' lock takes care of
+  // tonight again (Glicko-2 rates a night as one period, so tonight's earlier rounds are rated again with this one;
+  // the nights before it are locked, DECISIONS 231); an admin's replay and this one must not interleave, which replayRatings' lock takes care of
   await replayRatings(tx);
 }

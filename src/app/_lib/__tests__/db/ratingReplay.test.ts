@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {after, before, test} from "node:test";
+import {leagueNight} from "@/app/_lib/dates";
 import {prisma} from "@/app/_lib/prisma";
 import {finishOngoingMatch} from "@/app/_lib/service/match/finishOngoingMatch";
 import {replayRatings} from "@/app/_lib/service/admin/recalc";
@@ -9,7 +10,7 @@ import {replayRatings} from "@/app/_lib/service/admin/recalc";
 // and DATABASE_URL on a throwaway database with the migrations applied. Never point it at production.
 
 const tag = `rr${Date.now()}`;
-const night = new Date("2026-11-05T00:00:00Z"); // a past night; these four players meet nobody else
+const night = leagueNight(); // only tonight is rated (DECISIONS 231); these four players meet nobody else
 let leagueId = 0;
 const teams: number[] = [];
 const players: number[] = [];
@@ -60,7 +61,7 @@ test("a round close writes that night's rows for its players and leaves the othe
 
   const afterRows = await historyRows();
   const added = afterRows.filter((r) => players.includes(r.player_id));
-  assert.deepEqual(added.map((r) => [r.player_id, r.night.toISOString().slice(0, 10)]), players.map((id) => [id, "2026-11-05"]));
+  assert.deepEqual(added.map((r) => [r.player_id, r.night.toISOString().slice(0, 10)]), players.map((id) => [id, night.toISOString().slice(0, 10)]));
   const others = afterRows.filter((r) => !players.includes(r.player_id));
   assert.deepEqual(others, beforeRows, "no other history row was deleted, added or rewritten");
 

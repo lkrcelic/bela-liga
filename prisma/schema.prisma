@@ -829,6 +829,17 @@ model Round {
   @@index([round_date])
 }
 
+// Every player's rating as it was when the current league night began (DECISIONS 231): the night's rounds are rated from
+// here each time one closes or is corrected, so an earlier night is never calculated again. Holds one night at a time;
+// player_id has no relation, a row of a deleted player goes with the night.
+model RatingNightStart {
+  player_id        Int      @id
+  night            DateTime @db.Date
+  rating           Int
+  rating_deviation Float
+  volatility       Float
+}
+
 // A player's rating after each league night they played (Glicko-2, one rating period per night). Rewritten by
 // every rating replay; the newest row matches the player's current rating.
 model PlayerRatingHistory {

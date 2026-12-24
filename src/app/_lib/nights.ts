@@ -208,7 +208,7 @@ export function nightLabelLong(iso: string): string {
 
 // Obrisati odigranu večer? (Datumi): what goes with a night that has rounds
 export function playedNightRemovalText(iso: string, rounds: number): string {
-  return `Večer ${nightLabelLong(iso)} ima ${count(rounds, NOUN.odigranoKolo)}. Uz večer se brišu i ${rounds === 1 ? "to kolo" : "sva ta kola"} sa svim upisanim rezultatima, a poredak lige i rejting igrača računaju se ponovno. Ovo se ne može poništiti.`;
+  return `Večer ${nightLabelLong(iso)} ima ${count(rounds, NOUN.odigranoKolo)}. Uz večer se brišu i ${rounds === 1 ? "to kolo" : "sva ta kola"} sa svim upisanim rezultatima, a poredak lige računa se ponovno. Rejting igrača mijenja se samo ako večer još traje. Ovo se ne može poništiti.`;
 }
 
 // Maknuti večer? for a night teams have already said Tu smo for (and not left): it is gone from their Početna;

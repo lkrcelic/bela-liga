@@ -2,6 +2,16 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 24.12.2026 · Rejting prošlih večeri je zaključan
+
+On development, not live yet.
+
+### Promijenjeno
+- **Rejting:** mijenja se samo za večer koja traje (do 8 ujutro). Rejting i povijest prošlih večeri više se nikad ne računaju ponovno.
+
+### Admin
+- **Ispravak rezultata, igrača ili brisanje kola prošle večeri** mijenja rezultat i poredak, a rejting ne. Tako piše i u upozorenjima. Stol koji se zatvori tek nakon 8 ujutro ne ulazi u rejting.
+
 ## 24.12.2026 · Bela blok: bodovi se odbroje nakon upisa
 
 On development, not live yet.
@@ -24,7 +34,7 @@ On development, not live yet.
 On development, not live yet.
 
 ### Popravljeno
-- **Rejting:** partija koju je ispravak ostavio bez pobjednika (nitko nema 1001) više se ne broji kao pobjeda ekipe s više bodova, kao ni u poretku. Partija završena istekom vremena i dalje ide ekipi s više bodova.
+- **Rejting:** partija koju je ispravak ostavio bez pobjednika (nitko nema 1001) više se ne broji kao pobjeda ekipe s više bodova, kao ni u poretku. Vrijedi od sada, prošli rejtinzi ostaju isti. Partija završena istekom vremena i dalje ide ekipi s više bodova.
 
 ## 22.12.2026 · Uredi par u Skici kaže koje ekipe nisu tu
 

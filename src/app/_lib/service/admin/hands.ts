@@ -189,14 +189,14 @@ export function noWinnerWarning(before: FinishedScore, after: FinishedScore): st
   if (finishedMatchWinner(before) == null || finishedMatchWinner(after) != null) return null;
   const score = `${after.player_pair1_score}:${after.player_pair2_score}`;
   const why = after.player_pair1_score === after.player_pair2_score ? score : `${score} i nitko nema ${after.score_threshold ?? DEFAULT_MATCH_THRESHOLD}`;
-  return `Nakon ove promjene meč je ${why}, pa se ne broji nijednoj ekipi. Rezultat stola, poredak i rejting ponovno se računaju.`;
+  return `Nakon ove promjene meč je ${why}, pa se ne broji nijednoj ekipi. Rezultat stola i poredak ponovno se računaju, a rejting samo ako večer još traje.`;
 }
 
 // The warning when a finished match can't go back in play (reopenCheck says why): it stays without a winner until the
 // admin adds the hands that were played
 export function noWinnerAddHandsWarning(after: FinishedScore, why: string): string {
   const score = `${after.player_pair1_score}:${after.player_pair2_score}`;
-  return `Nakon ove promjene meč je ${score} i nitko nema ${after.score_threshold ?? DEFAULT_MATCH_THRESHOLD}. ${why}, pa se ne može ponovno otvoriti igračima: ostaje bez pobjednika dok ne dopišeš igre koje su odigrane. Rezultat stola, poredak i rejting ponovno se računaju.`;
+  return `Nakon ove promjene meč je ${score} i nitko nema ${after.score_threshold ?? DEFAULT_MATCH_THRESHOLD}. ${why}, pa se ne može ponovno otvoriti igračima: ostaje bez pobjednika dok ne dopišeš igre koje su odigrane. Rezultat stola i poredak ponovno se računaju, a rejting samo ako večer još traje.`;
 }
 
 // Options of a change of a finished match: allowNoWinner, the admin confirmed the "Meč ostaje bez pobjednika" warning

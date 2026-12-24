@@ -24,7 +24,7 @@ test("a finished match goes to the team over the threshold, or by points when ti
 
 test("deleting a hand that takes the winner below 1001 asks first", () => {
   const warning = noWinnerWarning(match(1020, 640), match(860, 640));
-  assert.equal(warning, "Nakon ove promjene meč je 860:640 i nitko nema 1001, pa se ne broji nijednoj ekipi. Rezultat stola, poredak i rejting ponovno se računaju.");
+  assert.equal(warning, "Nakon ove promjene meč je 860:640 i nitko nema 1001, pa se ne broji nijednoj ekipi. Rezultat stola i poredak ponovno se računaju, a rejting samo ako večer još traje.");
 });
 
 test("an edit that levels the score asks first, with or without the time limit", () => {

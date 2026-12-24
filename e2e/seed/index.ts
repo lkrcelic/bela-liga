@@ -5,7 +5,8 @@
 // It refuses any database that isn't on this machine or in the compose stack, so it can never empty Neon.
 import {mkdirSync, writeFileSync} from "node:fs";
 import {join} from "node:path";
-import {recalcTeamScores, replayRatings} from "@/app/_lib/service/admin/recalc";
+import {recalcTeamScores} from "@/app/_lib/service/admin/recalc";
+import {rebuildRatings} from "./rebuildRatings";
 import {createCtx, type Ctx} from "./context";
 import {createIds, syncSequences, TableWriter} from "./play";
 import {seedBans} from "./scenarios/bans";
@@ -75,7 +76,7 @@ async function main() {
       for (const built of Object.values(leagues)) {
         await recalcTeamScores(tx, built.league.league_id, built.teams.map((t) => t.team_id));
       }
-      await replayRatings(tx);
+      await rebuildRatings(tx);
     },
     {timeout: 300_000},
   );

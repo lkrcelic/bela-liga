@@ -274,7 +274,7 @@ export function TableStates({t, kolo, onChanged}: {t: AdminTournament; kolo: Kol
         busy={busy}
         error={editing ? error : null}
       />
-      <Box sx={{px: "4px", fontSize: 13, lineHeight: 1.4, color: color.muted}}>Ispravak rezultata odmah mijenja poredak i rejting, i nakon kraja turnira.</Box>
+      <Box sx={{px: "4px", fontSize: 13, lineHeight: 1.4, color: color.muted}}>Ispravak rezultata odmah mijenja poredak, i nakon kraja turnira, a rejting samo na dan turnira.</Box>
     </Box>
   );
 }

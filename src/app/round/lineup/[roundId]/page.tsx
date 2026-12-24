@@ -38,7 +38,7 @@ const NOTES = [
   {icon: <PersonAddRoundedIcon />, text: "Igrač nije na popisu? Neka napravi račun i javi se administratoru da ga doda u tim."},
 ];
 // a finished round: who played it decides whose ratings its result changes
-const NOTES_FINISHED = [{icon: <InsightsRoundedIcon />, text: "Runda je završena. Promijeniš li igrače, rejting se ponovno izračunava s njima."}, NOTES[1]];
+const NOTES_FINISHED = [{icon: <InsightsRoundedIcon />, text: "Runda je završena. Promijeniš li igrače, rejting se ponovno izračunava s njima samo ako večer još traje."}, NOTES[1]];
 
 export default function LineupPage() {
   const {roundId} = useParams<{roundId: string}>();

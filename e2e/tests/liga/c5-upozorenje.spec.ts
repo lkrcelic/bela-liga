@@ -175,9 +175,10 @@ const played = base.extend<{played: Played}>({
   },
 });
 
-played("Obriši svejedno ostavlja Meč 1 bez pobjednika: stol broji samo Meč 2, poredak ponovno zbraja njegove bodove, rejting ostaje, a Otključaj partiju nema", async ({
+played("Obriši svejedno ostavlja Meč 1 bez pobjednika: stol broji samo Meč 2, poredak ponovno zbraja njegove bodove, večerašnji rejting broji samo Meč 2, a Otključaj partiju nema", async ({
   as,
   db,
+  world,
   played: {leagueId, roundId, names, teamIds},
   healthy,
 }) => {
@@ -222,6 +223,19 @@ played("Obriši svejedno ostavlja Meč 1 bez pobjednika: stol broji samo Meč 2,
   const only = (pd: number) => ({rounds_played: 0, wins: 0, draws: 0, losses: 0, score: 0, point_difference: pd});
   expect(moved(standingsBefore[teamIds[0]], standingsAfter[teamIds[0]])).toEqual(only(shift));
   expect(moved(standingsBefore[teamIds[1]], standingsAfter[teamIds[1]])).toEqual(only(-shift));
-  // the round's outcome didn't change, so the ratings aren't replayed (DECISIONS #84)
-  expect(await ratings(db, playerIds)).toEqual(ratingsBefore);
+  // the ratings: tonight counts one game instead of two (DECISIONS 228), so the winners gain less and the losers lose less;
+  // the nights before it stay as they were (DECISIONS 231)
+  const tonight = world.leagues.scorepad.tonight!;
+  const ratingsAfter = await ratings(db, playerIds);
+  for (const id of playerIds) {
+    const before = ratingsBefore[id].history.find((h) => h.night === tonight)!;
+    const now = ratingsAfter[id].history.find((h) => h.night === tonight)!;
+    expect(before.rounds, `player ${id} plays only this table tonight`).toBe(1);
+    expect(now.rounds, `player ${id}`).toBe(1);
+    expect(Math.sign(now.change), `player ${id}`).toBe(Math.sign(before.change));
+    expect(Math.abs(now.change), `player ${id}`).toBeLessThan(Math.abs(before.change));
+    expect(now.rating - now.change, `player ${id} starts the night where they did`).toBe(before.rating - before.change);
+    expect(ratingsAfter[id].rating, `player ${id}`).toBe(now.rating);
+    expect(ratingsAfter[id].history.filter((h) => h.night !== tonight), `player ${id}`).toEqual(ratingsBefore[id].history.filter((h) => h.night !== tonight));
+  }
 });
