@@ -472,7 +472,7 @@ test("Dodaj večer starts on the league's play day after its last night, today a
 test("removing a played night says how many rounds go with it", () => {
   assert.equal(
     playedNightRemovalText("2026-10-21", 4),
-    "Večer sri 21. 10. 2026. ima 4 odigrana kola. Uz večer se brišu i sva ta kola sa svim upisanim rezultatima, a poredak lige računa se ponovno. Rejting igrača mijenja se samo ako večer još traje. Ovo se ne može poništiti."
+    "Večer sri 21. 10. 2026. ima 4 odigrana kola. Uz večer se brišu i sva ta kola sa svim upisanim rezultatima, a poredak lige i rejting igrača računaju se ponovno. Ovo se ne može poništiti."
   );
   assert.match(playedNightRemovalText("2026-10-29", 1), /ima 1 odigrano kolo\. Uz večer se brišu i to kolo /);
 });

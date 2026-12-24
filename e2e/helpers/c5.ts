@@ -147,7 +147,7 @@ export function noWinnerSheet(page: Page) {
 }
 
 export const cantReopen = (without: [number, number], why: string) =>
-  `Nakon ove promjene meč je ${without[0]}:${without[1]} i nitko nema ${THRESHOLD}. ${why}, pa se ne može ponovno otvoriti igračima: ostaje bez pobjednika dok ne dopišeš igre koje su odigrane. Rezultat stola i poredak ponovno se računaju, a rejting samo ako večer još traje.`;
+  `Nakon ove promjene meč je ${without[0]}:${without[1]} i nitko nema ${THRESHOLD}. ${why}, pa se ne može ponovno otvoriti igračima: ostaje bez pobjednika dok ne dopišeš igre koje su odigrane. Rezultat stola, poredak i rejting ponovno se računaju.`;
 
 // ---------- the admin's scorepad on the computer ----------
 

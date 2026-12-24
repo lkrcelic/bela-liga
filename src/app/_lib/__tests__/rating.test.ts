@@ -147,19 +147,6 @@ test("the history has a row per player per night played, with the change and rou
   assert.ok(ratings.get(2)!.rd > of(2)[0].rd);
 });
 
-// DECISIONS 231: the app rates only the current night, from the ratings it began with
-test("rating a night from the ratings it began with gives the same as rating every night up to it", () => {
-  const ids = [1, 2, 3, 4, 5];
-  const a = round("2026-01-08", [1, 2], [3, 4], [[1001, 500], [1001, 600]]);
-  const b = round("2026-01-15", [1, 5], [3, 4], [[700, 1001], [600, 1001]]);
-  const all = replaySeason(ids, [a, b]);
-  const last = replaySeason(ids, [b], replaySeason(ids, [a]).ratings);
-  assert.deepEqual(last.ratings, all.ratings);
-  assert.deepEqual(last.history, all.history.filter((h) => h.night === "2026-01-15"));
-  // without a round the ratings stay the ones it began with
-  assert.deepEqual(replaySeason(ids, [], all.ratings), {ratings: all.ratings, history: []});
-});
-
 test("players that no longer exist are left out of a round", () => {
   const {history} = replaySeason([1, 3], [round("2026-01-08", [1, 99], [3], [[1001, 0]])]);
   assert.deepEqual(history.map((h) => h.playerId).sort(), [1, 3]);

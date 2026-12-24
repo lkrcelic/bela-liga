@@ -9,8 +9,7 @@ import type {SeatedPair} from "@/app/_lib/matching/smokingTables";
 import {setArrivals} from "@/app/_lib/service/league/arrival";
 import {insertRoundBatch} from "@/app/_lib/service/round/insertPairRounds";
 import {approveNight, publishNight} from "@/app/_lib/service/round/publication";
-import {recalcTeamScores} from "@/app/_lib/service/admin/recalc";
-import {rebuildRatings} from "../rebuildRatings";
+import {recalcTeamScores, replayRatings} from "@/app/_lib/service/admin/recalc";
 import {addDays, type Ctx} from "../context";
 import {playLiveTable, usernames, type LivePlan} from "../live";
 import {createIds, edgeOf, strengths, syncSequences, TableWriter} from "../play";
@@ -181,7 +180,7 @@ async function scenarioLeague(
   await ctx.prisma.$transaction(
     async (tx) => {
       await recalcTeamScores(tx, built.league.league_id, teams.map((t) => t.team_id));
-      await rebuildRatings(tx);
+      await replayRatings(tx);
     },
     {timeout: 120_000},
   );

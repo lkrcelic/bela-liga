@@ -224,7 +224,7 @@ played("Obriši svejedno ostavlja Meč 1 bez pobjednika: stol broji samo Meč 2,
   expect(moved(standingsBefore[teamIds[0]], standingsAfter[teamIds[0]])).toEqual(only(shift));
   expect(moved(standingsBefore[teamIds[1]], standingsAfter[teamIds[1]])).toEqual(only(-shift));
   // the ratings: tonight counts one game instead of two (DECISIONS 228), so the winners gain less and the losers lose less;
-  // the nights before it stay as they were (DECISIONS 231)
+  // the nights before it, not edited, come out the same
   const tonight = world.leagues.scorepad.tonight!;
   const ratingsAfter = await ratings(db, playerIds);
   for (const id of playerIds) {

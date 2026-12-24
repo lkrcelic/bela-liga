@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import {after, before, test} from "node:test";
-import {leagueNightString} from "@/app/_lib/dates";
 import {prisma} from "@/app/_lib/prisma";
 import {BYE_TEAM_ID} from "@/app/_lib/bye";
 import {replayRatings} from "@/app/_lib/service/admin/recalc";
@@ -8,12 +7,10 @@ import {addPlayerToTeam, removePlayerFromTeam} from "@/app/_lib/service/team/add
 
 // #125: adding a player to a team and taking one out (Ekipa · Dodaj / Ukloni, Izađi iz ekipe) moves nobody's rating.
 // Before the roster changes, freezeRosterLineups saves today's roster as the lineup of every finished rated round the
-// team played without one, so the next replay rates tonight's with the same players (only tonight is rated again,
-// DECISIONS 231). Open, bye and pre-RATINGS_FROM
+// team played without one, so the next replay rates those rounds with the same players. Open, bye and pre-RATINGS_FROM
 // rounds get no lineup. Run with `npm run test:db` on a throwaway database with the migrations applied.
 
 const tag = `rf${Date.now()}`;
-const tonight = leagueNightString();
 let leagueId = 0;
 const teams: number[] = []; // A: three players, B: two
 const players: number[] = [];
@@ -78,18 +75,18 @@ before(async () => {
     roster.push(ids);
   }
   const [A, B] = teams;
-  // a table played without Tko igra: no lineup, rated with today's rosters (all three of A)
-  rounds.unpicked = await table(tonight, A, B);
+  // an older table played before Tko igra: no lineup, rated with today's rosters (all three of A)
+  rounds.unpicked = await table("2026-11-05", A, B);
   // a table with its lineup picked: A1 and A2 against B
-  rounds.picked = await table(tonight, B, A, {score: [600, 1001]});
+  rounds.picked = await table("2026-11-12", B, A, {score: [600, 1001]});
   await prisma.roundPlayer.createMany({
     data: [
       ...roster[0].slice(0, 2).map((player_id) => ({round_id: rounds.picked, player_id, team_id: A})),
       ...roster[1].map((player_id) => ({round_id: rounds.picked, player_id, team_id: B})),
     ],
   });
-  rounds.open = await table(tonight, A, B, {open: true});
-  rounds.bye = await table(tonight, A, BYE_TEAM_ID);
+  rounds.open = await table("2026-11-19", A, B, {open: true});
+  rounds.bye = await table("2026-11-12", A, BYE_TEAM_ID);
   rounds.early = await table("2025-09-30", A, B);
 });
 

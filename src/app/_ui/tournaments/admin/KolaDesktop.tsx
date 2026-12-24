@@ -109,8 +109,8 @@ export function koloRemovalText(r: KoloRemoval): string {
     waiting: `Kolo ${r.number} još nije složeno, pa se ništa ne briše. `,
     draft: `Skica Kola ${r.number} se briše. `,
     out: `Stolovi Kola ${r.number} se brišu i igrači ih više ne vide. `,
-    live: `Za stolovima Kola ${r.number} se igra: igre koje traju se prekidaju, a svi rezultati tog kola se brišu. Poredak se računa ponovo, a rejting samo na dan turnira. `,
-    played: `Kolo ${r.number} je odigrano: svi njegovi rezultati se brišu, a poredak se računa ponovo (rejting samo na dan turnira). `,
+    live: `Za stolovima Kola ${r.number} se igra: igre koje traju se prekidaju, a svi rezultati tog kola se brišu. Poredak i rejting se računaju ponovo. `,
+    played: `Kolo ${r.number} je odigrano: svi njegovi rezultati se brišu, a poredak i rejting se računaju ponovo. `,
   }[r.step];
   // a made Kolo takes the made Kolos after it: they were paired by its results
   const after = r.alsoGo.length

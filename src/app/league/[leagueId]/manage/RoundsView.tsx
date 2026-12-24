@@ -61,7 +61,7 @@ function warning(r: LeagueRoundSummary): string {
   if (r.status === "draft" || r.status === "approved") return `Kolo još nije objavljeno. Uklonit će se ${count(r.tables, NOUN.par)}.`;
   if (r.status === "new") return `Još se ništa nije odigralo. Uklonit će se ${count(r.tables, NOUN.par)}.`;
   if (r.status === "live") return `Ovo kolo je u tijeku. Uklonit će se ${count(r.tables, NOUN.stol)} i njihove igre.`;
-  return `Uklonit će se ${count(r.tables, NOUN.stol)} i svi upisani rezultati. Poredak se ponovno izračuna, a rejting samo ako večer još traje.`;
+  return `Uklonit će se ${count(r.tables, NOUN.stol)} i svi upisani rezultati. Poredak i rejting se ponovno izračunaju.`;
 }
 
 // removed: the server's rounds the row stands for (both places' Kolo), put back on Poništi

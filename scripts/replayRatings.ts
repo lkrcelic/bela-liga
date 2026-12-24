@@ -1,5 +1,5 @@
-// Rates the current league night again, the same way a round close does (replayRatings). Earlier nights are locked and
-// stay as they are (DECISIONS 231). With the target database in DATABASE_URL:
+// Replays every player's rating from the rated rounds, the same way an admin edit does (replayRatings).
+// Run once after a deploy that changes how ratings are computed, with the target database in DATABASE_URL:
 //   DATABASE_URL="postgresql://…" npm run ratings:replay            (shows what would change, writes nothing)
 //   DATABASE_URL="postgresql://…" npm run ratings:replay -- --apply (writes the new ratings)
 import {lockRatings, replayRatings} from "@/app/_lib/service/admin/recalc";

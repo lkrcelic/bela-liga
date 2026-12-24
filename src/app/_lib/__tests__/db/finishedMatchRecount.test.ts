@@ -3,17 +3,18 @@ import {after, before, test} from "node:test";
 import {prisma} from "@/app/_lib/prisma";
 import {finishOngoingMatch} from "@/app/_lib/service/match/finishOngoingMatch";
 import {updateHand} from "@/app/_lib/service/admin/hands";
+import {ratePeriod} from "@/app/_lib/rating/glicko2";
 
 // The admin correcting a hand of a finished match of a closed, rated league table (#46): the standings (TeamScore) are
-// recounted from the round's new wins on every change, while no rating moves: the table is of an earlier night, whose
-// ratings are locked (DECISIONS 231; tonight's are in db/ratingLock.test.ts). On an earlier night a
+// recounted from the round's new wins on every change, and the ratings are replayed only when the round's wins
+// changed (a match won by the other team or left without a winner, DECISIONS 228), not for a correction that keeps them. The table is of an earlier night, so a
 // match left without a winner never goes back in play here (that part is db/finishedMatchEdit.test.ts). Run with
 // `npm run test:db` on a throwaway database (never production).
 
 const tag = `fr${Date.now()}`;
 // an earlier league night, after RATINGS_FROM, so the table is rated
 const night = new Date("2026-01-15T00:00:00Z");
-// a rating no replay gives: a player who still has it after a change wasn't rated again
+// a rating no replay gives: a player who still has it after a change wasn't replayed
 const UNTOUCHED = 1234;
 
 let leagueId = 0;
@@ -81,7 +82,7 @@ const markRatings = () => prisma.player.updateMany({where: {id: {in: players.fla
 let roundId = 0;
 let secondMatchHand = 0;
 
-test("a table won 2:0 counts as a win in the standings", async () => {
+test("a table won 2:0 counts as a win in the standings and in the ratings", async () => {
   const round = await prisma.round.create({
     data: {
       round_number: 1,
@@ -106,9 +107,11 @@ test("a table won 2:0 counts as a win in the standings", async () => {
 
   assert.deepEqual(await standing(teams[0]), {rounds_played: 1, wins: 1, draws: 0, losses: 0, point_difference: 485, score: 2});
   assert.deepEqual(await standing(teams[1]), {rounds_played: 1, wins: 0, draws: 0, losses: 1, point_difference: -485, score: 0});
+  const [a, b] = await ratings();
+  assert.ok(Math.min(...a) > Math.max(...b), `the winners rate above the losers: ${a} vs ${b}`);
 });
 
-test("a corrected hand that keeps the 2:0 recounts the points in the standings, and no rating of the earlier night moves", async () => {
+test("a corrected hand that keeps the 2:0 recounts the points in the standings but replays no ratings", async () => {
   await markRatings();
   assert.deepEqual(await updateHand("finished", secondMatchHand, {manual: true, points1: 1010, points2: 900}), {reopened: false});
 
@@ -120,7 +123,7 @@ test("a corrected hand that keeps the 2:0 recounts the points in the standings, 
   assert.deepEqual(await ratings(), [[UNTOUCHED, UNTOUCHED], [UNTOUCHED, UNTOUCHED]]);
 });
 
-test("a corrected hand that moves a match's win to the other team turns 2:0 into 1:1: a draw for both, and no rating moves", async () => {
+test("a corrected hand that moves a match's win to the other team turns 2:0 into 1:1: a draw for both, and the ratings are replayed", async () => {
   await markRatings();
   assert.deepEqual(await updateHand("finished", secondMatchHand, {manual: true, points1: 800, points2: 1100}), {reopened: false});
 
@@ -130,16 +133,22 @@ test("a corrected hand that moves a match's win to the other team turns 2:0 into
   assert.deepEqual(await standing(teams[0]), {rounds_played: 1, wins: 0, draws: 1, losses: 0, point_difference: 80, score: 1});
   assert.deepEqual(await standing(teams[1]), {rounds_played: 1, wins: 0, draws: 1, losses: 0, point_difference: -80, score: 1});
 
-  assert.deepEqual(await ratings(), [[UNTOUCHED, UNTOUCHED], [UNTOUCHED, UNTOUCHED]]);
-  assert.equal(await prisma.playerRatingHistory.count({where: {player_id: {in: players.flat()}}}), 0);
+  const after = (await ratings()).flat();
+  assert.ok(after.every((r) => r !== UNTOUCHED), `every player of the table is rated again: ${after}`);
+  const history = await prisma.playerRatingHistory.findMany({where: {player_id: {in: players.flat()}, night}});
+  assert.deepEqual(history.map((h) => h.rounds), [1, 1, 1, 1]);
 });
 
-test("a 2:0 that turns into a 1:0 (a match left without a winner) moves no rating of the earlier night", async () => {
+// DECISIONS 228: every match is a game for the ratings, so a 2:0 that an edit turns into a 1:0 (the second match left
+// without a team over 1001) is replayed although the round is still a win, and rates one game, not two
+test("a 2:0 that turns into a 1:0 (a match left without a winner) replays the ratings with one game", async () => {
   await updateHand("finished", secondMatchHand, {manual: true, points1: 1100, points2: 800});
   await markRatings();
   assert.deepEqual(await updateHand("finished", secondMatchHand, {manual: true, points1: 900, points2: 800}, {allowNoWinner: true}), {reopened: false});
 
   const round = await prisma.round.findUniqueOrThrow({where: {id: roundId}});
   assert.deepEqual([round.team1_wins, round.team2_wins], [1, 0]);
-  assert.deepEqual(await ratings(), [[UNTOUCHED, UNTOUCHED], [UNTOUCHED, UNTOUCHED]]);
+  const oneGame = ratePeriod(new Map(), [{teamA: players[0], teamB: players[1], scoreA: 1}]);
+  const expected = players.map((roster) => roster.map((id) => Math.round(oneGame.get(id)!.rating)));
+  assert.deepEqual(await ratings(), expected);
 });
