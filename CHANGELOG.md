@@ -33,6 +33,13 @@ On development, not live yet.
 ### Popravljeno
 - **Rejting:** partija koju je ispravak ostavio bez pobjednika (nitko nema 1001) više se ne broji kao pobjeda ekipe s više bodova, kao ni u poretku. Partija završena istekom vremena i dalje ide ekipi s više bodova.
 
+## 22.12.2026 · Registracija broji i neuspjele pokušaje
+
+On development, not live yet.
+
+### Promijenjeno
+- **Registracija:** nakon 60 pokušaja u sat vremena s iste mreže, i onih sa zauzetim korisničkim imenom ili emailom, piše „Previše registracija s ove mreže. Pokušaj ponovno za sat vremena.”
+
 ## 22.12.2026 · Uredi par u Skici kaže koje ekipe nisu tu
 
 On development, not live yet.
