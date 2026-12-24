@@ -840,8 +840,8 @@ model RatingNightStart {
   volatility       Float
 }
 
-// A player's rating after each league night they played (Glicko-2, one rating period per night). Rewritten by
-// every rating replay; the newest row matches the player's current rating.
+// A player's rating after each league night they played (Glicko-2, one rating period per night). Only the current
+// night's rows are ever written again (DECISIONS 231); the newest row matches the player's current rating.
 model PlayerRatingHistory {
   player_id        Int
   night            DateTime @db.Date
