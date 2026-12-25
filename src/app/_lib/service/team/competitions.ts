@@ -1,6 +1,6 @@
 import {prisma} from "@/app/_lib/prisma";
 import {isByeTeam} from "@/app/_lib/bye";
-import {leagueNightString} from "@/app/_lib/dates";
+import {isoDate, isoDateOrNull, leagueNightString} from "@/app/_lib/dates";
 import {isDbId} from "@/app/_lib/helpers/query/dbId";
 import {Viewer} from "@/app/_lib/players/privacy";
 import {PUBLISHED_ROUND} from "@/app/_lib/roundStatus";
@@ -23,7 +23,6 @@ export type TeamHistory = {
   nights: Record<number, string[]>;
 };
 
-const isoDate = (d: Date | null): string | null => (d ? d.toISOString().slice(0, 10) : null);
 
 // Everything the redesigned team page knows about a team's past (STATISTIKA_PLAN.md package 0): its closed tables
 // through every league and tournament (Preskočen tables left out; the bye's tables in, a won Kolo with no partija, DECISIONS 224) and the
@@ -78,7 +77,7 @@ export async function teamHistory(teamId: number, viewer: Viewer, now: Date = ne
         state: r.attendance === "NO_SHOW" ? {kind: "no_show", label: "Nedolazak"} : null,
       },
     ]);
-    games.push({...row, mine: false, kolo: r.round_number ?? 0, outcome: outcomeOf(row, teamId), date: isoDate(r.round_date) ?? "", competition});
+    games.push({...row, mine: false, kolo: r.round_number ?? 0, outcome: outcomeOf(row, teamId), date: isoDateOrNull(r.round_date) ?? "", competition});
   }
 
   // ---- leagues: the ones the team is in, and any it played in
@@ -88,14 +87,14 @@ export async function teamHistory(teamId: number, viewer: Viewer, now: Date = ne
     select: {league_id: true, league_name: true, start_date: true, end_date: true, nights: {select: {night: true}, orderBy: {night: "asc"}}},
   });
   const ended = await leaguesEnded(
-    leagues.map((l) => ({league_id: l.league_id, end_date: isoDate(l.end_date), last_night: isoDate(l.nights[l.nights.length - 1]?.night ?? null)})),
+    leagues.map((l) => ({league_id: l.league_id, end_date: isoDateOrNull(l.end_date), last_night: isoDateOrNull(l.nights[l.nights.length - 1]?.night ?? null)})),
     now
   );
   const nights: Record<number, string[]> = {};
   const tonight = leagueNightString(now);
   const leagueRows = await Promise.all(
     leagues.map(async (l): Promise<TeamCompetition | null> => {
-      const dates = l.nights.map((n) => isoDate(n.night)!);
+      const dates = l.nights.map((n) => isoDate(n.night));
       nights[l.league_id] = dates;
       const over = ended.get(l.league_id) ?? false;
       const own = games.filter((g) => g.competition.kind === "league" && g.competition.id === l.league_id);
@@ -115,7 +114,7 @@ export async function teamHistory(teamId: number, viewer: Viewer, now: Date = ne
         kind: "league",
         id: l.league_id,
         name: l.league_name,
-        date: dates[0] ?? isoDate(l.start_date) ?? firstGame ?? tonight,
+        date: dates[0] ?? isoDateOrNull(l.start_date) ?? firstGame ?? tonight,
         sub: dates.length > 0 ? `Liga · ${passed} od ${count(dates.length, NOUN.večer)}` : `Liga · ${count(new Set(own.map((g) => g.date)).size, NOUN.večer)}`,
         live: !over,
         place,
@@ -137,7 +136,7 @@ export async function teamHistory(teamId: number, viewer: Viewer, now: Date = ne
       kind: "tournament",
       id,
       name: s.tournament.tournament_name,
-      date: isoDate(s.tournament.date)!,
+      date: isoDate(s.tournament.date),
       sub: `Turnir · ${count(kolos, NOUN.kolo)}`,
       live: s.phase === "active" || s.phase === "upcoming",
       place: place > 0 ? place : null,

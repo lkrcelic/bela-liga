@@ -1,3 +1,4 @@
+import {isoDateOrNull} from "@/app/_lib/dates";
 import {prisma} from "@/app/_lib/prisma";
 import {isByeTeam} from "@/app/_lib/bye";
 import {leaguesEnded} from "@/app/_lib/service/league/ended";
@@ -90,7 +91,7 @@ export async function getTeamOverview(teamId: number, viewer: Viewer): Promise<T
     .sort((a, b) => b.rating - a.rating || a.name.localeCompare(b.name, "hr"));
 
   // each league over or not by its last night (DECISIONS 104, #90), not by the calendar day
-  const ended = await leaguesEnded(leagues.map((l) => ({league_id: l.league_id, end_date: isoDate(l.end_date), last_night: isoDate(l.nights[0]?.night ?? null)})));
+  const ended = await leaguesEnded(leagues.map((l) => ({league_id: l.league_id, end_date: isoDateOrNull(l.end_date), last_night: isoDateOrNull(l.nights[0]?.night ?? null)})));
   const leagueRows = teamLeagueRows(
     leagues.map((l, i) => ({
       league_id: l.league_id,
@@ -199,7 +200,7 @@ async function lastTeamNights(teamId: number): Promise<TeamNight[]> {
   return aggregateTeamNights(
     rounds.flatMap((r) =>
       r.leagueRounds.map(({league}) => ({
-        date: isoDate(r.round_date)!,
+        date: isoDateOrNull(r.round_date)!,
         league_id: league.league_id,
         league_name: league.league_name,
         team1_id: r.team1_id,
@@ -214,4 +215,3 @@ async function lastTeamNights(teamId: number): Promise<TeamNight[]> {
   );
 }
 
-const isoDate = (d: Date | null): string | null => (d ? d.toISOString().slice(0, 10) : null);

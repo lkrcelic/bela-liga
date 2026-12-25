@@ -1,4 +1,5 @@
 import {Prisma} from "@prisma/client";
+import {isoDate} from "@/app/_lib/dates";
 import {prisma} from "@/app/_lib/prisma";
 import {Viewer} from "@/app/_lib/players/privacy";
 import {InvalidResultError} from "@/app/_lib/validation/validateResult";
@@ -110,10 +111,9 @@ async function forfeitPlayoffTable(tx: Tx, tournamentId: number, teamId: number,
   return table.id;
 }
 
-const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 
 export function windowOf(t: {date: Date; gathering_time: string | null; start_time: string | null}) {
-  return arrivalWindow({date: isoDay(t.date), gathering_time: t.gathering_time, start_time: t.start_time});
+  return arrivalWindow({date: isoDate(t.date), gathering_time: t.gathering_time, start_time: t.start_time});
 }
 
 // The day's switch has run, or the tournament started some other way (Kolo 1 published, or no start time)

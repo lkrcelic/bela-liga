@@ -1,5 +1,5 @@
 import {LeagueNightAdd, LeagueNightRow, LeagueNightUpdate, MAX_NIGHTS_ERROR, NIGHT_HAS_ARRIVALS_ERROR, MOVE_TO_PAST_ERROR, NIGHT_TAKEN, PAST_NIGHT_ERROR, secondPlaceError, secondRoundsError} from "@/app/_interfaces/league";
-import {leagueNightString} from "@/app/_lib/dates";
+import {isoDate, leagueNightString, nightValue} from "@/app/_lib/dates";
 import {tonightOver} from "@/app/_lib/leagueArrival";
 import {effectiveLocation, effectiveTime, LOCATION_SELECT, locationOf, MAX_NIGHTS, secondLocationOf} from "@/app/_lib/nights";
 import {locationRefused} from "@/app/_lib/service/location/locations";
@@ -14,8 +14,6 @@ import {saveNightSelection} from "@/app/_lib/service/league/nightList";
 // League nights (Upravljanje ligom · Datumi): the nights a league plays. Raspored shows them to the players, and
 // Burza igrača offers only these nights to a team that needs a substitute.
 
-const isoDate = (d: Date) => d.toISOString().slice(0, 10);
-export const nightValue = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 
 // The nights that have published rounds in the given leagues, as "leagueId|YYYY-MM-DD" (a night with only a draft
 // isn't played yet)

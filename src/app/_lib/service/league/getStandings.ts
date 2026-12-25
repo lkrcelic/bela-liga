@@ -1,3 +1,4 @@
+import {isoDateOrNull} from "@/app/_lib/dates";
 import {prisma} from "@/app/_lib/prisma";
 import {Prisma, TeamScore} from "@prisma/client";
 import {BYE_TEAM_ID} from "@/app/_lib/bye";
@@ -91,7 +92,6 @@ export type LeagueStandingsWithMovement = {
   movementSince: string | null;
 };
 
-const isoDate = (d: Date | null | undefined) => (d ? d.toISOString().slice(0, 10) : null);
 
 // night (YYYY-MM-DD): the table as it was after that night (Dnevni poredak's Ukupni poredak, seasonAfterNight), with
 // the +/− since the league's night before it on every night but its first, also the last night of a league that is
@@ -113,7 +113,7 @@ export async function getLeagueStandingsWithMovement(league_id: number, night?: 
   }
   const rows = rankLeague(unordered, numbersOf, tables);
   // over once its last night is (DECISIONS 104): then the +/− goes
-  const ended = (await leaguesEnded([{league_id, end_date: isoDate(league?.end_date), last_night: isoDate(league?.nights[0]?.night)}])).get(league_id) ?? false;
+  const ended = (await leaguesEnded([{league_id, end_date: isoDateOrNull(league?.end_date), last_night: isoDateOrNull(league?.nights[0]?.night)}])).get(league_id) ?? false;
   const {show, since} = movementShown(nights, ended);
   if (!show || since == null) return {standings: rows.map((r) => ({...r, movement: null})), showMovement: false, movementSince: null};
 

@@ -1,4 +1,5 @@
 import {Prisma} from "@prisma/client";
+import {isoDate, nightValue} from "@/app/_lib/dates";
 import {prisma} from "@/app/_lib/prisma";
 import {BYE_TEAM_ID, isByeTeam} from "@/app/_lib/bye";
 import {NightList, nightListKey, notOnListRefusal, onNightList, ONE_PLACE_ERROR, TOO_FEW_ERROR} from "@/app/_lib/nightList";
@@ -13,8 +14,6 @@ import {teamPlayBans} from "@/app/_lib/service/bans/bans";
 
 type Db = Prisma.TransactionClient | typeof prisma;
 
-const isoDate = (d: Date) => d.toISOString().slice(0, 10);
-const nightValue = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 
 // The lists of these leagues' nights for selected teams only, keyed nightListKey ("league|YYYY-MM-DD"): one night
 // (night), the nights from a date on (from), or all of them. A night every team plays isn't in it. played: the teams

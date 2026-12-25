@@ -1,9 +1,9 @@
 import {Prisma} from "@prisma/client";
+import {isoDate, nightValue} from "@/app/_lib/dates";
 import {prisma} from "@/app/_lib/prisma";
 import {teamLabel} from "@/app/_lib/bye";
 import {recalcTeamScores} from "@/app/_lib/service/admin/recalc";
 import {NotFoundError} from "@/app/_lib/service/admin/tables";
-import {nightValue} from "@/app/_lib/service/league/nights";
 import {assertMayPlay} from "@/app/_lib/service/bans/bans";
 import {awayTonight, lockArrivals} from "@/app/_lib/service/league/arrival";
 import {InvalidResultError} from "@/app/_lib/validation/validateResult";
@@ -19,7 +19,6 @@ import {DraftNight, DraftRound} from "@/app/_interfaces/round";
 
 type Tx = Prisma.TransactionClient;
 
-const isoDate = (d: Date) => d.toISOString().slice(0, 10);
 
 const lockLeague = (tx: Tx, leagueId: number) => tx.$executeRaw`SELECT pg_advisory_xact_lock(${leagueId})`;
 

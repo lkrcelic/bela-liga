@@ -1,12 +1,11 @@
 import {BYE_TEAM_ID} from "@/app/_lib/bye";
-import {leagueNightString} from "@/app/_lib/dates";
+import {isoDate, leagueNightString} from "@/app/_lib/dates";
 import {prisma} from "@/app/_lib/prisma";
 import {getLeagueStandingsOfNights} from "@/app/_lib/service/league/getStandingsByDate";
 import {tonightOverLeagues} from "@/app/_lib/service/league/nights";
 import type {MyNightPlace} from "@/app/_interfaces/burza";
 import type {Viewer} from "@/app/_lib/players/privacy";
 
-const isoDate = (d: Date) => d.toISOString().slice(0, 10);
 
 // Natjecanja · Završeno (the user, 29.11.: "for a game I played, its place"): the player's place on every past league
 // night they played, as that night's Dnevni poredak ranks their team (the whole night, both places of a night played

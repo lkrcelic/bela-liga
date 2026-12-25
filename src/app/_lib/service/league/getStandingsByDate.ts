@@ -1,7 +1,7 @@
+import {isoDate, nightValue} from "@/app/_lib/dates";
 import {prisma} from "@/app/_lib/prisma";
 import {LeagueRow, needsHeadToHead, rankLeague} from "@/app/_lib/leagueOrder";
 import {leagueTables} from "@/app/_lib/service/league/getStandings";
-import {nightValue} from "@/app/_lib/service/league/nights";
 import {Slot} from "@/app/_lib/locations";
 
 // A team's line of a night's table, as get_league_standings_by_date gives it (its counts are NUMERIC)
@@ -55,18 +55,17 @@ export async function getLeagueStandingsOfNights(nights: {league_id: number; nig
     where: {left_at: null, OR: nights.map((n) => ({league_id: n.league_id, night: nightValue(n.night)}))},
     select: {league_id: true, night: true, team_id: true, team: {select: {team_name: true}}},
   });
-  const day = (d: Date) => d.toISOString().slice(0, 10);
   for (const n of nights) {
     // the night's lines, without the two columns that said which night they are of
     const own: DailyRow[] = rows
-      .filter((r) => Number(r.q_league) === n.league_id && day(r.q_night) === n.night)
+      .filter((r) => Number(r.q_league) === n.league_id && isoDate(r.q_night) === n.night)
       .map((r) => {
         const line: Partial<typeof r> = {...r};
         delete line.q_league;
         delete line.q_night;
         return line as DailyRow;
       });
-    const came = arrived.filter((a) => a.league_id === n.league_id && day(a.night) === n.night);
+    const came = arrived.filter((a) => a.league_id === n.league_id && isoDate(a.night) === n.night);
     out.set(`${n.league_id}|${n.night}`, await rankNight(n.league_id, n.night, own, came));
   }
   return out;

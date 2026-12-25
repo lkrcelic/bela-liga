@@ -1,4 +1,5 @@
 import {Prisma} from "@prisma/client";
+import {isoDate} from "@/app/_lib/dates";
 import {prisma} from "@/app/_lib/prisma";
 import {BYE_TEAM_ID} from "@/app/_lib/bye";
 import {ratedPlayerIds} from "@/app/_lib/lineup";
@@ -137,7 +138,6 @@ export async function getPlayerRating(playerId: number, viewer: Viewer): Promise
   };
 }
 
-const isoDate = (d: Date) => d.toISOString().slice(0, 10);
 
 // What the player played on each of these nights (newest first, as given): the opponents and the matches won and
 // lost, from the same rounds the rating replay counted for them. Rejting's detail and the Player page.

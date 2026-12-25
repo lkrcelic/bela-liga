@@ -1,6 +1,6 @@
 import {Prisma} from "@prisma/client";
 import {prisma} from "@/app/_lib/prisma";
-import {leagueClock, leagueNightString} from "@/app/_lib/dates";
+import {leagueClock, leagueNightString, nightValue} from "@/app/_lib/dates";
 import {effectiveTime, placeRounds} from "@/app/_lib/nights";
 import {arrivalEffect, asksAdmin, awayOf, isHere, LeagueArrivalAction, lastRoundOut, leagueArrivalPhase, leagueArrivalWindow, LeagueArrivalWindow, nightPlayedOut, notHereRefusal, novoKoloClosed, novoKoloNight, NovoKoloNight, placeKolos} from "@/app/_lib/leagueArrival";
 import {isSlot, Slot} from "@/app/_lib/locations";
@@ -31,7 +31,6 @@ type Db = Tx | typeof prisma;
 const ARRIVAL_LOCK = 7301;
 export const lockArrivals = (tx: Tx, leagueId: number) => tx.$executeRaw`SELECT pg_advisory_xact_lock(${ARRIVAL_LOCK}::int, ${leagueId}::int)`;
 
-const nightValue = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 const timesOf = (w: LeagueArrivalWindow): LeagueArrivalTimes => ({opens: w.opens.toISOString(), start: w.start.toISOString(), closes: w.closes.toISOString()});
 
 // Tonight's night of the league (YYYY-MM-DD) and its window; window null when the night has no start time; null when

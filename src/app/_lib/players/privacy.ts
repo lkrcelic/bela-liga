@@ -4,6 +4,7 @@ import {isAdminRole} from "./admin";
 import {can} from "@/app/_lib/auth/permissions";
 import {Role, rolesOf} from "@/app/_lib/auth/roles";
 import {fullName} from "./names";
+import {isoDateOrNull} from "@/app/_lib/dates";
 
 // Who sees which personal data of a player (handoff §6 "Privacy", enforced on the server), in three steps
 // (DECISIONS #86, #88):
@@ -157,5 +158,5 @@ export function teamPhotoChangeError(viewer: Viewer, team: {photo_blocked: boole
 
 function isoDay(d: Date | string | null): string | null {
   if (d == null) return null;
-  return typeof d === "string" ? d.slice(0, 10) : d.toISOString().slice(0, 10);
+  return typeof d === "string" ? d.slice(0, 10) : isoDateOrNull(d);
 }
