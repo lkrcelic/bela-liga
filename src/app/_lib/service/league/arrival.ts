@@ -1,10 +1,10 @@
 import {Prisma} from "@prisma/client";
 import {prisma} from "@/app/_lib/prisma";
-import {leagueClock, leagueNightString} from "@/app/_lib/dates";
+import {leagueClock, leagueNightString, nightValue} from "@/app/_lib/dates";
 import {effectiveTime, placeRounds} from "@/app/_lib/nights";
-import {arrivalEffect, asksAdmin, isHere, LeagueArrivalAction, lastRoundOut, leagueArrivalPhase, leagueArrivalWindow, LeagueArrivalWindow, nightPlayedOut, notHereRefusal, novoKoloClosed, novoKoloNight, NovoKoloNight, placeKolos} from "@/app/_lib/leagueArrival";
+import {arrivalEffect, asksAdmin, awayOf, isHere, LeagueArrivalAction, lastRoundOut, leagueArrivalPhase, leagueArrivalWindow, LeagueArrivalWindow, nightPlayedOut, notHereRefusal, novoKoloClosed, novoKoloNight, NovoKoloNight, placeKolos} from "@/app/_lib/leagueArrival";
 import {isSlot, Slot} from "@/app/_lib/locations";
-import {LeagueArrivals, LeagueArrivalTimes, LeagueArrivalView, MyLeagueArrival} from "@/app/_interfaces/leagueArrival";
+import {LeagueArrivals, LeagueArrivalTimes, LeagueArrivalView, MyLeagueArrival, TeamAway} from "@/app/_interfaces/leagueArrival";
 import {displayName} from "@/app/_lib/players/names";
 import {Viewer} from "@/app/_lib/players/privacy";
 import {InvalidResultError} from "@/app/_lib/validation/validateResult";
@@ -31,7 +31,6 @@ type Db = Tx | typeof prisma;
 const ARRIVAL_LOCK = 7301;
 export const lockArrivals = (tx: Tx, leagueId: number) => tx.$executeRaw`SELECT pg_advisory_xact_lock(${ARRIVAL_LOCK}::int, ${leagueId}::int)`;
 
-const nightValue = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 const timesOf = (w: LeagueArrivalWindow): LeagueArrivalTimes => ({opens: w.opens.toISOString(), start: w.start.toISOString(), closes: w.closes.toISOString()});
 
 // Tonight's night of the league (YYYY-MM-DD) and its window; window null when the night has no start time; null when
@@ -261,6 +260,12 @@ export async function teamArrivalAction(leagueId: number, teamId: number, viewer
 // doesn't count. Only tonight's night asks, the one Novo kolo pairs the teams that are here on; on another night every
 // team may play. The bye isn't a team that comes.
 export async function notHereTonight(leagueId: number, night: string, teamIds: number[], db: Db = prisma, now = new Date()): Promise<number[]> {
+  return (await awayTonight(leagueId, night, teamIds, db, now)).map((a) => a.id);
+}
+
+// The same teams with why each isn't here (awayOf: never confirmed, left, off the list), for the Skica's Uredi par and
+// Objavi's words (issue 160)
+export async function awayTonight(leagueId: number, night: string, teamIds: number[], db: Db = prisma, now = new Date()): Promise<TeamAway[]> {
   const ids = Array.from(new Set(teamIds.filter((id) => !isByeTeam(id))));
   if (ids.length === 0) return [];
   if (night !== leagueNightString(now)) return [];
@@ -268,8 +273,7 @@ export async function notHereTonight(leagueId: number, night: string, teamIds: n
     db.leagueArrival.findMany({where: {league_id: leagueId, night: nightValue(night), team_id: {in: ids}}, select: {team_id: true, left_at: true}}),
     offNightList(leagueId, night, ids, db),
   ]);
-  const byTeam = new Map(rows.map((r) => [r.team_id, r]));
-  return ids.filter((id) => !isHere(byTeam.get(id)) || off.includes(id));
+  return awayOf(ids, rows, off);
 }
 
 // Novo kolo refuses before it opens (DECISIONS 153), then a team off tonight's list (DECISIONS 147) and a team that isn't

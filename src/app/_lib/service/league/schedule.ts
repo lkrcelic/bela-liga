@@ -3,7 +3,7 @@ import {BYE_TEAM_ID} from "@/app/_lib/bye";
 import {isSlot, Slot} from "@/app/_lib/locations";
 import {nightKolo} from "@/app/_lib/roundStatus";
 import {MyLeagueTonight} from "@/app/_interfaces/burza";
-import {leagueNightString} from "@/app/_lib/dates";
+import {isoDate, leagueNightString} from "@/app/_lib/dates";
 import {myTonight} from "@/app/_lib/service/league/arrival";
 import {effectiveLocation, effectiveTime, LOCATION_SELECT, nextNightIndex, NightLocation, placeRounds, secondLocationOf} from "@/app/_lib/nights";
 import {prisma} from "@/app/_lib/prisma";
@@ -17,7 +17,6 @@ import {PLAYER_PHOTO, photoContext} from "@/app/_lib/service/players/photos";
 import {nightListKey, seesNight} from "@/app/_lib/nightList";
 import {nightListsOf} from "@/app/_lib/service/league/nightList";
 
-const isoDate = (d: Date) => d.toISOString().slice(0, 10);
 const LOCATION = {location: LOCATION_SELECT} as const;
 
 // The leagues the player plays in through their teams, each with the team, its players and the league's nights (with

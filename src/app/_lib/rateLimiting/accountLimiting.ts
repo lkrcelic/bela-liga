@@ -12,6 +12,12 @@ export const SIGNUP_MAX = 20;
 export const SIGNUP_WINDOW_DURATION = 60 * 60 * 1000; // Minutes * seconds * miliseconds
 const SIGNUP_PREFIX = "signup:";
 
+// Sign-up tries per address, a taken username or email included (#61): the answer says which emails and usernames are
+// registered, so a script could otherwise test a list of them. Far above SIGNUP_MAX, so players on the venue's wifi
+// can correct a taken username a few times each.
+export const SIGNUP_TRY_MAX = 60;
+const SIGNUP_TRY_PREFIX = SIGNUP_PREFIX + "try:";
+
 // Sponsor views and clicks per player (#13): the app sends one per opening of a page with the sponsors' band, so a
 // script could otherwise add thousands a minute to the counts the sponsors are shown. Far above what a player browsing
 // all night sends.
@@ -63,6 +69,17 @@ export async function countSignup(db: Db, ip: string, now = new Date()): Promise
     await db.$executeRaw`DELETE FROM "LoginFailure" WHERE "first_failure" < ${cutoff} AND "key" LIKE ${SIGNUP_PREFIX + "%"}`;
   }
   return count > SIGNUP_MAX;
+}
+
+// Counts a sign-up try from this address, whatever its answer will be, and says whether it is over the limit (before
+// the username and email are looked up). Its rows share the sign-up hour and its cleanup.
+export async function countSignupTry(db: Db, ip: string, now = new Date()): Promise<boolean> {
+  const count = await countKey(db, SIGNUP_TRY_PREFIX + ip, SIGNUP_WINDOW_DURATION, now);
+  if (count === 1) {
+    const cutoff = new Date(now.getTime() - SIGNUP_WINDOW_DURATION);
+    await db.$executeRaw`DELETE FROM "LoginFailure" WHERE "first_failure" < ${cutoff} AND "key" LIKE ${SIGNUP_PREFIX + "%"}`;
+  }
+  return count > SIGNUP_TRY_MAX;
 }
 
 // Counts a sponsor view or click of this player and says whether it is over the limit

@@ -2,6 +2,24 @@
 // (otherwise a round created after midnight but before 02:00 would get yesterday's date).
 export const LEAGUE_TIME_ZONE = "Europe/Zagreb";
 
+// A @db.Date column is a Date at UTC midnight, and the screens and requests write it YYYY-MM-DD. These turn one into the
+// other, always in UTC: use them instead of a local copy, so no caller reads the day in the server's own time zone. A
+// moment's day on the league's clock is leagueDateString, and the night it belongs to leagueNightString.
+export function isoDate(d: Date): string {
+  return d.toISOString().slice(0, 10);
+}
+
+export function isoDateOrNull(d: Date | null | undefined): string | null {
+  return d ? isoDate(d) : null;
+}
+
+export function dayValue(iso: string): Date {
+  return new Date(`${iso}T00:00:00.000Z`);
+}
+
+// The same for a league night's key (LeagueNight.night, Round.round_date)
+export const nightValue = dayValue;
+
 // YYYY-MM-DD of the given moment in league time
 export function leagueDateString(moment: Date = new Date()): string {
   // en-CA formats as YYYY-MM-DD

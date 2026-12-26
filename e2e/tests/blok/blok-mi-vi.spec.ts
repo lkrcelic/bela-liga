@@ -92,6 +92,78 @@ test("gost igra Mi · Vi do 501: igre, Kraj partije i Završi partiju, pobjeda, 
   expect(await page.evaluate(() => JSON.parse(window.localStorage.getItem("blok-mi-vi") ?? "{}").games?.length)).toBe(2);
 });
 
+// the user, 24.12.: the league's animation of the numbers after a hand, on Blok too (unit blokBoardChange)
+test("nakon upisa i ispravka igre bodovi se odbroje od starih do novih, a red igre se animira kao u ligi", async ({as, healthy}) => {
+  const page = await as("guest");
+  await page.goto("/blok/mi-vi/nova");
+  await page.getByRole("radiogroup", {name: "Igra se do"}).getByRole("radio", {name: "501"}).click();
+  await page.getByRole("button", {name: "Kreni"}).click();
+  await expect(page).toHaveURL(/\/blok\/mi-vi$/);
+
+  // every number Mi's board shows from now on, the animations the hands' rows start, and the total a pulse starts on
+  await page.evaluate(() => {
+    const seen = {totals: [] as number[], rows: [] as string[], pulses: [] as number[]};
+    (window as unknown as {seen: typeof seen}).seen = seen;
+    const look = () => {
+      const card = document.querySelector('button[aria-label="Upiši igru, zvala je strana Mi"]')?.parentElement;
+      const big = [...(card?.querySelectorAll("[aria-hidden]") ?? [])].map((e) => e.textContent ?? "").find((t) => /^\d+$/.test(t));
+      if (big != null && seen.totals[seen.totals.length - 1] !== Number(big)) seen.totals.push(Number(big));
+      requestAnimationFrame(look);
+    };
+    look();
+    document.addEventListener("animationstart", (e) => {
+      if ((e.target as Element).closest("[data-hand]")) seen.rows.push(e.animationName);
+      if (e.animationName === "spPulse") seen.pulses.push(Number((e.target as Element).textContent));
+    });
+  });
+  const seen = () => page.evaluate(() => (window as unknown as {seen: {totals: number[]; rows: string[]; pulses: number[]}}).seen);
+  const forget = () => page.evaluate(() => Object.assign((window as unknown as {seen: object}).seen, {totals: [], rows: [], pulses: []}));
+
+  // the first hand: 0 → 162 through the numbers between, and its row slides in
+  await page.getByRole("button", {name: "Upiši igru", exact: true}).click();
+  await forget();
+  await enterHand(page, {caller: "Mi", side: "Mi", points: "162"});
+  await expect.poll(async () => (await seen()).totals.at(-1)).toBe(162);
+  const up = await seen();
+  expect(up.totals[0]).toBe(0);
+  expect(up.totals.filter((n) => n > 0 && n < 162).length).toBeGreaterThan(2);
+  expect(up.totals).toEqual([...up.totals].sort((a, b) => a - b));
+  expect(up.rows).toEqual(["spRowIn"]);
+
+  // corrected to 100 : 62: 162 → 100, and the row flashes
+  await handRow(page, 1).click();
+  await expect(page.getByRole("heading", {name: /Upis igre|Ispravak/})).toBeAttached();
+  await forget();
+  await page.getByRole("radio", {name: /^Mi: igra \d+$/}).click();
+  const keypad = page.getByRole("group", {name: "Bodovi igre"});
+  await keypad.getByRole("button", {name: "Obriši bodove"}).click();
+  for (const d of "100") await keypad.getByRole("button", {name: d, exact: true}).click();
+  await page.getByRole("button", {name: "Spremi", exact: true}).click();
+  await expect(handRow(page, 1)).toHaveAccessibleName(/^Igra 1: 100 prema 62,/);
+  await expect.poll(async () => (await seen()).totals.at(-1)).toBe(100);
+  const down = await seen();
+  expect(down.totals[0]).toBe(162);
+  expect(down.totals.filter((n) => n > 100 && n < 162).length).toBeGreaterThan(2);
+  expect(down.rows).toEqual(["spRowFlash"]);
+
+  // opening the board again with nothing new: the total stands
+  await page.getByRole("button", {name: "Upiši igru", exact: true}).click();
+  await forget();
+  await page.getByRole("button", {name: "Nazad", exact: true}).click();
+  await expect(handRow(page, 1)).toBeVisible();
+  await expect.poll(async () => (await seen()).totals.length).toBeGreaterThan(0);
+  expect(await seen()).toEqual({totals: [100], rows: [], pulses: []});
+
+  // the winning hand, 100 + 412 = 512: Mi's number pulses, only once the count has (nearly) arrived
+  await page.getByRole("button", {name: "Upiši igru", exact: true}).click();
+  await forget();
+  await enterHand(page, {caller: "Mi", side: "Mi", points: "162", zvanja: [200, 50]});
+  await expect(page.getByText(/Pobjednik partije: Mi\./)).toBeVisible();
+  await expect.poll(async () => (await seen()).pulses.length).toBe(1);
+  expect((await seen()).pulses[0]).toBeGreaterThan(490);
+  await healthy(page);
+});
+
 test("Upis igre: dok nije odabrano Tko je zvao, zvanja i tipkovnica su ugašeni, a strane i Tko je zvao rade", async ({as, healthy}) => {
   const page = await as("guest");
   await page.goto("/blok/mi-vi/nova");

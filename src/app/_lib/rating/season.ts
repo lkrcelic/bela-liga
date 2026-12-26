@@ -1,3 +1,4 @@
+import {finishedMatchWinner, FinishedScore} from "@/app/_lib/bela/scoring";
 import {Game, initialRating, PlayerRating, ratePeriod} from "./glicko2";
 
 // The whole rating history from the rated rounds: one Glicko-2 period per league night, every match a game.
@@ -7,8 +8,8 @@ export type RatedRound = {
   night: string; // YYYY-MM-DD
   teamA: number[]; // the players rated for team1
   teamB: number[];
-  // each match's points, team1 first; a round without stored matches falls back to its wins
-  matches: [number, number][];
+  // each match's points (team1 first) and how it was closed; a round without stored matches falls back to its wins
+  matches: FinishedScore[];
   wins: [number, number];
 };
 
@@ -16,10 +17,16 @@ export type NightRating = {playerId: number; night: string; rating: number; rd: 
 
 export type SeasonRatings = {ratings: Map<number, PlayerRating>; history: NightRating[]};
 
-// The games of a round: a win, loss or draw per match
+// The games of a round: a win or a loss per match, by the winner the table and the standings use (DECISIONS 228). A
+// match without one (an edit left nobody over 1001, or the score level) is no game; Bela has no draws.
 export function roundGames(r: RatedRound): Game[] {
   const game = (scoreA: number): Game => ({teamA: r.teamA, teamB: r.teamB, scoreA});
-  if (r.matches.length > 0) return r.matches.map(([a, b]) => game(a > b ? 1 : a < b ? 0 : 0.5));
+  if (r.matches.length > 0) {
+    return r.matches.flatMap((m) => {
+      const winner = finishedMatchWinner(m);
+      return winner == null ? [] : [game(winner === 1 ? 1 : 0)];
+    });
+  }
   return [...Array(r.wins[0]).fill(1), ...Array(r.wins[1]).fill(0)].map(game);
 }
 

@@ -4,6 +4,7 @@ import {DATE_FORMAT_ERROR} from "@/app/_interfaces/league";
 import {errorResponse} from "@/app/_lib/apiErrors";
 import {isDbId} from "@/app/_lib/helpers/query/dbId";
 import {isIsoDate} from "@/app/_lib/nights";
+import {NIGHT_HAS_NO_ROUNDS} from "@/app/_lib/roundStatus";
 import {requireAdmin} from "@/app/_lib/service/auth/requireUser";
 import {discardDraft, getDraftNight} from "@/app/_lib/service/round/publication";
 import {STATUS} from "@/app/_lib/statusCodes";
@@ -25,7 +26,7 @@ export async function GET(request: NextRequest, {params}: Params) {
 
   try {
     const night = await getDraftNight(leagueId, params.date, slotParam(request.nextUrl.searchParams.get("slot")));
-    if (!night) return NextResponse.json({error: "Ta večer nema kola."}, {status: STATUS.NotFound});
+    if (!night) return NextResponse.json({error: NIGHT_HAS_NO_ROUNDS}, {status: STATUS.NotFound});
     return NextResponse.json(night, {status: STATUS.OK});
   } catch (error) {
     return errorResponse(error, "Kola se nisu učitala.");

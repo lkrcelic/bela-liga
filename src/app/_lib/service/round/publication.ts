@@ -1,13 +1,13 @@
 import {Prisma} from "@prisma/client";
+import {isoDate, nightValue} from "@/app/_lib/dates";
 import {prisma} from "@/app/_lib/prisma";
 import {teamLabel} from "@/app/_lib/bye";
 import {recalcTeamScores} from "@/app/_lib/service/admin/recalc";
 import {NotFoundError} from "@/app/_lib/service/admin/tables";
-import {nightValue} from "@/app/_lib/service/league/nights";
 import {assertMayPlay} from "@/app/_lib/service/bans/bans";
-import {lockArrivals, notHereTonight} from "@/app/_lib/service/league/arrival";
+import {awayTonight, lockArrivals} from "@/app/_lib/service/league/arrival";
 import {InvalidResultError} from "@/app/_lib/validation/validateResult";
-import {approvalStatus, draftGone, draftGoneNote, draftLetters, NO_DRAFT, NOTHING_APPROVED, placeLastPublished, PUBLISHED_ROUND, publishNumbers, RoundStatus, roundStatusOf, roundsToApprove, roundsToDiscard, roundsToPublish} from "@/app/_lib/roundStatus";
+import {approvalStatus, draftGone, draftGoneNote, draftLetters, draftUnconfirmed, NO_DRAFT, NOTHING_APPROVED, placeLastPublished, PUBLISHED_ROUND, publishNumbers, RoundStatus, roundStatusOf, roundsToApprove, roundsToDiscard, roundsToPublish} from "@/app/_lib/roundStatus";
 import {Slot} from "@/app/_lib/locations";
 import {DraftNight, DraftRound} from "@/app/_interfaces/round";
 
@@ -19,7 +19,6 @@ import {DraftNight, DraftRound} from "@/app/_interfaces/round";
 
 type Tx = Prisma.TransactionClient;
 
-const isoDate = (d: Date) => d.toISOString().slice(0, 10);
 
 const lockLeague = (tx: Tx, leagueId: number) => tx.$executeRaw`SELECT pg_advisory_xact_lock(${leagueId})`;
 
@@ -50,9 +49,13 @@ export async function getDraftNight(leagueId: number, date: string, slot: Slot |
     },
   });
   if (tables.length === 0) return null;
-  // tonight's teams of the Skica that aren't here any more (DECISIONS 121)
+  // tonight's teams of the Skica that aren't here any more (DECISIONS 121), and every team of the league that isn't
+  // here tonight, for Uredi par's list (issue 160)
   const waiting = tables.filter((t) => t.status !== "PUBLISHED");
-  const gone = await notHereTonight(leagueId, date, waiting.flatMap((t) => [t.team1.team_id, t.team2.team_id]));
+  const seated = new Set(waiting.flatMap((t) => [t.team1.team_id, t.team2.team_id]));
+  const league = await prisma.leagueTeam.findMany({where: {league_id: leagueId}, select: {team_id: true}, orderBy: {team_id: "asc"}});
+  const away = await awayTonight(leagueId, date, [...Array.from(seated), ...league.map((t) => t.team_id)]);
+  const gone = away.filter((a) => seated.has(a.id)).map((a) => a.id);
 
   const byNumber = new Map<number, typeof tables>();
   for (const t of tables) byNumber.set(t.round_number!, [...(byNumber.get(t.round_number!) ?? []), t]);
@@ -74,7 +77,7 @@ export async function getDraftNight(leagueId: number, date: string, slot: Slot |
       })),
     };
   });
-  return {date, slot, rounds, gone};
+  return {date, slot, rounds, gone, away};
 }
 
 export type RoundApproval = {leagueId: number; date: string; roundNumber: number; status: RoundStatus};
@@ -141,10 +144,11 @@ export async function publishNight(leagueId: number, date: string, slot: Slot | 
       // a team banned after Novo kolo made the Skica is moved (Uredi stolove) before it goes out
       await assertMayPlay(approved.flatMap((t) => [t.team1_id, t.team2_id]), tx, "Skica se ne može objaviti. ");
       // and so is a team that isn't here any more on a night with Potvrda dolaska (DECISIONS 121)
-      const gone = await notHereTonight(leagueId, date, approved.flatMap((t) => [t.team1_id, t.team2_id]), tx);
-      if (gone.length > 0) {
+      const away = await awayTonight(leagueId, date, approved.flatMap((t) => [t.team1_id, t.team2_id]), tx);
+      if (away.length > 0) {
         const named = [{status: "APPROVED" as const, tables: approved.map((t) => ({team1: {id: t.team1_id, name: t.team1.team_name}, team2: {id: t.team2_id, name: t.team2.team_name}}))}];
-        throw new InvalidResultError(`Skica se ne može objaviti. ${draftGoneNote(draftGone(named, gone).names)}`);
+        const gone = away.map((a) => a.id);
+        throw new InvalidResultError(`Skica se ne može objaviti. ${draftGoneNote(draftGone(named, gone).names, draftUnconfirmed(named, away))}`);
       }
 
       const last = slot == null ? await lastPublished(tx, leagueId) : await placeLast(tx, leagueId, date, slot);

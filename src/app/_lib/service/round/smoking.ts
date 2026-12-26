@@ -1,7 +1,7 @@
 import {Prisma} from "@prisma/client";
 import {prisma} from "@/app/_lib/prisma";
 import {BYE_TEAM_ID, isByeTeam} from "@/app/_lib/bye";
-import {leagueNightString} from "@/app/_lib/dates";
+import {isoDate, leagueNightString} from "@/app/_lib/dates";
 import {SmokingSetup, SmokingTable, smokingRecords} from "@/app/_lib/matching/smokingTables";
 import {SmokingPlan, SmokingPlanSide, SmokingPlanTeam} from "@/app/_interfaces/smoking";
 import {NotFoundError} from "@/app/_lib/service/admin/tables";
@@ -14,7 +14,6 @@ import {Slot} from "@/app/_lib/locations";
 
 type Db = Prisma.TransactionClient | typeof prisma;
 
-const isoDate = (d: Date) => d.toISOString().slice(0, 10);
 
 const roundSelect = {
   round_date: true,

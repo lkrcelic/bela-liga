@@ -5330,3 +5330,27 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     `_lib/ui/polling.ts`. Tests: unit `polling.test.ts` (pollAsTold), db `tournamentAttention.test.ts` (the quiet
     answer is poll_in 0, the three asserts of 600 change on purpose), Playwright `c3-provjera-turnira.spec.ts` (red
     before: poll_in 600, and a check from the background).
+
+228. **A match counts for the rating as it counts for the table** (the user, 22.12.: "Popravi", after "remi nemamo? ili
+    pobjeda ili poraz po partiji do 1001"). The rating used to read a match's points alone: more points was a win,
+    level a draw (0.5). Now `roundGames` (rating/season.ts) takes the winner the table's wins and the standings use,
+    `finishedMatchWinner` (moved from service/admin/hands.ts to bela/scoring.ts): the team over 1001 with more points,
+    or for a match closed by Vrijeme partije the team with more points. A match an edit leaves without a winner
+    (nobody over 1001, DECISIONS 24, or level) is no game for the rating, as it is no win in the standings; Bela has no
+    draws. The ratings page's won/lost per night follows. A hand edit now replays the ratings whenever the round's wins
+    change, not only its outcome (a 2:0 that turns into a 1:0 is still a win but one game fewer); this narrows
+    DECISIONS 25. Stored ratings do change at the first replay after the release: on production's copy of 24.12. 200
+    players' (25 of them by 10 or more, the most by 85), since old nights hold matches typed as 301:0. A lock of past
+    nights was built (e96abc0c) and taken out the same day: the user, 24.12., "Remove the rating lock". Tests: unit `rating.test.ts`
+    (a match without a winner is no game, a timed one goes to more points), db `finishedMatchRecount.test.ts` › a 2:0
+    that turns into a 1:0… (red before: the ratings weren't replayed).
+229. **Blok's visits are counted with Vercel Web Analytics** (the user, 24.12.: "Lets turn on I want to see bela blok
+    visits"). Only Bela blok's pages are sent (`_lib/blok/visits.ts`, `beforeSend` in the root layout), a guest's too;
+    the ids of a partija, a serija and a shared result and the query are cut off first. Only the production deployment
+    loads it (NEXT_PUBLIC_VERCEL_ENV), so development, local runs and the tests don't count. Test: unit `blokVisits.test.ts`.
+230. **Blok's scorepad animates a saved hand as the league's board does** (the user, 24.12.: "želim tu animaciju isto i na
+    bela bloku"). The totals count up from what the board showed before Upis igre (`useCountUp`), the new hand's row
+    slides in, a corrected one flashes, and the winner's number pulses once the count has arrived (850 ms). What changed
+    comes from comparing the board with what it showed last (`_lib/blok/boardChange.ts`), so it needs nothing from the
+    save, for a guest's phone and the server alike; with nothing new nothing moves. Tests: unit `blokBoardChange.test.ts`,
+    Playwright `blok-mi-vi.spec.ts` › nakon upisa i ispravka igre bodovi se odbroje….

@@ -94,8 +94,9 @@ export const test = base.extend<{
     await db.loginFailure.deleteMany({where: {key: {in: ids.map((id) => `player:${id}`)}}});
     // their sessions go with them (LuciaSession cascades)
     await db.player.deleteMany({where: {id: {in: ids}}});
-    // each sign-up also counted for its page's address (at most 20 an hour, countSignup); this section's tests run one
-    // at a time, so the counts started since this test began are this test's
+    // each sign-up also counted for its page's address (at most 20 an hour, countSignup), and each try (signup:try:,
+    // at most 60, #61); this section's tests run one at a time, so the counts started since this test began are this
+    // test's
     await db.loginFailure.deleteMany({where: {key: {startsWith: "signup:"}, first_failure: {gte: started}}});
   },
   loginCounts: async ({db}, use) => {

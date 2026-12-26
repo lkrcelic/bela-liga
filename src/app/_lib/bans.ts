@@ -1,6 +1,8 @@
 // Zabrana prijava: how long a ban lasts and how the screens write it. A ban runs until the day "until" (the first day
 // the team or player may sign up again; null = Trajno). Framework free so it can be unit tested.
 
+import {isoDate} from "@/app/_lib/dates";
+
 export type BanLength = "week" | "month" | "3months" | "year" | "forever" | "custom";
 export type BanUnit = "days" | "weeks" | "months" | "years";
 
@@ -20,7 +22,6 @@ export const BAN_UNITS: {key: BanUnit; label: string}[] = [
   {key: "years", label: "Godina"},
 ];
 
-const isoOf = (d: Date) => d.toISOString().slice(0, 10);
 
 // today + n units (YYYY-MM-DD); a month from 31. 1. is the last day of February
 export function addToDay(today: string, n: number, unit: BanUnit): string {
@@ -35,7 +36,7 @@ export function addToDay(today: string, n: number, unit: BanUnit): string {
     const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
     d.setUTCDate(Math.min(day, last));
   }
-  return isoOf(d);
+  return isoDate(d);
 }
 
 // The day a ban chosen today ends; null for Trajno

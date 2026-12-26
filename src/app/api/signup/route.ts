@@ -4,9 +4,9 @@ import {prisma} from "@/app/_lib/prisma";
 import {z} from "zod";
 import argon2 from "argon2";
 import {STATUS} from "@/app/_lib/statusCodes";
-import {validateUniqueConstraintsPlayer, ValidationError} from "@/app/_lib/validation/playerUniqueConstraints";
+import {ValidationError} from "@/app/_lib/validation/playerUniqueConstraints";
 import {zodMessage} from "@/app/_lib/validation/zodMessage";
-import {countSignup} from "@/app/_lib/rateLimiting/accountLimiting";
+import {signupAllowed} from "@/app/_lib/service/auth/signupLimits";
 import {requestIp} from "@/app/_lib/rateLimiting/loginLimiting";
 
 export async function POST(request: NextRequest) {
@@ -14,10 +14,8 @@ export async function POST(request: NextRequest) {
     const req_data = await request.json();
 
     const playerVal = PlayerCreateValidation.parse(req_data);
-    await validateUniqueConstraintsPlayer(playerVal);
-
-    // Only a sign-up that would go through counts, so a player fixing a taken username isn't held back
-    if (await countSignup(prisma, requestIp(request))) {
+    // every try counts, a taken username or email too (#61); only accounts made count against SIGNUP_MAX
+    if (!(await signupAllowed(prisma, requestIp(request), playerVal))) {
       return NextResponse.json({error: "Previše registracija s ove mreže. Pokušaj ponovno za sat vremena."}, {status: STATUS.TooManyRequests});
     }
 

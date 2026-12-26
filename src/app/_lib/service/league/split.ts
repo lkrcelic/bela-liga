@@ -1,6 +1,6 @@
 import {inDraftWarning, NightSplit, SPLIT_NOT_IN_LEAGUE, SPLIT_ONE_PLACE, SPLIT_PAST_NIGHT, SplitMove, SplitResult} from "@/app/_interfaces/split";
 import {BYE_TEAM_ID} from "@/app/_lib/bye";
-import {leagueNightString} from "@/app/_lib/dates";
+import {leagueNightString, nightValue} from "@/app/_lib/dates";
 import {byTeamName, isSlot, Slot} from "@/app/_lib/locations";
 import {effectiveLocation, LOCATION_SELECT, secondLocationOf} from "@/app/_lib/nights";
 import {prisma} from "@/app/_lib/prisma";
@@ -16,7 +16,6 @@ import {Prisma} from "@prisma/client";
 
 type Db = Prisma.TransactionClient | typeof prisma;
 
-const nightValue = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 
 // A night's two places, or null for a night that has one (or none)
 async function nightPlaces(db: Db, leagueId: number, night: Date) {

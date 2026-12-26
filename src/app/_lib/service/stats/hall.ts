@@ -1,3 +1,4 @@
+import {isoDateOrNull} from "@/app/_lib/dates";
 import {prisma} from "@/app/_lib/prisma";
 import {leaguesEnded} from "@/app/_lib/service/league/ended";
 import {getLeagueStandings} from "@/app/_lib/service/league/getStandings";
@@ -8,7 +9,6 @@ import {hallOfFame, type HallOfFame, type Podium} from "@/app/_lib/stats/competi
 import type {PlacedPodium} from "@/app/_lib/stats/playerTrophies";
 
 type Db = typeof prisma;
-const isoDate = (d: Date | null): string | null => (d ? d.toISOString().slice(0, 10) : null);
 
 // Kuća slavnih (STATISTIKA_PLAN.md package 4): every counted partija (O61) and the top three places of every finished
 // league (among the teams that played, as a team's trophies) and finished tournament (O55)
@@ -29,7 +29,7 @@ export function forgetPodiums() {
 export async function podiumsOf(now: Date = new Date(), db: Db = prisma): Promise<NamedPodium[]> {
   const leagues = await db.league.findMany({select: {league_id: true, end_date: true, nights: {select: {night: true}, orderBy: {night: "desc"}, take: 1}}});
   const ended = await leaguesEnded(
-    leagues.map((l) => ({league_id: l.league_id, end_date: isoDate(l.end_date), last_night: isoDate(l.nights[0]?.night ?? null)})),
+    leagues.map((l) => ({league_id: l.league_id, end_date: isoDateOrNull(l.end_date), last_night: isoDateOrNull(l.nights[0]?.night ?? null)})),
     now,
     db
   );

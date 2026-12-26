@@ -549,8 +549,7 @@ export const PAGES: Row[] = [
     route: "/turniri/[id]/stol/[roundId]",
     path: (ids) => `/turniri/${ids.tournaments.live.id}/stol/${ids.tournamentTable.roundId}`,
     player: h((ids) => `Stol ${ids.tournamentTable.number}`),
-    // BUG #86: the organizer's phone hides the server's answer behind "Stol se nije učitao. Provjeri vezu …"
-    organizer: per(bug(`#86: on the phone an organizer on another's tournament table reads "Stol se nije učitao. Provjeri vezu i pokušaj ponovno." instead of "${NOT_YOURS}"`, says(NOT_YOURS)), says(NOT_YOURS)),
+    organizer: says(NOT_YOURS),
     admin: at("Tko igra", (ids) => new RegExp(`^/round/lineup/${ids.tournamentTable.roundId}\\?turnir=${ids.tournaments.live.id}$`), h("Tko igra ovu rundu?")),
   },
   // running a tournament: the admin any, an organizer their own (DECISIONS #86); a player's phone says it is done on

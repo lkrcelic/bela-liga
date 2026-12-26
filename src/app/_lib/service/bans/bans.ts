@@ -1,7 +1,7 @@
 import {Prisma} from "@prisma/client";
 import {z} from "zod";
 import {prisma} from "@/app/_lib/prisma";
-import {leagueDateString} from "@/app/_lib/dates";
+import {dayValue, isoDateOrNull, leagueDateString} from "@/app/_lib/dates";
 import {displayName} from "@/app/_lib/players/names";
 import {Viewer} from "@/app/_lib/players/privacy";
 import {banActive, banDay, PlayBan, playBanRefusal, playBanText} from "@/app/_lib/bans";
@@ -61,14 +61,13 @@ const banSelect = {
 
 type BanRow = Prisma.SignupBanGetPayload<{select: typeof banSelect}>;
 
-const isoDay = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : null);
 export const today = () => leagueDateString();
 const inForce = {lifted_at: null} as const;
 
 function view(b: BanRow): BanView {
   return {
     id: b.id,
-    until: isoDay(b.until),
+    until: isoDateOrNull(b.until),
     reason: b.reason,
     created_at: b.created_at.toISOString(),
     created_by: b.creator ? displayName(b.creator) : null,
@@ -80,7 +79,7 @@ function view(b: BanRow): BanView {
 // The longest of the bans in force (Trajno beats a date)
 function strongest(rows: BanRow[]): BanRow | null {
   const now = today();
-  const active = rows.filter((b) => banActive({until: isoDay(b.until), lifted: b.lifted_at != null}, now));
+  const active = rows.filter((b) => banActive({until: isoDateOrNull(b.until), lifted: b.lifted_at != null}, now));
   if (active.length === 0) return null;
   return active.sort((a, b) => (a.until == null ? -1 : b.until == null ? 1 : b.until.getTime() - a.until.getTime()))[0];
 }
@@ -171,7 +170,7 @@ function checkUntil(until: string | null) {
   if (until != null && until <= today()) throw new InvalidResultError("Zabrana mora trajati barem do sutra.");
 }
 
-const untilValue = (until: string | null) => (until ? new Date(`${until}T00:00:00.000Z`) : null);
+const untilValue = (until: string | null) => (until ? dayValue(until) : null);
 
 // Zabrani prijave ekipi: the team, and each of player_ids (its players; all of them unless boxes were unticked)
 export async function banTeam(teamId: number, request: BanRequest, admin: Viewer): Promise<void> {

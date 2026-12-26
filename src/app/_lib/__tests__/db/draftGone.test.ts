@@ -74,6 +74,8 @@ async function approvedSkica(leagueId: number, night = NIGHT, pairs = [[teams[0]
 
 const statuses = async (leagueId: number) => (await prisma.round.findMany({where: {leagueRounds: {some: {league_id: leagueId}}}, orderBy: {table_number: "asc"}})).map((r) => r.status);
 const refusal = (name: string) => `Skica se ne može objaviti. Nakon što je skica složena, ${tag} ${name} više nije tu. Uredi stolove ili odbaci skicu pa složi kolo ponovo.`;
+// a team with no Tu smo tonight (never pressed, or Ipak otkazujemo, which is as if it never confirmed): #160
+const unconfirmed = (name: string) => `Skica se ne može objaviti. ${tag} ${name} nije potvrdila dolazak. Uredi stolove ili odbaci skicu pa složi kolo ponovo.`;
 
 test("a team that took Tu smo back after Novo kolo paired it: the Skica names it, Objavi refuses and publishes nothing; here again, the Skica goes out", async () => {
   const leagueId = leagues[0];
@@ -83,9 +85,10 @@ test("a team that took Tu smo back after Novo kolo paired it: the Skica names it
   // Ipak otkazujemo before the start, with no Kolo out: the confirmation is taken back
   await teamArrivalAction(leagueId, teams[0], viewer(), "leave");
   assert.deepEqual((await getDraftNight(leagueId, NIGHT))!.gone, [teams[0]]);
+  // changed by #160: Ipak otkazujemo is as if it never confirmed, so the Skica says Lav didn't confirm
   await assert.rejects(publishNight(leagueId, NIGHT), (e: unknown) => {
     assert.ok(e instanceof InvalidResultError);
-    assert.equal(e.message, refusal("Lav"));
+    assert.equal(e.message, unconfirmed("Lav"));
     return true;
   });
   assert.deepEqual(await statuses(leagueId), ["APPROVED", "APPROVED"], "nothing went out");
@@ -134,7 +137,8 @@ test("Objavi waits for a team's button that holds the arrivals' lock, and then r
   assert.equal(settled, false, "Objavi went through while the team's button held the arrivals' lock");
   release();
   await leaving;
-  await assert.rejects(publishing, (e: unknown) => e instanceof Error && e.message === refusal("Lav"));
+  // its Ipak otkazujemo took the confirmation back (#160: the words for a team that didn't confirm)
+  await assert.rejects(publishing, (e: unknown) => e instanceof Error && e.message === unconfirmed("Lav"));
   assert.deepEqual(await statuses(leagueId), ["APPROVED", "APPROVED"]);
 });
 
@@ -142,6 +146,7 @@ test("only tonight's night asks: a Skica left on another night of the league goe
   const leagueId = leagues[0];
   await approvedSkica(leagueId, "2026-11-22");
   assert.deepEqual((await getDraftNight(leagueId, "2026-11-22"))!.gone, []);
+  assert.deepEqual((await getDraftNight(leagueId, "2026-11-22"))!.away, [], "nobody is away on another night");
   await publishNight(leagueId, "2026-11-22");
   assert.deepEqual(await statuses(leagueId), ["PUBLISHED", "PUBLISHED"]);
 });
@@ -161,12 +166,34 @@ test("a night without a start time asks too: nobody confirmed holds Objavi; the 
   await approvedSkica(leagueId);
   assert.deepEqual((await getDraftNight(leagueId, NIGHT))!.gone, teams);
   const all = `${tag} Lav, ${tag} Orao, ${tag} Vuk i ${tag} Zec`;
+  // #160: nobody confirmed, so the Skica says so (it used to say they were no longer here)
   await assert.rejects(publishNight(leagueId, NIGHT), {
-    message: `Skica se ne može objaviti. Nakon što je skica složena, ${all} više nisu tu. Uredi stolove ili odbaci skicu pa složi kolo ponovo.`,
+    message: `Skica se ne može objaviti. ${all} nisu potvrdile dolazak. Uredi stolove ili odbaci skicu pa složi kolo ponovo.`,
   });
   assert.deepEqual(await statuses(leagueId), ["APPROVED", "APPROVED"]);
   await setArrivals(leagueId, teams, true);
   assert.deepEqual((await getDraftNight(leagueId, NIGHT))!.gone, []);
   await publishNight(leagueId, NIGHT);
   assert.deepEqual(await statuses(leagueId), ["PUBLISHED", "PUBLISHED"]);
+});
+
+// #160: Uredi par lists every team of the league, so the Skica tells it which aren't here tonight and why; a team the
+// admin seats by hand that never confirmed holds Objavi and is named as one that didn't confirm
+test("the Skica knows every league team that isn't here tonight and why, and names a hand-seated team that never confirmed as such", async () => {
+  const leagueId = leagues[0];
+  // Vuk never pressed Tu smo tonight, Zec left (the admin's Otišli); the admin seated Vuk against Lav
+  await prisma.leagueArrival.delete({where: {league_id_night_team_id: {league_id: leagueId, night: nightOf(NIGHT), team_id: teams[2]}}});
+  await setArrivals(leagueId, [teams[3]], false);
+  await approvedSkica(leagueId, NIGHT, [[teams[0], teams[2]]]);
+  const draft = (await getDraftNight(leagueId, NIGHT))!;
+  assert.deepEqual(
+    draft.away.map((a) => [a.id, a.why, a.left_at != null]),
+    [
+      [teams[2], "none", false],
+      [teams[3], "left", true],
+    ]
+  );
+  assert.deepEqual(draft.gone, [teams[2]], "only the Skica's own teams hold it");
+  await assert.rejects(publishNight(leagueId, NIGHT), (e: unknown) => e instanceof Error && e.message === unconfirmed("Vuk"));
+  assert.deepEqual(await statuses(leagueId), ["APPROVED"]);
 });

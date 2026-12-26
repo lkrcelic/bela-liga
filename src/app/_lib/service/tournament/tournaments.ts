@@ -1,4 +1,5 @@
 import {Prisma} from "@prisma/client";
+import {dayValue} from "@/app/_lib/dates";
 import {prisma} from "@/app/_lib/prisma";
 import {locationRefused} from "@/app/_lib/service/location/locations";
 import {Viewer} from "@/app/_lib/players/privacy";
@@ -32,13 +33,12 @@ export const TOURNAMENT_NOT_FOUND = "Turnir ne postoji.";
 export {NOT_YOUR_TOURNAMENT};
 export const STARTED_LOCKED = "Turnir je počeo: datum se više ne mijenja.";
 
-const dateValue = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 const blankToNull = (v: string | null | undefined) => (v && v.trim() ? v.trim() : null);
 
 function fields(r: TournamentRequest) {
   return {
     tournament_name: r.name.trim(),
-    date: dateValue(r.date),
+    date: dayValue(r.date),
     gathering_time: blankToNull(r.gathering_time),
     start_time: blankToNull(r.start_time),
     location_id: r.location_id ?? null,

@@ -2,16 +2,62 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
-## 21.12.2026 · Provjera turnira samo dok je aplikacija na ekranu
+## 24.12.2026 · Stol tuđeg turnira kaže zašto se ne otvara
 
 On development, not live yet.
+
+### Admin
+- **Semafor na mobitelu:** organizator koji otvori stol tuđeg turnira sad vidi „Ovo nije tvoj turnir.”, a ne „Provjeri vezu i pokušaj ponovno.”. Isto za stol koji ne postoji: „Stol ne postoji.”
+
+## 24.12.2026 · Bela blok: bodovi se odbroje nakon upisa
+
+On development, not live yet.
+
+### Promijenjeno
+- **Bela blok, bodovnik:** kad spremiš igru, ukupni bodovi se odbroje od starih do novih, a nova igra uklizne na vrh popisa, kao u ligi. Ispravljena igra kratko bljesne, a broj pobjednika zatitra kad se bodovi odbroje. Vrijedi za Mi · Vi i za Ekipe.
+
+### Ispod haube
+- **Posjeti Bela bloku:** Vercel Web Analytics broji posjete stranicama Bloka (i gostiju), samo na produkciji. Ostale stranice i brojevi partija i poveznica ne šalju se.
+
+## 24.12.2026 · Skica bez kola kaže isto na mobitelu i računalu
+
+On development, not live yet.
+
+### Admin
+- **Skica kola** na večeri s dvije lokacije: kad jedna lokacija još nema kola, i mobitel sad piše „Napravi ih na kartici Novo kolo.”, kao računalo.
+
+## 22.12.2026 · Rejting broji partiju kao i poredak
+
+On development, not live yet.
+
+### Popravljeno
+- **Rejting:** partija koju je ispravak ostavio bez pobjednika (nitko nema 1001) više se ne broji kao pobjeda ekipe s više bodova, kao ni u poretku. Partija završena istekom vremena i dalje ide ekipi s više bodova.
+
+## 22.12.2026 · Registracija broji i neuspjele pokušaje
+
+On development, not live yet.
+
+### Promijenjeno
+- **Registracija:** nakon 60 pokušaja u sat vremena s iste mreže, i onih sa zauzetim korisničkim imenom ili emailom, piše „Previše registracija s ove mreže. Pokušaj ponovno za sat vremena.”
+
+## 22.12.2026 · Uredi par u Skici kaže koje ekipe nisu tu
+
+On development, not live yet.
+
+### Admin
+- **Skica kola · Uredi par / Dodaj stol:** ekipe koje večeras nisu tu imaju uz ime „Nije potvrdila”, „Otišla · 22:10” ili „Nije na popisu večeri” i nalaze se na kraju popisa, iza ekipa koje su tu. Kad odabereš takvu ekipu, prije Spremi piše da se kolo ne može objaviti dok je ona za stolom.
+- Crvena poruka iznad Objavi za ekipu koja nije potvrdila dolazak sad kaže „… nije potvrdila dolazak.” umjesto „Nakon što je skica složena, … više nije tu.”
+
+## 21.12.2026 · Provjera turnira samo dok je aplikacija na ekranu
+
+Live since 21.12. (de60cbed).
 
 ### Promijenjeno
 - **Pitanje „Jesu li … za stolom?” na turniru:** aplikacija provjerava stol samo dok je na ekranu, a čim se vrati na ekran provjeri odmah. Na dan bez tvog turnira provjeri samo kad je otvoriš. Vremena pitanja (5, 10 i 15 minuta) ostaju ista. Baza se tako ne budi cijelu noć zbog zaboravljene kartice ili mobitela u džepu.
 
 ## 21.12.2026 · Adut bez „Bodovi igre”
 
-On development, not live yet.
+Live since 21.12. (de60cbed).
 
 ### Promijenjeno
 - **Statistika ekipe · Adut:** nema više redova „Bodovi igre kad zovete” i „Bodovi igre kad ne zovete”. Ostaju Zovete, Prođete, Srušite, Bodovi kad zovete i Bodovi kad ne zovete.
@@ -25,7 +71,7 @@ Live since 21.12. (5d3cad0c).
 
 ## 21.12.2026 · Ime ekipe na plavoj kartici otvara ekipu
 
-On development, not live yet.
+Live since 21.12. (5d3cad0c).
 
 ### Promijenjeno
 - **Početna · plava kartica** (liga i turnir): dodir na ime tvoje ekipe otvara stranicu ekipe. Ostatak kartice turnira i dalje otvara turnir.

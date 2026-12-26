@@ -1,4 +1,5 @@
 import {LEAGUE_TIME_ZONE} from "@/app/_lib/dates";
+import type {TeamAway} from "@/app/_interfaces/leagueArrival";
 
 // Publishing rounds (Upravljanje ligom · Skica): Novo kolo creates a night's rounds as drafts, an admin approves them
 // one by one or all at once and publishes the approved ones. Until then only admins see a round: players, the
@@ -16,10 +17,18 @@ export const UNPUBLISHED_STATUSES: RoundStatus[] = ["DRAFT", "APPROVED"];
 export const ROUND_ALREADY_PUBLISHED = "Kolo je već objavljeno.";
 export const NOTHING_APPROVED = "Nijedno kolo te večeri nije odobreno.";
 export const NO_DRAFT = "Ta večer nema neobjavljenih kola.";
+// Skica of a night (or of one place of it) that has no rounds at all
+export const NIGHT_HAS_NO_ROUNDS = "Ta večer nema kola.";
 export const ROUND_NOT_PUBLISHED = "Ovo kolo još nije objavljeno.";
 // Novo kolo while tonight's rounds wait in Skica: they are published or discarded first
 export const DRAFT_WAITING = "DRAFT_WAITING";
 export const DRAFT_WAITING_ERROR = "Večeras već čeka skica. Objavi kola koja želiš, a ostala odbaci, pa kreiraj nova.";
+
+// Skica of one place of a two-place night: when the server says it has no rounds (the other place may have some), the
+// empty state's words; null for any other error, and on a one-place night (placeName null), which show the error itself
+export function placeWithoutRounds(error: string | null, placeName: string | null): string | null {
+  return placeName && error === NIGHT_HAS_NO_ROUNDS ? `${placeName} večeras još nema kola. Napravi ih na kartici Novo kolo.` : null;
+}
 
 // A round waiting in Skica has no number yet: it is Skica A, B, C… by its place in the batch Novo kolo created
 // (Round.draft_order, 1 = A). It gets its Kolo number when it is published (publishNumbers).
@@ -141,10 +150,29 @@ export function draftGone(
   return {names, blocks: waiting.some((r) => r.status === "APPROVED" && at(r).length > 0)};
 }
 
-// The words of it, over Objavi and in the server's refusal: "Nakon što je skica složena, Lav više nije tu. …"
-export function draftGoneNote(names: readonly string[]): string {
-  const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} i ${names[names.length - 1]}` : (names[0] ?? "");
-  return `Nakon što je skica složena, ${list} ${names.length > 1 ? "više nisu tu" : "više nije tu"}. Uredi stolove ili odbaci skicu pa složi kolo ponovo.`;
+// Of the teams at the rounds not published yet, the ones that never confirmed tonight (away's none: no Tu smo, or taken
+// back), by name in the order of the tables: a team the admin seated by hand in Uredi stolove, or whose Tu smo was
+// taken back, didn't confirm rather than leave after the Skica was made (issue 160)
+export function draftUnconfirmed(
+  rounds: {status: RoundStatus; tables: {team1: {id: number; name: string}; team2: {id: number; name: string}}[]}[],
+  away: readonly TeamAway[]
+): string[] {
+  const none = new Set(away.filter((a) => a.why === "none").map((a) => a.id));
+  const teams = rounds.filter((r) => r.status !== "PUBLISHED").flatMap((r) => r.tables.flatMap((t) => [t.team1, t.team2]));
+  return Array.from(new Set(teams.filter((t) => none.has(t.id)).map((t) => t.name)));
+}
+
+// The words of it, over Objavi and in the server's refusal: "Nakon što je skica složena, Lav više nije tu. …", and for
+// those of them that never confirmed (unconfirmed, issue 160) "Sretne Kocke nije potvrdila dolazak. …"
+export function draftGoneNote(names: readonly string[], unconfirmed: readonly string[] = []): string {
+  const listOf = (n: readonly string[]) => (n.length > 1 ? `${n.slice(0, -1).join(", ")} i ${n[n.length - 1]}` : (n[0] ?? ""));
+  const left = names.filter((n) => !unconfirmed.includes(n));
+  const never = names.filter((n) => unconfirmed.includes(n));
+  const parts = [
+    left.length > 0 && `Nakon što je skica složena, ${listOf(left)} ${left.length > 1 ? "više nisu tu" : "više nije tu"}.`,
+    never.length > 0 && `${listOf(never)} ${never.length > 1 ? "nisu potvrdile dolazak" : "nije potvrdila dolazak"}.`,
+  ].filter(Boolean);
+  return `${parts.join(" ")} Uredi stolove ili odbaci skicu pa složi kolo ponovo.`;
 }
 
 // The publish button: "Objavi odobrena kola · 1/2" (approved / not published yet)

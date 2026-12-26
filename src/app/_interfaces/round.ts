@@ -1,5 +1,6 @@
 import {TeamExtendedResponseValidation} from "@/app/_interfaces/team";
 import {Slot} from "@/app/_lib/locations";
+import type {TeamAway} from "@/app/_interfaces/leagueArrival";
 import {slotField} from "@/app/_interfaces/location";
 import {z} from "zod";
 import {OngoingMatchExtendedResponseValidation} from "./match";
@@ -76,7 +77,9 @@ export type DraftRound = {
 };
 
 // slot: the place of a two-place night whose Skica it is (null: a one-place night); gone: the teams of its rounds not
-// published yet that aren't here any more on tonight's night with Potvrda dolaska (draftGone, DECISIONS 121)
-export type DraftNight = {date: string; slot: Slot | null; rounds: DraftRound[]; gone: number[]};
+// published yet that aren't here any more on tonight's night with Potvrda dolaska (draftGone, DECISIONS 121); away:
+// every team of the league and of those rounds that isn't here tonight, and why, for Uredi par's list (issue 160; empty on
+// another night)
+export type DraftNight = {date: string; slot: Slot | null; rounds: DraftRound[]; gone: number[]; away: TeamAway[]};
 export type RoundResponse = z.infer<typeof RoundResponseValidation>;
 export type RoundExtendedResponse = z.infer<typeof RoundExtendedResponseValidation>;

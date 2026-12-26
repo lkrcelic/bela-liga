@@ -2,19 +2,17 @@ import {END_DATE_ERROR, endsAfterStart, LEAGUE_NAME_TAKEN, LeagueCreateRequest, 
 import {BYE_TEAM_ID} from "@/app/_lib/bye";
 import {anyCase} from "@/app/_lib/helpers/query/anyCase";
 import {leagueEnded, pickActiveLeague} from "@/app/_lib/league";
-import {leagueNightString} from "@/app/_lib/dates";
+import {dayValue, isoDateOrNull, leagueNightString, nightValue} from "@/app/_lib/dates";
 import {leaguesEnded} from "@/app/_lib/service/league/ended";
 import {generateNights, LOCATION_SELECT, locationOf, sortNights} from "@/app/_lib/nights";
 import {locationRefused} from "@/app/_lib/service/location/locations";
-import {nightValue} from "@/app/_lib/service/league/nights";
 import {prisma} from "@/app/_lib/prisma";
 import {InvalidResultError} from "@/app/_lib/validation/validateResult";
 import {Prisma} from "@prisma/client";
 import {recalcTeamScores} from "@/app/_lib/service/admin/recalc";
 import {assertMayPlay, teamPlayBans} from "@/app/_lib/service/bans/bans";
 
-const dateString = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : null);
-const dateValue = (d?: string | null) => (d ? new Date(`${d}T00:00:00.000Z`) : null);
+const dateValue = (d?: string | null) => (d ? dayValue(d) : null);
 
 // Every league, newest first, with its number of teams (the bye team is not counted), its latest night with published
 // rounds, its last scheduled night and which one is being played now
@@ -36,13 +34,13 @@ export async function listLeagues(): Promise<LeagueSummary[]> {
         GROUP BY lr.league_id
     `,
   ]);
-  const lastPlayed = new Map(played.map((p) => [p.league_id, dateString(p.last_played)]));
+  const lastPlayed = new Map(played.map((p) => [p.league_id, isoDateOrNull(p.last_played)]));
   const rows = leagues.map((l) => ({
     league_id: l.league_id,
     league_name: l.league_name,
     season: l.season,
-    start_date: dateString(l.start_date),
-    end_date: dateString(l.end_date),
+    start_date: isoDateOrNull(l.start_date),
+    end_date: isoDateOrNull(l.end_date),
     play_day: l.play_day,
     start_time: l.start_time,
     gathering_time: l.gathering_time,
@@ -52,7 +50,7 @@ export async function listLeagues(): Promise<LeagueSummary[]> {
     smoking_tables: l.smoking_tables,
     team_count: l._count.leagueTeams,
     last_played: lastPlayed.get(l.league_id) ?? null,
-    last_night: dateString(l.nights[0]?.night ?? null),
+    last_night: isoDateOrNull(l.nights[0]?.night ?? null),
   }));
   const activeId = pickActiveLeague(rows);
   // over or not by its last night (DECISIONS 104, #90); the screens add the time of day (leagueIsOver)
@@ -111,8 +109,8 @@ export async function createLeague(req: LeagueCreateRequest): Promise<LeagueSumm
     league_id: league.league_id,
     league_name: league.league_name,
     season: league.season,
-    start_date: dateString(league.start_date),
-    end_date: dateString(league.end_date),
+    start_date: isoDateOrNull(league.start_date),
+    end_date: isoDateOrNull(league.end_date),
     play_day: league.play_day,
     start_time: league.start_time,
     gathering_time: league.gathering_time,
@@ -125,7 +123,7 @@ export async function createLeague(req: LeagueCreateRequest): Promise<LeagueSumm
     last_night: nights.length ? nights[nights.length - 1] : null,
     active: false,
     // a new league hasn't played: over only if its dates are already behind it
-    ended: leagueEnded(dateString(league.end_date), nights.length ? nights[nights.length - 1] : null, leagueNightString()),
+    ended: leagueEnded(isoDateOrNull(league.end_date), nights.length ? nights[nights.length - 1] : null, leagueNightString()),
   };
 }
 
@@ -162,8 +160,8 @@ export async function updateLeague(leagueId: number, req: LeagueUpdateRequest): 
   if (!league) return false;
   const leagueName = req.league_name?.trim();
   if (leagueName) await checkLeagueNameFree(leagueName, leagueId);
-  const start = req.start_date !== undefined ? req.start_date : dateString(league.start_date);
-  const end = req.end_date !== undefined ? req.end_date : dateString(league.end_date);
+  const start = req.start_date !== undefined ? req.start_date : isoDateOrNull(league.start_date);
+  const end = req.end_date !== undefined ? req.end_date : isoDateOrNull(league.end_date);
   if (!endsAfterStart(start, end)) throw new InvalidResultError(END_DATE_ERROR);
 
   await prisma.league

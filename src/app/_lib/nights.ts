@@ -1,4 +1,4 @@
-import {leagueNightString} from "@/app/_lib/dates";
+import {isoDate, leagueNightString} from "@/app/_lib/dates";
 // League nights (Upravljanje ligom · Datumi, Nova liga, Raspored, Burza igrača). Framework free so they can be unit
 // tested.
 import {count, NOUN, plural} from "@/app/_lib/ui/text";
@@ -9,7 +9,7 @@ export const MAX_NIGHTS = 120;
 const DAY_MS = 86_400_000;
 const WEEKDAYS_SHORT = ["ned", "pon", "uto", "sri", "čet", "pet", "sub"];
 
-const isoOf = (time: number) => new Date(time).toISOString().slice(0, 10);
+const isoOf = (time: number) => isoDate(new Date(time));
 
 // A real day as YYYY-MM-DD ("2026-02-31" isn't one, though Date.parse rolls it over to March)
 export const isIsoDate = (v: string) => {

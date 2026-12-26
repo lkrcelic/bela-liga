@@ -1,6 +1,6 @@
 "use client";
 
-import {addHandAPI, deleteHandAPI, finishTableMatchAPI, getTablePadAPI, HandTarget, NoWinnerError, updateHandAPI} from "@/app/_fetchers/admin/daily";
+import {addHandAPI, deleteHandAPI, finishTableMatchAPI, getTablePadAPI, HandTarget, NoWinnerError, TableRefusedError, updateHandAPI} from "@/app/_fetchers/admin/daily";
 import {NoWinnerAsk, NoWinnerConfirm} from "./NoWinnerConfirm";
 import {PadHand, PadMatch, TablePad} from "@/app/_interfaces/adminHand";
 import {DEFAULT_MATCH_THRESHOLD, handPreview} from "@/app/_lib/bela/scoring";
@@ -112,14 +112,14 @@ export default function TablePhone() {
   const kraj = search.get("kraj") === "1";
 
   const [pad, setPad] = useState<TablePad | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<{message: string; refused: boolean} | null>(null);
 
   const load = useCallback(async () => {
     try {
       setPad(await getTablePadAPI(roundId));
       setLoadError(null);
     } catch (e) {
-      setLoadError(e instanceof Error ? e.message : "Stol se nije učitao.");
+      setLoadError({message: e instanceof Error ? e.message : "Stol se nije učitao.", refused: e instanceof TableRefusedError});
     }
   }, [roundId]);
 
@@ -145,7 +145,8 @@ export default function TablePhone() {
   if (loadError && !pad) {
     return (
       <Screen>
-        <ErrorState title="Stol se nije učitao" onRetry={load} />
+        {/* a table that isn't theirs or doesn't exist: the server's reason, and nothing to retry (#86) */}
+        {loadError.refused ? <ErrorNote>{loadError.message}</ErrorNote> : <ErrorState title="Stol se nije učitao" onRetry={load} />}
       </Screen>
     );
   }

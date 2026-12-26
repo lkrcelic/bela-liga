@@ -90,11 +90,31 @@ test("players not known yet start at the defaults", () => {
   assert.ok(after.get(9)!.rating > 1500);
 });
 
-const round = (night: string, teamA: number[], teamB: number[], matches: [number, number][], wins: [number, number] = [0, 0]): RatedRound => ({night, teamA, teamB, matches, wins});
+type M = [number, number] | RatedRound["matches"][number];
+const toMatch = (m: M): RatedRound["matches"][number] =>
+  Array.isArray(m) ? {player_pair1_score: m[0], player_pair2_score: m[1], score_threshold: 1001, time_expired: false} : m;
+const round = (night: string, teamA: number[], teamB: number[], matches: M[], wins: [number, number] = [0, 0]): RatedRound => ({
+  night,
+  teamA,
+  teamB,
+  matches: matches.map(toMatch),
+  wins,
+});
 
 test("every match of a round is a game; without stored matches the wins are used", () => {
   assert.deepEqual(roundGames(round("2026-01-01", [1], [2], [[1001, 700], [800, 1001]])).map((g) => g.scoreA), [1, 0]);
   assert.deepEqual(roundGames(round("2026-01-01", [1], [2], [], [2, 0])).map((g) => g.scoreA), [1, 1]);
+});
+
+// DECISIONS 228: a match counts for the rating as it counts for the table and the standings (finishedMatchWinner).
+// One an edit left without a team over 1001, or level, is a game for nobody; one Vrijeme partije closed goes to the
+// team with more points even under 1001.
+test("a match without a winner is no game; one closed by time goes to the team with more points", () => {
+  const timed = (a: number, b: number) => ({player_pair1_score: a, player_pair2_score: b, score_threshold: 1001, time_expired: true});
+  assert.deepEqual(roundGames(round("2026-01-01", [1], [2], [[1001, 700], [860, 640]])).map((g) => g.scoreA), [1]);
+  assert.deepEqual(roundGames(round("2026-01-01", [1], [2], [[700, 700], [640, 1020]])).map((g) => g.scoreA), [0]);
+  assert.deepEqual(roundGames(round("2026-01-01", [1], [2], [timed(860, 640), timed(500, 610)])).map((g) => g.scoreA), [1, 0]);
+  assert.deepEqual(roundGames(round("2026-01-01", [1], [2], [timed(700, 700)])), []);
 });
 
 test("a night is one rating period: the order of its rounds doesn't matter", () => {

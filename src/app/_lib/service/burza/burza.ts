@@ -17,13 +17,13 @@ import {
 } from "@/app/_lib/burzaStatus";
 import {ACCOUNT_DEACTIVATED} from "@/app/_interfaces/login";
 import {BYE_TEAM_ID} from "@/app/_lib/bye";
-import {leagueNightString} from "@/app/_lib/dates";
+import {isoDate, leagueNightString, nightValue} from "@/app/_lib/dates";
 import {normalizePhone, PHONE_ERROR} from "@/app/_lib/phone";
 import {prisma} from "@/app/_lib/prisma";
 import {PhotoContext, photoContext, PLAYER_PHOTO, TEAM_PHOTO} from "@/app/_lib/service/players/photos";
 import {NotFoundError} from "@/app/_lib/service/admin/tables";
 import {isAdmin} from "@/app/_lib/service/auth/requireUser";
-import {nightValue, tonightOverLeagues} from "@/app/_lib/service/league/nights";
+import {tonightOverLeagues} from "@/app/_lib/service/league/nights";
 import {nightListKey, onNightList} from "@/app/_lib/nightList";
 import {nightListsOf} from "@/app/_lib/service/league/nightList";
 import {displayName} from "@/app/_lib/players/names";
@@ -32,7 +32,6 @@ import {Player, Prisma} from "@prisma/client";
 
 // Burza igrača: the ads teams and players publish. The open ones are public; publishing and closing need a login.
 
-const isoDate = (d: Date) => d.toISOString().slice(0, 10);
 // pg_advisory_xact_lock(PLAYER_LOCK, playerId): one ad change at a time per player, so a double tap doesn't publish
 // twice (lockPlayerAds; also taken when an admin deactivates or deletes the player)
 const PLAYER_LOCK = 7101;

@@ -137,6 +137,30 @@ test("odbijeni Registriraj se dovodi prvo krivo polje na zaslon s porukom i foku
   await healthy(page);
 });
 
+test("Registracija ne odaje zauzete emailove bez granice: nakon 60 pokušaja s jedne adrese stiže samo Previše registracija (#61)", async ({
+  as,
+  db,
+  world,
+  signups,
+}) => {
+  void signups; // clears this test's signup: and signup:try: counts afterwards
+  const page = await as("guest");
+  const {email} = await db.player.findUniqueOrThrow({where: {id: world.accounts.player.id}});
+  const from = {"X-Forwarded-For": `10.253.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`};
+  const body = (i: number) => ({username: `proba.${i}`, password: "lozinka1", email, first_name: "Ana", last_name: "Kovač", birth_date: "1990-03-01"});
+
+  // 60 tries a hour per address (SIGNUP_TRY_MAX), each answered that the email is taken
+  for (let i = 0; i < 60; i++) {
+    const res = await page.request.post("/api/signup", {data: body(i), headers: from});
+    expect(res.status(), `try ${i + 1}`).toBe(400);
+    expect(await res.json()).toEqual({email: "Taj email se već koristi."});
+  }
+  // the next one is refused before the email is looked up
+  const refused = await page.request.post("/api/signup", {data: body(60), headers: from});
+  expect(refused.status()).toBe(429);
+  expect(await refused.json()).toEqual({error: "Previše registracija s ove mreže. Pokušaj ponovno za sat vremena."});
+});
+
 test("nov račun s dugim hrvatskim imenima: Registracija, pa Prijava, Početna bez pitanja i cijelo ime na Mojem profilu", async ({
   as,
   db,

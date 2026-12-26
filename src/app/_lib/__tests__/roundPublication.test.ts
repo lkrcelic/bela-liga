@@ -7,9 +7,12 @@ import {
   draftCounts,
   draftGone,
   draftGoneNote,
+  draftUnconfirmed,
   draftLetter,
   draftLetters,
+  NIGHT_HAS_NO_ROUNDS,
   NOTHING_APPROVED,
+  placeWithoutRounds,
   publishedAtLabel,
   publishedTimeLabel,
   publishLabel,
@@ -231,4 +234,44 @@ test("the Skica's words for teams that aren't here: one, two or three of them", 
   assert.equal(draftGoneNote(["Lav"]), "Nakon što je skica složena, Lav više nije tu. Uredi stolove ili odbaci skicu pa složi kolo ponovo.");
   assert.equal(draftGoneNote(["Lav", "Orao"]), "Nakon što je skica složena, Lav i Orao više nisu tu. Uredi stolove ili odbaci skicu pa složi kolo ponovo.");
   assert.equal(draftGoneNote(["Lav", "Orao", "Vuk"]), "Nakon što je skica složena, Lav, Orao i Vuk više nisu tu. Uredi stolove ili odbaci skicu pa složi kolo ponovo.");
+});
+
+// #160: a team at the Skica that never confirmed tonight (seated by hand in Uredi stolove, or its Tu smo taken back) is
+// told apart from one that left after the Skica was made
+test("the Skica's words for a team that never confirmed tonight: it didn't confirm, not that it is no longer here", () => {
+  const tail = "Uredi stolove ili odbaci skicu pa složi kolo ponovo.";
+  assert.equal(draftGoneNote(["Sretne Kocke"], ["Sretne Kocke"]), `Sretne Kocke nije potvrdila dolazak. ${tail}`);
+  assert.equal(draftGoneNote(["Lav", "Orao"], ["Lav", "Orao"]), `Lav i Orao nisu potvrdile dolazak. ${tail}`);
+  assert.equal(draftGoneNote(["Lav", "Orao", "Vuk"], ["Orao"]), `Nakon što je skica složena, Lav i Vuk više nisu tu. Orao nije potvrdila dolazak. ${tail}`);
+});
+
+test("of the Skica's teams not published yet, the ones that never confirmed tonight, by name in the order of the tables", () => {
+  const rounds = [
+    {status: "APPROVED" as const, tables: [table(LAV, ORAO), table(VUK, ZEC)]},
+    {status: "PUBLISHED" as const, tables: [table(LAV, ZEC)]},
+  ];
+  const away = [
+    {id: ZEC[0], why: "none" as const, left_at: null},
+    {id: LAV[0], why: "none" as const, left_at: null},
+    {id: ORAO[0], why: "left" as const, left_at: "2026-12-11T21:10:00.000Z"},
+    {id: 9, why: "none" as const, left_at: null},
+  ];
+  assert.deepEqual(draftUnconfirmed(rounds, away), ["Lav", "Zec"]);
+  assert.deepEqual(draftUnconfirmed([{status: "PUBLISHED", tables: [table(LAV, ZEC)]}], away), []);
+});
+
+test("a place without a round tonight says where to make one, any other error stays an error (#78)", () => {
+  assert.equal(placeWithoutRounds(NIGHT_HAS_NO_ROUNDS, "Pitanik"), "Pitanik večeras još nema kola. Napravi ih na kartici Novo kolo.");
+  assert.equal(placeWithoutRounds("Kola se nisu učitala.", "Pitanik"), null);
+  // a one-place night has no other place's rounds to compare with: the server's answer is shown as it is
+  assert.equal(placeWithoutRounds(NIGHT_HAS_NO_ROUNDS, null), null);
+});
+
+test("the server's answer for a night without rounds is written in one place, so the screens recognise it (#78)", () => {
+  const app = join(__dirname, "..", "..");
+  const written = readdirSync(app, {recursive: true})
+    .map(String)
+    .filter((f) => /\.tsx?$/.test(f) && !f.includes("__tests__"))
+    .filter((f) => readFileSync(join(app, f), "utf8").includes('"Ta večer nema kola."'));
+  assert.deepEqual(written, [join("_lib", "roundStatus.ts")]);
 });

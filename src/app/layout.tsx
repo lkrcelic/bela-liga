@@ -7,10 +7,12 @@ import TournamentAttention from "@/app/_bootstrap/TournamentAttention";
 import UserBootstrapper from "@/app/_bootstrap/UserBootstrapper";
 // catches Chrome's install offer as early as possible, for the install sheet
 import "@/app/_lib/installPrompt";
+import {onlyBlokVisits} from "@/app/_lib/blok/visits";
 import {RouteTransitions} from "@/app/_lib/viewTransitions";
 import theme from "@/app/_styles/theme";
 import {color} from "@/app/_styles/tokens";
 import {CssBaseline, ThemeProvider} from "@mui/material";
+import {Analytics} from "@vercel/analytics/next";
 import React, {useEffect, useState} from "react";
 
 export default function RootLayout({children}: Readonly<{children: React.ReactNode}>) {
@@ -54,6 +56,8 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
           {/* "Sjedni za stol.": a guest's Prijavi se and locked items */}
           {mounted && <GuestSheet />}
         </ThemeProvider>
+        {/* Bela blok's visits, on the live app only (not on development, locally or in the tests) */}
+        {process.env.NEXT_PUBLIC_VERCEL_ENV === "production" && <Analytics beforeSend={onlyBlokVisits} />}
       </body>
     </html>
   );

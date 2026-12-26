@@ -19,7 +19,7 @@ import {
 } from "@/app/_interfaces/tournament";
 import {waitingList} from "@/app/_lib/tournamentEntries";
 import {draftIsStale, draftSmokers, entriesHidden, koloTimes, lastKoloMade, signUpsOpenNow} from "@/app/_lib/tournaments";
-import {leagueClock} from "@/app/_lib/dates";
+import {isoDate, leagueClock} from "@/app/_lib/dates";
 import {displayName} from "@/app/_lib/players/names";
 import {arrivalPhase, beforeTournamentDay, DayEntry, isTournamentDay, koloTeams, startSwitch, TOO_FEW_TEAMS} from "@/app/_lib/tournamentDay";
 import {tableState} from "@/app/_lib/tableState";
@@ -37,7 +37,6 @@ import {TournamentStage, TournamentStandingsItem as StandingsRow} from "@/app/_i
 // public, #88, so a logged-out visitor sees it too), the ratings only for someone logged in, and the viewer's own
 // team picked out.
 
-const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 
 function entryPlayer(p: LoadedPlayer): EntryPlayer {
   return {id: p.id, name: p.name, photo_url: p.photo_url, username: p.username};
@@ -183,7 +182,7 @@ export function cardView(s: Snapshot, viewer: Viewer | null): TournamentCard {
   return {
     id: t.tournament_id,
     name: t.tournament_name,
-    date: isoDay(t.date),
+    date: isoDate(t.date),
     gathering_time: t.gathering_time,
     start_time: t.start_time,
     location: {id: t.location?.location_id ?? null, name: t.location?.name ?? null, address: t.location?.address || null, url: t.location?.url || null},
@@ -447,7 +446,7 @@ export function resultsView(s: Snapshot, viewer: Viewer | null): TournamentResul
   return {
     id: t.tournament_id,
     name: t.tournament_name,
-    date: isoDay(t.date),
+    date: isoDate(t.date),
     rounds: t.rounds,
     kolo_count: koloCountOf(s),
     stage: stage ? stageApi(s, stage, mine?.team_id ?? null) : null,
