@@ -93,6 +93,45 @@ test("Štiglja gives the picked side 252 : 0 and stops the digits", () => {
   assert.deepEqual(typeDigit(e, 5).gamePoints, [0, 252]);
 });
 
+test("0 typed for the side that didn't call is the caller's štiglja, whichever side called", () => {
+  const e = typed(called(2, 1), "0");
+  assert.deepEqual(e.gamePoints, [252, 0]);
+  assert.equal(e.stiglja, true);
+  assert.deepEqual(entryPreview(e), {sums: [252, 0], fell: null, stiglja: 1});
+  assert.deepEqual(entryToSave(e, true), {hand: {gamePoints: [252, 0], zvanja: [[], []], caller: 1, stiglja: true}});
+  assert.deepEqual(typed(called(1, 2), "0").gamePoints, [0, 252]);
+  // X takes it back, and a number can be typed again
+  assert.deepEqual(typed(clearPoints(e), "50").gamePoints, [112, 50]);
+});
+
+test("0 typed for the caller is a pad, not a štiglja; a 0 inside a number and 162 for the caller are no štiglja", () => {
+  const pad = typed(called(1), "0");
+  assert.deepEqual(pad.gamePoints, [0, 162]);
+  assert.equal(pad.stiglja, false);
+  assert.equal(entryPreview(pad).fell, 1);
+  const hundred = typed(called(2, 1), "100");
+  assert.deepEqual(hundred.gamePoints, [62, 100]);
+  assert.equal(hundred.stiglja, false);
+  const all = typed(called(1), "162");
+  assert.deepEqual(all.gamePoints, [162, 0]);
+  assert.equal(all.stiglja, false);
+});
+
+test("Tko je zvao corrected after a 0: the 0 becomes the new caller's štiglja, or their pad", () => {
+  // 0 typed for side 1 while it was the caller, then side 2 turns out to have called: side 2's štiglja
+  const st = pickCaller(typed(called(1, 1), "0"), 2);
+  assert.deepEqual([st.gamePoints, st.stiglja, st.caller], [[0, 252], true, 2]);
+  // 0 typed for side 2 on side 1's call, then side 2 turns out to have called: side 2 falls
+  const pad = pickCaller(typed(called(2, 1), "0"), 2);
+  assert.deepEqual([pad.gamePoints, pad.stiglja, entryPreview(pad).fell], [[162, 0], false, 2]);
+  // a štiglja from its own key, a typed number and a cleared 0 stay as they are
+  const key = stiglja(called(1, 1));
+  assert.ok(!("error" in key));
+  assert.deepEqual(pickCaller(key, 2).gamePoints, [252, 0]);
+  assert.deepEqual(pickCaller(typed(called(1, 1), "162"), 2).gamePoints, [162, 0]);
+  assert.deepEqual(pickCaller(clearPoints(typed(called(2, 1), "0")), 2).gamePoints, [0, 0]);
+});
+
 test("each side's zvanja add up for its box's pill", () => {
   assert.deepEqual(zvanjaSums(called(1)), [0, 0]);
   const e = addZvanje(pickSide(addZvanje(addZvanje(called(1), 20, true), 50, true), 2), 100, true);

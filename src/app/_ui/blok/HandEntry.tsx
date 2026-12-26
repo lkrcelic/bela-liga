@@ -27,6 +27,7 @@ import {forSide} from "@/app/_lib/blok/rules";
 import {HANDS_CHANGED} from "@/app/_lib/validation/validateResult";
 import {color, font, teamColor, tint} from "@/app/_styles/tokens";
 import {ActionPair, buttonBase, ConfirmSheet, ErrorNote, FitText, Screen, tabular, visuallyHidden} from "@/app/_ui/sp";
+import {useSwipe} from "@/app/_ui/sp/useSwipe";
 import {PointsKeypad, SHORT, SHORTER, ZvanjaButtons} from "@/app/ongoing-match/ui/WizardParts";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
@@ -46,7 +47,8 @@ import React, {useState} from "react";
 // browser with its toolbars) the parts get lower still; the sides' boxes stay above the part that could scroll, so the
 // number being typed and whose it is never scroll away. The room a screen has beyond that is used, not left above
 // Nazad · Spremi (the user, 8.12., DECISIONS 140): the sides' boxes, the gaps between the parts and the keypad grow
-// into it (grow), and the gap above Nazad · Spremi is one of those gaps.
+// into it (grow), and the gap above Nazad · Spremi is one of those gaps. A swipe anywhere on it picks a side as a tap on
+// its box does: leftwards the left one, rightwards the right one (the user, 26.12., DECISIONS 232).
 
 const label = {m: 0, fontSize: 12, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: color.muted} as const;
 // a titled part (Tko je zvao, Zvanja, Igra)
@@ -285,6 +287,9 @@ export function BlokHandEntry({
   const number = editing ? view.hands.indexOf(editing) + 1 : view.hands.length + 1;
   const dim = {opacity: locked ? 0.45 : 1, transition: "opacity 200ms ease", ...(locked && {"& button:disabled": {opacity: 1}})};
 
+  const pick = (i: 0 | 1) => setEntry((e) => pickSide(e, sideAt(i)));
+  const swipe = useSwipe((direction) => pick(direction === "left" ? 0 : 1));
+
   const save = async (hand: BlokHandInput, expectedHands: number | null) => {
     setSaving(true);
     setError(null);
@@ -304,77 +309,80 @@ export function BlokHandEntry({
 
   return (
     <Screen fill gap={0} sx={{pt: "calc(18px + env(safe-area-inset-top))", pb: BOTTOM, [SHORTER]: {pt: "calc(12px + env(safe-area-inset-top))", pb: BOTTOM_SHORTER}}}>
-      <Box component="h1" sx={visuallyHidden}>
-        Upis igre, {editing ? `ispravak ${number}. igre` : `${number}. igra`}
+      {/* the swipe's area: no box of its own (the parts stay the screen's flex items), and not the question's sheet */}
+      <Box sx={{display: "contents"}} {...swipe}>
+        <Box component="h1" sx={visuallyHidden}>
+          Upis igre, {editing ? `ispravak ${number}. igre` : `${number}. igra`}
+        </Box>
+        <Box aria-hidden sx={underBar} />
+        <SideBoxes
+          names={names}
+          points={forSide(entry.gamePoints, mine)}
+          zvanja={forSide(zvanjaSums(entry), mine)}
+          sums={forSide(preview.sums, mine)}
+          labels={forSide([totalLabel(preview, 1), totalLabel(preview, 2)], mine)}
+          active={locked ? null : active}
+          onPick={pick}
+        />
+        <Gap />
+        {/* it grows by the shares of the gaps and the keypad in it, so they get the same share as the gap above it */}
+        <Box sx={{flex: `${3 * grow.gap + grow.keypad} 1 auto`, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", m: "0 -4px", p: "0 4px"}}>
+          <Box sx={{...part, flex: "none"}}>
+            <Box component="h2" id="blok-caller" sx={label}>
+              Tko je zvao
+            </Box>
+            <CallerRow names={names} caller={entry.caller == null ? null : indexOf(entry.caller)} onPick={(i) => setEntry((e) => pickCaller(e, sideAt(i)))} />
+          </Box>
+          <Gap />
+          {/* before the caller the zvanja and the keypad are greyed (0.45) part by part, not each key on its own */}
+          <Box sx={{...part, flex: "none", ...dim}}>
+            <Box component="h2" sx={label}>
+              Zvanja
+            </Box>
+            <ZvanjaButtons
+              label={names[active]}
+              counts={zvanjaCounts(entry, entry.active)}
+              team={active}
+              onAdd={(v) => setEntry((e) => addZvanje(e, v, s.declarations))}
+              onClear={() => setEntry((e) => clearZvanja(e))}
+              declarations={s.declarations}
+              twenties={twentiesOf(entry)}
+              compact
+              disabled={locked}
+            />
+          </Box>
+          <Gap />
+          <Box sx={{...part, flex: `${grow.keypad} 0 auto`, ...dim}}>
+            <Box component="h2" sx={label}>
+              Igra
+            </Box>
+            <PointsKeypad
+              onDigit={(d) => setEntry((e) => typeDigit(e, d))}
+              onStiglja={() => {
+                const r = stiglja(entry);
+                if ("error" in r) setError(r.error);
+                else {
+                  setError(null);
+                  setEntry(r);
+                }
+              }}
+              stiglja={entry.stiglja}
+              onClear={() => setEntry((e) => clearPoints(e))}
+              keysOff={entry.stiglja}
+              compact
+              disabled={locked}
+            />
+          </Box>
+          {/* the gap above Nazad · Spremi is one of the gaps between the parts (the user, 8.12.) */}
+          <Gap />
+        </Box>
+        {error && (
+          <Box sx={{flex: "none", mb: "16px", [SHORT]: {mb: "10px"}, [SHORTER]: {mb: "8px"}}}>
+            <ErrorNote>{error}</ErrorNote>
+          </Box>
+        )}
+        <ActionPair onBack={onBack} nextLabel="Spremi" onNext={spremi} nextLoading={saving} />
       </Box>
-      <Box aria-hidden sx={underBar} />
-      <SideBoxes
-        names={names}
-        points={forSide(entry.gamePoints, mine)}
-        zvanja={forSide(zvanjaSums(entry), mine)}
-        sums={forSide(preview.sums, mine)}
-        labels={forSide([totalLabel(preview, 1), totalLabel(preview, 2)], mine)}
-        active={locked ? null : active}
-        onPick={(i) => setEntry((e) => pickSide(e, sideAt(i)))}
-      />
-      <Gap />
-      {/* it grows by the shares of the gaps and the keypad in it, so they get the same share as the gap above it */}
-      <Box sx={{flex: `${3 * grow.gap + grow.keypad} 1 auto`, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", m: "0 -4px", p: "0 4px"}}>
-        <Box sx={{...part, flex: "none"}}>
-          <Box component="h2" id="blok-caller" sx={label}>
-            Tko je zvao
-          </Box>
-          <CallerRow names={names} caller={entry.caller == null ? null : indexOf(entry.caller)} onPick={(i) => setEntry((e) => pickCaller(e, sideAt(i)))} />
-        </Box>
-        <Gap />
-        {/* before the caller the zvanja and the keypad are greyed (0.45) part by part, not each key on its own */}
-        <Box sx={{...part, flex: "none", ...dim}}>
-          <Box component="h2" sx={label}>
-            Zvanja
-          </Box>
-          <ZvanjaButtons
-            label={names[active]}
-            counts={zvanjaCounts(entry, entry.active)}
-            team={active}
-            onAdd={(v) => setEntry((e) => addZvanje(e, v, s.declarations))}
-            onClear={() => setEntry((e) => clearZvanja(e))}
-            declarations={s.declarations}
-            twenties={twentiesOf(entry)}
-            compact
-            disabled={locked}
-          />
-        </Box>
-        <Gap />
-        <Box sx={{...part, flex: `${grow.keypad} 0 auto`, ...dim}}>
-          <Box component="h2" sx={label}>
-            Igra
-          </Box>
-          <PointsKeypad
-            onDigit={(d) => setEntry((e) => typeDigit(e, d))}
-            onStiglja={() => {
-              const r = stiglja(entry);
-              if ("error" in r) setError(r.error);
-              else {
-                setError(null);
-                setEntry(r);
-              }
-            }}
-            stiglja={entry.stiglja}
-            onClear={() => setEntry((e) => clearPoints(e))}
-            keysOff={entry.stiglja}
-            compact
-            disabled={locked}
-          />
-        </Box>
-        {/* the gap above Nazad · Spremi is one of the gaps between the parts (the user, 8.12.) */}
-        <Gap />
-      </Box>
-      {error && (
-        <Box sx={{flex: "none", mb: "16px", [SHORT]: {mb: "10px"}, [SHORTER]: {mb: "8px"}}}>
-          <ErrorNote>{error}</ErrorNote>
-        </Box>
-      )}
-      <ActionPair onBack={onBack} nextLabel="Spremi" onNext={spremi} nextLoading={saving} />
       <ConfirmSheet
         open={ask != null}
         onClose={() => {

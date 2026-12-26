@@ -5354,3 +5354,17 @@ Decisions made while implementing the Scorepad redesign without anyone to ask. F
     comes from comparing the board with what it showed last (`_lib/blok/boardChange.ts`), so it needs nothing from the
     save, for a guest's phone and the server alike; with nothing new nothing moves. Tests: unit `blokBoardChange.test.ts`,
     Playwright `blok-mi-vi.spec.ts` › nakon upisa i ispravka igre bodovi se odbroje….
+232. **Blok's Upis igre: a swipe picks a side, and 0 for the side that didn't call is the caller's štiglja** (the user,
+    26.12.: "na swipe lijevo selektirati lijevu ekipu, na swipe desno selektirati desnu ekipu"; "ako u suparničku ekipu
+    upišem 0, onda je to štilja, jer nisu skupili bod").
+    - A swipe anywhere on the screen does what a tap on the side's box does (`pickSide`), so with no caller yet it also
+      picks the caller. It goes to the side on that hand, it doesn't switch: a second swipe left stays on the left one.
+      What counts as a swipe is Početna's rule (60 px, clearly sideways), now one for both (`_lib/ui/swipe.ts`,
+      `_ui/sp/useSwipe.ts`).
+    - The 0 gives what the Štiglja key would give the caller (252 : 0, the key pressed, X takes it back), at once, so the
+      box says Štiglja before Spremi. A 0 for the caller stays a pad of 162, since the user named only the other side;
+      the others' štiglja is still the Štiglja key. 162 typed for the caller stays 162 : 0, for a hand where the others
+      took a trick worth nothing. Correcting Tko je zvao after a 0 reads the 0 again for the new caller. Only Blok: the league's entry is unchanged.
+    - Tests: unit `blokEntry.test.ts` (0 for the side that didn't call…, 0 typed for the caller…, Tko je zvao corrected after a 0…), `swipe.test.ts`;
+      Playwright `blok-mi-vi.spec.ts` › povlačenje ulijevo…, › 0 upisana strani…. Two asserts there change on purpose:
+      a 0 for Mi on Vi's call is now 0 : 252, not 0 : 162.

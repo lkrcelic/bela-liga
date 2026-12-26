@@ -33,11 +33,10 @@ export function tableCue(openTable: {roundId: number} | null, row: {id: number; 
   return row.started ? "Nastavi igru" : "Započni igru";
 }
 
-// the pill a swipe across the panel opens: leftwards (dx < 0) the next, rightwards the one before; null for a swipe
-// shorter than 60 px, more up or down than sideways, or past either end (answer 5: a tap or a swipe switches)
-export function swipeTo(keys: number[], open: number, dx: number, dy: number): number | null {
-  if (Math.abs(dx) < 60 || Math.abs(dx) < 1.5 * Math.abs(dy)) return null;
-  const i = keys.indexOf(open) + (dx < 0 ? 1 : -1);
+// the pill a swipe across the panel opens: leftwards the next, rightwards the one before; null past either end (answer
+// 5: a tap or a swipe switches; what counts as a swipe: swipe.ts)
+export function swipeTo(keys: number[], open: number, direction: "left" | "right"): number | null {
+  const i = keys.indexOf(open) + (direction === "left" ? 1 : -1);
   return i >= 0 && i < keys.length ? keys[i] : null;
 }
 

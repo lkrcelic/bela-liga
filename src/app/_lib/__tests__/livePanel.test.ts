@@ -53,15 +53,12 @@ test("Započni or Nastavi igru only on the player's open table while it isn't do
   assert.equal(tableCue(null, {id: 12, done: false, started: false}), null);
 });
 
-test("a swipe across the panel opens the next pill leftwards and the one before rightwards; a short, steep or past-the-end swipe does nothing", () => {
+test("a swipe across the panel opens the next pill leftwards and the one before rightwards; past either end it does nothing", () => {
   const keys = [-1, 0, 1, 2];
-  assert.equal(swipeTo(keys, 0, -80, 10), 1);
-  assert.equal(swipeTo(keys, 0, 80, 10), -1);
-  // too short, more down than sideways, past either end
-  assert.equal(swipeTo(keys, 0, -50, 0), null);
-  assert.equal(swipeTo(keys, 0, -80, 70), null);
-  assert.equal(swipeTo(keys, 2, -80, 0), null);
-  assert.equal(swipeTo(keys, -1, 80, 0), null);
+  assert.equal(swipeTo(keys, 0, "left"), 1);
+  assert.equal(swipeTo(keys, 0, "right"), -1);
+  assert.equal(swipeTo(keys, 2, "left"), null);
+  assert.equal(swipeTo(keys, -1, "right"), null);
 });
 
 test("a table's Kolo on the card: a league's as the table brings it, a tournament's of the tournament's Kolos, none without a number", () => {

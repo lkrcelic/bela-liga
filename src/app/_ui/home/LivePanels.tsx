@@ -16,10 +16,11 @@ import ArrowDownwardRoundedIcon from "@mui/icons-material/ArrowDownwardRounded";
 import ArrowUpwardRoundedIcon from "@mui/icons-material/ArrowUpwardRounded";
 import EmojiEventsRoundedIcon from "@mui/icons-material/EmojiEventsRounded";
 import {PhoneRoundTables, type TableTarget} from "@/app/league/[leagueId]/daily-standings/ui/RoundTables";
+import {useSwipe} from "@/app/_ui/sp/useSwipe";
 import {KnockoutStandings, knockoutNames} from "@/app/_ui/tournaments/KnockoutStandings";
 import {BracketPreview} from "@/app/_ui/tournaments/BracketPreview";
 import {Box} from "@mui/material";
-import React, {useRef, useState} from "react";
+import React, {useState} from "react";
 
 // Status 3 of Početna, under the blue box ("Belatronika — navigacija" PocS3cU, PocS3cK7, PocS3bF, PocS3bKoloA2;
 // REDESIGN_PLAN.md package 2b): the competition's standings and Kola in place, chosen with pills. A league night has
@@ -50,7 +51,7 @@ export function LeagueLivePanel({league, night, openTable}: {league: MyLeague; n
   // a pill is the night's Kolo at the team's place (Kolo 1, 2 …, as the blue box's "Kolo 2/3"), not the season's
   // round number it carries
   const items = [{key: -1, label: "Ukupni poredak"}, {key: 0, label: "Dnevni poredak"}, ...kola.map((n) => ({key: n, label: kolaLabel(kola, n), live: live(n)}))];
-  const swipeProps = useSwipe(items, tab, setPicked);
+  const swipeProps = usePillSwipe(items, tab, setPicked);
   const rows = tab > 0 ? mineFirst(toTableRows(nightTables.filter((r) => r.round_number === tab), mine)) : [];
   const target = (t: TableRow): TableTarget => {
     const cue = tableCue(openTable, t);
@@ -92,7 +93,7 @@ export function TournamentLivePanel({results, openTable}: {results: ReturnType<t
   const tab = picked ?? (stage ? homeOpenPill(stage, numbers, r?.live_kolo ?? null, myTeam) : openPill(numbers, (n) => n === r?.live_kolo, 0));
 
   const items = stage ? homePills(stage, numbers, r?.live_kolo ?? null) : [{key: 0, label: "Poredak"}, ...kolos.map((k) => ({key: k.number, label: `Kolo ${k.number}`, live: k.number === r?.live_kolo}))];
-  const swipeProps = useSwipe(items, tab, setPicked);
+  const swipeProps = usePillSwipe(items, tab, setPicked);
   const kolo = kolos.find((k) => k.number === tab);
   const rowsOf = (tables: NonNullable<typeof kolo>["tables"]): TableRow[] => mineFirst(toTableRows(tables).map((t) => ({...t, mine: myTeam != null && (t.teamAId === myTeam || t.teamBId === myTeam)})));
   // a Kolo of Playoff s repasažom in sections by bracket (PR4)
@@ -162,28 +163,15 @@ export function TournamentLivePanel({results, openTable}: {results: ReturnType<t
 }
 
 // A swipe across the panel opens the pill next to the open one (swipeTo)
-function useSwipe(items: {key: number}[], tab: number, open: (k: number) => void) {
-  // where the touch started; a ref, so a refresh between the touch's start and end doesn't lose it
-  const from = useRef<{x: number; y: number} | null>(null);
-  return {
-    onTouchStart: (e: React.TouchEvent) => {
-      const t = e.touches[0];
-      from.current = t ? {x: t.clientX, y: t.clientY} : null;
-    },
-    onTouchEnd: (e: React.TouchEvent) => {
-      const t = e.changedTouches[0];
-      const start = from.current;
-      from.current = null;
-      if (!start || !t) return;
-      const to = swipeTo(
-        items.map((it) => it.key),
-        tab,
-        t.clientX - start.x,
-        t.clientY - start.y
-      );
-      if (to != null) open(to);
-    },
-  };
+function usePillSwipe(items: {key: number}[], tab: number, open: (k: number) => void) {
+  return useSwipe((direction) => {
+    const to = swipeTo(
+      items.map((it) => it.key),
+      tab,
+      direction
+    );
+    if (to != null) open(to);
+  });
 }
 
 // A standings list as the canvas draws it (PocS3cU, PocS3bF): one line a team, the place (the top three in medal

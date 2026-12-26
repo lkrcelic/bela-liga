@@ -2,6 +2,14 @@
 
 What the commits changed for the people using the app, newest first. The reasons and details are in DECISIONS.md.
 
+## 26.12.2026 · Bela blok: povlačenje bira ekipu, 0 je štiglja
+
+Not on development yet.
+
+### Promijenjeno
+- **Upis igre u Bela bloku:** povuci prstom ulijevo za lijevu ekipu, udesno za desnu, bilo gdje na ekranu.
+- **0 je štiglja:** kad ekipi koja nije zvala upišeš **0**, ekipa koja je zvala odmah dobije **Štiglju** (252). **X** je poništi.
+
 ## 24.12.2026 · Stol tuđeg turnira kaže zašto se ne otvara
 
 On development, not live yet.

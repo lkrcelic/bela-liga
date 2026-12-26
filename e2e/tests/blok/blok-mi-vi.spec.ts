@@ -8,6 +8,7 @@
 import {expect, PASSWORD, test} from "../../helpers/fixtures";
 import {blokPlayers, enterHand, handRow} from "../../helpers/blok";
 import {expectNewestFirst} from "../../helpers/scorepad";
+import {drawFinger, tapWithTwoFingers} from "../../helpers/touch";
 
 test("gost igra Mi · Vi do 501: igre, Kraj partije i Završi partiju, pobjeda, nova partija, Restart briše samo partiju, a red na Bloku otvara ekran pobjede", async ({as, healthy}) => {
   const page = await as("guest");
@@ -66,7 +67,7 @@ test("gost igra Mi · Vi do 501: igre, Kraj partije i Završi partiju, pobjeda, 
   await expect(page.getByRole("img", {name: "Pobjede u seriji: 1"})).toBeVisible();
   await page.getByRole("button", {name: "Upiši igru, zvala je strana Vi"}).click();
   await enterHand(page, {caller: "Vi", side: "Mi", points: "0"});
-  await expect(handRow(page, 1)).toHaveAccessibleName(/^Igra 1: 0 prema 162,/);
+  await expect(handRow(page, 1)).toHaveAccessibleName(/^Igra 1: 0 prema 252,/);
   // Restart: the partija from 0 : 0 again, no question; the win stays
   await page.getByRole("button", {name: "Restart: partija ispočetka"}).click();
   await expect(page.getByText("Još nema upisanih igara")).toBeVisible();
@@ -243,6 +244,84 @@ test("Upis igre: dodir na stranu bez Tko je zvao čini je pozivateljem, pali zva
   await expect(page.getByRole("radio", {name: "Vi: igra 112"})).toBeVisible();
   await page.getByRole("button", {name: "Spremi", exact: true}).click();
   await expect(handRow(page, 1)).toHaveAccessibleName(/^Igra 1: 50 prema 132,/);
+  await healthy(page);
+});
+
+// The user, 26.12. (DECISIONS 232): a swipe left picks the left side and a swipe right the right one, anywhere on the
+// screen, as a tap on its box; the finger starting on a key types nothing
+test("Upis igre: povlačenje ulijevo bira lijevu stranu, udesno desnu, a tipka ispod prsta ne upisuje ništa", async ({as, healthy}) => {
+  const page = await as("guest");
+  await page.goto("/blok/mi-vi/nova");
+  await page.getByRole("button", {name: "Kreni"}).click();
+  await page.getByRole("button", {name: "Upiši igru", exact: true}).click();
+  await expect(page.getByRole("heading", {name: /^Upis igre, \d+\. igra$/})).toBeAttached();
+  const caller = page.getByRole("radiogroup", {name: "Tko je zvao"});
+  const keypad = page.getByRole("group", {name: "Bodovi igre"});
+  const five = keypad.getByRole("button", {name: "5", exact: true});
+  const box = (name: string) => page.getByRole("radiogroup", {name: "Igra: upis za ekipu"}).getByRole("radio", {name: new RegExp(`^${name}: igra \\d+$`)});
+
+  // the finger is raw touch input, so first the screen must have come in and take taps
+  await box("Vi").click({trial: true});
+
+  // no caller yet: a swipe right over the greyed keypad makes Vi, on the right, the caller and the side typed
+  await drawFinger(page, five, 120);
+  await expect(box("Vi")).toBeChecked();
+  await expect(caller.getByRole("radio", {name: "Vi", exact: true})).toBeChecked();
+  for (const d of "100") await keypad.getByRole("button", {name: d, exact: true}).click();
+  await expect(box("Vi")).toHaveAccessibleName("Vi: igra 100");
+
+  // a swipe left: Mi is typed, Vi stays the caller, and the 5 under the finger isn't typed
+  await drawFinger(page, five, -120);
+  await expect(box("Mi")).toBeChecked();
+  await expect(caller.getByRole("radio", {name: "Vi", exact: true})).toBeChecked();
+  await expect(box("Mi")).toHaveAccessibleName("Mi: igra 62");
+  // the left side stays picked on another swipe left (it goes to a side, it doesn't switch)
+  await drawFinger(page, box("Vi"), -120);
+  await expect(box("Mi")).toBeChecked();
+  // a finger that slips a little picks nothing: over the zvanja, then the right side by a full swipe
+  await drawFinger(page, page.getByRole("heading", {name: "Zvanja"}), 40);
+  await expect(box("Mi")).toBeChecked();
+  await drawFinger(page, page.getByRole("heading", {name: "Zvanja"}), 120);
+  await expect(box("Vi")).toBeChecked();
+
+  // two thumbs at once, far apart, are no swipe
+  await tapWithTwoFingers(keypad.getByRole("button", {name: "3", exact: true}), keypad.getByRole("button", {name: "1", exact: true}));
+  await expect(box("Vi")).toBeChecked();
+
+  await drawFinger(page, five, -120);
+  for (const d of "50") await keypad.getByRole("button", {name: d, exact: true}).click();
+  await page.getByRole("button", {name: "Spremi", exact: true}).click();
+  await expect(handRow(page, 1)).toHaveAccessibleName(/^Igra 1: 50 prema 112,/);
+  await healthy(page);
+});
+
+// The user, 26.12. (DECISIONS 232): the side that didn't call took no points, so the caller made štiglja
+test("Upis igre: 0 upisana strani koja nije zvala je štiglja zvatelja, a 0 zvatelju je pad", async ({as, healthy}) => {
+  const page = await as("guest");
+  await page.goto("/blok/mi-vi/nova");
+  await page.getByRole("button", {name: "Kreni"}).click();
+  await page.getByRole("button", {name: "Upiši igru, zvala je strana Mi"}).click();
+  const keypad = page.getByRole("group", {name: "Bodovi igre"});
+  const key = (name: string) => keypad.getByRole("button", {name, exact: true});
+  const box = (name: string) => page.getByRole("radiogroup", {name: "Igra: upis za ekipu"}).getByRole("radio", {name: new RegExp(`^${name}: igra \\d+$`)});
+
+  // 0 for Mi, who called: Mi falls, no štiglja
+  await key("0").click();
+  await expect(box("Mi")).toHaveText(/^Mi\s*0\s*\+0\s*Pad\s*0$/);
+  await expect(box("Vi")).toHaveText(/^Vi\s*162\s*\+0\s*Ukupno\s*162$/);
+  await expect(key("Štiglja")).toHaveAttribute("aria-pressed", "false");
+
+  // 0 for Vi: Mi's štiglja; X takes it back
+  await box("Vi").click();
+  await key("0").click();
+  await expect(box("Mi")).toHaveText(/^Mi\s*252\s*\+0\s*Štiglja\s*252$/);
+  await expect(box("Vi")).toHaveText(/^Vi\s*0\s*\+0\s*Ukupno\s*0$/);
+  await expect(key("Štiglja")).toHaveAttribute("aria-pressed", "true");
+  await key("Obriši bodove").click();
+  await expect(key("Štiglja")).toHaveAttribute("aria-pressed", "false");
+  await key("0").click();
+  await page.getByRole("button", {name: "Spremi", exact: true}).click();
+  await expect(handRow(page, 1)).toHaveAccessibleName(/^Igra 1: 252 prema 0,/);
   await healthy(page);
 });
 
@@ -460,7 +539,7 @@ test("gostov Mi · Vi prelazi na račun nakon prijave, a na poslužitelju se igr
     await expect(page.getByRole("img", {name: "Pobjede u seriji: 1"})).toBeVisible();
     await page.getByRole("button", {name: "Upiši igru, zvala je strana Vi"}).click();
     await enterHand(page, {caller: "Vi", side: "Mi", points: "0"});
-    await expect(handRow(page, 1)).toHaveAccessibleName(/^Igra 1: 0 prema 162,/);
+    await expect(handRow(page, 1)).toHaveAccessibleName(/^Igra 1: 0 prema 252,/);
     await page.getByRole("button", {name: "Restart: partija ispočetka"}).click();
     await expect(page.getByText("Još nema upisanih igara")).toBeVisible();
 
